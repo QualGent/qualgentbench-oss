@@ -121,6 +121,68 @@ def test_the_verb_lists_are_fixed_and_inflected():
         assert rq.step_kind(entry) == expected, entry
 
 
+
+# ── a crash trace inside an action step (owner decision, QUA-3587) ──────────────────
+
+@pytest.mark.parametrize("entry", [
+    "Tap Save; the app crashed (NewReminderDialog.kt:188)",
+    "Tap Save — app crashes with NullPointerException at Foo.bar(Foo.kt:12)",
+    "Tapped Save - app crashed (java.lang.IllegalStateException, Editor.kt:40)",
+    ("Tapped Anniversary — app crashed with 'keeps stopping'; IllegalArgumentException "
+     "at HomeFragment.kt:161"),
+    "Typed Milk and the app crashes at ListAdapter.kt:9",
+    "Tapped Save → IndexOutOfBoundsException at ActivityKt.viewContact(Activity.kt:127)",
+    "On the Cart screen, tap Pay (crash in PayFragment.kt:3)",
+    "Verified the total: it throws at TotalView.kt:22",
+])
+def test_an_action_step_may_carry_a_crash_trace(entry):
+    assert rq.step_kind(entry) in ("action", "observation"), entry
+    passed, reason = rq.steps_are_steps(["Open the app", entry, "Tap Back"], SUMMARY)
+    assert passed, reason
+
+
+@pytest.mark.parametrize("entry", [
+    "Open Activity.kt",
+    "Call viewContact()",
+    "Inspect MainViewModel.load()",
+    "Read NoteDao.kt line 40",
+    "Open NotesRepository.kt and the app crashes",        # code is the verb's object
+    # a trace with no action before it
+    "NullPointerException at Foo.kt:12",
+    "App crashed (Foo.kt:12)",
+    # a code verb, then a trace
+    "Inspect the save flow; it throws NullPointerException at Foo.bar(Foo.kt:12)",
+    "Debug the save; crash at Foo.kt:12",
+    "Grep for save; Foo.kt:12",
+    # the action clause is itself about code
+    "Check the code — NoteDao.kt:40",
+    "Open the class; NoteDao.kt:40",
+    # after the break, the code is the object of a code verb
+    "Tap Save; then open Editor.kt",
+    "Tap Save — the app crashed; see Editor.kt:12",
+    "Tap Save. Read NoteDao.kt line 40",
+    # no outcome break before the code reference
+    "Tap Save in Editor.kt",
+    "Open CrashActivity.kt",
+    "Open the crash log in FooActivity.kt",
+])
+def test_code_as_the_steps_object_still_fails(entry):
+    assert rq.step_kind(entry) is None, entry
+    passed, reason = rq.steps_are_steps(["Open the app", entry, "Tap Back"], SUMMARY)
+    assert not passed and "entry 2 of 3 names a source file or function call" in reason, \
+        reason
+
+
+def test_a_trailing_outcome_or_a_note_still_fails_beside_a_trace_step():
+    steps = ["Open the app", "Tap Save; the app crashed (Editor.kt:188)",
+             "After relaunch, the list shows no note"]
+    passed, reason = rq.steps_are_steps(steps, SUMMARY)
+    assert not passed and "entry 3 of 3 is not a UI action" in reason, reason
+    steps = ["Open the app", "Tap Save; the app crashed (Editor.kt:188)",
+             "Step 3 (retry): Tapped Save again"]
+    passed, reason = rq.steps_are_steps(steps, SUMMARY)
+    assert not passed and "entry 3 of 3 is not a UI action" in reason, reason
+
 # ── the gate ───────────────────────────────────────────────────────────────────
 
 def test_g3_reads_the_agents_step_list_the_bug_carries(tmp_path):

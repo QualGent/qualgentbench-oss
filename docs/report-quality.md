@@ -395,21 +395,41 @@ its `steps` text (a code investigation) would pass the rule.
    Any tense counts (`tap`, `taps`, `tapped`, `tapping`). Words such as "Then", "The
    user", "Long-" or a place clause ("On the Cart screen, tap Pay") may come first.
 3. At least two entries are UI actions. Observations alone are not steps.
-4. No entry names a source file (`NotesRepository.kt`) or a function call (`save()`).
-   That is a code investigation, not a step a person can follow on a device.
+4. No entry tells the reader to act in code. An entry that names a source file
+   (`NotesRepository.kt`) or a function call (`save()`) fails, because that is a code
+   investigation, not a step a person can follow on a device, unless the code reference
+   is only detail of what a UI step did. That holds when all three of these are true:
+   - The entry passes rule 2 with a verb other than `inspect`.
+   - An outcome break comes before the first code reference: `;`, a dash (` - `, `—`,
+     `–`), `(`, an arrow, `: `, `. `, `, and`/`but`/`then`/`so`, an outcome phrase ("the
+     app crashes", "crashed", "throws", "keeps stopping") or an exception name
+     (`NullPointerException`). The action clause before the break names no code object
+     (code, source, class, method, function, logcat, stack trace, debugger, breakpoint).
+   - After the break, no code reference shares a clause with a code verb (`CODE_VERBS`:
+     open, call, inspect, read, grep, edit, debug, check, see, view, look, search, find,
+     review, examine).
+
+   So `Tap Save; the app crashed (NewReminderDialog.kt:188)` and `Tap Save — app crashes
+   with NullPointerException at Foo.bar(Foo.kt:12)` pass. `Open Activity.kt`, `Call
+   viewContact()`, `Inspect MainViewModel.load()`, `Read NoteDao.kt line 40`, a trace with
+   no action (`NullPointerException at Foo.kt:12`), a code verb before a trace (`Inspect
+   the save flow; it throws at Foo.kt:12`) and `Tap Save; then open Editor.kt` fail.
 5. The text is not the summary repeated (letter case, spacing and punctuation ignored).
 
 The reason names the first entry that breaks rule 2 or 4: `entry 3 of 4 is not a UI
 action: '…'` or `entry 3 of 4 names a source file or function call: '…'`. The rule is
 strict on purpose. A closing sentence that states the outcome ("The note was not
-saved"), a menu path (`More options > Add to favorites`) and a stack frame pasted into a
-step (`… crashed (NoteEditor.kt:12)`) each fail it; the report tool asks agents to put the
-outcome in `actual` and `expected` instead.
+saved") and a menu path (`More options > Add to favorites`) each fail it; the report tool
+asks agents to put the outcome in `actual` and `expected` instead. A stack frame pasted
+into an action step after an outcome break (`Tapped Save — crashed (NoteEditor.kt:12)`)
+passes rule 4 (QUA-3587); the same frame in an entry of its own, or in an entry that opens
+with a note instead of a verb (`Step 3 (retry): …`), still fails rule 2.
 
-The rule looks only at the first word of each entry and at these marks. It does not judge
+The rule looks only at the first word of each entry, at these marks and, for an entry
+that names code, at the words rule 4 lists. It does not judge
 whether the steps are correct, complete or in the right order, and an entry whose first
-word happens to be a listed verb counts ("Opening hours are wrong"). The verb lists are
-part of the rule: changing them falls under the version rule below.
+word happens to be a listed verb counts ("Opening hours are wrong"). The verb lists (and
+rule 4's break, code-object and code-verb lists) are part of the rule: changing them falls under the version rule below.
 
 **What this means for each report source.**
 
