@@ -1875,7 +1875,6 @@ CODE_VERBS = (
 _CODE_LEAD_VERBS = frozenset({"inspect", "inspects", "inspected", "inspecting"})
 _CLAUSE_BREAK_RE = re.compile(r"[;,(—–→:]|\s-\s|\.\s|->|=>|\b(?:and|then|but|so)\b",
                               re.IGNORECASE)
-_WORD_RE = re.compile(r"[A-Za-z]+")
 
 
 def _strip_step_markers(text: str) -> str:
@@ -1961,7 +1960,7 @@ def _code_is_outcome_detail(entry: str) -> bool:
     tail = entry[brk.start():]
     for ref in _CODE_RE.finditer(tail):
         clause = _CLAUSE_BREAK_RE.split(tail[:ref.start()])[-1]
-        if any(w.lower() in CODE_VERBS for w in _WORD_RE.findall(clause)):
+        if any(w.lower() in CODE_VERBS for w in _FIRST_WORD_RE.findall(clause)):
             return False
     return True
 
