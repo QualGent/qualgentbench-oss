@@ -1753,8 +1753,10 @@ def _list(steps: list[int]) -> str:
 #
 # "Steps that are steps": at least two entries; every entry opens with a verb from the
 # fixed lists below (a UI action, or an observation such as "verify"); at least two
-# entries are UI actions; no entry names a source file or a function call; and the text
-# is not the summary repeated. Whether the steps are the RIGHT steps is not judged here.
+# entries are UI actions; no entry tells the reader to act in code (a source file or a
+# function call is allowed only as detail of what a UI action did, after an outcome break:
+# see `_code_is_outcome_detail`); and the text is not the summary repeated. Whether the
+# steps are the RIGHT steps is not judged here.
 
 #: Base forms of the verbs that open a UI action. Inflected forms are derived
 #: (`tap`, `taps`, `tapped`, `tapping`). Changing either list changes G3: see the
@@ -1846,6 +1848,33 @@ _CODE_RE = re.compile(
     r"\b[\w/-]+\.(?:kt|kts|java|swift|m|mm|dart|ts|tsx|js|jsx|py|rb|go|rs|cs|cpp|xml"
     r"|gradle|json|ya?ml)\b|\b\w+\(\)|\b\w+\.\w+\(")
 _NOT_ALNUM_RE = re.compile(r"[^a-z0-9]+")
+# A crash trace inside an action step ("Tap Save; the app crashed (Editor.kt:188)") is
+# what happened, not a code investigation. The code reference is allowed only after the
+# first OUTCOME BREAK that follows the action clause: a semicolon, a dash (" - ", "—",
+# "–"), an opening parenthesis, an arrow, ": " or ". ", ", and/but/then/so", an outcome
+# phrase ("the app crashes", "crashed", "throws", "keeps stopping") or an exception name
+# (`NullPointerException`, `IllegalStateError`).
+_OUTCOME_BREAK_RE = re.compile(
+    r"[;(—–→]|\s-\s|->|=>|:\s|\.\s|,\s*(?:and|but|then|so)\b"
+    r"|(?i:\b(?:the\s+)?(?:app|application|it|process|activity|screen)\s+"
+    r"(?:crash\w*|throw\w*|froze|freez\w*|died|dies|stopp\w*|closed|closes|quit\w*)\b)"
+    r"|(?i:\bcrash(?:es|ed)\b|\bthrows?\b|\bthrew\b|\bkeeps\s+stopping\b)"
+    r"|\b\w*(?:Exception|Error)\b")
+# Words that make the action clause itself about code: "Check the code", "Open the class".
+_CODE_OBJECT_RE = re.compile(
+    r"\b(?:code|codebase|source|sources|class|method|function|implementation|logcat"
+    r"|stack\s*trace|stacktrace|debugger|breakpoint)\b", re.IGNORECASE)
+#: Verbs that send the reader into code. After the outcome break, no code reference may
+#: share a clause with one ("…; then open Editor.kt", "…; see Editor.kt:12"). Before the
+#: break the code reference is not allowed at all, so "Open Activity.kt" fails there.
+CODE_VERBS = (
+    "open", "call", "invoke", "inspect", "read", "grep", "edit", "debug", "check", "see",
+    "view", "look", "search", "find", "review", "examine",
+)
+#: The leading verbs an entry that names code may not have, even as an observation.
+_CODE_LEAD_VERBS = frozenset({"inspect", "inspects", "inspected", "inspecting"})
+_CLAUSE_BREAK_RE = re.compile(r"[;,(—–→:]|\s-\s|\.\s|->|=>|\b(?:and|then|but|so)\b",
+                              re.IGNORECASE)
 
 
 def _strip_step_markers(text: str) -> str:
@@ -1886,11 +1915,9 @@ def step_entries(steps: Any) -> list[str]:
     return [entry for entry in map(_strip_step_markers, lines) if entry]
 
 
-def step_kind(entry: str) -> str | None:
-    """What one entry is: "action" (it opens with a UI-action verb), "observation" (it
-    opens with an observation verb), or None (neither, or it names code)."""
-    if _CODE_RE.search(entry):
-        return None
+def _leading_verb(entry: str) -> str | None:
+    """The entry's first word once markers, a place clause, lead-in words and a gesture
+    prefix are removed, lower-cased; None when there is no word."""
     text = _strip_step_markers(entry)
     text = _PLACE_CLAUSE_RE.sub("", text, count=1)
     while True:
@@ -1900,9 +1927,57 @@ def step_kind(entry: str) -> str | None:
         text = stripped
     text = _GESTURE_PREFIX_RE.sub("", text, count=1)
     word = _FIRST_WORD_RE.match(text)
-    if not word:
+    return word.group(0).lower() if word else None
+
+
+def _code_is_outcome_detail(entry: str) -> bool:
+    """Whether every source-file or function-call reference in an entry is detail of what
+    a UI step did, not an instruction to act in code. All three must hold:
+
+    1. the entry opens with a listed verb (the same test as every entry) that is not a
+       code-investigation verb (`inspect`);
+    2. an outcome break (`_OUTCOME_BREAK_RE`) comes before the first code reference, and
+       the action clause before it names no code object (code, source, class, method,
+       function, logcat, stack trace …);
+    3. after the break, no code reference is the object of a code verb (`CODE_VERBS`) in
+       its own clause.
+
+    "Tap Save; the app crashed (Editor.kt:188)" passes; "Open Activity.kt", "Call
+    viewContact()", "Inspect the save flow; it throws at Foo.kt:12", a bare trace
+    ("NullPointerException at Foo.kt:12") and "Tap Save; then open Editor.kt" do not."""
+    first = _CODE_RE.search(entry)
+    if first is None:
+        return True
+    verb = _leading_verb(entry)
+    if verb is None or verb in _CODE_LEAD_VERBS or (
+            verb not in _ACTION_FORMS and verb not in _OBSERVE_FORMS):
+        return False
+    brk = _OUTCOME_BREAK_RE.search(entry)
+    if brk is None or brk.end() > first.start():
+        return False
+    if _CODE_OBJECT_RE.search(entry[:brk.start()]):
+        return False
+    tail = entry[brk.start():]
+    for ref in _CODE_RE.finditer(tail):
+        clause = _CLAUSE_BREAK_RE.split(tail[:ref.start()])[-1]
+        if any(w.lower() in CODE_VERBS for w in _FIRST_WORD_RE.findall(clause)):
+            return False
+    return True
+
+
+def _names_code(entry: str) -> bool:
+    """Whether an entry tells the reader to act in code (names a source file or a function
+    call other than as detail of a UI step's outcome)."""
+    return not _code_is_outcome_detail(entry)
+
+
+def step_kind(entry: str) -> str | None:
+    """What one entry is: "action" (it opens with a UI-action verb), "observation" (it
+    opens with an observation verb), or None (neither, or it sends the reader into code;
+    a crash trace after an outcome break is allowed, see `_code_is_outcome_detail`)."""
+    if _names_code(entry):
         return None
-    verb = word.group(0).lower()
+    verb = _leading_verb(entry)
     if verb in _ACTION_FORMS:
         return "action"
     return "observation" if verb in _OBSERVE_FORMS else None
@@ -1925,7 +2000,7 @@ def steps_are_steps(steps: Any, summary: str = "") -> tuple[bool, str]:
     kinds = [step_kind(entry) for entry in entries]
     if None in kinds:
         at = kinds.index(None)
-        what = ("names a source file or function call" if _CODE_RE.search(entries[at])
+        what = ("names a source file or function call" if _names_code(entries[at])
                 else "is not a UI action")
         return False, f"entry {at + 1} of {len(entries)} {what}: {entries[at][:60]!r}"
     actions = kinds.count("action")
