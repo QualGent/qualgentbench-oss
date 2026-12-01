@@ -24,7 +24,7 @@ run:
   harness_git_sha: ""       # `git rev-parse HEAD` in that checkout
   run_id: ""
   corpus_version: ""        # printed on the board; also in every result.json
-  scorer_version: ""        # printed on the board; also in every result.json
+  scorer_version: ""        # metrics.scorer_version in any result.json
   device_image: ""          # e.g. Android 35 Google APIs, arm64 or x86_64
   devices: 0                # how many emulators ran in parallel
 

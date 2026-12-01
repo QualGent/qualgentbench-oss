@@ -34,7 +34,8 @@ production suite runs mostly clean builds, so false alarms count most.
 `corpus-<id>`. A row names its tag, its corpus version (a 12-hex hash of the test cases
 and their measured truth) and its scorer version. Check out that tag and run the same
 command to get the same benchmark. `uv run qualgent-bench corpus-report --json` prints
-the corpus version of the checkout you have, and every `result.json` records it.
+the corpus version of the checkout you have, and every `result.json` records both
+versions.
 
 [leaderboard]: https://bench.qualgent.ai/leaderboard
 

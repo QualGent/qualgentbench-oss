@@ -96,7 +96,7 @@ You now have four files:
 
 | File | What it is |
 |---|---|
-| `board.txt` | the printed board, with the corpus and scorer versions |
+| `board.txt` | the printed board, with the corpus version |
 | `board.json` | the same board as data |
 | `plan.json` | the plan you approved: scope, harness version, app and APK hashes |
 | `qgb-checkpoint-<run_id>-seg<N>.tar.gz` | every completed episode's scoring files |
