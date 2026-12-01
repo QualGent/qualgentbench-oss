@@ -1,0 +1,38 @@
+# Leaderboard submission. Copy to submissions/<run_id>.yaml and fill in every field.
+# docs/submitting.md explains each step. Attach board.txt, board.json, plan.json and the
+# checkpoint bundle to the pull request; do not commit them.
+
+submitter:
+  github: ""                # your GitHub handle
+  organization: ""          # optional
+
+model:
+  id: ""                    # the exact model id from your config
+  provider: ""              # anthropic | openai | fireworks | bedrock | litellm route
+  how_to_call: ""           # how we can call it for the re-run: public API, provider,
+                            # served weights (link). We cannot list a model we cannot call.
+
+agent: ""                   # claude-code | codex-cli | native
+agent_cli_version: ""       # from provenance.agent_cli_version in any result.json
+
+arm:
+  kind: bare                # bare | mcp
+  mcp_server: ""            # mcp only: which server, its version or commit, how you started it
+
+run:
+  tag: ""                   # the corpus-<id> tag you checked out
+  harness_git_sha: ""       # `git rev-parse HEAD` in that checkout
+  run_id: ""
+  corpus_version: ""        # printed on the board; also in every result.json
+  scorer_version: ""        # printed on the board; also in every result.json
+  device_image: ""          # e.g. Android 35 Google APIs, arm64 or x86_64
+  devices: 0                # how many emulators ran in parallel
+
+your_board:                 # copy from board.txt (public block)
+  completion: ""
+  catch: ""
+  false_alarm_per_clean_case: ""
+  clean_run_integrity_200: ""
+  cost_per_episode_usd: ""
+
+notes: ""                   # anything we should know: retries, resumed segments, quirks

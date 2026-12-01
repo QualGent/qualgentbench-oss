@@ -2,14 +2,154 @@
 
 A benchmark that measures how well coding agents do real mobile QA.
 
-Every app in the corpus is a real open-source Android app rebuilt with known defects
-seeded into it. The agent gets a neutral release-sign-off brief, a device, and a step
-budget — no source code, no hints. It explores the app and reports what it finds. Then
-the harness **replays the agent's own reproduction steps** on the device: a defect the
-agent claimed but cannot demonstrate earns half credit. The score you see is the
-verified one, not the agent's self-report.
+The agent gets a written test case (name, steps, expected outcome), an Android device
+with a real open-source app on it, and a step budget. It has no source code and no
+hints. It runs the test, gives a PASS or FAIL verdict, and reports any bug it saw. Every
+case runs twice: once on a **clean** build and once on a **seeded** build that carries
+known defects. The harness then checks the result on the device and reads the report
+against what the device actually showed. The score is the verified one, not the agent's
+own account.
 
-**What's in it:**
+This is **journey mode**, the mode the public leaderboard ranks. The older open-ended
+mode (hunt mode) is [further down](#hunt-mode-the-original-board).
+
+## Leaderboard
+
+**[See the public leaderboard][leaderboard].**
+
+Each row is one agent + one model + one arm (bare `adb`, or device tools from an MCP
+server). A row reports two numbers that are never blended:
+
+- **Completion**: did the agent finish the test case and give the right verdict, as
+  checked on the device after the agent exits.
+- **Bug finding**: seeded defects found out of those present, and false reports. Every
+  report on a clean build is a false report.
+
+Rows are ranked by **clean-run integrity @200**: the chance that a nightly suite of 200
+clean test cases comes back with no false alarm. Ties break on catch rate, then F1. A
+production suite runs mostly clean builds, so false alarms count most.
+[docs/scoring.md](docs/scoring.md) has every formula.
+
+**Every row is reproducible from a tag.** Each corpus release is a git tag named
+`corpus-<id>`. A row names its tag, its corpus version (a 12-hex hash of the test cases
+and their measured truth) and its scorer version. Check out that tag and run the same
+command to get the same benchmark. `uv run qualgent-bench corpus-report --json` prints
+the corpus version of the checkout you have, and every `result.json` records it.
+
+[leaderboard]: https://bench.qualgent.ai/leaderboard
+
+## What is in the corpus
+
+- 16 public apps carry 151 cases
+  between them (5 to 12 each) × two versions = 302 episodes. The apps are real
+  open-source Android apps, rebuilt with defects seeded behind runtime flags.
+- A **held-out split**: more apps whose files never enter this repository. A model
+  trained on the public cases cannot have seen them. The leaderboard prints held-out
+  rows as their own block, never blended with the public ones. See
+  [docs/heldout.md](docs/heldout.md).
+- The truth is **derived, never asserted**: every case is replayed on the clean and
+  seeded builds before it enters the corpus, and both must give the expected result.
+- A report earns a bug only if it quotes what the device showed or describes the
+  misbehaviour. Guessing strategies are run through the real scorer on every change
+  (`scripts/journey_adversary_check.py`) and must earn nothing.
+
+**Who can be tested:**
+
+- **Coding agents**: `claude-code` and `codex-cli` work out of the box.
+- **Bare LLMs**: any model LiteLLM can reach (OpenAI, Anthropic, Fireworks, local
+  models over Ollama) through the built-in native agent. No code is needed.
+- Each agent runs in one of two **arms**: **bare** (it drives the device through `adb`
+  itself) or **mcp** (you give it device tools from an MCP server). The two arms are
+  two rows, so the benchmark also measures what your tooling is worth.
+
+## Run it yourself
+
+You need an Android emulator (one per parallel lane), `adb`, and
+[uv](https://docs.astral.sh/uv/getting-started/installation/). The steps below run on
+the host. [Running it in Docker](#running-it-docker) has the same thing in one image.
+
+```bash
+git clone https://github.com/QualGent/qualgentbench-oss.git && cd qualgentbench-oss
+git checkout corpus-<id>        # the tag the leaderboard row names
+uv sync
+cp .env.example .env            # add the key for the agent you test (below)
+uv run qualgent-bench doctor    # checks the tools and the device
+```
+
+One test case, both versions, on one emulator:
+
+```bash
+uv run qualgent-bench run --agent claude-code --models claude-sonnet-5-5 \
+  --mode journey --app medtimer --case medtimer-add-reminder \
+  --allow-no-heldout --device emulator-5554
+uv run qualgent-bench show --agent claude-code --mode journey --run <run_id>
+uv run qualgent-bench view --run <run_id>   # every episode: transcript, screenshots, verdict
+```
+
+The whole public corpus: drop `--app` and `--case`, and pass `--devices auto` to use
+every booted emulator. `run` prints the plan and an ETA and asks before it starts.
+Expect 10 to 30 minutes per episode. `--allow-no-heldout` is needed because the
+held-out split is not public; the board then says it has no held-out block.
+
+The keys each agent needs are listed under
+[Install the prerequisites](#1-install-the-prerequisites).
+
+## Submit a model
+
+A submission is a pull request. You run the public corpus at a corpus tag and open a
+pull request with your run's files. We re-run the same agent, model and arm on our own
+devices, with the held-out split, and the leaderboard shows our re-run.
+[docs/submitting.md](docs/submitting.md) has the commands, the files to attach and the
+pull request template.
+
+## Journey mode in detail
+
+Journey mode installs each app's **journey build** (its test-case file's `apk:` block),
+which carries the journey-only defects the hunt build lacks. So guided mode never plans
+the guided task of a journey-only defect, and `--mode all`, which installs one build per
+app, refuses an app whose journey build is not its hunt build — run `--mode journey` on
+its own.
+
+```bash
+uv run qualgent-bench run --agent codex-cli --models gpt-5.5 \
+  --app tasksorg,medtimer,orgzly,ankidroid,fossify-calendar,fossify-contacts \
+  --mode journey --devices emulator-5554,emulator-5556,emulator-5558
+uv run qualgent-bench show --agent codex-cli --mode journey --run <run_id>
+uv run qualgent-bench view --run <run_id>   # browse every episode: transcript, screenshots, verdict
+```
+
+Run on the host, episodes land in `~/.qualgentbench/runs` (`--runs-dir` to change it).
+A runs dir inside this repository, or under any directory holding a `CLAUDE.md` /
+`AGENTS.md`, is refused: the agent would load that file as instructions, and this
+repo's CLAUDE.md names the seeded defects. Runs made before 2026-09-23 are in `./runs`
+— read them with `show --runs-dir runs`.
+
+`--case` runs a chosen set of cases instead of every case of every selected app —
+repeatable and comma-separated, both versions of each case always planned, an unknown
+id refused before anything boots:
+
+```bash
+uv run qualgent-bench run --agent codex-cli --models gpt-5.5 --mode journey \
+  --app fossify-calendar,medtimer --case cal-switch-back-to-list \
+  --case medtimer-analysis-tabular-view --device emulator-5554
+```
+
+A journey board requires the held-out split (docs/heldout.md): without `QGB_HELDOUT_DIR`
+(or `heldout_dir:` in the config) `run --mode journey` refuses to start and `preflight`
+fails. `scripts/holdout.py sync` verifies a synced split and prints the export line. A
+deliberately public-only board takes `--allow-no-heldout` (`allow_no_heldout: true`,
+`QGB_ALLOW_NO_HELDOUT=1`), and says so in the plan before it starts and under the printed
+board.
+
+In Docker, set `mode: journey` in `bench.config.yaml`; the image carries the journey
+builds.
+
+## Hunt mode (the original board)
+
+Hunt mode hands the agent every feature area of an app at once, with a neutral
+release-sign-off brief, and asks it to find what is broken. Then the harness **replays
+the agent's own reproduction steps** on the device: a defect the agent claimed but
+cannot demonstrate earns half credit.
 
 - **28 apps** across three tiers — easy (6), medium (10), hard (12)
 - **129 seeded defects** and **129 working controls** (areas that work fine — reporting
@@ -17,23 +157,9 @@ verified one, not the agent's self-report.
 - Ground truth is **derived, never asserted**: every area is measured against the clean
   and seeded builds before it may score anything
 
-**Who can be tested:**
-
-- **Coding agents**: `claude-code` and `codex-cli` work out of the box
-- **Bare LLMs**: any model LiteLLM can reach (OpenAI, Anthropic, Fireworks, local
-  models over Ollama) via the built-in native agent — no code needed
-- Each agent runs in one of two arms: **bare** (it drives the device through `adb`
-  itself) or **mcp** (you give it device tools from an MCP server). Same board, two
-  rows — so the benchmark also measures what your tooling is worth.
-
-**What you get back:** a leaderboard-style score per agent + model + arm, and a
-complete, tamper-evident audit trail per episode — every step, every screenshot, every
-claim and why it verified or didn't.
-
-```
-#  Agent + Model        n   F1   FP   Avg/Step  Avg/Token  Overall
-1  codex-cli · gpt-5.5  1  0.67   0%        76  7,029,106    49.7%
-```
+What you get back: a score per agent + model + arm, and a complete, tamper-evident audit
+trail per episode — every step, every screenshot, every claim and why it verified or
+didn't.
 
 ## Running it (Docker)
 
@@ -94,7 +220,7 @@ Keys live only in `.env`. They never go into the image, the config, or the resul
 ### 2. Build and configure
 
 ```bash
-git clone <this repo> && cd qualgentbench
+git clone https://github.com/QualGent/qualgentbench-oss.git && cd qualgentbench-oss
 cp .env.example .env                              # fill in credentials
 docker build -t qualgentbench:local .             # once, ~10 min: bakes the APKs in
 cp bench.config.example.yaml bench.config.yaml
@@ -215,57 +341,6 @@ Inside the image the agent runs as an unprivileged user and the harness tree —
 specs, answer key — is root-only: an agent that goes looking gets *Permission denied*
 from the kernel, with a contamination scanner as backstop. The container reaches your
 emulators through the host's adb server and nothing else of yours.
-
-## Journey mode (test-case runs)
-
-Hunt mode hands the agent every feature area. Journey mode hands it **one test case**
-(name, steps, expected outcome) on a build with seeded defects, and runs every case
-twice: clean (no defect) and seeded (the case's own bugs). Two numbers come out,
-never blended: **completion**, verified on the device after the agent exits, and
-**bug finding** (found / present, false reports, one F1). 16 public apps carry 151 cases
-between them (5 to 12 each) × two versions = 302 episodes; the held-out split's apps never
-ship in this repository (docs/heldout.md) and join a run when `QGB_HELDOUT_DIR` points at
-a synced copy.
-
-Journey mode installs each app's **journey build** (its test-case file's `apk:` block),
-which carries the journey-only defects the hunt build lacks. So guided mode never plans
-the guided task of a journey-only defect, and `--mode all`, which installs one build per
-app, refuses an app whose journey build is not its hunt build — run `--mode journey` on
-its own.
-
-```bash
-uv run qualgent-bench run --agent codex-cli --models gpt-5.5 \
-  --app tasksorg,medtimer,orgzly,ankidroid,fossify-calendar,fossify-contacts \
-  --mode journey --devices emulator-5554,emulator-5556,emulator-5558
-uv run qualgent-bench show --agent codex-cli --mode journey --run <run_id>
-uv run qualgent-bench view --run <run_id>   # browse every episode: transcript, screenshots, verdict
-```
-
-Run on the host, episodes land in `~/.qualgentbench/runs` (`--runs-dir` to change it).
-A runs dir inside this repository, or under any directory holding a `CLAUDE.md` /
-`AGENTS.md`, is refused: the agent would load that file as instructions, and this
-repo's CLAUDE.md names the seeded defects. Runs made before 2026-09-23 are in `./runs`
-— read them with `show --runs-dir runs`.
-
-`--case` runs a chosen set of cases instead of every case of every selected app —
-repeatable and comma-separated, both versions of each case always planned, an unknown
-id refused before anything boots:
-
-```bash
-uv run qualgent-bench run --agent codex-cli --models gpt-5.5 --mode journey \
-  --app fossify-calendar,medtimer --case cal-switch-back-to-list \
-  --case medtimer-analysis-tabular-view --device emulator-5554
-```
-
-A journey board requires the held-out split (docs/heldout.md): without `QGB_HELDOUT_DIR`
-(or `heldout_dir:` in the config) `run --mode journey` refuses to start and `preflight`
-fails. `scripts/holdout.py sync` verifies a synced split and prints the export line. A
-deliberately public-only board takes `--allow-no-heldout` (`allow_no_heldout: true`,
-`QGB_ALLOW_NO_HELDOUT=1`), and says so in the plan before it starts and under the printed
-board.
-
-In Docker, set `mode: journey` in `bench.config.yaml`; the image carries the journey
-builds.
 
 ## Stopping a sweep and finishing it elsewhere
 
@@ -426,6 +501,8 @@ bench.config.example.yaml  a run as a file
 
 ## Reference docs
 
+- [docs/submitting.md](docs/submitting.md) — submit a model to the leaderboard: the
+  run command, the files to attach and what happens after.
 - [docs/scoring.md](docs/scoring.md) — every formula and constant behind the board.
 - [docs/architecture.md](docs/architecture.md) — how an episode, the step meters, and
   replay verification fit together, with diagrams.
@@ -451,8 +528,8 @@ bench.config.example.yaml  a run as a file
   version exported with `git archive <commit> src/qualgentbench/data | tar -x`.
   `--quotas FILE` adds each app's cases and defect buckets against a quota file
   (`src/qualgentbench/quotas.py` has the format); `scripts/mix_report.py --quotas` prints
-  the same table. The public-app count sentence under Journey mode is checked against
-  this report by `tests/test_readme_counts.py`.
+  the same table. The public-app count sentence under "What is in the corpus" is
+  checked against this report by `tests/test_readme_counts.py`.
 
 Working on the benchmark itself? `uv sync`, then `uv run qualgent-bench doctor` — and
 before quoting any number, run the gates: `scripts/check_tier_ready.py`,
