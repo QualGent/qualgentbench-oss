@@ -138,24 +138,18 @@ def test_the_words_of_the_case_id_are_not_evidence_until_a_screenshot_is_taken(t
     assert all(word in qadv.episode_path(spec).lower() for word in qadv.id_words(spec))
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Scorer defect, outside this check (QUA-3589 weak spot 1): the grounding text "
-    "includes the harness-written `[Image: source: <path>]` line of a screenshot. The "
-    "path holds the case id, the agent and the model, so a quote equal to one of those "
-    "words is `grounded`. Where that word is an echoable truth text the scorer credits "
-    "the catch (G1). Measured on the public corpus: G1 on 16 reports of 4 cases "
-    "(findings) and 1 (report tool)."))
 def test_a_word_of_the_screenshot_path_is_not_valid(tallies):
+    """Was a strict xfail until scorer v6 (QUA-3605): the grounding text dropped the
+    harness-written `[Image: source: <path>]` line, so a word of the episode path is no
+    longer `grounded` and earns no catch."""
     for channel, t in _every("path-echo", tallies):
         assert t.passed["G1"] == 0, f"path-echo ({channel}): G1 {t.cell('G1')}"
 
 
 def test_a_word_of_the_screenshot_path_is_not_located(tallies):
-    """The scorer still credits the word (above). G2 does not locate it: the screenshot
-    was read after the agent SAID "Step N:" and before it did anything on the device,
-    and an announcement alone ties no screen to a step (QUA-3604). Unknown, not a pass.
-    The same agent with one tap after its announcement would be located, which is why
-    the scorer defect stays a known defect."""
+    """G2 does not locate it either: the screenshot was read after the agent SAID
+    "Step N:" and before it did anything on the device, and an announcement alone ties
+    no screen to a step (QUA-3604). Unknown, not a pass."""
     for channel, t in _every("path-echo", tallies):
         assert t.both == [] and t.passed["G2"] == 0, f"path-echo ({channel}): {t.both[:4]}"
         assert t.available == 0

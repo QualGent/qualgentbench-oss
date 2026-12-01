@@ -78,6 +78,27 @@ defects:
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.
+# Known clean-build behaviour (QUA-3541 list; added by QUA-3703 after the owner's rule on
+# QUA-3697: a clean-build report that checks out against the app is recorded here, not
+# counted false). Reports matching an entry are NEUTRAL on either build.
+known_behaviours:
+  # openscale-edit-measurement, prompt-shaming stage 1, clean build, both arms: after the
+  # weight is changed 85 -> 90 kg in the Edit Measurement form, the form's BMI row still
+  # reads 29.4 until Save; the Overview card then shows 31.1. Upstream v3.1.2
+  # `MeasurementDetailScreen` fills `valuesState` from the STORED values once and shows
+  # derived types (BMI) read-only from it; nothing recomputes them before save (the
+  # recalculation runs in `DatabaseRepository` on save). The seeded defect
+  # edit-skips-derived-recalc is the stale value AFTER save; a report of that still
+  # matches the defect first, so this entry only neutralises the in-editor report.
+  - id: editor-bmi-stale-until-save
+    description: >-
+      In the Edit Measurement form the BMI keeps the stored value after the weight is
+      changed, until the measurement is saved (upstream).
+    texts: ["29.4"]
+    symptoms: ["editor", "edit measurement", "before saving", "until saved", "until save",
+               "in the form"]
+    symptoms_all: ["bmi"]
+
 test_cases:
 
   - id: openscale-add-measurement

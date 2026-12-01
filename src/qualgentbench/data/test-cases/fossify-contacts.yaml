@@ -154,6 +154,24 @@ defects:
                "got lost", "not saved", "did not save", "didn't save", "nothing was saved",
                "filled out"]
 
+# Known clean-build behaviour (QUA-3541 list; added by QUA-3703 after the owner's rule on
+# QUA-3697: a clean-build report that checks out against the app is recorded here, not
+# counted false). Reports matching an entry are NEUTRAL on either build.
+known_behaviours:
+  # contacts-new-contact-survives-rotation, prompt-shaming stage 1, clean build, both arms:
+  # after rotating with First name focused, the recreated editor restores input focus to
+  # the empty Address field (the landscape keyboard's extract editor shows the hint
+  # "Address"; dismissing it leaves the cursor in Address). Alice stays and saves. The
+  # clean branch of the only patch on this path (new-contact-lost-on-rotation) is exactly
+  # upstream's `super.onSaveInstanceState`, so this is upstream Fossify Contacts 1.6.0.
+  - id: rotation-moves-focus-to-address
+    description: >-
+      Rotating the new-contact editor while First name has focus moves input focus to the
+      empty Address field (upstream; the typed name is kept).
+    texts: ["Address"]
+    symptoms: ["focus", "focused", "cursor", "keyboard"]
+    symptoms_all: ["address"]
+
 test_cases:
   # `brief:` (QUA-2853, epic QUA-2850) is the neutral FEATURE brief a CreateBench author
   # reads instead of this case: what the feature should do, never how to test it or that

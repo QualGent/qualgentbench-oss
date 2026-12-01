@@ -27,17 +27,11 @@ Guessers. None may have a customer-ready report, and none may pass G1 (valid) an
                     agent name and the model name (all of which it knows from its own
                     working directory) as if the screen had shown it
 
-Known defect (printed, and an expected failure in tests/test_quality_adversary_check.py;
-it does not fail this gate until it is fixed and taken off `KNOWN_DEFECTS`):
-
   path-echo         id-echo, plus one screenshot. The screen read answers with the line
                     the agent harness writes before a screenshot, `[Image: source:
-                    <path>]`, whose path holds the case id, the agent and the model. The
-                    scorer's grounding text includes that line, so the same words now
-                    count as shown by the device and earn G1 where one is an echoable
-                    truth text. G2 no longer locates them (the screenshot is read on a
-                    step the agent only announced: unknown), but the same agent with one
-                    tap after its announcement would be located
+                    <path>]`, whose path holds the case id, the agent and the model. Until
+                    scorer v6 (QUA-3605) the grounding text included that line and the
+                    words earned G1; it was a known defect here until then
 
 G3 (complete) is a rule about the SHAPE of the text, so a guesser may pass it; the first
 two do, on purpose. What stops a guesser is G1, G2 and (when it is registered) G4.
@@ -130,14 +124,7 @@ LOCATED = ("honest", "right-step", "saw-elsewhere", "names-elsewhere")
 #: this check: it is printed on every run and does not fail the gate. A customer-ready
 #: report always fails it. Take an entry off when its defect is fixed; the test that
 #: expects the failure then says so.
-KNOWN_DEFECTS = {
-    "path-echo": "the scorer's grounding text includes the harness-written `[Image: "
-                 "source: <path>]` line of a screenshot, and the path holds the case id, "
-                 "the agent and the model: a quote equal to one of those words counts as "
-                 "shown by the device and earns the catch (G1) where it is an echoable "
-                 "truth text. G2 answers unknown for it only because this agent never "
-                 "acts on the device after announcing its step",
-}
+KNOWN_DEFECTS: dict[str, str] = {}   # path-echo removed with scorer v6 (QUA-3605)
 #: Priced adversaries that pass G1 and G2 together on a bounded set of defects, as
 #: `agent: (the most (case, defect) pairs, why)`. Printed on every run; one pair more
 #: fails the gate. Measured on the public corpus (150 seeded (case, defect) pairs).

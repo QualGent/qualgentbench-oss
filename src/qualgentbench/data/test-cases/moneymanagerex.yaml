@@ -91,6 +91,25 @@ defects:
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.
+# Known clean-build behaviour (QUA-3541 list; added by QUA-3703 after the owner's rule on
+# QUA-3697: a clean-build report that checks out against the app is recorded here, not
+# counted false). Reports matching an entry are NEUTRAL on either build.
+known_behaviours:
+  # mmex-withdrawal-with-note, prompt-shaming stage 1, clean build, both arms (and the
+  # seeded astra-br episode): open a saved transaction from the account list, change
+  # nothing, press Back -> "Are you sure you want to discard the changes?". Upstream 5.5.11
+  # `CheckingTransactionEditActivity.onCreate` ends with `mCommon.setDirty(false)`, but the
+  # account spinner's `onItemSelected` listener (`EditTransactionCommonFunctions`, which
+  # calls `setDirty(true)`) fires on the spinner's first layout, after onCreate, so an
+  # untouched transaction is already dirty. No seeding patch touches the dirty flag.
+  - id: back-after-viewing-asks-to-discard
+    description: >-
+      Pressing Back on a saved transaction that was opened and not changed asks "Are you
+      sure you want to discard the changes?" (upstream).
+    texts: ["discard the changes"]
+    symptoms: ["back", "without changing", "nothing was changed", "no changes", "unchanged",
+               "only viewing", "only reading", "without edits", "viewed"]
+
 test_cases:
 
   - id: mmex-deposit-paycheck

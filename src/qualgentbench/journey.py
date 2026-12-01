@@ -2196,6 +2196,15 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   and the same words could witness a case. It can move a v5 verdict in one direction
 #:   only: a quote, witness or outcome text that only a harness line carried stops
 #:   counting. Over 1,023 saved episodes (527 with such lines) none moved.
+#:   Released together with QUA-3698 under this one number (QUA-3703, no v7): before
+#:   `match_report` looks for symptom phrases in a description it removes the quote marks
+#:   around them (`_fold_prose_quotes`; apostrophes inside words stay), and when every
+#:   other route has failed it reads a side bug's marker or measured text and the
+#:   blocking bug's `blocking_texts` / `crash_texts` in the description too (`echo_texts`
+#:   stay on `observed`, `absence_texts` on `expected`). It can only ADD a match; the
+#:   stage-1 offline rescore turned its 7 hand-classified misses into matches and moved
+#:   no clean episode. The QUA-3583 report-quality epic, merged in the same release,
+#:   leaves the closure as v5 had it.
 SCORER_VERSION = 6
 
 
