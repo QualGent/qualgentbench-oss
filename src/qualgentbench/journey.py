@@ -1167,6 +1167,21 @@ def _norm(s: str) -> str:
     return _fold_space((s or "").strip().strip('"\'').lower())
 
 
+# Quote marks in a report's prose (QUA-3698): double quotes, backticks and typographic
+# quotes anywhere, and a single quote unless it sits between two letters or digits (an
+# apostrophe: `didn't`, `Mom's`). A label quoted inside a claim — `the field under "Back"
+# is empty` — reads as the words of the claim, `the field under back is empty`.
+_PROSE_QUOTE_RE = re.compile(r"[\"`“”«»]"
+                             r"|(?<![a-z0-9])['‘’]|['‘’](?![a-z0-9])")
+
+
+def _fold_prose_quotes(s: str) -> str:
+    """Prose with its quote marks removed and whitespace folded (`_PROSE_QUOTE_RE`).
+    Applied to the description and to each symptom phrase alike, so both sides of a
+    symptom match read the same way."""
+    return _fold_space(_PROSE_QUOTE_RE.sub("", s or "")).strip()
+
+
 # A JSON whitespace escape (`\n`, `\r`, `\t` as two characters) left inside a device
 # payload. DevLoop answers with `json.dumps(result)`, so a multi-line element text — an
 # editor holding a whole note — reaches the scorer as `# Pancakes\n\nFlour, ...` with
@@ -1283,9 +1298,17 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
       `absence_texts`   the defect is a MISSING string, so there is nothing to observe.
                         The clean build's value is matched against the report's
                         `expected`, which is where the brief's own example puts it
-                        ("observed: Total: 3 items / expected: Total: 4 items")."""
+                        ("observed: Total: 3 items / expected: Total: 4 items").
+
+    The DESCRIPTION is read twice (QUA-3698). Its quote marks are folded away first
+    (`_fold_prose_quotes`: `the field under "Back" is empty` is `back is empty`), and
+    after every route above has failed it is searched for the quotes that prove
+    themselves wherever they are written: a side bug's marker or measured text, and the
+    blocking bug's `blocking_texts` / `crash_texts`. A report that puts a screen label in
+    `observed` and the wrong value in its prose is a sighting all the same. Never
+    `echo_texts` (grounding is computed for `observed`) or `absence_texts`."""
     observed = _norm(bug.observed)
-    prose = bug.prose
+    prose = _fold_prose_quotes(bug.prose)
     active = set(spec.get("active_bugs") or [])
     if not active:
         return None
@@ -1309,8 +1332,24 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
         if bug_id not in active or _quote_rules_out(bug_id, spec, observed):
             continue
         for sym in (defects.get(bug_id) or {}).get("symptoms") or []:
-            if sym and _word(sym, prose):
+            if sym and _word(_fold_prose_quotes(sym), prose):
                 return bug_id
+    # The description as a second sighting surface (QUA-3698). Agents often put a screen
+    # LABEL in `observed` ("Back", "12 B", "Content") and the wrong value only in the
+    # prose ("beta.txt shows '11.3 kB'"). The quote routes whose evidence proves itself
+    # wherever it is written are read there too: a side bug's marker or measured text and
+    # the blocking bug's `blocking_texts` / `crash_texts` (seeded-only, never handed over by
+    # the brief or the route). `echo_texts` stays `observed`-only — it needs
+    # `bug.grounded`, which is computed for the quote alone — and `absence_texts` stays
+    # `expected`-only. Tried LAST, so every report the routes above match keeps its bug;
+    # on a clean build nothing is active and this is never reached.
+    for s in spec.get("side") or []:
+        if s["bug"] in active and _quoted_any(prose, [s.get("marker") or ""] + list(s.get("texts") or [])):
+            return s["bug"]
+    if blocking and blocking in active and (
+            _quoted_any(prose, spec.get("blocking_texts"))
+            or _quoted_any(prose, spec.get("crash_texts"))):
+        return blocking
     return None
 
 
