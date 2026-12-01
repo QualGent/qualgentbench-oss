@@ -74,7 +74,7 @@ defects:
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear",
                # QUA-3698: the restarted app's empty list, as stage-1 testers wrote it
-               "empty habit list", "returned to an empty", "returned to the habit list",
+               "returned to an empty", "returned to the habit list",
                "no active habits"]
   - id: unarchive-crash
     kind: functional
