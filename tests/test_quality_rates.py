@@ -307,9 +307,10 @@ def test_two_quality_versions_in_one_row_are_flagged():
 
 def test_the_scorer_pin_does_not_move_and_the_block_is_outside_the_closure():
     pins = read_pin()
-    assert journey.SCORER_VERSION == 5 and closure_sha256() == pins[5]
+    now = pins[journey.SCORER_VERSION]
+    assert closure_sha256() == now
     assert not [item for item in Closure().items() if item[0] == "quality_rates"]
-    assert closure_sha256(sources={"quality_rates": ""}) == pins[5]
+    assert closure_sha256(sources={"quality_rates": ""}) == now
     assert rq.QUALITY_VERSION == 1      # adding up changes no quality.json
 
 

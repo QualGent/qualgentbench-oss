@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from scorer_closure import Closure
 from qualgentbench import bugs, corpus, journey
 from qualgentbench import reference_reports as rr
 
@@ -299,4 +300,5 @@ def test_a_date_placeholder_in_a_truth_text_matches_the_real_date():
 def test_importing_the_module_leaves_the_scorer_untouched():
     """Quality code lives beside the scorer and is never a ranking input."""
     assert not hasattr(journey, "reference_reports")
-    assert journey.SCORER_VERSION == 5
+    # The scorer version moves with the scorer (v6 since QUA-3703), never with this module.
+    assert "reference_reports" not in {m for m, _ in Closure().items()}

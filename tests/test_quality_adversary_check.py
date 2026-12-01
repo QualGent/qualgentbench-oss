@@ -340,10 +340,12 @@ def test_the_blind_agents_read_the_real_start_screen_and_act_once_per_step():
 # ── the gate itself ────────────────────────────────────────────────────────────
 
 def test_the_gate_holds_and_names_its_known_defects(tallies):
+    """Since scorer v6 (QUA-3605) no guesser is a known defect; what is printed is the
+    priced blind agents' bounded residue."""
     failures, known = qadv.judge(*tallies)
     assert failures == []
-    assert known and all("'path-echo'" in line or "'blind-" in line for line in known)
-    assert any("'path-echo'" in line for line in known)
+    assert qadv.KNOWN_DEFECTS == {}
+    assert all("'blind-" in line for line in known)
     assert "path-echo" in qadv.table(*tallies)
 
 
@@ -357,6 +359,8 @@ def test_a_valid_and_located_guesser_fails_the_gate_unless_it_is_a_known_defect(
     located.both, located.available = ["case~seeded: report 0"], 1
     located.located = [("case~seeded", "a-defect", "why")]
     planted = {**results, ("path-echo", "findings"): located}
+    # Plant a known-defect entry: the real list is empty since scorer v6.
+    monkeypatch.setattr(qadv, "KNOWN_DEFECTS", {"path-echo": "a planted known defect"})
     failures, known = qadv.judge(planted, paid)
     assert failures == [] and any("G1 (valid) and G2 (located)" in line for line in known)
     monkeypatch.setattr(qadv, "KNOWN_DEFECTS", {})
@@ -387,6 +391,7 @@ def test_a_customer_ready_guesser_fails_the_build(tmp_path, monkeypatch, capsys)
 
 
 def test_a_known_defect_does_not_excuse_a_customer_ready_report(monkeypatch):
+    monkeypatch.setattr(qadv, "KNOWN_DEFECTS", {"path-echo": "a planted known defect"})
     t = qadv.Tally(episodes=1, reports=1)
     t.ready, t.both = ["case~seeded: reports[0].customer_ready = True"], ["case~seeded: r0"]
     empty = {(m, c): qadv.Tally(episodes=1, reports=1) for m in qadv.GUESSERS + qadv.PRICED

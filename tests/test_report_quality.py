@@ -234,17 +234,19 @@ def _package_imports(path: Path) -> set[str]:
 
 def test_the_scorer_pin_is_unchanged_and_report_quality_is_outside_the_closure():
     pins = read_pin()
-    # Scorer v5, the hash this epic started from: the quality module moved neither.
-    assert journey.SCORER_VERSION == 5
+    # The epic started from scorer v5 and moved neither its hash nor its number; the
+    # release that merged it (QUA-3703) is v6 for QUA-3605 and QUA-3698. Whatever the
+    # current version, the quality module is not part of its closure.
     assert pins[5] == "1d4cc09a07859342cea3c66f2704b734ff40dfc1801e57eea12f7233cd490558"
-    assert closure_sha256() == pins[5]
+    now = pins[journey.SCORER_VERSION]
+    assert closure_sha256() == now
 
     assert not [item for item in Closure().items() if item[0] == "report_quality"]
     # Editing the quality module, or deleting it, does not move the scorer's hash.
     edited = (SRC / "report_quality.py").read_text().replace(
         "QUALITY_VERSION = 1", "QUALITY_VERSION = 2")
-    assert closure_sha256(sources={"report_quality": edited}) == pins[5]
-    assert closure_sha256(sources={"report_quality": ""}) == pins[5]
+    assert closure_sha256(sources={"report_quality": edited}) == now
+    assert closure_sha256(sources={"report_quality": ""}) == now
 
 
 def test_no_scoring_module_imports_report_quality_and_it_imports_none_of_the_package():
