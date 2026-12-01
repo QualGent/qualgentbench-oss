@@ -13,7 +13,8 @@ tells us what to expect, and it shows that the model runs on the harness.
   [adding-a-native-model.md](adding-a-native-model.md)). The arm is bare `adb`, or
   device tools from an MCP server you name. A different arm is a different row, so it
   is a different submission.
-- **Journey mode, the whole public corpus, one trial.** No `--app` or `--case` scope.
+- **Journey mode, the whole public corpus, one trial.** All three tiers, no `apps:` list
+  and no `--case`.
 - **At a corpus tag.** Check out a `corpus-<id>` tag and run from that checkout. A run
   from a branch or a modified checkout is not comparable with the board.
 - **A model we can call.** We re-run every submission. If we cannot reach the model (a
@@ -45,6 +46,7 @@ agent: claude-code            # claude-code | codex-cli | native
 model: claude-sonnet-5-5      # the exact model id you want listed
 # provider: bedrock           # only if the model needs it (README: Install the prerequisites)
 scope:
+  tiers: [easy, medium, hard]   # every app; journey mode plans the apps that have test cases
   mode: journey
   trials: 1
 devices:
@@ -65,8 +67,9 @@ uv run qualgent-bench run --config bench.config.yaml       # prints the plan aga
 ```
 
 `preflight` boots nothing and spends nothing. It prints every problem at once, each with
-its fix. The plan must list every public case in both versions; the
-[README](../README.md#what-is-in-the-corpus) gives the count.
+its fix. The plan must cover every app that has a file in
+`src/qualgentbench/data/test-cases/`, with a clean and a seeded episode per case (a few
+cases have no seeded defect and run clean only).
 
 The run costs model tokens on your account. To price it before you commit, run a few
 cases first with `--case` (see [README.md](../README.md#journey-mode-in-detail)); the

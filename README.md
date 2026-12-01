@@ -4,9 +4,9 @@ A benchmark that measures how well coding agents do real mobile QA.
 
 The agent gets a written test case (name, steps, expected outcome), an Android device
 with a real open-source app on it, and a step budget. It has no source code and no
-hints. It runs the test, gives a PASS or FAIL verdict, and reports any bug it saw. Every
-case runs twice: once on a **clean** build and once on a **seeded** build that carries
-known defects. The harness then checks the result on the device and reads the report
+hints. It runs the test, gives a PASS or FAIL verdict, and reports any bug it saw. A
+case runs on a **clean** build and, when it has seeded defects, again on a **seeded**
+build that carries them. The harness then checks the result on the device and reads the report
 against what the device actually showed. The score is the verified one, not the agent's
 own account.
 
