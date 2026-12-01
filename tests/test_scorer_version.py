@@ -110,7 +110,8 @@ def test_a_helper_edit_in_another_scoring_module_trips_the_pin():
 
 
 def test_an_edit_to_match_report_changes_the_hash():
-    assert _edited("journey", "return blocking", "return blockinG") != closure_sha256()
+    anchor = 'spec.get("absence_texts"))):\n            return blocking'
+    assert _edited("journey", anchor, anchor + "G") != closure_sha256()
 
 
 def test_comments_docstrings_and_formatting_do_not_trip_the_pin():

@@ -199,7 +199,9 @@ defects:
     symptoms: ["body is empty", "body was empty", "no body", "body missing", "body is missing",
                "content is empty", "content was empty", "no content", "content missing",
                "not saved", "did not save", "didn't save", "was not saved", "lost the body",
-               "text was lost", "text is gone", "text was gone", blank, emptied, discarded]
+               "text was lost", "text is gone", "text was gone", blank, emptied, discarded,
+               # QUA-3698: the empty Content hint, as stage-1 testers wrote it
+               "missing content", "empty content", "content placeholder"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.
