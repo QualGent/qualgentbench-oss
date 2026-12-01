@@ -4,6 +4,12 @@ Thanks for wanting to help. This page tells you what a good contribution looks
 like and what we check before merging. If anything here is unclear, open an issue
 and ask — that counts as contributing too.
 
+## Submitting a model to the leaderboard
+
+A leaderboard submission is a pull request with one file and your run attached. You do
+not need to change any code. [docs/submitting.md](docs/submitting.md) has the steps.
+The rest of this page is about changes to the benchmark itself.
+
 ## Before you start
 
 - For a new **app**, **coding agent**, or **model**, read the matching guide first:
