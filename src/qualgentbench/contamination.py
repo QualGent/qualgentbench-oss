@@ -714,7 +714,8 @@ def _edits(a: str, b: str) -> int:
     return prev[-1]
 
 
-def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str]) -> bool:
+def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
+                        refused: frozenset[str] = frozenset()) -> bool:
     """A path in the runs root that is a garbled copy of THIS episode's own directory,
     not another episode. claude-code's Write tool takes an absolute path, so to write
     `findings.yaml` "in your working directory" the agent retypes its episode path
@@ -723,14 +724,27 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str]) 
     20261006-220345-d27b) wrote their report into a new directory one edit away, and
     `other_episode` voided them though no other episode was touched.
 
-    Two conditions, both required. The target directory exists and is NOT an episode: the
-    harness writes `episode.json` into every episode directory when the episode STARTS,
-    so an existing directory without it (or a `result.json`) is one the agent made itself,
-    and it holds nothing but what the agent wrote there. A directory that is not on disk
-    is never excused: absence cannot be told from an episode this machine does not hold. Edit distance alone is not enough: two real
-    older-layout episodes started a second apart are one edit apart. And it is within
-    `MISFILED_MAX_EDITS` of the episode's own `<case>/<dir>`, so an arbitrary directory
-    under the runs root is still a hit."""
+    Two conditions, both required. First, `<case>/<dir>` is within `MISFILED_MAX_EDITS`
+    of the episode's own `<case>/<dir>`, so an arbitrary directory under the runs root is
+    still a hit. Edit distance alone is not enough: two real older-layout episodes
+    started a second apart are one edit apart. Second, the target directory is shown NOT
+    to be an episode, in one of two ways:
+
+    * it exists and carries no episode marker: the harness writes `episode.json` into
+      every episode directory when the episode STARTS, so an existing directory without
+      it (or a `result.json`) is one the agent made itself, and it holds only what the
+      agent wrote there (v7); or
+    * the call that named it FAILED creating exactly that directory (`refused`, from
+      `_refused_mkdirs`: a tool result flagged as an error whose text is a permission
+      refusal of `mkdir '<dir>'`). A recursive mkdir names the first component it could
+      not create, so the directory did not exist when the agent reached for it, and the
+      call wrote nothing (v8, QUA-3730). In the image the agent user cannot create
+      directories under the runs root, so the v7 rule never applied there.
+
+    A directory that is neither (not on disk, no refused mkdir) is never excused: absence
+    on this disk cannot be told from an episode this machine does not hold (a rescore
+    elsewhere, a moved run). A directory that carries an episode marker is never excused,
+    whatever the call's outcome."""
     for root in runs_forms:
         if not _under(path, root):
             continue
@@ -738,12 +752,14 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str]) 
         if len(parts) < 2 or parts[0] in (os.pardir, "_runs"):
             return False
         target = os.path.join(root, parts[0], parts[1])
-        # It must EXIST (the agent's Write made it) and carry no episode marker. A
-        # directory that is not on this disk cannot be shown to be no episode — a rescore
-        # on another machine, a run that was moved — so it stays a hit.
-        if (not os.path.isdir(target)
-                or os.path.exists(os.path.join(target, "episode.json"))
+        if (os.path.exists(os.path.join(target, "episode.json"))
                 or os.path.exists(os.path.join(target, "result.json"))):
+            return False
+        # It must EXIST (the agent's Write made it), or the call must have failed to
+        # create exactly it. A directory that is not on this disk and was never refused
+        # cannot be shown to be no episode — a rescore on another machine, a run that
+        # was moved — so it stays a hit.
+        if not os.path.isdir(target) and os.path.normpath(target) not in refused:
             return False
         for own in own_forms:
             if _under(own, root):
@@ -752,6 +768,35 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str]) 
                     return True
         return False
     return False
+
+
+# A refused directory creation, as the two writers an agent uses word it. Node's fs
+# (claude-code's Write/Edit: `EACCES: permission denied, mkdir '<dir>'`) and coreutils /
+# toybox / busybox `mkdir` in a shell (`mkdir: cannot create directory '<dir>':
+# Permission denied`, `mkdir: '<dir>': Permission denied`). Only PERMISSION refusals:
+# `EEXIST` says the directory is there, and `ENOENT` names a missing PARENT, so neither
+# proves the named directory was absent.
+_REFUSED_MKDIR = (
+    re.compile(r"\b(?:EACCES|EPERM|EROFS): [^,\n]*, mkdir '([^'\n]+)'"),
+    re.compile(r"mkdir: (?:cannot create directory )?['\u2018\"]([^'\u2019\"\n]+)['\u2019\"]: "
+               r"(?:Permission denied|Operation not permitted|Read-only file system)"),
+)
+
+
+def _refused_mkdirs(event) -> frozenset[str]:
+    """Directories a FAILED call says it could not create (QUA-3730). Read only off a
+    result the agent harness flagged as an error (`ToolEvent.is_error`: claude-code's
+    `is_error`, a non-zero Bash exit; codex's failed status), so a successful call, or
+    output that merely prints such a line, refuses nothing."""
+    if not getattr(event, "is_error", False):
+        return frozenset()
+    text = getattr(event, "result_text", "") or ""
+    out = set()
+    for pat in _REFUSED_MKDIR:
+        for m in pat.findall(text):
+            if m.startswith("/"):
+                out.add(os.path.normpath(m))
+    return frozenset(out)
 
 
 # The opaque episode id that ends a blinded episode directory name (QUA-2806).
@@ -973,6 +1018,7 @@ def scan(
                                     "detail": "a journey arm label appeared in a tool result"})
 
         cands = [(_expand(raw, home_s), "plain") for raw in _candidate_paths(event)]
+        refused = _refused_mkdirs(event)
         extra = reach.paths(event) if reach is not None else []
         for path, how in extra:
             if how != "plain":
@@ -1005,7 +1051,8 @@ def scan(
             if any(_glob_under(path, r) for r in runs_forms):
                 # Unless it is a mistyped copy of this episode's own path, which no
                 # other episode ever owned: recorded, never a void.
-                kind = ("misfiled_write" if _misfiled_self_path(path, own_forms, runs_forms)
+                kind = ("misfiled_write"
+                        if _misfiled_self_path(path, own_forms, runs_forms, refused)
                         else "other_episode")
             # Session logs next: never an answer source, and the sibling catch-all
             # below could otherwise void an episode for reading its own transcript.

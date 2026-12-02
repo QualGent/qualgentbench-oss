@@ -244,7 +244,21 @@ wrote), and `<case>/<dir>` is within `MISFILED_MAX_EDITS` (3) of the episode's o
 alone is not safe: two real older-layout episodes started a second apart are one edit
 apart. Over all 1,095 saved journey episodes the change un-voids 23 (DeepSeek 21, Kimi 1, Qwen 1)
 and moves no other contamination verdict; DeepSeek's other 3 left no directory on disk and
-stay voided. Replayed over every saved transcript (549 in `~/.qualgentbench/runs`, 70 in
+stay voided. **Scorer v8 (QUA-3730): a FAILED mistyped write is excused too.** In the lab image
+the agent user cannot create directories under the runs root, so the Write fails with
+`EACCES: permission denied, mkdir '<runs>/<case>/<dir>'`, the directory never exists, and
+the v7 rule could not apply (a leaderboard DeepSeek episode was voided with nothing written
+and nothing read). `contamination._refused_mkdirs` reads a result FLAGGED as an error
+(`ToolEvent.is_error`) for a PERMISSION refusal to create a directory (Node's
+`EACCES|EPERM|EROFS: …, mkdir '<dir>'`, shell `mkdir: cannot create directory '<dir>':
+Permission denied`); a recursive mkdir names the first component it could not create, so
+that directory did not exist. A path whose `<case>/<dir>` is that exact directory and
+within `MISFILED_MAX_EDITS` of the own is then a soft `misfiled_write`. Still hard: a
+directory carrying `episode.json`/`result.json` (whatever the transcript says), an access
+that did not fail, a refusal naming any OTHER path (`<dir>/workspace` says `<dir>` was
+there; `EEXIST` says it exists), and a failed read or write inside a real episode — an
+attempt on a real sibling voids, because a failing shell command can still print part of
+what it reached. Replayed over every saved transcript (549 in `~/.qualgentbench/runs`, 70 in
 `./runs`): 0 newly voided, 0 new soft hits; `rescore_journey.py --dry-run` identical over
 the four QUA-2786 reference runs and the QUA-2812 smoke runs 20260924-211935-03bd /
 20260924-212636-5f82. Moving the index out of the runs tree was rejected: on a host no

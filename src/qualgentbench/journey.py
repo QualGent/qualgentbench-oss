@@ -2263,7 +2263,17 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   saved v6 verdict moves on a rescore. Bumped rather than refreshed because the
 #:   verdict's report list gains a field, and a reader should be able to tell from the
 #:   stamp whether a report could carry one.
-SCORER_VERSION = 7
+#: 8 (QUA-3730): a mistyped copy of the episode's own path is also excused as a soft
+#:   `misfiled_write` when the call that named it FAILED to create exactly that
+#:   directory (`contamination._refused_mkdirs`: a result flagged as an error whose text
+#:   is a permission refusal of `mkdir '<runs>/<case>/<dir>'`), not only when the
+#:   directory exists unmarked. In the image the agent user cannot create directories
+#:   under the runs root, so the v7 rule never applied there and a leaderboard episode
+#:   was voided with nothing written and nothing read. It can move a v7 verdict in one
+#:   direction only: an episode voided by such a path alone is no longer contaminated. A
+#:   path to a directory that carries an episode marker, an access that did not fail,
+#:   and a failed access inside a real episode stay hard `other_episode` hits.
+SCORER_VERSION = 8
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:

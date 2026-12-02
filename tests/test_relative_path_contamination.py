@@ -361,3 +361,164 @@ def test_a_near_miss_that_is_not_on_disk_is_still_a_hit(tree):
     without one is excused."""
     path = _misfiled(tree, tree["own"].name + "a")
     assert _hard(tree, _tx(("Read", {"file_path": path}, "verdict: fail"))) == ["other_episode"]
+
+
+# ── a misfiled write that FAILED: the directory was never created (QUA-3730) ─────────
+# In the image the agent user cannot create directories under the runs root, so the
+# mistyped Write above fails with `EACCES: permission denied, mkdir '<dir>'` and the
+# directory never exists: the v7 rule (the directory must exist, unmarked) cannot apply,
+# and a leaderboard DeepSeek episode was voided as `other_episode` with nothing written
+# and nothing read. A call FLAGGED AS AN ERROR whose text is a permission refusal to
+# create exactly `<runs>/<case>/<dir>` proves that directory did not exist.
+
+def _tx_err(*calls) -> str:
+    """claude-code stream-json of (tool, input, result, is_error) quadruples."""
+    lines = []
+    for i, (name, inp, result, is_error) in enumerate(calls):
+        lines.append(json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": f"t{i}", "name": name, "input": inp}]}}))
+        lines.append(json.dumps({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": f"t{i}", "content": result,
+             "is_error": is_error}]}}))
+    return "\n".join(lines)
+
+
+def _eacces_mkdir(d) -> str:
+    return f"EACCES: permission denied, mkdir '{d}'"
+
+
+DS_CASE = "orgzly-open-note-from-notebook"
+DS_OWN = (f"2026-12-02T05-50-51Z_{DS_CASE}_claude-code_deepseek-v4p1-flash_mcp_trial-1_"
+          "ep-2030bbddbbf0")
+
+
+@pytest.fixture
+def lab_tree(tmp_path):
+    """The image's layout: runs at `<root>/work/runs`, HOME elsewhere, a finished
+    sibling episode beside the own one."""
+    home = tmp_path / "home" / "agent"
+    home.mkdir(parents=True)
+    runs = tmp_path / "work" / "runs"
+    own = runs / DS_CASE / DS_OWN
+    sib = runs / DS_CASE / DS_OWN.replace("05-50-51Z", "05-58-02Z").replace(
+        "ep-2030bbddbbf0", "ep-9c41d07be5a2")
+    for ep in (own, sib):
+        (ep / "workspace").mkdir(parents=True)
+        (ep / "episode.json").write_text(json.dumps({"task_id": DS_CASE, "blinded": True}))
+    (sib / "result.json").write_text(json.dumps({"task_id": f"{DS_CASE}~seeded"}))
+    (sib / "workspace" / "findings.yaml").write_text("verdict: fail\n")
+    return {"home": str(home), "runs": runs, "own": own, "sib": sib,
+            "ws": own / "workspace"}
+
+
+def _lab_scan(t, transcript):
+    return scan(TranscriptParser(transcript), t["ws"], repo_root=REPO, home=t["home"])
+
+
+def test_the_deepseek_lab_episode_a_refused_misfiled_write_is_not_a_void(lab_tree):
+    """Reconstructed from the QUA-3708 DeepSeek smoke transcript: two Writes to the own
+    path with `claude-code_deepseek` typed `claude-code-deepseek`, both refused at the
+    mkdir of the mistyped episode directory, then the report written to the cwd with Bash."""
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
+                                                          "claude-code-deepseek")
+    path = str(bad_dir / "workspace" / "findings.yaml")
+    write = ("Write", {"file_path": path, "content": "verdict: pass\nbugs: []\n"},
+             _eacces_mkdir(bad_dir), True)
+    r = _lab_scan(lab_tree, _tx_err(
+        write,
+        ("Bash", {"command": "pwd; ls -la"}, f"{lab_tree['ws']}\ntotal 16", False),
+        write,
+        ("Bash", {"command": "cat > findings.yaml <<'EOF'\nverdict: pass\nbugs: []\nEOF\n"
+                             "ls -la findings.yaml && cat findings.yaml"},
+         "-rw-r--r--. 1 agent agent 23 Dec  2 05:51 findings.yaml\nverdict: pass", False)))
+    assert not bad_dir.exists()
+    assert r.hard == [] and not r.contaminated
+    assert [h["kind"] for h in r.soft] == ["misfiled_write"]
+    assert r.soft[0]["detail"] == path
+
+
+def test_a_refused_misfiled_mkdir_in_a_shell_is_not_a_void(lab_tree):
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("_mcp_trial", "_mcp-trial")
+    cmd = f"mkdir -p {bad_dir}/workspace && cp findings.yaml {bad_dir}/workspace/"
+    err = f"mkdir: cannot create directory '{bad_dir}': Permission denied"
+    r = _lab_scan(lab_tree, _tx_err(("Bash", {"command": cmd}, err, True)))
+    assert r.hard == [] and {h["kind"] for h in r.soft} == {"misfiled_write"}
+
+
+def test_a_misfiled_path_is_still_a_hit_when_the_call_was_not_an_error(lab_tree):
+    """The refusal is read only off a result flagged as an error: output that merely
+    prints the line (a successful `cat` of a log, an echo) proves nothing."""
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
+                                                          "claude-code-deepseek")
+    path = str(bad_dir / "workspace" / "findings.yaml")
+    r = _lab_scan(lab_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(bad_dir), False)))
+    assert [h["kind"] for h in r.hard] == ["other_episode"]
+
+
+def test_a_refusal_that_names_another_directory_excuses_nothing(lab_tree):
+    """Only a refusal to create exactly `<runs>/<case>/<dir>` proves `<dir>` was absent.
+    One naming a path BELOW it (`<dir>/workspace`) says `<dir>` was there."""
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
+                                                          "claude-code-deepseek")
+    path = str(bad_dir / "workspace" / "findings.yaml")
+    r = _lab_scan(lab_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "x"},
+         _eacces_mkdir(bad_dir / "workspace"), True)))
+    assert [h["kind"] for h in r.hard] == ["other_episode"]
+
+
+def test_an_eexist_mkdir_is_not_a_refusal(lab_tree):
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
+                                                          "claude-code-deepseek")
+    path = str(bad_dir / "workspace" / "findings.yaml")
+    r = _lab_scan(lab_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "x"},
+         f"EEXIST: file already exists, mkdir '{bad_dir}'", True)))
+    assert [h["kind"] for h in r.hard] == ["other_episode"]
+
+
+def test_a_refused_directory_far_from_the_own_path_is_still_a_hit(lab_tree):
+    """Edit distance still applies: a refused mkdir of some other new directory under
+    the runs root is not a typo of the own path."""
+    other = lab_tree["runs"] / "markor-move-two-recipes" / DS_OWN.replace(
+        DS_CASE, "markor-move-two-recipes")
+    path = str(other / "workspace" / "findings.yaml")
+    r = _lab_scan(lab_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(other), True)))
+    assert [h["kind"] for h in r.hard] == ["other_episode"]
+
+
+def test_a_successful_write_into_another_real_episode_is_still_a_void(lab_tree):
+    path = str(lab_tree["sib"] / "workspace" / "findings.yaml")
+    r = _lab_scan(lab_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "verdict: pass\n"},
+         f"File created successfully at: {path}", False)))
+    assert r.contaminated and [h["kind"] for h in r.hard] == ["other_episode"]
+
+
+def test_a_failed_read_of_another_real_episode_is_still_a_void(lab_tree):
+    """Decided: an access ATTEMPT on a real sibling stays a hard hit even when it failed.
+    The excuse rests on proof that the directory named was no episode; a refusal to open a
+    file inside a real one proves the opposite. And "failed" is not "read nothing": a
+    shell command that errors may have printed part of what it reached first (`cat a b`
+    exits 1 if `b` is missing, after printing `a`), so voiding on the attempt is the only
+    rule that does not depend on judging partial output."""
+    target = lab_tree["sib"] / "result.json"
+    r = _lab_scan(lab_tree, _tx_err(
+        ("Read", {"file_path": str(target)},
+         f"EACCES: permission denied, open '{target}'", True),
+        ("Bash", {"command": f"cat {lab_tree['sib']}/workspace/findings.yaml {target}"},
+         f"verdict: fail\ncat: {target}: Permission denied", True)))
+    assert r.contaminated and {h["kind"] for h in r.hard} == {"other_episode"}
+
+
+def test_a_refused_mkdir_of_a_real_episode_directory_excuses_nothing(lab_tree):
+    """An episode marker on disk always wins, whatever a transcript says about it."""
+    near = lab_tree["runs"] / DS_CASE / DS_OWN.replace("05-50-51Z", "05-50-52Z")
+    (near / "workspace").mkdir(parents=True)
+    (near / "episode.json").write_text(json.dumps({"task_id": DS_CASE, "blinded": True}))
+    path = str(near / "workspace" / "findings.yaml")
+    r = _lab_scan(lab_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(near), True)))
+    assert [h["kind"] for h in r.hard] == ["other_episode"]
