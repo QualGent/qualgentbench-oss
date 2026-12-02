@@ -1533,7 +1533,14 @@ the brief version under each block and flag a row that mixes them
 (`journey.MIXED_BRIEF_NOTE`). The scorer also reads that tool as the fourth,
 lowest-precedence journey report source (`report_source: report_tool`; BLOCKED = fail;
 never device evidence) — docs/scoring.md has the precedence table, and
-`journey_adversary_check.py` runs every guesser through both channels. Keep the note agent-neutral and
+`journey_adversary_check.py` runs every guesser through both channels. **v4** (QUA-3725)
+adds an optional `repro_steps:` list per bug to the JOURNEY brief's shared report section
+(both arms; the tooling notes stay v3's): actions and checks only, the clean path, every
+entry opening with its verb — the QUA-3609 step guidance in the brief's own words. Under v3
+a findings entry had no step list, so report-quality G3 failed every findings-sourced
+report. The scorer keeps the list (`BugReport.repro_steps`, in `metrics.reports` only when
+non-empty; scorer v7, no rule reads it) and `report_quality.customer_report_from_finding`
+stores it as the bug's `repro_steps`. Keep the note agent-neutral and
 app-neutral — anything app-specific there is a hint, anything agent-specific makes the
 arms measure different things (`tests/test_brief.py` pins both, and pins that no adb
 command the note names is on `adb_meter.deny_reason`'s list).

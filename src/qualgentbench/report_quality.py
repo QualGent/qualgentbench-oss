@@ -244,12 +244,13 @@ class CustomerReport:
     expected: str | None          # both or neither, each at most RESULT_FIELD_MAX
     actual: str | None
     failure_step: str | None
-    #: The agent's own `steps` argument, unchanged (a list). Empty for a findings
-    #: entry. Not sanitised and not part of the bug; `repro_steps` is the stored form.
+    #: The agent's own `steps` argument (or a findings entry's `repro_steps`, brief v4),
+    #: unchanged (a list). Not sanitised and not part of the bug; `repro_steps` is the
+    #: stored form.
     agent_steps: tuple[Any, ...] = ()
     #: The reproduction steps the product stores beside the bug's `steps` text and shows
     #: as the bug's reproduction steps: the text of `agent_steps`, sanitised and bounded
-    #: (`repro_steps_from_tool`). Empty for a findings entry.
+    #: (`repro_steps_from_tool`). Empty for a findings entry that wrote none.
     repro_steps: tuple[str, ...] = ()
     report_source: str = SOURCE_FINDINGS
     #: How the tool call was matched to this report when there were several:
@@ -315,7 +316,11 @@ def customer_report_from_finding(report: dict[str, Any], index: int,
     """One saved report (a findings entry, as `result.json` lists it) rendered into the
     bug's fields under the same rules: `description` is the summary, `observed` is
     `actual`, `screen` and `step` give `failure_step`. A findings entry carries no
-    investigation and no step list, so `steps` is empty."""
+    investigation, so `steps` is empty. Since brief v4 (QUA-3725) it may carry the
+    agent's own `repro_steps` list: kept unchanged as `agent_steps` and stored as
+    `repro_steps` under the result tool's rules (`repro_steps_from_tool`: each entry's
+    text trimmed, sanitised and bounded). An entry without the list (every report
+    before v4) renders exactly as before."""
     step, screen = report.get("step"), _pick(report, "screen")
     if isinstance(step, int) and not isinstance(step, bool):
         where = f"Step {step}: {screen}" if screen else f"Step {step}"
@@ -324,10 +329,15 @@ def customer_report_from_finding(report: dict[str, Any], index: int,
     expected, actual = (sanitize_text(v) if v else None
                         for v in (_pick(report, "expected"), _pick(report, "observed")))
     expected, actual = _result_pair(expected, actual)
+    agent_steps = report.get("repro_steps")
+    agent_steps = tuple(agent_steps) if isinstance(agent_steps, list) else ()
     return CustomerReport(
         index=index, summary=sanitize_text(_pick(report, "description") or DEFAULT_SUMMARY),
         steps="", expected=expected, actual=actual,
-        failure_step=sanitize_text(where) or None, report_source=source)
+        failure_step=sanitize_text(where) or None,
+        agent_steps=agent_steps,
+        repro_steps=repro_steps_from_tool({"steps": list(agent_steps)}),
+        report_source=source)
 
 
 def _base_tool_name(name: Any) -> str:
