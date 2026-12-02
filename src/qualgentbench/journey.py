@@ -968,10 +968,20 @@ Before you finish, write the file `{FILENAME}` in your working directory:
       observed: "Total: 3 items"           # text QUOTED from the screen, exactly as shown
       expected: "Total: 4 items"
       description: "four items are listed but the total says three"
+      repro_steps:         # how another person gets to what you saw
+        - "Tap Cart"
+        - "Tap Checkout"
+        - "Verify the total on Order summary"
 
   - Use `bugs: []` when nothing looked wrong.
   - One entry per distinct problem. `observed` must be text you saw on the device.
   - If the expected outcome was NOT met, the first entry is the reason it failed.
+  - `repro_steps` is optional, but give it for each problem you can. Describe the
+    clean path only: the shortest sequence of actions and checks another person
+    follows to see the problem, not your attempts. Every entry starts with the verb
+    itself ("Tap Checkout", "Type 4 in Quantity"). No step numbers, retry or
+    workaround notes, verdicts, or closing outcome sentences: what you saw goes in
+    `observed`, and the explanation in `description`.
   - QUOTE every value: an unquoted value containing `: ` breaks the file.
 
 Finish your FINAL message with one line, as a fallback in case the file was missed:
@@ -992,6 +1002,10 @@ class BugReport:
     grounded: bool = False          # the DEVICE answered with `observed` (results, not calls)
     known: str | None = None        # known clean-build behaviour id: neutral (QUA-3541)
     consequence_of: str | None = None   # found defect this is a downstream effect of: neutral
+    #: The agent's own reproduction steps (brief v4, QUA-3725), as text, in order. Carried
+    #: to `result.json` for report quality (G3 reads them, G4 replays them); no scoring
+    #: rule reads them, so a step list never matches, grounds or voids a report.
+    repro_steps: list[str] = field(default_factory=list)
 
     @property
     def neutral(self) -> bool:
@@ -1015,10 +1029,16 @@ class BugReport:
         return self.description.lower()
 
     def as_dict(self) -> dict:
-        return {"step": self.step, "screen": self.screen, "observed": self.observed,
-                "expected": self.expected, "description": self.description,
-                "matched": self.matched, "grounded": self.grounded,
-                "known": self.known, "consequence_of": self.consequence_of}
+        out = {"step": self.step, "screen": self.screen, "observed": self.observed,
+               "expected": self.expected, "description": self.description,
+               "matched": self.matched, "grounded": self.grounded,
+               "known": self.known, "consequence_of": self.consequence_of}
+        # Only when the agent wrote some: a report without steps (every one before brief
+        # v4) keeps exactly the shape it had, so a rescore of a saved episode does not
+        # grow an empty key.
+        if self.repro_steps:
+            out["repro_steps"] = list(self.repro_steps)
+        return out
 
 
 @dataclass
@@ -1081,8 +1101,39 @@ def parse_report(text: str) -> Report:
             observed=str(b.get("observed") or "").strip(),
             expected=str(b.get("expected") or "").strip(),
             description=str(b.get("description") or b.get("actual") or "").strip(),
+            repro_steps=_repro_steps(b.get("repro_steps")),
         ))
     return rep
+
+
+#: The text keys of a step written as a mapping (`- action: "Tap Save"`), in the order
+#: they are tried. The same keys report quality reads off a result tool's step list.
+_REPRO_STEP_KEYS = ("description", "action", "text", "instruction", "title", "name", "step")
+
+
+def _repro_steps(raw: object) -> list[str]:
+    """A findings entry's `repro_steps` as a list of texts. Tolerant, like the rest of
+    the file: a list gives one text per entry (a string or number as written, a
+    mapping's first text field), a string gives one text per non-blank line, and
+    anything else, or a blank entry, gives nothing. Never an error: the list is
+    optional and reaches no scoring rule."""
+    if isinstance(raw, str):
+        items: list = raw.splitlines()
+    elif isinstance(raw, list):
+        items = raw
+    else:
+        return []
+    out: list[str] = []
+    for item in items:
+        if isinstance(item, dict):
+            item = next((item[k] for k in _REPRO_STEP_KEYS
+                         if isinstance(item.get(k), str) and item[k].strip()), "")
+        if isinstance(item, bool) or not isinstance(item, (str, int, float)):
+            continue
+        text = str(item).strip()
+        if text:
+            out.append(text)
+    return out
 
 
 # DevLoop's `mobile_report_result(status, flow, summary, steps, failure_step, expected,
@@ -2205,7 +2256,14 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   stage-1 offline rescore turned its 7 hand-classified misses into matches and moved
 #:   no clean episode. The QUA-3583 report-quality epic, merged in the same release,
 #:   leaves the closure as v5 had it.
-SCORER_VERSION = 6
+#: 7 (QUA-3725, brief v4): a findings entry's optional `repro_steps` list is parsed
+#:   (`_repro_steps`) and kept on the report (`BugReport.repro_steps`, written to
+#:   `metrics.reports` only when non-empty) for report quality's G3/G4. No rule reads it:
+#:   matching, grounding, witnesses, contamination and every count are unchanged, so no
+#:   saved v6 verdict moves on a rescore. Bumped rather than refreshed because the
+#:   verdict's report list gains a field, and a reader should be able to tell from the
+#:   stamp whether a report could carry one.
+SCORER_VERSION = 7
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:

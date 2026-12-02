@@ -174,6 +174,46 @@ def test_parse_report_shapes():
     assert journey.parse_report("- just: a list\n").errors
 
 
+def test_parse_report_keeps_repro_steps():
+    """Brief v4 (QUA-3725): an optional per-bug step list, kept as text. Tolerant like
+    the rest of the file: odd shapes give what text they have, never an error."""
+    r = journey.parse_report(
+        "verdict: fail\nbugs:\n"
+        "  - step: 2\n    observed: \"Total: 3\"\n    description: \"wrong\"\n"
+        "    repro_steps:\n      - \"Tap Cart\"\n      - action: \"Tap Checkout\"\n"
+        "      - \"  \"\n      - 42\n      - [nested]\n"
+        "  - step: 3\n    observed: \"x\"\n    repro_steps: \"Tap A\\nTap B\\n\"\n"
+        "  - step: 4\n    observed: \"y\"\n    repro_steps: {bad: shape}\n"
+        "  - step: 5\n    observed: \"z\"\n")
+    assert not r.errors
+    assert [b.repro_steps for b in r.bugs] == [
+        ["Tap Cart", "Tap Checkout", "42"], ["Tap A", "Tap B"], [], []]
+    # The saved report dict carries the list only when there is one, so a report
+    # without it (every one before v4) keeps the exact shape it had.
+    assert r.bugs[0].as_dict()["repro_steps"] == ["Tap Cart", "Tap Checkout", "42"]
+    assert "repro_steps" not in r.bugs[3].as_dict()
+
+
+def test_repro_steps_move_no_verdict():
+    """No scoring rule reads the list: the same report with and without it scores the
+    same, even when the steps spray every defect's marker and symptom words."""
+    t = _task(_spec("seeded", bugs=["avg-bug", "delete-bug"]))
+    plain = 'verdict: pass\nbugs:\n  - step: 1\n    observed: "hello"\n    description: "odd"\n'
+    words = [w for d in DEFECTS.values() for w in [d["marker"], *d["symptoms"]] if w]
+    spray = plain + "    repro_steps: " + json.dumps(
+        ["Tap " + w for w in words] + ["85 kg", "Avg: 79 kg"]) + "\n"
+    transcript = _transcript(_obs("Total: 4 items Avg: 79 kg 85 kg"))
+    va = journey.journey_verdict(transcript, "m", _task({**t.bug_spec, "findings_file": plain}))
+    vb = journey.journey_verdict(transcript, "m", _task({**t.bug_spec, "findings_file": spray}))
+    strip = lambda m: {k: v for k, v in m.items() if k != "reports"}
+    assert strip(va.metrics) == strip(vb.metrics)
+    assert (va.passed, va.score) == (vb.passed, vb.score)
+    assert vb.metrics["reports"][0]["repro_steps"]
+    assert [{k: v for k, v in r.items() if k != "repro_steps"}
+            for r in vb.metrics["reports"]] == va.metrics["reports"]
+    assert vb.metrics["bugs_found"] == va.metrics["bugs_found"] == []
+
+
 # ── completion: verified on the device, then the verdict ───────────────────────
 
 def test_clean_version_completes_on_oracle_plus_pass_and_no_reports():

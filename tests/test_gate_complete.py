@@ -283,6 +283,79 @@ def test_a_findings_entry_has_no_steps_and_fails(tmp_path):
     assert report["complete"]["complete_if_steps_carried"] is False
 
 
+def test_a_findings_entry_with_repro_steps_passes(tmp_path):
+    """Brief v4 (QUA-3725): a findings entry may carry its own `repro_steps` list. The
+    rendering stores it as the bug's `repro_steps` under the report tool's rules, and
+    G3 judges it like a call's step list."""
+    steps = ["Open the notes list", "Tap the add button", "Type Milk", "Tap Save",
+             "Verify the note is listed"]
+    q = _scored(tmp_path, None, repro_steps=steps)
+    (report,) = q["reports"]
+    shown = report["customer_report"]
+    assert shown["report_source"] == "findings"
+    assert shown["repro_steps"] == steps and shown["agent_steps"] == steps
+    assert shown["steps"] == ""
+    assert report["gates"]["G3"]["pass"] is True, report["gates"]["G3"]
+    assert report["complete"]["steps_source"] == rq.STEPS_FROM_REPRO
+    assert report["complete"]["complete_if_steps_carried"] is True
+
+
+def test_findings_repro_steps_that_are_not_steps_still_fail(tmp_path):
+    """The list is judged, not merely present: one entry, or run narration, fails."""
+    q = _scored(tmp_path, None, repro_steps=["Tap Save"])
+    assert q["reports"][0]["gates"]["G3"]["pass"] is False
+    q = _scored(tmp_path, None, name="ep2",
+                repro_steps=["Tap Save", "Could not save the dose; the form reset."])
+    assert q["reports"][0]["gates"]["G3"]["pass"] is False
+
+
+def test_findings_repro_steps_are_sanitised_and_bounded(tmp_path):
+    long = "Tap " + "x" * (rq.REPRO_STEP_MAX + 50)
+    steps = ["Type password: hunter2 in Password", long, "", 7,
+             *[f"Tap item {i}" for i in range(rq.REPRO_STEPS_MAX + 5)]]
+    report = rq.customer_report_from_finding(
+        {**_entry(3, "x", "y", "z"), "repro_steps": steps}, 0)
+    assert report.repro_steps[0] == f"Type password={rq.REDACTED} in Password"
+    assert len(report.repro_steps[1]) == rq.REPRO_STEP_MAX
+    assert len(report.repro_steps) == rq.REPRO_STEPS_MAX
+    assert report.agent_steps == tuple(steps)            # the raw list, unchanged
+
+
+def test_a_findings_entry_without_the_list_renders_as_before():
+    """A report saved before brief v4 has no `repro_steps` key; one with a malformed
+    value (not a list) gives no steps. Neither raises."""
+    for extra in ({}, {"repro_steps": None}, {"repro_steps": "Tap Save"},
+                  {"repro_steps": {"a": 1}}):
+        report = rq.customer_report_from_finding({**_entry(3, "x", "y", "z"), **extra}, 0)
+        assert report.repro_steps == () and report.agent_steps == ()
+
+
+def test_steps_parsed_from_findings_reach_g3(tmp_path):
+    """End to end on the scorer's side: `journey.parse_report` keeps the list, the
+    verdict's report dict carries it, and the rendering G3 reads gets it."""
+    from qualgentbench import journey
+    text = (
+        "verdict: fail\n"
+        "bugs:\n"
+        "  - step: 3\n"
+        '    screen: "Notes"\n'
+        '    observed: "The note is missing"\n'
+        '    expected: "The note is listed"\n'
+        '    description: "saving loses it"\n'
+        "    repro_steps:\n"
+        '      - "Open the notes list"\n'
+        '      - "Tap the add button"\n'
+        '      - "Tap Save"\n'
+    )
+    (bug,) = journey.parse_report(text).bugs
+    saved = {**bug.as_dict(), "matched": "save-bug"}
+    d = _saved(tmp_path, {"report_source": "findings_file", "reports": [saved]})
+    (report,) = rq.score_episode(d)["reports"]
+    assert report["customer_report"]["repro_steps"] == [
+        "Open the notes list", "Tap the add button", "Tap Save"]
+    assert report["gates"]["G3"]["pass"] is True
+
+
 def test_g3_runs_on_invalid_reports_and_not_on_neutral_ones(tmp_path):
     reports = [_entry(1, "Total: 4", "Total: 3", "the total looks wrong"),      # false
                {**_entry(3, "Empty list", "One note", "list is empty"),

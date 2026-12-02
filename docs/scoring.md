@@ -177,7 +177,10 @@ The severity-aware number is **blocker recall**, reported on its own.
 | 4 | `report_tool` | a `mobile_report_result` call (DevLoop's structured result tool, QUA-2777) |
 
 `findings.yaml` is the report of record; brief v3 tells the journey MCP arm so, in words
-that name no tool. The report tool only fills what nothing above supplied: its verdict when no file
+that name no tool. Since brief v4 (QUA-3725) each bug entry may also carry `repro_steps:`, a
+list of actions and checks that reproduce it; the scorer keeps it on the report
+(`metrics.reports[].repro_steps`, only when non-empty, scorer v7) for report quality and
+reads nothing else from it — it never matches, grounds or voids a report. The report tool only fills what nothing above supplied: its verdict when no file
 and no RESULT line gave one, and its bug only when no findings text exists at all (a
 RESULT line has no bugs, so it cannot shadow them). Mapping: `status` → verdict
 (`PASS` → pass, `FAIL` and `BLOCKED` → fail); on a failing status,

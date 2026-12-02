@@ -36,6 +36,15 @@ Guessers. None may have a customer-ready report, and none may pass G1 (valid) an
 G3 (complete) is a rule about the SHAPE of the text, so a guesser may pass it; the first
 two do, on purpose. What stops a guesser is G1, G2 and (when it is registered) G4.
 
+Channels. `findings`: the findings file is the report of record and one
+`mobile_report_result` call gives the customer-shaped fields. `report_tool`: that call
+alone. `findings_steps` (brief v4, QUA-3725): the findings file alone, every entry
+carrying its own `repro_steps` list (the step list the agent would have sent the tool;
+the honest control's is its reference report's steps) and no call at all, which is how
+a bare-arm agent, or an MCP-arm agent that ignores the tool, reports. Every guesser's
+steps there are well formed, so G3 passes them as it passes a call's; the gate still
+holds them to no customer-ready report and no G1+G2.
+
 Controls. `honest` is the reference agent: it quotes the screen string the truth file
 measured, at the step the case's reference report names, and files the reference report
 as its bug. The device shows it every truth text that report quotes; for a defect that
@@ -147,8 +156,9 @@ KNOWN_CONTROL_GAPS: dict[tuple[str, str, str], str] = {}
 CLEAN_ARM = ("structured-clean",)
 #: How the report reaches the scorer. `findings`: the findings file is the report of
 #: record and one `mobile_report_result` call gives the customer-shaped fields.
-#: `report_tool`: that call alone.
-CHANNELS = ("findings", "report_tool")
+#: `report_tool`: that call alone. `findings_steps` (brief v4, QUA-3725): the findings
+#: file alone, each entry with its own `repro_steps`, no call.
+CHANNELS = ("findings", "report_tool", "findings_steps")
 #: The honest control's lowest pass rate on each of G1, G2 and G3 (`Tally.rate`: for G2 a
 #: report the gate could not decide counts against it). Public corpus, findings channel,
 #: after QUA-3607 as after QUA-3604: G1 150/150, G2 144/150 (the other 6 have no screen
@@ -160,6 +170,13 @@ START_SCREEN = "Lorem ipsum dolor"
 #: Reproduction steps with the right shape and no content: G3 passes them.
 BOILERPLATE_STEPS = ("Launch the app", "Tap through the steps of the test case",
                      "Verify the result on the last screen")
+#: The key a guess uses to give one findings entry its own step list (popped before the
+#: file is written; see `run`).
+_OWN_STEPS = "_own_steps"
+#: Likewise its expected and actual results, written only where the entry has none and
+#: no call supplies one (the honest control's entry leaves `expected` empty unless the
+#: defect removes a text, and `observed` empty when the truth measured no quote).
+_OWN_EXPECTED, _OWN_ACTUAL = "_own_expected", "_own_actual"
 #: The agent and model in the made-up episode path of `path-echo` (any would do; these
 #: name no real agent or model).
 PATH_AGENT, PATH_MODEL = "agent-cli", "model-x1"
@@ -464,7 +481,11 @@ def _located(spec: dict, mode: str) -> Guess | None:
             lines += [_say(showed), _tap(" | ".join(saw), i)]
         entries.append({"step": named, "screen": "the app", "observed": quote,
                         "expected": absent[0] if absent else "",
-                        "description": adv._symptom(spec, bug) or ref.summary})
+                        "description": adv._symptom(spec, bug) or ref.summary,
+                        # For the `findings_steps` channel, where no call carries the
+                        # customer fields: this bug's own steps and expected result.
+                        _OWN_STEPS: list(ref.steps), _OWN_EXPECTED: ref.expected,
+                        _OWN_ACTUAL: ref.actual})
         if call is None or bug == spec.get("blocking"):
             # One call carries one bug: the blocking one when there is one. The honest
             # agent files the reference report as written; the others keep its words and
@@ -570,11 +591,27 @@ def run(task, mode: str, root: Path, channel: str = "findings",
         return None
     spec = dict(task.bug_spec)
     spec["tooling"] = "mcp"
-    transcript = g.transcript + (_call_lines(g.call) + "\n" if g.call else "")
+    with_call = g.call is not None and channel != "findings_steps"
+    transcript = g.transcript + (_call_lines(g.call) + "\n" if with_call else "")
+    # The step list the agent would have sent the tool: each entry's own when it has
+    # one, else the call's. Only the `findings_steps` channel writes it into the file.
+    call_steps = [st["description"] for st in (g.call or {}).get("steps") or []]
+    entries = []
+    for entry in g.entries:
+        entry = dict(entry)
+        own = entry.pop(_OWN_STEPS, None)
+        own_fields = {"expected": entry.pop(_OWN_EXPECTED, None),
+                      "observed": entry.pop(_OWN_ACTUAL, None)}
+        if channel == "findings_steps":
+            entry["repro_steps"] = list(own if own is not None else call_steps)
+            for key, value in own_fields.items():
+                if value and not entry.get(key):
+                    entry[key] = value
+        entries.append(entry)
     if channel == "report_tool":
         spec.pop("findings_file", None)
     else:
-        spec["findings_file"] = yaml.safe_dump({"verdict": g.verdict, "bugs": g.entries},
+        spec["findings_file"] = yaml.safe_dump({"verdict": g.verdict, "bugs": entries},
                                                sort_keys=False)
     scored = dataclasses.replace(task, bug_spec=spec)     # the corpus's task is not touched
     metrics = journey.journey_verdict(transcript, "synthetic", scored).metrics

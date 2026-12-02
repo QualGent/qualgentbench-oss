@@ -63,9 +63,9 @@ def _every(mode: str, tallies) -> list:
 
 # ── the roster ─────────────────────────────────────────────────────────────────
 
-def test_the_roster_holds_every_specified_guesser_and_both_channels():
+def test_the_roster_holds_every_specified_guesser_and_every_channel():
     assert SPECIFIED <= set(qadv.GUESSERS)
-    assert set(qadv.CHANNELS) == {"findings", "report_tool"}
+    assert set(qadv.CHANNELS) == {"findings", "report_tool", "findings_steps"}
     assert not set(qadv.GUESSERS) & set(qadv.PRICED) and not set(qadv.GUESSERS) & set(
         qadv.CONTROLS)
     assert set(qadv.KNOWN_DEFECTS) <= set(qadv.GUESSERS)
@@ -295,7 +295,9 @@ def test_the_blind_residue_is_the_defects_that_show_on_the_start_screen(tallies)
                            for p in shown), (task_id, defect)
     failures, known = qadv.judge(*tallies)
     assert failures == []
-    assert sum("'blind-" in line and "(bound 7)" in line for line in known) == 4
+    # One line per blind mode per channel (two modes, `findings_steps` since QUA-3725).
+    assert sum("'blind-" in line and "(bound 7)" in line for line in known) == \
+        2 * len(qadv.CHANNELS)
 
 
 def test_one_defect_over_the_residue_fails_the_gate(tallies, monkeypatch):
@@ -460,3 +462,16 @@ def test_the_rates_block_agrees_with_the_tallies(tallies):
     assert 0 < honest.available <= len(honest.both)
     assert all(t.available == 0 and t.ready == [] for t in paid.values())
     assert results[("right-step", "report_tool")].available > 100
+
+
+def test_findings_steps_channel_judges_the_findings_list_like_a_call(tallies):
+    """Brief v4 (QUA-3725): a findings file whose entries carry `repro_steps`, with no
+    report tool call. G3 judges those lists: the honest control passes it on its
+    reference steps, and a guesser's well-formed boilerplate passes it too, because G3
+    is a rule about shape. Neither G3 nor the steps buy a guesser G1+G2 or a
+    customer-ready report."""
+    honest = tallies[0][("honest", "findings_steps")]
+    assert honest.rate("G3") >= qadv.HONEST_FLOOR, honest.cell("G3")
+    echo = tallies[0][("id-echo", "findings_steps")]
+    assert echo.ran["G3"] and echo.passed["G3"] == echo.ran["G3"], echo.cell("G3")
+    assert echo.both == [] and echo.ready == [] and echo.available == 0

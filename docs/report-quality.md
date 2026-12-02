@@ -437,12 +437,16 @@ rule 4's break, code-object and code-verb lists) are part of the rule: changing 
   it. The bug's `steps` text (the call's `code_investigation`, or a copy of the summary
   when there is none) is read only when the call sent no step list with text; a copy of
   the summary then fails rule 5.
-- *Findings entry.* A rendered findings entry has `observed` and `expected` but an empty
-  `steps` and no step list at all: the findings file has no field for them. G3 fails
-  with the reason `steps: no steps`, and `complete_if_steps_carried` is false as well.
-  The gate is not skipped for these reports, because a report with no steps is not
-  complete whatever its source. Read the G3 rate per `report_source` when comparing
-  agents that report in different ways.
+- *Findings entry.* A rendered findings entry has `observed` and `expected` and an empty
+  `steps` text. Since journey brief v4 (QUA-3725) the brief asks, on both arms, for an
+  optional `repro_steps:` list on each bug; the scorer keeps it on the saved report
+  (scorer v7) and the rendering stores it as `repro_steps` under the report tool's rules,
+  so G3 judges it exactly as it judges a call's step list. An entry without the list
+  (every report under brief v3 or earlier, and any v4 agent that leaves it out) has no
+  steps: G3 fails with the reason `steps: no steps`, and `complete_if_steps_carried` is
+  false as well. The gate is not skipped for these reports, because a report with no
+  steps is not complete whatever its source. Read the G3 rate per `report_source` and
+  per brief version when comparing agents that report in different ways.
 
 **`agent_steps` and `complete_if_steps_carried`.** The same steps rule is also run on
 `agent_steps`, the raw step list the agent sent (before sanitising and bounds). Each
@@ -529,8 +533,8 @@ entries are the same ones `repro_steps` keeps.
 | `steps` | str | the bug's steps text; `""` for a rendered findings entry |
 | `expected`, `actual` | str or None | both set or both None, each at most 250 characters |
 | `failure_step` | str or None | |
-| `agent_steps` | tuple | the call's own `steps` list, unchanged; empty for a findings entry |
-| `repro_steps` | tuple of str | `agent_steps` as the bug stores it (above); empty for a findings entry |
+| `agent_steps` | tuple | the call's own `steps` list, or a findings entry's `repro_steps` list (brief v4), unchanged; empty when there is none |
+| `repro_steps` | tuple of str | `agent_steps` as the bug stores it (above); empty when there is none |
 | `report_source` | str | `report_tool`, `findings` or `scorer_report` (below) |
 | `paired_by` | str or None | how the call was matched to this report (below) |
 
@@ -541,7 +545,9 @@ entries are the same ones `repro_steps` keeps.
 2. Otherwise the saved report itself, rendered into the same fields under the same
    rules: `description` is the summary, `observed` is `actual`, `step` and `screen` give
    `failure_step` (`Step 4: Cart`), and `steps` is empty, because a findings entry has
-   no investigation and no step list. `report_source` is `findings`.
+   no investigation. A findings entry's own `repro_steps` list (brief v4) becomes
+   `agent_steps` and, under the same rules as a call's `steps`, `repro_steps`; without
+   one both are empty. `report_source` is `findings`.
 
 One call carries one bug. When the episode has several reports, one of them takes the
 call's fields and the others are rendered. `paired_by` says how that one was chosen:
