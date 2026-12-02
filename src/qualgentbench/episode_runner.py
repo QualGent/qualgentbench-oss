@@ -209,6 +209,12 @@ class EpisodeOptions:
     # the condition becomes `<tooling>+mem-<mode>-<budget>-<diff>` (internal-only, D13)
     # unless `condition_label` is set, and result.json carries the memory metrics.
     memory: object | None = None
+    # A run-wide system-prompt addendum (`run --system-addendum-file`): text appended
+    # to the agent's system channel (codex-cli `developer_instructions`, claude-code
+    # `--append-system-prompt-file`), never the brief. A prompt-wording experiment's
+    # treatment. None = no addendum, the episode exactly as before. Its sha256 is
+    # recorded in result.json metrics (`system_addendum_sha256`).
+    system_addendum: str | None = None
 
 
 # Tools withheld from the agent, from QGB_DISALLOWED_TOOLS (comma-separated).
@@ -234,6 +240,24 @@ Every device tool takes the device as its first argument — always pass device=
 {task.instruction}"""
 
 
+#: The condition suffix of an episode run with a system-prompt addendum.
+SYSTEM_ADDENDUM_MARKER = "+sys-"
+
+
+def addendum_sha256(text: str) -> str:
+    """The recorded identity of a system-prompt addendum: sha256 of its UTF-8 text."""
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _developer_instructions(creation, addendum: str | None) -> str | None:
+    """The agent's system-channel text: a creation episode's template, then the run's
+    addendum (`run --system-addendum-file`). None when neither is set."""
+    parts = [t.rstrip() for t in ((creation.developer_instructions
+                                   if creation is not None else None), addendum) if t]
+    return "\n\n".join(parts) if parts else None
+
+
 def _prepare_memory(task: BenchmarkTask, opts: EpisodeOptions):
     """The episode's rendered memory (`memory.arm.PreparedMemory`), or None for no
     memory. Raises before anything is staged when the arm cannot run here."""
@@ -256,6 +280,11 @@ def _ablation_instruction(task: BenchmarkTask, device_serial: str, tooling: str)
     # Use the app's own brief: substituting a bare feature list once dropped the
     # acceptance criteria AND the incremental AREA banking, so truncated ablation
     # episodes scored 0.
+    if (task.bug_spec or {}).get("report_replay") is not None:
+        # A replay-from-report episode (QUA-3591): staged like the journey case, but the
+        # replayer is given the bug report, never the test case.
+        from . import quality_replay
+        return quality_replay.brief(task, device_serial, tooling)
     if str((task.bug_spec or {}).get("mode") or "") == "journey":
         from . import journey
         return journey.brief(task, device_serial, tooling)
@@ -1797,6 +1826,10 @@ async def run_episode(
     cond_label = opts.condition_label or ("mcp" if opts.mcp_server else "raw")
     if memory is not None and not opts.condition_label:
         cond_label = memory.arm.condition("mcp" if opts.mcp_server else "raw")
+    if opts.system_addendum and not opts.condition_label:
+        # A prompt-wording arm is its own board row (`mcp+sys-<sha8>`), never merged
+        # with the same agent and model without the addendum.
+        cond_label = f"{cond_label}{SYSTEM_ADDENDUM_MARKER}{addendum_sha256(opts.system_addendum)[:8]}"
     # Blind (QUA-2806): the directory — the agent's cwd and every path beside it —
     # names the case and an opaque episode id, never the version. See
     # `agent_visible_task_id`.
@@ -1920,6 +1953,11 @@ async def run_episode(
         # running, so it still reports from what it saw — truncated, never voided.
         # qg_release_device stays exempt so the device lock is always returned.
         tool_call_cap=step_cap,
+        # A replay-from-report episode budgets device actions and adds a hard cap on
+        # every tool call (QUA-3591, `quality_replay.build_task`). Unset everywhere
+        # else: interactions, no call cap.
+        budget_unit=str((task.bug_spec or {}).get("budget_unit") or "interactions"),
+        call_cap=(task.bug_spec or {}).get("call_cap") or None,
         # Route the agent's adb through the meter, in BOTH arms, so the two are
         # measured identically. The meter listens on loopback, so the address is
         # pinned too — the harness itself may be pointed at a remote adb server
@@ -1930,8 +1968,7 @@ async def run_episode(
             "ANDROID_ADB_SERVER_HOST": "127.0.0.1",
         },
         # The creator template (private, read at run time) for a creation episode.
-        developer_instructions=(creation.developer_instructions
-                                if creation is not None else None),
+        developer_instructions=_developer_instructions(creation, opts.system_addendum),
         memory_text=(memory.text if memory is not None else None),
         memory_file=(memory.system_file if memory is not None else None),
     )
@@ -2094,7 +2131,12 @@ async def run_episode(
     # Record WHY the episode stopped — a 0-because-slow must stay distinguishable
     # from a 0-because-wrong or the leaderboard stops being interpretable.
     if task.bug_spec is not None:
-        task.bug_spec["truncated"] = (run_dir / "truncated").exists()
+        # The call cap (a replay episode only) drops the same sentinel to stop the
+        # agent, with its own marker: that stop is not the budget running out.
+        call_capped = (run_dir / "call_capped").exists()
+        task.bug_spec["truncated"] = (run_dir / "truncated").exists() and not call_capped
+        if task.bug_spec.get("call_cap"):
+            task.bug_spec["call_capped"] = call_capped
         # Timeout is a different stop reason from budget exhaustion: truncated means
         # the steps were spent (fair, scored on partial evidence); a timeout stopped
         # the agent with steps left — an environment limit, not a QA failure.
@@ -2160,6 +2202,14 @@ async def run_episode(
             except (OSError, ValueError):
                 pass
             break
+        if task.bug_spec.get("call_cap"):
+            # Every tool call the hook saw (one byte each), the call cap's unit.
+            for calls in run_dir.rglob("hooks/calls"):
+                try:
+                    task.bug_spec["tool_calls"] = calls.stat().st_size
+                except OSError:
+                    pass
+                break
         if task.bug_spec["truncated"]:
             logger.warning("episode '%s' hit its %d-call budget and was terminated",
                            task.id, step_cap)
@@ -2208,6 +2258,9 @@ async def run_episode(
         # beside the current one. Journey only: the hash covers the journey corpus.
         from .corpus import episode_stamp
         verifier.metrics.update(episode_stamp(str(task.bug_spec.get("app_id") or "")))
+    if opts.system_addendum:
+        # Only on addendum episodes, so every other result.json keeps its shape.
+        verifier.metrics["system_addendum_sha256"] = addendum_sha256(opts.system_addendum)
     if memory is not None:
         # Rendered.metrics() + the arm + where the proposals file is (QUA-3488). Only on
         # memory episodes, so every other result.json keeps its shape.

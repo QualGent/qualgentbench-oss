@@ -75,6 +75,7 @@ def test_the_closure_reaches_the_helpers_and_the_other_scoring_modules():
     items = set(Closure().items())
     for want in [("journey", n) for n in (
                      "journey_verdict", "match_report", "_witness", "_refused_reply",
+                     "_harness_free", "_IMAGE_SOURCE_LINE_RE",
                      "_quote_rules_out", "_witness_capable", "_evidence", "parse_report",
                      "_device_text", "_device_texts", "_observation_texts", "defect_stamp",
                      "report_from_tool", "Report", "BugReport", "_MIN_EVIDENCE_CHARS",
@@ -110,7 +111,8 @@ def test_a_helper_edit_in_another_scoring_module_trips_the_pin():
 
 
 def test_an_edit_to_match_report_changes_the_hash():
-    assert _edited("journey", "return blocking", "return blockinG") != closure_sha256()
+    anchor = 'spec.get("absence_texts"))):\n            return blocking'
+    assert _edited("journey", anchor, anchor + "G") != closure_sha256()
 
 
 def test_comments_docstrings_and_formatting_do_not_trip_the_pin():
