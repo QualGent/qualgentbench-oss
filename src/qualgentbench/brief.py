@@ -57,7 +57,20 @@ from .submission import FILENAME as REPORT_FILE
 #      ticket's scope and is unchanged on both arms, as is the journey bare arm; the
 #      version is the regime of the whole run, so a board still keeps v1 and v3 apart
 #      rather than guessing per mode and arm which text an episode actually got.
-BRIEF_VERSION = 3
+#
+#   4  (QUA-3725) the JOURNEY brief's report section, on BOTH arms, asks for an optional
+#      `repro_steps:` list on each bug: the clean path another person follows to see
+#      the problem, actions and checks only, every entry opening with its verb, no
+#      numbering, retry notes, verdicts or outcome sentences (the reproduction-steps
+#      guidance DevLoop's result tool carries, QUA-3609, in the brief's own words and
+#      naming no tool). Why: under v3 `findings.yaml` is the report of record and a
+#      findings entry had no step list, so every journey report reached report-quality
+#      G3 with no steps and failed it, on both arms. The text is in the shared report
+#      section, not the tooling note, so the arms still differ by the note alone; the
+#      tooling notes are v3's byte-for-byte. The hunt brief is unchanged. The scorer
+#      keeps the list on the report (`journey.BugReport.repro_steps`) and reads nothing
+#      else from it: a step list never matches, grounds or voids anything.
+BRIEF_VERSION = 4
 
 # The bare arm's note. Agent-neutral by construction: it names adb commands, never an
 # agent, and it says nothing about the app under test, the route or what might be

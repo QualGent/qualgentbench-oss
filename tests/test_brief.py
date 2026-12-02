@@ -131,8 +131,10 @@ def test_the_version_tracks_the_text_exactly():
     """The version names a TREATMENT, not a revision count. v2's text was withdrawn
     and v1's restored byte-for-byte. v3 (QUA-2777) changes the MCP arm's note only —
     the bare arm's is still v1's, byte-for-byte, so the 70 codex episodes remain the
-    same TEXT as a v3 bare-arm run even though the run-wide stamp now differs."""
-    assert brief.BRIEF_VERSION == 3
+    same TEXT as a v3 bare-arm run even though the run-wide stamp now differs. v4
+    (QUA-3725) changes the journey brief's shared report section, not the notes, which
+    stay v3's byte-for-byte."""
+    assert brief.BRIEF_VERSION == 4
     assert brief.tooling_note("raw", DEVICE) == (
         "Use the tools available in your environment to operate the device "
         "(for example the `adb` command line)."
@@ -224,3 +226,60 @@ def test_every_episode_says_which_brief_it_ran_under(tmp_path, monkeypatch):
                           trial=1, mcp_server=None, runs_dir=tmp_path)
     provenance = asyncio.run(_provenance(opts, "emulator-5554"))
     assert provenance["brief_version"] == brief.BRIEF_VERSION
+
+
+# ── what v4 adds (QUA-3725) ───────────────────────────────────────────────────
+
+def _journey_task() -> BenchmarkTask:
+    spec = {"name": "Do a thing", "steps": ["Tap the button."],
+            "expected_outcome": "It happened.", "case_id": "c", "app_id": "a"}
+    return BenchmarkTask(id="c~clean", name="c", instruction="", app_file_id="",
+                         app_name="Demo", platform="android",
+                         bundle_id="com.example.demo", bug_spec=spec)
+
+
+def test_the_journey_brief_asks_for_repro_steps_on_both_arms():
+    """Under v3 a findings entry had no step list, so report-quality G3 failed every
+    findings-sourced report on both arms. v4 asks for an optional `repro_steps` list in
+    the shared report section, with the QUA-3609 step guidance in the brief's own words:
+    the clean path, every entry opening with its verb, no narration."""
+    from qualgentbench import journey
+    for tooling in ("raw", "mcp"):
+        text = journey.brief(_journey_task(), DEVICE, tooling)
+        report = " ".join(text[text.index("## How to report"):].split())
+        assert "repro_steps:" in report, tooling
+        assert "`repro_steps` is optional, but give it for each problem you can" in report
+        assert "Describe the clean path only" in report
+        assert "Every entry starts with the verb itself" in report
+        assert "No step" in report and "retry" in report and "verdicts" in report
+        # The example is app-neutral and names no tool or server.
+        low = report.lower()
+        assert "mobile_" not in low and "devloop" not in low and "qualgent" not in low
+
+
+def test_the_example_steps_in_the_brief_pass_the_g3_steps_rule():
+    """The brief's own example must be what G3 calls steps, or v4 coaches agents into a
+    shape the gate refuses."""
+    import yaml
+
+    from qualgentbench import journey
+    from qualgentbench import report_quality as rq
+    text = journey.brief(_journey_task(), DEVICE, "raw")
+    block = text[text.index("  verdict: pass"):text.index("  - Use `bugs: []`")]
+    example = yaml.safe_load(block)["bugs"][0]["repro_steps"]
+    passed, reason = rq.steps_are_steps(example, "four items are listed but the total says three")
+    assert passed, reason
+    assert journey.parse_report(block).bugs[0].repro_steps == example
+
+
+def test_the_report_section_hints_at_no_defect():
+    """The new lines live in the brief every case shares: they must not suggest that
+    anything in particular is wrong. Same phrase list as the tooling-note test, minus
+    the words the report section has always used ("bug", "wrong", "fail", "expect")."""
+    from qualgentbench import journey
+    text = journey.brief(_journey_task(), DEVICE, "raw")
+    added = text[text.index("      repro_steps:"):text.index("  - QUOTE every value")]
+    low = added.lower()
+    for phrase in ("find bug", "find the bug", "hidden", "seeded", "defect",
+                   "something is wrong", "is broken", "are broken", "crash"):
+        assert phrase not in low, phrase
