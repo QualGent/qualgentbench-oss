@@ -337,5 +337,12 @@
       "revision": "91d9463bbceeed9bcfe9f0006b6b4610498cd12d"
     }
   },
-  "unpublished": {}
+  "unpublished": {
+    "2d04a3f5bf91062d21810deef894c464ad55b321f59ccd383a1222065363f751": {
+      "app": "fossify-gallery",
+      "filename": "journey/fossify-gallery-buggy.apk",
+      "kind": "journey",
+      "note": "the committed block names these bytes; awaiting an owner upload (publish_apk.py --write --upload --yes)"
+    }
+  }
 }

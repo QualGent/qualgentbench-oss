@@ -275,7 +275,7 @@ The two display side bugs ride on cases whose own `db:` outcome holds on both ar
 
 | case | brief promise | oracle checked | verdict | fix |
 |---|---|---|---|---|
-| gallery-rename-in-viewer | the album lists `Sunset.png` in place of `QGB-Photo-One.png` | media `filename='Sunset.png'` = 1, gated `crash: StringIndexOutOfBoundsException` | matches on the write (the seeded callback dies before the database learns the name) | — |
+| gallery-rename-in-viewer | the album lists `Sunset.png` in place of `QGB-Photo-One.png` | media `filename='Sunset.png'` = 1, gated `crash: StringIndexOutOfBoundsException` | matches on the write (since QUA-3733 the seeded build dies on the Rename entry, before anything is renamed; the first patch died after the file was renamed on disk, so the album showed `Sunset.png` on both builds) | — |
 | gallery-group-by-file-type | the photos sit under an `Images` header | `present: Images`; witness `['Images']` (clean steps 8-9, after the OK that regroups) | matches (screen witness); the gate rides on `present:`, so it is diagnostic in a live episode | — |
 | gallery-restore-from-bin | `QGB-Photo-Two.png` leaves the bin and is back in QGB | media `deleted_ts != 0` = 0, gated `crash: IllegalStateException` | matches, with the do-nothing caveat (0 is also the fixture's state): the gate and the route's delete carry it | — |
 | gallery-extension-sections | grouped under a PNG header; `QGB-Photo-Two.png` a favorite | favorites `filename='QGB-Photo-Two.png'` = 1 | matches (side bug only) | — |

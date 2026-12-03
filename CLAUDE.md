@@ -1005,7 +1005,7 @@ screen diff is empty, on any trial. `cal-complete-task` once wrote its row and t
 a secondary activity; Android restarted the process on the list beneath, which showed the
 task completed, and a tester's correct PASS was charged. A crash in a secondary activity
 must fault BEFORE the state it corrupts, and the route must read that state back as text
-(a struck-through list row is paint, not text). A positive "must crash" expectation was rejected on
+(a struck-through list row is paint, not text). `gallery-rename-in-viewer` was the same mistake (QUA-3733): the patch died in the rename dialog's success callback, after the shared dialog had renamed the file on disk, so the restarted album listed `Sunset.png` on both builds and testers who named the crash reported PASS; it now dies on the Rename entry, before the dialog opens. A database oracle that disagrees with the screen is the tell: the oracle read the app's own cache, the tester read the file system. A positive "must crash" expectation was rejected on
 purpose: it inverts the clean arm on every derivation path. Use the gate riding on the
 state oracle (`{db: ..., crash: "IllegalState"}`) or standalone when the route is the
 outcome; only `db`/`content`/standalone gates are evaluated by the episode runner
