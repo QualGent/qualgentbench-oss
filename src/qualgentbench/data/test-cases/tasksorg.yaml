@@ -107,7 +107,7 @@ defects:
     class: crash    # the process dies when the circle is tapped; the case gates it with crash: DateTimeParseException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "datetimeparseexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "datetimeparseexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
@@ -129,7 +129,7 @@ defects:
     class: ordering
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "foreign key", "sqlexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "foreign key", "sqlexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
                "home screen", "launcher", "closed the app", "app closed", "exited the app",

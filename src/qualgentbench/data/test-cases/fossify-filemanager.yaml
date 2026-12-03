@@ -66,7 +66,7 @@ defects:
     class: crash    # the process dies on OK in the Compress as dialog, before the archive is written; gated with crash: IllegalArgumentException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalargumentexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "no archive", "no zip",
                "zip was not created", "archive was not created"]
@@ -75,7 +75,7 @@ defects:
     class: crash    # the process dies on Decompress, before anything is extracted; gated with crash: NumberFormatException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "numberformatexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "not extracted",
                "nothing was extracted", "no folder"]
@@ -84,7 +84,7 @@ defects:
     class: crash    # the search thread dies as the query is typed; gated with crash: PatternSyntaxException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "patternsyntaxexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "patternsyntaxexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "no results", "search results never"]
   - id: grid-span-crash
@@ -92,7 +92,7 @@ defects:
     class: crash    # the process dies as the folder is laid out as a grid; gated with crash: ArithmeticException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "arithmeticexception", "divide by zero",
+               "crashed", "crash", "crashes", "crashing", "force close", "arithmeticexception", "divide by zero",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
 
@@ -156,7 +156,7 @@ defects:
     class: ordering
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "calledfromwrongthreadexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
 

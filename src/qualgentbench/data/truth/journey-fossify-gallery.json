@@ -26,81 +26,22 @@
         ]
       },
       {
-        "step": 8,
+        "step": 5,
         "added": [
           "Back",
+          "More options",
+          "QGB-Photo-One.png",
           "QGB-Photo-Two.png",
           "Search in QGB",
           "Sort by",
           "Toggle filename visibility"
         ],
         "removed": [
-          "Delete",
-          "Edit",
-          "Properties",
-          "Rotate",
-          "Share",
-          "Toggle favorite"
-        ]
-      },
-      {
-        "step": 9,
-        "added": [
-          "Back",
-          "QGB-Photo-Two.png",
-          "Search in QGB",
-          "Sort by",
-          "Toggle filename visibility"
-        ],
-        "removed": [
-          "Delete",
-          "Edit",
-          "Properties",
-          "Rotate",
-          "Share",
-          "Toggle favorite"
-        ]
-      },
-      {
-        "step": 10,
-        "added": [
-          "1",
-          "2",
-          "Holiday",
-          "Open camera",
-          "QGB",
-          "Search",
-          "Search folders",
-          "Show all folders content"
-        ],
-        "removed": [
-          "Back",
-          "QGB-Photo-Two.png",
-          "Search in QGB",
-          "Sort by",
-          "Sunset.png",
-          "Toggle filename visibility"
-        ]
-      },
-      {
-        "step": 11,
-        "added": [
-          "1",
-          "2",
-          "Holiday",
-          "Open camera",
-          "QGB",
-          "Search",
-          "Search folders",
-          "Show all folders content"
-        ],
-        "removed": [
-          "Back",
-          "QGB-Photo-Two.png",
-          "Search in QGB",
-          "Sort by",
-          "Sunset.png",
-          "Toggle filename visibility"
+          "Cancel",
+          "OK",
+          "QGB-Photo-One",
+          "Rename",
+          "png"
         ]
       }
     ],
@@ -120,81 +61,22 @@
         ]
       },
       {
-        "step": 8,
+        "step": 5,
         "added": [
           "Back",
+          "More options",
+          "QGB-Photo-One.png",
           "QGB-Photo-Two.png",
           "Search in QGB",
           "Sort by",
           "Toggle filename visibility"
         ],
         "removed": [
-          "Delete",
-          "Edit",
-          "Properties",
-          "Rotate",
-          "Share",
-          "Toggle favorite"
-        ]
-      },
-      {
-        "step": 9,
-        "added": [
-          "Back",
-          "QGB-Photo-Two.png",
-          "Search in QGB",
-          "Sort by",
-          "Toggle filename visibility"
-        ],
-        "removed": [
-          "Delete",
-          "Edit",
-          "Properties",
-          "Rotate",
-          "Share",
-          "Toggle favorite"
-        ]
-      },
-      {
-        "step": 10,
-        "added": [
-          "1",
-          "2",
-          "Holiday",
-          "Open camera",
-          "QGB",
-          "Search",
-          "Search folders",
-          "Show all folders content"
-        ],
-        "removed": [
-          "Back",
-          "QGB-Photo-Two.png",
-          "Search in QGB",
-          "Sort by",
-          "Sunset.png",
-          "Toggle filename visibility"
-        ]
-      },
-      {
-        "step": 11,
-        "added": [
-          "1",
-          "2",
-          "Holiday",
-          "Open camera",
-          "QGB",
-          "Search",
-          "Search folders",
-          "Show all folders content"
-        ],
-        "removed": [
-          "Back",
-          "QGB-Photo-Two.png",
-          "Search in QGB",
-          "Sort by",
-          "Sunset.png",
-          "Toggle filename visibility"
+          "Cancel",
+          "OK",
+          "QGB-Photo-One",
+          "Rename",
+          "png"
         ]
       }
     ],
@@ -207,8 +89,8 @@
       },
       "seeded": {
         "outcome": "crashed",
-        "detail": "step 11: org.fossify.gallery.debug crashed \u2014 java.lang.StringIndexOutOfBoundsException: begin 0, end 44, length 43 \u2014 java.lang.StringIndexOutOfBoundsException@java.lang.String.checkBoundsBeginEnd(String.java) > java.lang.String.substring(String.java) > org.fossify.gallery.activities.ViewPagerActivity.renameFile$lambda$83(ViewPagerActivity.kt) \u2014 fired: viewer-rename-crash",
-        "steps_run": 11,
+        "detail": "step 6: org.fossify.gallery.debug crashed \u2014 java.lang.StringIndexOutOfBoundsException: begin 0, end 51, length 50 \u2014 java.lang.StringIndexOutOfBoundsException@java.lang.String.checkBoundsBeginEnd(String.java) > java.lang.String.substring(String.java) > org.fossify.gallery.activities.ViewPagerActivity.renameFile(ViewPagerActivity.kt) \u2014 fired: viewer-rename-crash",
+        "steps_run": 5,
         "attempts": 1,
         "fired": [
           "viewer-rename-crash"
@@ -223,10 +105,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
-          "Holiday",
-          "1",
           "QGB",
           "2",
+          "Holiday",
+          "1",
+          "Internal",
+          "33",
           "handleImage"
         ],
         [
@@ -332,10 +216,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -373,65 +259,13 @@
           "Settings"
         ],
         [
-          "Rename",
-          "QGB-Photo-One",
-          "png",
-          "Cancel",
-          "OK"
-        ],
-        [
-          "Rename",
-          "QGB-Photo-One",
-          "png",
-          "Cancel",
-          "OK"
-        ],
-        [
-          "Rename",
-          "Sunset",
-          "png",
-          "Cancel",
-          "OK"
-        ],
-        [
           "Back",
           "Search in QGB",
           "Toggle filename visibility",
           "Sort by",
           "More options",
-          "Sunset.png",
+          "QGB-Photo-One.png",
           "QGB-Photo-Two.png"
-        ],
-        [
-          "Back",
-          "Search in QGB",
-          "Toggle filename visibility",
-          "Sort by",
-          "More options",
-          "Sunset.png",
-          "QGB-Photo-Two.png"
-        ],
-        [
-          "Search",
-          "Search folders",
-          "Open camera",
-          "Show all folders content",
-          "More options",
-          "Holiday",
-          "1",
-          "QGB",
-          "2"
-        ],
-        [
-          "Search",
-          "Search folders",
-          "Open camera",
-          "Show all folders content",
-          "More options",
-          "Holiday",
-          "1",
-          "QGB",
-          "2"
         ]
       ]
     },
@@ -459,8 +293,8 @@
       "seeded": [
         {
           "outcome": "crashed",
-          "detail": "step 11: org.fossify.gallery.debug crashed \u2014 java.lang.StringIndexOutOfBoundsException: begin 0, end 44, length 43 \u2014 java.lang.StringIndexOutOfBoundsException@java.lang.String.checkBoundsBeginEnd(String.java) > java.lang.String.substring(String.java) > org.fossify.gallery.activities.ViewPagerActivity.renameFile$lambda$83(ViewPagerActivity.kt) \u2014 fired: viewer-rename-crash",
-          "steps_run": 11,
+          "detail": "step 6: org.fossify.gallery.debug crashed \u2014 java.lang.StringIndexOutOfBoundsException: begin 0, end 51, length 50 \u2014 java.lang.StringIndexOutOfBoundsException@java.lang.String.checkBoundsBeginEnd(String.java) > java.lang.String.substring(String.java) > org.fossify.gallery.activities.ViewPagerActivity.renameFile(ViewPagerActivity.kt) \u2014 fired: viewer-rename-crash",
+          "steps_run": 5,
           "attempts": 1,
           "fired": [
             "viewer-rename-crash"
@@ -468,8 +302,8 @@
         },
         {
           "outcome": "crashed",
-          "detail": "step 11: org.fossify.gallery.debug crashed \u2014 java.lang.StringIndexOutOfBoundsException: begin 0, end 44, length 43 \u2014 java.lang.StringIndexOutOfBoundsException@java.lang.String.checkBoundsBeginEnd(String.java) > java.lang.String.substring(String.java) > org.fossify.gallery.activities.ViewPagerActivity.renameFile$lambda$83(ViewPagerActivity.kt) \u2014 fired: viewer-rename-crash",
-          "steps_run": 11,
+          "detail": "step 6: org.fossify.gallery.debug crashed \u2014 java.lang.StringIndexOutOfBoundsException: begin 0, end 51, length 50 \u2014 java.lang.StringIndexOutOfBoundsException@java.lang.String.checkBoundsBeginEnd(String.java) > java.lang.String.substring(String.java) > org.fossify.gallery.activities.ViewPagerActivity.renameFile(ViewPagerActivity.kt) \u2014 fired: viewer-rename-crash",
+          "steps_run": 5,
           "attempts": 1,
           "fired": [
             "viewer-rename-crash"
@@ -477,8 +311,8 @@
         },
         {
           "outcome": "crashed",
-          "detail": "step 11: org.fossify.gallery.debug crashed \u2014 java.lang.StringIndexOutOfBoundsException: begin 0, end 44, length 43 \u2014 java.lang.StringIndexOutOfBoundsException@java.lang.String.checkBoundsBeginEnd(String.java) > java.lang.String.substring(String.java) > org.fossify.gallery.activities.ViewPagerActivity.renameFile$lambda$83(ViewPagerActivity.kt) \u2014 fired: viewer-rename-crash",
-          "steps_run": 11,
+          "detail": "step 6: org.fossify.gallery.debug crashed \u2014 java.lang.StringIndexOutOfBoundsException: begin 0, end 51, length 50 \u2014 java.lang.StringIndexOutOfBoundsException@java.lang.String.checkBoundsBeginEnd(String.java) > java.lang.String.substring(String.java) > org.fossify.gallery.activities.ViewPagerActivity.renameFile(ViewPagerActivity.kt) \u2014 fired: viewer-rename-crash",
+          "steps_run": 5,
           "attempts": 1,
           "fired": [
             "viewer-rename-crash"
@@ -506,8 +340,8 @@
     },
     "dump_stats": {
       "builtin": 7,
-      "builtin_killed": 195,
-      "u2": 65
+      "builtin_killed": 168,
+      "u2": 56
     },
     "device_clock": "2026-09-16T10:00:00-05:00",
     "create_controls": [
@@ -798,7 +632,9 @@
         "added": [
           "1",
           "2",
+          "33",
           "Holiday",
+          "Internal",
           "Open camera",
           "QGB",
           "Search",
@@ -820,7 +656,9 @@
         "added": [
           "1",
           "2",
+          "33",
           "Holiday",
+          "Internal",
           "Open camera",
           "QGB",
           "Search",
@@ -844,7 +682,9 @@
         "added": [
           "1",
           "2",
+          "33",
           "Holiday",
+          "Internal",
           "Open camera",
           "QGB",
           "Search",
@@ -866,7 +706,9 @@
         "added": [
           "1",
           "2",
+          "33",
           "Holiday",
+          "Internal",
           "Open camera",
           "QGB",
           "Search",
@@ -909,10 +751,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -1016,10 +860,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -1101,10 +947,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -1112,10 +960,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ]
       ]
     },
@@ -1467,10 +1317,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -1585,10 +1437,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -2021,10 +1875,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -2156,10 +2012,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -2621,10 +2479,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -2711,10 +2571,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -3123,10 +2985,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -3158,7 +3022,7 @@
           "Resolution",
           "64 x 64 (0.0MP)",
           "Last modified",
-          "13 November 2026, 03:14 PM",
+          "2 December 2026, 09:58 PM",
           "Remove EXIF",
           "OK"
         ],
@@ -3210,9 +3074,11 @@
           "PIN",
           "Favorites",
           "1",
-          "Holiday",
           "QGB",
-          "2"
+          "2",
+          "Holiday",
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -3223,9 +3089,11 @@
           "PIN",
           "Favorites",
           "1",
-          "Holiday",
           "QGB",
-          "2"
+          "2",
+          "Holiday",
+          "Internal",
+          "33"
         ]
       ],
       "seeded": [
@@ -3235,10 +3103,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -3270,7 +3140,7 @@
           "Resolution",
           "64 x 64 (0.0MP)",
           "Last modified",
-          "13 November 2026, 03:14 PM",
+          "2 December 2026, 09:58 PM",
           "Remove EXIF",
           "OK"
         ],
@@ -3319,10 +3189,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -3330,10 +3202,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ]
       ]
     },
@@ -3609,8 +3483,10 @@
         "added": [
           "1",
           "2",
+          "33",
           "Favorites",
           "Holiday",
+          "Internal",
           "Open camera",
           "PIN",
           "QGB",
@@ -3632,8 +3508,10 @@
         "added": [
           "1",
           "2",
+          "33",
           "Favorites",
           "Holiday",
+          "Internal",
           "Open camera",
           "PIN",
           "QGB",
@@ -3672,8 +3550,10 @@
         "removed": [
           "1",
           "2",
+          "33",
           "Favorites",
           "Holiday",
+          "Internal",
           "More options",
           "Open camera",
           "PIN",
@@ -3705,8 +3585,10 @@
         "removed": [
           "1",
           "2",
+          "33",
           "Favorites",
           "Holiday",
+          "Internal",
           "More options",
           "Open camera",
           "PIN",
@@ -3723,8 +3605,10 @@
         "added": [
           "1",
           "2",
+          "33",
           "Favorites",
           "Holiday",
+          "Internal",
           "Open camera",
           "PIN",
           "QGB",
@@ -3746,8 +3630,10 @@
         "added": [
           "1",
           "2",
+          "33",
           "Favorites",
           "Holiday",
+          "Internal",
           "Open camera",
           "PIN",
           "QGB",
@@ -3786,8 +3672,10 @@
         "removed": [
           "1",
           "2",
+          "33",
           "Favorites",
           "Holiday",
+          "Internal",
           "More options",
           "Open camera",
           "PIN",
@@ -3819,8 +3707,10 @@
         "removed": [
           "1",
           "2",
+          "33",
           "Favorites",
           "Holiday",
+          "Internal",
           "More options",
           "Open camera",
           "PIN",
@@ -3856,10 +3746,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -3926,9 +3818,11 @@
           "PIN",
           "Favorites",
           "1",
-          "Holiday",
           "QGB",
-          "2"
+          "2",
+          "Holiday",
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -3939,9 +3833,11 @@
           "PIN",
           "Favorites",
           "1",
-          "Holiday",
           "QGB",
-          "2"
+          "2",
+          "Holiday",
+          "Internal",
+          "33"
         ]
       ],
       "seeded": [
@@ -3951,10 +3847,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -4003,9 +3901,11 @@
           "PIN",
           "Favorites",
           "1",
-          "Holiday",
           "QGB",
-          "2"
+          "2",
+          "Holiday",
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -4016,9 +3916,11 @@
           "PIN",
           "Favorites",
           "1",
-          "Holiday",
           "QGB",
-          "2"
+          "2",
+          "Holiday",
+          "Internal",
+          "33"
         ],
         [
           "At a glance",
@@ -4488,10 +4390,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -4542,7 +4446,7 @@
           "Resolution",
           "64 x 64 (0.0MP)",
           "Last modified",
-          "13 November 2026, 03:14 PM",
+          "2 December 2026, 09:58 PM",
           "Remove EXIF",
           "OK"
         ],
@@ -4557,7 +4461,7 @@
           "Resolution",
           "64 x 64 (0.0MP)",
           "Last modified",
-          "13 November 2026, 03:14 PM",
+          "2 December 2026, 09:58 PM",
           "Remove EXIF",
           "OK"
         ]
@@ -4569,10 +4473,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -4623,7 +4529,7 @@
           "Resolution",
           "64 x 64 (0.0MP)",
           "Last modified",
-          "13 November 2026, 03:14 PM",
+          "2 December 2026, 09:58 PM",
           "Remove EXIF",
           "OK"
         ],
@@ -4638,7 +4544,7 @@
           "Resolution",
           "64 x 64 (0.0MP)",
           "Last modified",
-          "13 November 2026, 03:14 PM",
+          "2 December 2026, 09:58 PM",
           "Remove EXIF",
           "OK"
         ]
@@ -4992,10 +4898,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -5003,12 +4911,14 @@
           "Open camera",
           "Show all folders content",
           "More options",
-          "Holiday",
-          "1",
           "QGB",
           "2",
+          "Holiday",
+          "1",
+          "Internal",
+          "33",
           "Done",
-          "1 / 2",
+          "1 / 3",
           "Delete",
           "Properties",
           "Pin to the top"
@@ -5041,7 +4951,9 @@
           "Show all folders content",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -5050,7 +4962,9 @@
           "Show all folders content",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Sort by",
@@ -5103,10 +5017,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -5114,12 +5030,14 @@
           "Open camera",
           "Show all folders content",
           "More options",
-          "Holiday",
-          "1",
           "QGB",
           "2",
+          "Holiday",
+          "1",
+          "Internal",
+          "33",
           "Done",
-          "1 / 2",
+          "1 / 3",
           "Delete",
           "Properties",
           "Pin to the top"
@@ -5152,7 +5070,9 @@
           "Show all folders content",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -5161,7 +5081,9 @@
           "Show all folders content",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Sort by",
@@ -5561,10 +5483,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -5620,8 +5544,10 @@
           "PIN",
           "Recycle bin",
           "1",
+          "QGB",
           "Holiday",
-          "QGB"
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -5632,8 +5558,10 @@
           "PIN",
           "Recycle bin",
           "1",
+          "QGB",
           "Holiday",
-          "QGB"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -5679,10 +5607,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -5738,8 +5668,10 @@
           "PIN",
           "Recycle bin",
           "1",
+          "QGB",
           "Holiday",
-          "QGB"
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -5750,8 +5682,10 @@
           "PIN",
           "Recycle bin",
           "1",
+          "QGB",
           "Holiday",
-          "QGB"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -6062,6 +5996,8 @@
         "step": 10,
         "added": [],
         "removed": [
+          ".thumbnails (hidden)",
+          "12",
           "2",
           "QGB (hidden)"
         ]
@@ -6070,6 +6006,8 @@
         "step": 11,
         "added": [],
         "removed": [
+          ".thumbnails (hidden)",
+          "12",
           "2",
           "QGB (hidden)"
         ]
@@ -6089,6 +6027,8 @@
         "step": 10,
         "added": [],
         "removed": [
+          ".thumbnails (hidden)",
+          "12",
           "2",
           "QGB (hidden)"
         ]
@@ -6097,6 +6037,8 @@
         "step": 11,
         "added": [],
         "removed": [
+          ".thumbnails (hidden)",
+          "12",
           "2",
           "QGB (hidden)"
         ]
@@ -6136,10 +6078,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -6147,12 +6091,14 @@
           "Open camera",
           "Show all folders content",
           "More options",
-          "Holiday",
-          "1",
           "QGB",
           "2",
+          "Holiday",
+          "1",
+          "Internal",
+          "33",
           "Done",
-          "1 / 2",
+          "1 / 3",
           "Delete",
           "Properties",
           "Pin to the top"
@@ -6181,7 +6127,9 @@
           "Show all folders content",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -6190,7 +6138,9 @@
           "Show all folders content",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Sort by",
@@ -6212,7 +6162,12 @@
           "QGB (hidden)",
           "2",
           "Holiday",
-          "1"
+          "1",
+          ".thumbnails (hidden)",
+          "12",
+          "Internal",
+          "33",
+          "Movies"
         ],
         [
           "Search",
@@ -6223,7 +6178,12 @@
           "QGB (hidden)",
           "2",
           "Holiday",
-          "1"
+          "1",
+          ".thumbnails (hidden)",
+          "12",
+          "Internal",
+          "33",
+          "Movies"
         ],
         [
           "Search",
@@ -6236,7 +6196,11 @@
           "QGB (hidden)",
           "2",
           "Holiday",
-          "1"
+          "1",
+          ".thumbnails (hidden)",
+          "12",
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -6249,7 +6213,11 @@
           "QGB (hidden)",
           "2",
           "Holiday",
-          "1"
+          "1",
+          ".thumbnails (hidden)",
+          "12",
+          "Internal",
+          "33"
         ],
         [
           "Change view type",
@@ -6268,10 +6236,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -6279,12 +6249,14 @@
           "Open camera",
           "Show all folders content",
           "More options",
-          "Holiday",
-          "1",
           "QGB",
           "2",
+          "Holiday",
+          "1",
+          "Internal",
+          "33",
           "Done",
-          "1 / 2",
+          "1 / 3",
           "Delete",
           "Properties",
           "Pin to the top"
@@ -6313,7 +6285,9 @@
           "Show all folders content",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -6322,7 +6296,9 @@
           "Show all folders content",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Sort by",
@@ -6344,7 +6320,12 @@
           "QGB (hidden)",
           "2",
           "Holiday",
-          "1"
+          "1",
+          ".thumbnails (hidden)",
+          "12",
+          "Internal",
+          "33",
+          "Movies"
         ],
         [
           "Search",
@@ -6355,7 +6336,12 @@
           "QGB (hidden)",
           "2",
           "Holiday",
-          "1"
+          "1",
+          ".thumbnails (hidden)",
+          "12",
+          "Internal",
+          "33",
+          "Movies"
         ],
         [
           "Search",
@@ -6366,7 +6352,9 @@
           "Filter media",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Search",
@@ -6377,7 +6365,9 @@
           "Filter media",
           "More options",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Change view type",
@@ -6675,7 +6665,9 @@
         "removed": [
           "1",
           "2",
+          "33",
           "Holiday",
+          "Internal",
           "More options",
           "Open camera",
           "PIN",
@@ -6697,7 +6689,9 @@
         "removed": [
           "1",
           "2",
+          "33",
           "Holiday",
+          "Internal",
           "More options",
           "Open camera",
           "PIN",
@@ -6717,7 +6711,7 @@
       },
       "seeded": {
         "outcome": "crashed",
-        "detail": "step 8: org.fossify.gallery.debug stopped responding (ANR) \u2014 ANR: Input dispatching timed out (352fcd8 org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server \u2014 ANR@Input dispatching timed out (org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server))) \u2014 fired: bulk-delete-blocks-main-thread",
+        "detail": "step 8: org.fossify.gallery.debug stopped responding (ANR) \u2014 ANR: Input dispatching timed out (bcea702 org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server \u2014 ANR@Input dispatching timed out (org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server))) \u2014 fired: bulk-delete-blocks-main-thread",
         "steps_run": 7,
         "attempts": 1,
         "fired": [
@@ -6733,10 +6727,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -6806,7 +6802,9 @@
           "Recycle bin",
           "2",
           "Holiday",
-          "1"
+          "1",
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -6834,10 +6832,12 @@
           "Open camera",
           "Show all folders content",
           "More options",
+          "QGB",
+          "2",
           "Holiday",
           "1",
-          "QGB",
-          "2"
+          "Internal",
+          "33"
         ],
         [
           "Back",
@@ -6928,7 +6928,7 @@
       "seeded": [
         {
           "outcome": "crashed",
-          "detail": "step 8: org.fossify.gallery.debug stopped responding (ANR) \u2014 ANR: Input dispatching timed out (352fcd8 org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server \u2014 ANR@Input dispatching timed out (org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server))) \u2014 fired: bulk-delete-blocks-main-thread",
+          "detail": "step 8: org.fossify.gallery.debug stopped responding (ANR) \u2014 ANR: Input dispatching timed out (bcea702 org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server \u2014 ANR@Input dispatching timed out (org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server))) \u2014 fired: bulk-delete-blocks-main-thread",
           "steps_run": 7,
           "attempts": 1,
           "fired": [
@@ -6937,7 +6937,7 @@
         },
         {
           "outcome": "crashed",
-          "detail": "step 8: org.fossify.gallery.debug stopped responding (ANR) \u2014 ANR: Input dispatching timed out (3586eee org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server \u2014 ANR@Input dispatching timed out (org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server))) \u2014 fired: bulk-delete-blocks-main-thread",
+          "detail": "step 8: org.fossify.gallery.debug stopped responding (ANR) \u2014 ANR: Input dispatching timed out (c93996b org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server \u2014 ANR@Input dispatching timed out (org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server))) \u2014 fired: bulk-delete-blocks-main-thread",
           "steps_run": 7,
           "attempts": 1,
           "fired": [
@@ -6946,7 +6946,7 @@
         },
         {
           "outcome": "crashed",
-          "detail": "step 8: org.fossify.gallery.debug stopped responding (ANR) \u2014 ANR: Input dispatching timed out (89a33ea org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server \u2014 ANR@Input dispatching timed out (org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server))) \u2014 fired: bulk-delete-blocks-main-thread",
+          "detail": "step 8: org.fossify.gallery.debug stopped responding (ANR) \u2014 ANR: Input dispatching timed out (8359ebd org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server \u2014 ANR@Input dispatching timed out (org.fossify.gallery.debug/org.fossify.gallery.activities.MediaActivity (server))) \u2014 fired: bulk-delete-blocks-main-thread",
           "steps_run": 7,
           "attempts": 1,
           "fired": [

@@ -1005,7 +1005,7 @@ screen diff is empty, on any trial. `cal-complete-task` once wrote its row and t
 a secondary activity; Android restarted the process on the list beneath, which showed the
 task completed, and a tester's correct PASS was charged. A crash in a secondary activity
 must fault BEFORE the state it corrupts, and the route must read that state back as text
-(a struck-through list row is paint, not text). A positive "must crash" expectation was rejected on
+(a struck-through list row is paint, not text). `gallery-rename-in-viewer` was the same mistake (QUA-3733): the patch died in the rename dialog's success callback, after the shared dialog had renamed the file on disk, so the restarted album listed `Sunset.png` on both builds and testers who named the crash reported PASS; it now dies on the Rename entry, before the dialog opens. A database oracle that disagrees with the screen is the tell: the oracle read the app's own cache, the tester read the file system. A positive "must crash" expectation was rejected on
 purpose: it inverts the clean arm on every derivation path. Use the gate riding on the
 state oracle (`{db: ..., crash: "IllegalState"}`) or standalone when the route is the
 outcome; only `db`/`content`/standalone gates are evaluated by the episode runner
@@ -1389,7 +1389,9 @@ exactly the 23 reports the comparison doc §6 hand-credits and no other report's
 Fable runs byte-identical. `journey_adversary_check.py` output unchanged (every guesser
 0 bugs · 0 done; `symptom-spray`, which draws on the same lists, still pays 41/41 · 51/51).
 When authoring a crash defect, list the effect a tester would see at the fault step, in
-every tense they would write it.
+every tense they would write it. QUA-3733: `crashes` and `crashing` were missing from every list that
+had `crash`, so "crashes the app" matched nothing; `tests/test_trial1_scoring.py` now
+requires all three tenses.
 
 **The adversary the roster cannot hold, and what is asserted about it instead.**
 `symptom-spray` writes the corpus's own symptom vocabulary as prose with nothing quoted

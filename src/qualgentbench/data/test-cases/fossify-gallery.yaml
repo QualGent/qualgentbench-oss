@@ -43,13 +43,19 @@ app: fossify-gallery
 # before `derive_journey.py fossify-gallery --repeat 3 --device emulator-5556`.
 # x86_64 libs present (cloud ABI rule).
 #
+# QUA-3733 rebuilt it with `viewer-rename-crash` moved ahead of the rename (the old
+# patch died after the file was renamed on disk): same ref and the other 15 patches,
+# from an empty app/build, installed on emulator-5556 (qgbench_root) through the DevLoop
+# MCP and re-derived with `derive_journey.py fossify-gallery --repeat 3`. The superseded
+# build e612a466… stays pinned in apk-pins.json for the boards measured against it.
+#
 # NOT YET PUBLISHED: apk-pins.json marks the sha256 `unpublished` until the owner uploads
-# it (QUA-3469) with `publish_apk.py fossify-gallery --kind journey --write --upload --yes`.
+# it with `publish_apk.py fossify-gallery --kind journey --write --upload --yes`.
 # Until then a fresh clone's journey download fails its sha256 check, loudly, by design.
 apk:
   repo: qualgent/qualgentbench-apps
   filename: journey/fossify-gallery-buggy.apk
-  sha256: e612a466c1f064e9fce431aeb9bb1a86e7893825b33a44254c58628e7f557a83
+  sha256: 2d04a3f5bf91062d21810deef894c464ad55b321f59ccd383a1222065363f751
   size_bytes: 68151508
 
 defects:
@@ -61,10 +67,10 @@ defects:
   # nothing.
   - id: viewer-rename-crash
     kind: functional
-    class: crash    # the process dies on OK in the viewer's rename dialog; gated with crash: StringIndexOutOfBoundsException
+    class: crash    # the process dies on the viewer's Rename entry, before the dialog opens and before anything is renamed (QUA-3733); gated with crash: StringIndexOutOfBoundsException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "stringindexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "stringindexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
   - id: group-by-type-crash
@@ -72,7 +78,7 @@ defects:
     class: crash    # the process dies as the album regroups by File type; gated with crash: NoSuchElementException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "nosuchelementexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "nosuchelementexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
   - id: bin-restore-crash
@@ -80,7 +86,7 @@ defects:
     class: crash    # the process dies on "Restore selected files", before anything is copied back; gated with crash: IllegalStateException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalstateexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalstateexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "not restored", "still in the bin",
                "still in the recycle bin"]
@@ -153,7 +159,7 @@ defects:
     class: ordering
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "calledfromwrongthreadexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
 
@@ -170,9 +176,13 @@ test_cases:
   # this case: what the feature should do, never how to test it or that anything could
   # be wrong. The journey agent never sees it. Gate: scripts/lint_create_briefs.py.
 
-  # CRASH — rename from the viewer. The rename on disk is done by the shared dialog; the
-  # seeded callback dies before the gallery database learns the new name, so the db read
-  # holds only on the clean arm, and the death dominates the seeded arm anyway.
+  # CRASH — rename from the viewer. The seeded build dies on the Rename menu entry, before
+  # the dialog opens, so nothing is renamed anywhere: the album the restarted app shows
+  # still lists QGB-Photo-One.png and the db read holds only on the clean arm (CLAUDE.md:
+  # a crash faults BEFORE the state it corrupts). QUA-3733: the first patch died in the
+  # dialog's success callback, after the shared dialog had renamed the file on disk, so
+  # the album listed Sunset.png on both builds and testers who named the crash reported
+  # PASS against the stated outcome.
   - id: gallery-rename-in-viewer
     name: Rename a photo from the photo viewer
     brief:
@@ -208,12 +218,9 @@ test_cases:
             - Tap QGB-Photo-One.png.
             - Tap More options.
             - Tap Rename.
-            - Tap the name field of the rename dialog.
-            - Type "Sunset" into the name field in place of the old name, keeping the extension.
-            - Tap OK.
-          expected: The photo is renamed to Sunset.png and the viewer stays open on it.
-          actual: 'The app crashes on OK: the viewer closes and the app comes back on the QGB album. The device log shows StringIndexOutOfBoundsException.'
-          failure_step: 'Step 4: Replace the name with "Sunset" (keep the extension) and confirm with OK.'
+          expected: The rename dialog opens on the photo's name, so it can be renamed to Sunset.png.
+          actual: 'The app crashes on Rename: no rename dialog opens, the viewer closes and the app comes back on the QGB album, which still lists QGB-Photo-One.png. The device log shows StringIndexOutOfBoundsException.'
+          failure_step: "Step 3: From the viewer's More options menu, choose Rename."
 
   # CRASH — group the album by file type. Read-only for the database (the grouping is a
   # preference), so completion is the screen witness: the "Images" section header only

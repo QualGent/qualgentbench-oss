@@ -116,7 +116,7 @@ defects:
     class: crash    # the process dies on tapping a contact with no number; gated with crash: IndexOutOfBoundsException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "indexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
@@ -126,7 +126,7 @@ defects:
     class: crash    # the process dies as a new, empty group reaches the Groups tab; gated with crash: NullPointerException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "nullpointerexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "nullpointerexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
                "home screen", "launcher", "closed the app", "app closed", "exited the app",

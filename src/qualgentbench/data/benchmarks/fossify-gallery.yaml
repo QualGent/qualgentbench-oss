@@ -268,10 +268,13 @@ bugs:
   # the defect's effect actually happens (canary proof: build_app.py --buggy
   # --demo-fired --smoke).
 
-  # CRASH — renaming from the photo viewer. The rename itself is done (and the file
-  # renamed on disk) by the shared dialog before this callback runs; the callback then
-  # cuts the new path one character past its end, so the process dies before the
-  # gallery database learns the new name.
+  # CRASH — renaming from the photo viewer. The viewer's Rename entry cuts the current
+  # path one character past its end while it prepares the rename dialog, so the process
+  # dies on Rename, BEFORE the dialog opens and before anything is written: the file keeps
+  # its old name on disk, in MediaStore and in the gallery database (QUA-3733). The first
+  # version faulted in the dialog's success callback, AFTER the shared dialog had already
+  # renamed the file on disk; the album then rescanned and listed the new name, so the
+  # case's stated outcome held on the seeded build too.
   - id: viewer-rename-crash
     title: Renaming a photo from the viewer crashes the app
     patch:
@@ -280,12 +283,12 @@ bugs:
         RenameItemDialog(this, oldPath) {
         getCurrentMedia().getOrNull(mPos)?.apply {
       replace: |-
+        if (org.fossify.gallery.QgbFlags.on("viewer-rename-crash")) {
+            org.fossify.gallery.QgbFlags.fired("viewer-rename-crash")
+            // BUG(viewer-rename-crash): the current path is cut one character past its end.
+            oldPath.substring(0, oldPath.length + 1)
+        }
         RenameItemDialog(this, oldPath) {
-            if (org.fossify.gallery.QgbFlags.on("viewer-rename-crash")) {
-                org.fossify.gallery.QgbFlags.fired("viewer-rename-crash")
-                // BUG(viewer-rename-crash): the new name is cut one character past its end.
-                it.substring(0, it.length + 1)
-            }
         getCurrentMedia().getOrNull(mPos)?.apply {
 
   # CRASH — grouping an album by file type. The section label lookup reads from an

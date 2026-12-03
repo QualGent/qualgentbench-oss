@@ -63,7 +63,7 @@ defects:
     class: crash    # IndexOutOfBoundsException on Next in the Transfer screen
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "indexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "back to the list",
                "returned to the list", "second code never", "never showed the second",
@@ -75,7 +75,7 @@ defects:
     class: crash    # IllegalFormatConversionException building the multi-delete confirmation
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalformatconversionexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalformatconversionexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "no confirmation",
                "confirmation never appeared"]
@@ -84,7 +84,7 @@ defects:
     class: crash    # IndexOutOfBoundsException confirming a group's removal
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "indexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
   - id: last-used-date-format-crash
@@ -92,7 +92,7 @@ defects:
     class: crash    # IllegalArgumentException (illegal pattern character) opening the editor
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalargumentexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
                "illegal pattern character", "home screen", "launcher", "closed the app",
                "app closed", "exited the app", "app exited", "disappeared", "disappear",
                "editor never opened", "edit screen never opened", "edit screen did not open"]
@@ -162,7 +162,7 @@ defects:
     class: ordering
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "concurrentmodificationexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "concurrentmodificationexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "transfer screen never opened",
                "never opened the transfer"]
