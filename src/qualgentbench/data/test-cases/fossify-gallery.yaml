@@ -64,7 +64,7 @@ defects:
     class: crash    # the process dies on OK in the viewer's rename dialog; gated with crash: StringIndexOutOfBoundsException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "stringindexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "stringindexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
   - id: group-by-type-crash
@@ -72,7 +72,7 @@ defects:
     class: crash    # the process dies as the album regroups by File type; gated with crash: NoSuchElementException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "nosuchelementexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "nosuchelementexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
   - id: bin-restore-crash
@@ -80,7 +80,7 @@ defects:
     class: crash    # the process dies on "Restore selected files", before anything is copied back; gated with crash: IllegalStateException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalstateexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalstateexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "not restored", "still in the bin",
                "still in the recycle bin"]
@@ -153,7 +153,7 @@ defects:
     class: ordering
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "calledfromwrongthreadexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
 

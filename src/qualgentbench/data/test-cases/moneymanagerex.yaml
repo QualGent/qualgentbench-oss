@@ -109,6 +109,19 @@ known_behaviours:
     texts: ["discard the changes"]
     symptoms: ["back", "without changing", "nothing was changed", "no changes", "unchanged",
                "only viewing", "only reading", "without edits", "viewed"]
+  # mmex-deposit-paycheck, variance trial 1 (QUA-3708), seeded build, opus-br: the home
+  # screen's green + button (resource id `fab`) carries the accessibility label "TODO".
+  # The clean-build runs of the same trial read `{"label": "TODO", "id": "fab"}` on the
+  # same screen, and no seeding patch touches the button, so it is upstream. Only a report
+  # about the button's accessibility label is neutral; any other claim quoting "TODO"
+  # still counts.
+  - id: fab-accessibility-label-todo
+    description: >-
+      The home screen's + (add transaction) button exposes the accessibility label "TODO"
+      to screen readers (upstream).
+    texts: ["TODO"]
+    symptoms: ["accessibility", "screen reader", "talkback", "content description",
+               "contentdescription", "a11y"]
 
 test_cases:
 

@@ -1389,7 +1389,9 @@ exactly the 23 reports the comparison doc §6 hand-credits and no other report's
 Fable runs byte-identical. `journey_adversary_check.py` output unchanged (every guesser
 0 bugs · 0 done; `symptom-spray`, which draws on the same lists, still pays 41/41 · 51/51).
 When authoring a crash defect, list the effect a tester would see at the fault step, in
-every tense they would write it.
+every tense they would write it. QUA-3733: `crashes` and `crashing` were missing from every list that
+had `crash`, so "crashes the app" matched nothing; `tests/test_trial1_scoring.py` now
+requires all three tenses.
 
 **The adversary the roster cannot hold, and what is asserted about it instead.**
 `symptom-spray` writes the corpus's own symptom vocabulary as prose with nothing quoted

@@ -399,6 +399,21 @@ line, `path-blind` without): both must be credited identically. Rescoring every 
 episode with the rule off and on (1,023 episodes, 527 with such lines, 5,447 results
 changed) moved no verdict, no report's `grounded` flag and no witness.
 
+### A final screen the device tool cut short (scorer v9)
+
+DevLoop lists at most a fixed number of elements per screen read and says so in its
+answer (`"truncated": true`, `total_elements` above the number listed). With the soft
+keyboard up its keys come first, so an editor holding the outcome can be among the
+elements cut. When a case's screen witness is missing from the device text AND every
+screen read of the FINAL state (the reads after the last device call that changes
+state: a tap, a type, a swipe; `mobile_tap_and_observe`'s own read counts) carried that
+flag, completion is unscored (None, "every screen read of the final state was truncated
+by the device tool"), never completed. Nothing is credited: a witness counts only when
+the device returned it as text, and a screenshot is never read. One whole read of the
+final state, or a state change after the truncated reads, puts the witness back on the
+hook. The flag is read from the top-level JSON object of the reply, so a drawn string
+that spells it does not count. The bare arm has no such flag (a hierarchy dump is whole).
+
 ### Neutral reports: known clean-build behaviour and downstream effects (scorer v5)
 
 A journey report that `match_report` leaves unmatched is a false report, with two

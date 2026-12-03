@@ -70,7 +70,7 @@ defects:
     class: crash    # the process dies on Save of a measurable habit with a decimal target; gated with crash: NumberFormatException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "numberformatexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear",
                # QUA-3698: the restarted app's empty list, as stage-1 testers wrote it
@@ -81,7 +81,7 @@ defects:
     class: crash    # the process dies on Unarchive in the selection menu; gated with crash: NoSuchElementException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "nosuchelementexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "nosuchelementexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "still archived"]
   - id: color-pick-crash
@@ -89,7 +89,7 @@ defects:
     class: crash    # the process dies as a swatch is picked from the list's Change color; gated with crash: ArrayIndexOutOfBoundsException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "arrayindexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "arrayindexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
 
@@ -172,7 +172,7 @@ defects:
     class: ordering
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "calledfromwrongthreadexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
 

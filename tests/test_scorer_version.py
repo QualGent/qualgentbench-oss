@@ -76,7 +76,8 @@ def test_the_closure_reaches_the_helpers_and_the_other_scoring_modules():
     for want in [("journey", n) for n in (
                      "journey_verdict", "match_report", "_witness", "_refused_reply",
                      "_harness_free", "_IMAGE_SOURCE_LINE_RE",
-                     "_quote_rules_out", "_witness_capable", "_evidence", "parse_report",
+                     "_quote_rules_out", "_witness_capable", "_final_reads_truncated",
+                     "_read_truncated", "_evidence", "parse_report",
                      "_device_text", "_device_texts", "_observation_texts", "defect_stamp",
                      "report_from_tool", "Report", "BugReport", "_MIN_EVIDENCE_CHARS",
                      "_SPACE_RUN_RE", "_REFUSED_REPLY_RE", "DEVICE_ORACLE_MODES")] + [
