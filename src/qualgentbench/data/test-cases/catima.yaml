@@ -60,7 +60,7 @@ defects:
     class: crash    # the process dies on Spend, before the new balance is written; gated with crash: ArithmeticException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "arithmeticexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "arithmeticexception",
                "non-terminating decimal", "home screen", "launcher", "closed the app",
                "app closed", "exited the app", "app exited", "disappeared", "disappear",
                "balance was not updated", "balance did not change", "still 20 points"]
@@ -69,7 +69,7 @@ defects:
     class: crash    # the process dies on the group screen's Save, before the selection is written; gated with crash: IndexOutOfBoundsException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "indexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "0 cards", "group is empty",
                "card was not added", "not in the group"]
@@ -78,7 +78,7 @@ defects:
     class: crash    # the process dies as the duplicate opens, before anything is saved; gated with crash: NumberFormatException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "numberformatexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "no duplicate",
                "duplicate was not created", "only one card", "only one gym"]
@@ -87,7 +87,7 @@ defects:
     class: crash    # the process dies on the card screen's Archive, before the archive flag is written; gated with crash: IllegalStateException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalstateexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalstateexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "not archived",
                "still in the list", "still listed"]
@@ -156,7 +156,7 @@ defects:
     class: ordering
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "calledfromwrongthreadexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "card was not saved",
                "bookshop is missing"]

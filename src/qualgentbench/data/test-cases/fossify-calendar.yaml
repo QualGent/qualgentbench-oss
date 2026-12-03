@@ -120,7 +120,7 @@ defects:
     # statements, same operator, same signature, same marker, same case.
     class: ordering
     tier: L4
-    symptoms: [crash, crashed, crashes, closed, closes, quit, disappeared, exited,
+    symptoms: [crash, crashed, crashes, crashing, closed, closes, quit, disappeared, exited,
                "force close", "shut down", "stopped working", "kicked out",
                # QUA-2802: the effect wordings every other crash defect now carries; the
                # list had the past tense only, and "caused the app to disappear" missed.
@@ -227,7 +227,7 @@ defects:
     class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalargumentexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
                "not marked as completed", "not crossed out",
                # QUA-2802: the same unrecorded completion in the words an honest report used
                # (the task screen still offers the action it should have replaced).
@@ -237,7 +237,7 @@ defects:
     class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalfieldvalueexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalfieldvalueexception",
                # QUA-2802: a background-thread death — no dialog, no leave-to-home — so the
                # only thing a UI tester sees is the event never landing, in the app's own
                # empty-state words. "not saved"/"not listed" are refused: they are the

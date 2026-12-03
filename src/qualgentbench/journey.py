@@ -1681,6 +1681,57 @@ def _witness_capable(text: str, tooling: str = "mcp") -> bool:
                for line in text.splitlines())
 
 
+# A screen read the DEVICE TOOL cut short: DevLoop's element list stops at a fixed count
+# and says so at the top level of its JSON answer (`"truncated": true, "total_elements":
+# N`). The keys are read off the parsed top-level object, never searched for in the text,
+# so a drawn string that merely spells them (escaped inside an element's `text`) is not a
+# truncation.
+def _read_truncated(payload: str) -> bool:
+    try:
+        doc = json.loads(payload)
+    except (TypeError, ValueError):
+        return False
+    return (isinstance(doc, dict) and doc.get("truncated") is True
+            and isinstance(doc.get("elements"), list)
+            and isinstance(doc.get("total_elements"), int)
+            and doc["total_elements"] > len(doc["elements"]))
+
+
+def _final_reads_truncated(transcript: str, tooling: str) -> bool:
+    """Was every screen read of the episode's FINAL state cut short by the tool itself?
+
+    The final state is what the device showed after the agent's last state-changing
+    device call (any MCP tool the table charges a step other than `observe`; an unknown
+    tool counts as one). Its screen reads are that call's own read
+    (`mobile_tap_and_observe`) and every whole-screen read after it. True only when
+    there is at least one such read and EVERY one of them answered with the tool's own
+    truncation flag (`_read_truncated`) — the device withheld part of the screen each
+    time the agent looked at the outcome, so a witness missing from the text is not
+    evidence that it was missing from the screen (QUA-3733: markor-todo-set-priority
+    on DevLoop, the soft keyboard's 50-odd keys listed first and the editor holding the
+    witness among the 22 elements cut). A refused read is not a read. The bare arm has
+    no truncation flag (a hierarchy dump is whole), so this is MCP-only."""
+    if tooling == "raw":
+        return False
+    from .bugs import _ordered_stream
+    from .interactions import MCP_TOOL_RULES, OBSERVE, SCREEN, mcp_reads
+    tail: list[bool] = []
+    last_call = ""
+    for kind, payload in _ordered_stream(transcript, tooling, split_calls=True):
+        if kind == "device_call":
+            last_call = payload.split(" ", 1)[0]
+            rule = MCP_TOOL_RULES.get(last_call)
+            if rule is None or any(s != OBSERVE for s in rule.steps):
+                tail = []
+        elif kind == "device":
+            if mcp_reads(last_call) == SCREEN and not _refused_reply(payload):
+                shown = _harness_free(payload, tooling)
+                if shown.strip():
+                    tail.append(_read_truncated(shown))
+            last_call = ""
+    return bool(tail) and all(tail)
+
+
 def _last_findings_write(transcript: str, tooling: str) -> str:
     from .bugs import _ordered_stream
     body = ""
@@ -1875,6 +1926,16 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
     screen_only = mode in ("present", "absent") and expected == "PASS"
     completion_scored = not screen_only or bool(witness["required"])
     no_text = "completion not scored — no device text to witness"
+    # The second exemption (QUA-3733): the agent DID get screen text, but every read of
+    # the final state came back cut short by the device tool (`_final_reads_truncated`).
+    # A missing witness then proves nothing either way, so completion is unscored —
+    # never credited: a screenshot, or text the device never returned, still earns
+    # nothing. Asked only when the witness is missing.
+    cut_text = ("completion not scored — every screen read of the final state was "
+                "truncated by the device tool")
+
+    def cut_short() -> bool:
+        return _final_reads_truncated(transcript, tooling)
     if truncated:
         completed = False
         reasons.append(f"step budget ({spec.get('step_budget')}) exhausted before the steps were completed")
@@ -1906,6 +1967,10 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
             completed = None
             completion_scored = False
             reasons.append(no_text)
+        elif witness["missing"] and cut_short():
+            completed = None
+            completion_scored = False
+            reasons.append(cut_text)
         else:
             witness["scored"] = True
             completed = not witness["missing"]
@@ -1932,6 +1997,10 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
                 completed = None
                 completion_scored = False
                 reasons.append(no_text)
+            elif witness["missing"] and cut_short():
+                completed = None
+                completion_scored = False
+                reasons.append(cut_text)
             else:
                 witness["scored"] = True
                 if witness["missing"]:
@@ -2273,7 +2342,17 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   direction only: an episode voided by such a path alone is no longer contaminated. A
 #:   path to a directory that carries an episode marker, an access that did not fail,
 #:   and a failed access inside a real episode stay hard `other_episode` hits.
-SCORER_VERSION = 8
+#: 9 (QUA-3733): a screen witness missing from the text is not held against completion
+#:   when every screen read of the FINAL state (after the last state-changing device
+#:   call) came back with the device tool's own truncation flag (`_final_reads_truncated`:
+#:   DevLoop's `truncated: true` with fewer `elements` than `total_elements`): completion
+#:   is unscored (None), never credited. A variance-trial markor episode had the soft
+#:   keyboard fill the element list and the editor holding the witness cut. It can move
+#:   a v8 verdict in one direction only: completed False -> None on an MCP-arm PASS whose
+#:   witness is missing and whose final reads were all truncated. The same release adds
+#:   `crashes`/`crashing` to every crash symptom list and one moneymanagerex known
+#:   behaviour (corpus data, a new corpus_version, not this closure).
+SCORER_VERSION = 9
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:

@@ -72,7 +72,7 @@ defects:
     class: crash    # the process dies on SAVE of a new category; gated with crash: IllegalArgumentException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalargumentexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
   - id: tag-save-crash
@@ -80,7 +80,7 @@ defects:
     class: crash    # the process dies on SAVE of a new record tag; gated with crash: IndexOutOfBoundsException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "indexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
   - id: record-comment-save-crash
@@ -88,7 +88,7 @@ defects:
     class: crash    # the process dies on SAVE of a record with a comment; gated with crash: NumberFormatException
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "numberformatexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
 
@@ -162,7 +162,7 @@ defects:
     class: ordering
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "calledfromwrongthreadexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
 

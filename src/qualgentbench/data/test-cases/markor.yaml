@@ -73,7 +73,7 @@ defects:
     class: crash    # ArrayIndexOutOfBoundsException on Toggle done in the To-Do editor
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "arrayindexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "arrayindexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "not marked done",
                "never marked done", "not completed"]
@@ -82,7 +82,7 @@ defects:
     class: crash    # StringIndexOutOfBoundsException when a priority letter is chosen
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "stringindexoutofboundsexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "stringindexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "priority was not set",
                "priority not set", "no priority"]
@@ -91,7 +91,7 @@ defects:
     class: crash    # IllegalArgumentException on OK in the new-file dialog with a template chosen
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalargumentexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "note was not created",
                "no note was created", "not created"]
@@ -100,7 +100,7 @@ defects:
     class: crash    # IllegalStateException on "Select this folder" in the Copy picker
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
-               "crashed", "crash", "force close", "illegalstateexception",
+               "crashed", "crash", "crashes", "crashing", "force close", "illegalstateexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "not copied", "copy failed",
                "no copy"]
