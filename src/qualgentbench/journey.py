@@ -306,6 +306,12 @@ EFFECT_WORDS = (
     "still shows", "still showed", "still listed", "still there", "still has",
     "still had", "still reads", "still read", "unchanged", "old value",
     "wrong total", "wrong value", "wrong amount", "wrong count", "wrong number",
+    # a value that came out wrong, in the words a tester uses for a computed result that
+    # disagrees with its inputs or with another screen (QUA-3733, v10): generic value
+    # vocabulary, not any app's or model's phrasing
+    "wrong average", "wrong result", "incorrect", "incorrectly", "inconsistent",
+    "mismatch", "mismatched", "mismatches", "does not match", "doesn't match",
+    "did not match", "didn't match", "miscalculated", "miscalculates",
     "crashed", "crash", "after the crash", "after relaunch", "after relaunching",
     "never happened", "never finished", "still lists", "still holds", "kept the original",
 )
@@ -342,8 +348,14 @@ def is_consequence(bug: "BugReport", caught: list["BugReport"], symptoms: list[s
     * SAME THING: its terms (`_terms` over its screen, observed and description) share at
       least one with what the catch named: the catching reports' screen, observed and
       description, and the defect's planted symptoms. A report about a different screen
-      or element is an unrelated observation, not an effect of this defect."""
+      or element is an unrelated observation, not an effect of this defect.
+    * NOT BEFORE (v10, QUA-3733): an effect comes after its cause, so a report filed at
+      a case step EARLIER than every catching report's step is not a consequence (when
+      the steps are known; a report without a step is not judged on this)."""
     if not any(_word(w, bug.prose) for w in EFFECT_WORDS):
+        return False
+    caught_steps = [c.step for c in caught if isinstance(c.step, int)]
+    if isinstance(bug.step, int) and caught_steps and bug.step < min(caught_steps):
         return False
     own = _terms(f"{bug.screen} {bug.observed} {bug.description}")
     anchor: set[str] = set()
@@ -689,6 +701,122 @@ def crash_evidence(gate: dict | None, app_name: str = "") -> dict[str, list[str]
             "dialog": sorted({t for t in dialog if _evidence(t)})}
 
 
+# ── the visible effect of a death (QUA-3733, scorer v10) ───────────────────────
+# Detection is judged on what the tester SAW, not on whether they used the word
+# "crash". A death the tester describes by its visible effect — "choosing Rename closed
+# the photo viewer and returned to the album without displaying a rename dialog" — is a
+# sighting of the death, and naming it a crash is a report-quality matter (owner
+# decision 2026-12-04). The symptom lists already carry the generic words ("crashed",
+# "app closed", "home screen"); this route adds the CASE's own description of the effect.
+#
+# Where the vocabulary comes from: never from an agent's transcript. The case's reference
+# report for its blocking death defect (`reference_report`, written once per case from the
+# derivation) says what the screen does when the app dies: its `actual` ("no rename
+# dialog opens, the viewer closes and the app comes back on the QGB album") and at which
+# case step (`failure_step: "Step 3: ..."`). `journey_tasks` copies those two fields into
+# the seeded spec as `death_effect`; nothing is authored per defect, so every public and
+# held-out crash, ANR and stuck case gets the rule from the data it already has.
+#
+# A report matches the blocking death defect through this route when ALL of:
+#   1. LOCATION: its `step` is the reference report's failure step. A generic "the app
+#      closed" filed at another step, or with no step, is not a sighting of THIS death
+#      (the plain symptom words still match anywhere, as before v10).
+#   2. EFFECT: its description names a death's visible effect (`DEATH_EFFECT_WORDS`:
+#      something closed, went back, never appeared, stopped responding), in a phrase the
+#      case's own brief does not contain — copying the brief's "Go back to the album"
+#      into a report is not an observation.
+#   3. SAME THING: its description shares a term (`_terms`) with the reference report's
+#      `actual`, minus the terms of the failure step's own text (which every report at
+#      that step repeats) and minus `_DEATH_TERM_STOP` (words every death report uses).
+#      So the effect must be tied to what the case says the screen did: the viewer,
+#      the album it came back on, the dialog that never opened.
+DEATH_EFFECT_WORDS = (
+    # something on screen went away
+    "closed", "closes", "closing", "shut", "shuts", "exited", "exits", "quit", "quits",
+    "dismissed", "disappeared", "disappears", "vanished", "vanishes", "went away", "gone",
+    # the app landed somewhere else
+    "returned", "returns", "returning", "went back", "goes back", "came back",
+    "comes back", "navigated back", "kicked back", "kicked out", "dropped back",
+    "bounced back", "back to", "back on",
+    # what the step should have shown never came
+    "never opened", "never opens", "never appeared", "never appears", "never shown",
+    "never showed", "never displayed", "never loaded", "did not open", "didn't open",
+    "does not open", "doesn't open", "did not appear", "didn't appear", "did not show",
+    "didn't show", "not shown", "not displayed", "not opened", "without displaying",
+    "without showing", "without opening", "no longer",
+    # a hang (ANR / stuck)
+    "stopped responding", "stops responding", "stop responding", "did not respond",
+    "didn't respond", "does not respond",
+    "doesn't respond", "no response", "nothing happened", "unresponsive", "froze",
+    "frozen", "hung",
+)
+# Words of a reference `actual` that every death report shares, so they tie a report to
+# nothing: the death itself, the device log and the platform dialog, how a reference
+# report narrates ("reads", "typed", "chosen"), and every one-word `DEATH_EFFECT_WORDS`.
+_DEATH_TERM_STOP = frozenset("""
+    crash crashes crashed crashing closes closed close closing device shows comes came
+    goes went returns returned abruptly moment exception android opens open
+    never responding respond stops stopped buttons button wait isn't input touch debug
+    reads read typed text chosen result results lists listing offers showing shown
+    parsed failed loads soon reports longer
+""".split()) | frozenset(w for w in DEATH_EFFECT_WORDS if " " not in w)
+_FAILURE_STEP_RE = re.compile(r"\s*step\s+(\d+)\b", re.I)
+
+
+def death_effect(case: dict, design: dict) -> dict | None:
+    """`{defect, step, step_text, actual}` for a case whose blocking bug is a death
+    (`design["death"]`), copied from that bug's `reference_report`; None otherwise, or
+    when the reference report or its `Step N` is missing. Raw case data only: the rule
+    that reads it is `_death_effect_match`, inside the scorer closure."""
+    blocking = design.get("blocking")
+    if not blocking or not design.get("death"):
+        return None
+    for b in case.get("bugs") or []:
+        if not isinstance(b, dict) or str(b.get("id")) != blocking:
+            continue
+        ref = b.get("reference_report") or {}
+        m = _FAILURE_STEP_RE.match(str(ref.get("failure_step") or ""))
+        actual = str(ref.get("actual") or "").strip()
+        if not m or not actual:
+            return None
+        return {"defect": blocking, "step": int(m.group(1)),
+                "step_text": str(ref.get("failure_step") or ""), "actual": actual}
+    return None
+
+
+def _death_effect_match(bug: "BugReport", spec: dict) -> str | None:
+    """The blocking death defect, when the report describes its visible effect at the
+    step it fires (`DEATH_EFFECT_WORDS`, the three conditions above), else None."""
+    eff = spec.get("death_effect") or {}
+    blocking = spec.get("blocking")
+    if (not eff or eff.get("defect") != blocking
+            or blocking not in set(spec.get("active_bugs") or [])):
+        return None
+    if bug.step is None or bug.step != eff.get("step"):
+        return None
+    prose = _fold_prose_quotes(bug.prose)
+    brief = _fold_prose_quotes(" ".join(
+        [str(spec.get("name") or "")] + [str(s) for s in spec.get("steps") or []]
+        + [str(spec.get("expected_outcome") or "")]).lower())
+    if not any(_word(w, prose) and not _word(w, brief) for w in DEATH_EFFECT_WORDS):
+        return None
+    anchor = (_death_terms(str(eff.get("actual") or ""))
+              - _death_terms(str(eff.get("step_text") or "")) - _DEATH_TERM_STOP)
+    return blocking if _death_terms(prose) & anchor else None
+
+
+_POSSESSIVE_RE = re.compile(r"['’]s\b")
+
+
+def _death_terms(text: str) -> set[str]:
+    """`_terms` with possessives folded (`viewer's` is `viewer`), so the failure step's
+    "the viewer's menu" removes `viewer` from what can tie an effect to the death. The
+    word `app` counts as a term here although it is short: "the app closes" is how most
+    reference reports describe a death, and it is the app the effect happened to."""
+    folded = _POSSESSIVE_RE.sub("", _norm(text))
+    return _terms(folded) | ({"app"} if _word("app", folded) else set())
+
+
 # The route keys whose VALUE is text the route puts on screen or aims at: typed text,
 # anchors, and the row label a scoped tap names. Every other key is a keyword (`press:
 # back`, `swipe: up`, `rotate: landscape`), which is not screen text.
@@ -863,6 +991,7 @@ def journey_tasks(suite: dict[str, Any], drift=None) -> list[BenchmarkTask]:
         ev = case_evidence(case, design, measured, oracle, str(app.get("name") or app_id))
         side, blocking_texts, crash_texts = ev["side"], ev["blocking_texts"], ev["crash_texts"]
         echo_texts, absence_texts = ev["echo_texts"], ev["absence_texts"]
+        death = death_effect(case, design)
         versions = ["clean"] + (["seeded"] if design["bugs"] else [])
         for version in versions:
             seeded = version == "seeded"
@@ -895,6 +1024,9 @@ def journey_tasks(suite: dict[str, Any], drift=None) -> list[BenchmarkTask]:
                 # What the clean build showed and this one lost — matched against the
                 # report's `expected`, never its `observed`.
                 "absence_texts": absence_texts if seeded else [],
+                # The blocking death's visible effect, from the case's reference report
+                # (QUA-3733, `_death_effect_match`): None when nothing dies.
+                "death_effect": death if seeded else None,
                 "side": side if seeded else [],
                 "defects": defects,
                 # kind/tier/class per defect, for the verdict's `defects` stamp only
@@ -1401,7 +1533,9 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
             _quoted_any(prose, spec.get("blocking_texts"))
             or _quoted_any(prose, spec.get("crash_texts"))):
         return blocking
-    return None
+    # The visible effect of the blocking death at the step it fires (QUA-3733, v10):
+    # LAST, so it only ever adds a match no other route made.
+    return _death_effect_match(bug, spec)
 
 
 # ── the scorer ─────────────────────────────────────────────────────────────────
@@ -2352,7 +2486,24 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   witness is missing and whose final reads were all truncated. The same release adds
 #:   `crashes`/`crashing` to every crash symptom list and one moneymanagerex known
 #:   behaviour (corpus data, a new corpus_version, not this closure).
-SCORER_VERSION = 9
+#: 10 (QUA-3733): detection is judged on observable symptoms, not vocabulary (owner
+#:   decision 2026-12-04); the vocabulary comes from the CASES, never from a model's
+#:   transcript. Two rules, each of which can only ADD a match or a neutral mark:
+#:   (A) `_death_effect_match`, the last route of `match_report`: a report filed at the
+#:   reference report's failure step that names a death's visible effect
+#:   (`DEATH_EFFECT_WORDS`, in a phrase the brief does not contain) and shares a term
+#:   with that reference report's `actual` (minus the failure step's own words) matches
+#:   the case's blocking crash/ANR/stuck defect. The data is every death case's existing
+#:   `reference_report` (`death_effect` in the seeded spec); nothing is authored per
+#:   defect. (B) `EFFECT_WORDS` gains generic wrong-value wording (`incorrect`,
+#:   `inconsistent`, `mismatch`, `does not match`, ...), so a second accurate report of a
+#:   found wrong-value defect on another card is a consequence, not a false report; and
+#:   a consequence may no longer come at a case step EARLIER than the report that caught
+#:   its defect (`is_consequence`: an effect follows its cause; the one narrowing in v10,
+#:   found by the sweep: a value glitch a step before a crash read as the crash's effect).
+#:   Both act on seeded builds only (nothing is active, and nothing found, on a clean build).
+#:   After v10 the scorer is frozen until the board is published.
+SCORER_VERSION = 10
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:
