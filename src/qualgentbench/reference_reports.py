@@ -29,8 +29,11 @@ reproduction steps, one UI action each, from app launch), `expected`, `actual` (
 the screen) and `failure_step` (`Step N: ...`, N being the number of the CASE step at
 which the symptom is seen, the numbering the brief gives an agent).
 
-`reference_report:` is harness-only. `journey.case_bugs` keeps only `id` and `marker`,
-so no brief, task spec or scorer ever reads it. It is part of the case file, so adding
+`reference_report:` is harness-only: no brief ever reads it. `journey.case_bugs` keeps
+only `id` and `marker`; the one exception (scorer v10, QUA-3733) is a DEATH case's
+blocking bug, whose `actual` and `failure_step` ride in the seeded spec as
+`death_effect` so a report of the death's visible effect at that step matches it
+(`journey._death_effect_match`). It is part of the case file, so adding
 or editing one changes `corpus.corpus_version()` (or the held-out version).
 
 `problems()` is the device-free check `scripts/lint_journey_cases.py` runs on every

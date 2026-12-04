@@ -414,6 +414,40 @@ final state, or a state change after the truncated reads, puts the witness back 
 hook. The flag is read from the top-level JSON object of the reply, so a drawn string
 that spells it does not count. The bare arm has no such flag (a hierarchy dump is whole).
 
+### A death described by its visible effect (scorer v10)
+
+Detection is judged on what the tester saw, not on the words they used: naming the crash
+is a report-quality matter. The vocabulary comes from the CASE, never from a model's
+transcript, so the rule does not favour the models whose transcripts we have read.
+
+Every crash, ANR and stuck case already carries a reference report for its blocking
+defect, which says what the screen does when the app dies (`actual`) and at which case
+step (`failure_step: "Step N: ..."`). The task builder copies those two fields into the
+seeded spec as `death_effect`; nothing is authored per defect, and held-out death cases
+get the rule from the reference reports they already have. `match_report` tries this
+route last (`journey._death_effect_match`), so it only adds matches. A report matches the
+blocking death defect when all three hold:
+
+1. **Location**: its `step` is the failure step. A generic effect at another step, or a
+   report with no step, does not match through this route (the defect's plain symptom
+   words still match anywhere, as before).
+2. **Effect**: its description contains a phrase from `journey.DEATH_EFFECT_WORDS`
+   (something closed or went away, the app went back or came back somewhere, what the
+   step should have shown never appeared, the app stopped responding), and that phrase
+   is not in the case's own brief (name, steps, expected outcome). Copying "Go back to the
+   album" from step 5 into a report is not an observation.
+3. **Same thing**: its description shares a term with the reference `actual` (terms as
+   for consequences, possessives folded, plus the word `app`), excluding the failure
+   step's own words, which every report at that step repeats, and `_DEATH_TERM_STOP`
+   (crash words, device-log words, the effect words themselves).
+
+Example: Rename a photo from the photo viewer, seeded. The reference `actual` says "no
+rename dialog opens, the viewer closes and the app comes back on the QGB album" at step
+3. A step-3 report "Choosing Rename closed the photo viewer and returned to the QGB album
+without displaying a rename dialog" matches (`closed`, `returned`, tied by `album` and
+`dialog`; `viewer` and `rename` are the step's own words). The same text at step 4,
+"The screen closed." at step 3, and anything on the clean build do not.
+
 ### Neutral reports: known clean-build behaviour and downstream effects (scorer v5)
 
 A journey report that `match_report` leaves unmatched is a false report, with two
@@ -446,7 +480,15 @@ false report: it adds nothing to `bugs_found`, recall or completion, and it is n
     words such as "screen", "after", "list", and the effect words themselves). The
     report's own terms come from its screen, observed and description; the catch's from
     every report that matched the defect (screen, observed, description) and from the
-    defect's planted symptoms.
+    defect's planted symptoms;
+  * **not before** (scorer v10): a report filed at a case step EARLIER than every
+    catching report's step is not a consequence. An effect follows its cause. A report
+    with no step is not judged on this.
+
+  Scorer v10 adds generic wrong-value wording to `EFFECT_WORDS` ("incorrect",
+  "inconsistent", "mismatch", "does not match", "wrong average", ...), so a second
+  accurate report of a found wrong-value defect (the same wrong average on another
+  card) is a consequence and not a false report.
 
   Each defect found allows ONE such report, assigned in report order after known
   behaviours. Nothing is a consequence until a report has actually matched a defect, a

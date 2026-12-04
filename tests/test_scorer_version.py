@@ -80,7 +80,10 @@ def test_the_closure_reaches_the_helpers_and_the_other_scoring_modules():
                      "_read_truncated", "_evidence", "parse_report",
                      "_device_text", "_device_texts", "_observation_texts", "defect_stamp",
                      "report_from_tool", "Report", "BugReport", "_MIN_EVIDENCE_CHARS",
-                     "_SPACE_RUN_RE", "_REFUSED_REPLY_RE", "DEVICE_ORACLE_MODES")] + [
+                     "_SPACE_RUN_RE", "_REFUSED_REPLY_RE", "DEVICE_ORACLE_MODES",
+                     # scorer v10 (QUA-3733): the death-effect route and its vocabulary
+                     "_death_effect_match", "_death_terms", "DEATH_EFFECT_WORDS",
+                     "_DEATH_TERM_STOP", "EFFECT_WORDS")] + [
                  ("interactions", "mcp_echoes_argument"), ("interactions", "mcp_reads"),
                  ("interactions", "SCREEN"), ("interactions", "MCP_TOOL_RULES"),
                  ("bugs", "_ordered_stream"), ("bugs", "_device_actions"),

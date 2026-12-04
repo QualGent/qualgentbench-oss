@@ -1391,7 +1391,12 @@ Fable runs byte-identical. `journey_adversary_check.py` output unchanged (every 
 When authoring a crash defect, list the effect a tester would see at the fault step, in
 every tense they would write it. QUA-3733: `crashes` and `crashing` were missing from every list that
 had `crash`, so "crashes the app" matched nothing; `tests/test_trial1_scoring.py` now
-requires all three tenses.
+requires all three tenses. **Scorer v10 (QUA-3733)** adds a case-derived route on top: a report
+at the reference report's `failure_step` that names a death's visible effect
+(`journey.DEATH_EFFECT_WORDS`, not copied from the brief) tied to a term of that reference
+report's `actual` matches the blocking crash/ANR/stuck defect (`_death_effect_match`,
+`death_effect` in the seeded spec; docs/scoring.md). No per-defect authoring: a death case's
+reference report IS its effect vocabulary, so keep `actual` describing what the screen did.
 
 **The adversary the roster cannot hold, and what is asserted about it instead.**
 `symptom-spray` writes the corpus's own symptom vocabulary as prose with nothing quoted
