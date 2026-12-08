@@ -16,11 +16,13 @@ RATE_LIMITED = "rate_limited"
 # `ThrottlingException` (codex's amazon-bedrock-runtime provider prints the
 # exception name) or, behind claude-code, an HTTP 429 "Too many tokens, please
 # wait before trying again."; claude-code prints API failures as
-# "API Error: 429 {...}"; Fireworks answers 429.
+# "API Error: 429 {...}"; Fireworks answers 429; Vertex AI (antigravity-cli) answers
+# 429 with gRPC status RESOURCE_EXHAUSTED, "Resource has been exhausted".
 _RATE_LIMIT_RE = re.compile(
     r"rate_limit_error|overloaded_error|rate limit (?:reached|exceeded)|"
     r"rate_limit_exceeded|too many requests|usage_limit_reached|"
     r"ThrottlingException|too many tokens,? please wait|"
+    r"RESOURCE_EXHAUSTED|resource has been exhausted|"
     r"\bAPI Error:?\s*(?:429|529)\b|"
     r"\b(?:status|code)\W{0,3}(?:429|529)\b|\bHTTP/?\S* (?:429|529)\b|"
     r"\b(?:429|529) (?:Too Many Requests|Overloaded)",

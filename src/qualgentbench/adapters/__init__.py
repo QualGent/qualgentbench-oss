@@ -1,5 +1,6 @@
 """Agent adapters — one module per coding agent."""
 
+from .antigravity_cli import AntigravityCliAdapter
 from .base import AgentAdapter, AuthRefused, RunContext
 from .claude_code import ClaudeCodeAdapter
 from .codex_cli import CodexCliAdapter
@@ -8,6 +9,7 @@ from .native import NativeAdapter
 REGISTRY: dict[str, type[AgentAdapter]] = {
     "claude-code": ClaudeCodeAdapter,
     "codex-cli": CodexCliAdapter,
+    "antigravity-cli": AntigravityCliAdapter,
     "native": NativeAdapter,
 }
 

@@ -102,6 +102,23 @@ PRICING: dict[str, dict[str, float]] = {
     # `"model": "Qwen 3.8 Max"` in every response, so it bills as that row.
     "accounts/fireworks/models/qwen3p8-2p4t-a95b": {
         "input": 2.00, "cached_input": 0.25, "output": 6.00},
+    # Gemini 4 on Vertex AI, run through Google's Antigravity CLI (`agy`). Standard
+    # tier, GLOBAL endpoint (non-global lists +10%; providers.google_location_problem
+    # refuses it), from https://cloud.google.com/vertex-ai/generative-ai/pricing
+    # ("Gemini 4" table), read 2026-12-08. One price at every context length (the page's
+    # >200K long-context tier is not attached to any Gemini 4 row). Carbon is the price
+    # from 2026-12-01 ($2/$0.10/$10 through 2026-11-30). Not modelled: cache WRITES
+    # (Neon $3.75, Hydrogen $1.875, effective 2027-01-12; Carbon N/A) — agy reports
+    # implicit-cache reads only; the Priority tier; `toolUsePromptTokenCount`, which agy
+    # drops from its usage (0 for plain function calling). Reasoning is billed at the
+    # output rate ("Text output (response and reasoning)"), and agy's `output_tokens`
+    # already INCLUDES `thinking_tokens` while its `input_tokens` EXCLUDES the cache
+    # reads (measured against a mock usageMetadata, 2026-12-08), so thinking bills once.
+    # agy's model ids carry an effort suffix (`gemini-4-neon-medium`); every effort
+    # bills at its base model's row (`normalize_model`).
+    "gemini-4-hydrogen": {"input": 1.50, "cached_input": 0.075, "output": 7.50},
+    "gemini-4-neon": {"input": 3.00, "cached_input": 0.15, "output": 15.00},
+    "gemini-4-carbon": {"input": 4.00, "cached_input": 0.20, "output": 20.00},
 }
 
 # Amazon Bedrock rows (QUA-3502), keyed by the normalized model id and by inference
@@ -168,6 +185,23 @@ def is_fireworks_model(model: str | None) -> bool:
     return bool(model and model.startswith(FIREWORKS_PREFIX))
 
 
+# A Gemini model id, as agy names it: `gemini-4-hydrogen-low`. Served only through the
+# antigravity-cli harness (provider `google`).
+_GEMINI = re.compile(r"^gemini-[0-9][\w.-]*$")
+# agy's effort suffix on a Gemini id; the effort does not change the per-token price.
+_GEMINI_EFFORT = re.compile(r"^(gemini-.+?)-(?:low|medium|high|xhigh|max)$")
+
+
+def is_gemini_model(model: str | None) -> bool:
+    return bool(_GEMINI.match((model or "").strip().lower()))
+
+
+def gemini_effort(model: str | None) -> str | None:
+    """The effort suffix of an agy Gemini id (`gemini-4-neon-medium` → `medium`)."""
+    m = _GEMINI_EFFORT.match((model or "").strip().lower())
+    return model.strip().lower().rsplit("-", 1)[1] if m else None
+
+
 def bedrock_parts(model: str | None) -> tuple[str, str, str] | None:
     """`(scope, vendor, model)` of a Bedrock inference-profile id, else None."""
     m = _BEDROCK_ID.match((model or "").strip().lower())
@@ -185,6 +219,8 @@ def provider_of_model(model: str | None) -> str | None:
         return "fireworks"
     if is_bedrock_model(model):
         return "bedrock"
+    if is_gemini_model(model):
+        return "google"
     return None
 
 
@@ -212,6 +248,8 @@ def normalize_model(model: str | None) -> str:
     m = re.sub(r"^(?:[a-z]{2,4}\.)?anthropic\.", "", m)
     m = re.sub(r"-v\d+(?::\d+)?$", "", m)
     m = re.sub(r"\[[^\]]*\]$", "", m)
+    if g := _GEMINI_EFFORT.match(m):
+        m = g.group(1)
     return _SNAPSHOT.sub("", m)
 
 
