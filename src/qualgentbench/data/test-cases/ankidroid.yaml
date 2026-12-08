@@ -97,7 +97,7 @@ defects:
     kind: functional
     class: crash    # the process dies when the browser shows an empty deck; gated with crash: IndexOutOfBoundsException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
                # QUA-2802: the crash's visible EFFECT. AnkiDroid's process restarts on its
                # root activity, the deck list, so a tester sees the app "go back".
@@ -108,7 +108,7 @@ defects:
     kind: functional
     class: crash    # the process dies at "Show answer"; gated with crash: NullPointerException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "nullpointerexception",
                # QUA-2802: the crash's visible EFFECT. AnkiDroid's process restarts on its
                # root activity, the deck list, so a tester sees the app "go back".
