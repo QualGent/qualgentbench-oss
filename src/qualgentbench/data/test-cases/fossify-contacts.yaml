@@ -86,7 +86,11 @@ defects:
     kind: functional
     class: persistence
     tier: L2
-    symptoms: [delete, deleted, "still listed", "still there", remains, "not removed"]
+    symptoms: [delete, deleted, "still listed",
+               "still shows", "still showed", "still showing", "still displays",
+               "still displayed", "still displaying", "still reads", "still read",
+               "still reading", "still says", "still said", "still saying", "still shown",
+               "still lists", "still listing", "still there", remains, "not removed"]
   - id: phone-number-dropped
     kind: functional
     class: persistence

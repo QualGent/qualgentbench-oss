@@ -90,7 +90,11 @@ defects:
                "crashed", "crash", "crashes", "crashing", "force close", "illegalstateexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "not archived",
-               "still in the list", "still listed"]
+               "still in the list", "still listed",
+               "still shows", "still showed", "still showing", "still displays",
+               "still displayed", "still displaying", "still reads", "still read",
+               "still reading", "still says", "still said", "still saying", "still shown",
+               "still lists", "still listing"]
 
   # ── DISPLAY x3 (side bugs; each case's own oracle holds on both arms) ────────────────
   - id: list-balance-tenfold
@@ -124,7 +128,12 @@ defects:
     class: persistence    # the editor closes as if saved and the store name keeps its old value; the oracle reads the stored name
     tier: L3
     symptoms: ["not saved", "did not save", "didn't save", "old name", "still florist",
-               "still shows florist", "name did not change", "name didn't change",
+               "still shows florist",
+               "still showed florist", "still showing florist", "still displays florist",
+               "still displayed florist", "still displaying florist", "still reads florist",
+               "still read florist", "still reading florist", "still says florist",
+               "still said florist", "still saying florist", "name did not change",
+               "name didn't change",
                "rename was lost", "change was lost", "reverted", "kept the old name"]
 
   # ── NAVIGATION x1 ───────────────────────────────────────────────────────────────────

@@ -122,7 +122,10 @@ defects:
     tier: L3
     symptoms: ["old name", "not renamed", "not saved", "did not save", "unchanged",
                "still shows", "still called", "name did not change", "kept its name",
-               "rename failed", "lost the rename", "still reading"]
+               "rename failed", "lost the rename", "still reading",
+               "still showed", "still showing", "still displays", "still displayed",
+               "still displaying", "still reads", "still read", "still says", "still said",
+               "still saying", "still shown", "still lists", "still listed", "still listing"]
 
   # ── NAVIGATION x1 ───────────────────────────────────────────────────────────────────
   - id: category-card-opens-first

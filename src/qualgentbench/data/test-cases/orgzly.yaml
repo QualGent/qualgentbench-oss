@@ -190,7 +190,12 @@ defects:
     class: persistence   # a command accepted and silently not applied; the oracle reads the note row
     tier: L2
     symptoms: ["not deleted", "wasn't deleted", "was not deleted", "still listed", "still there",
-               "still shown", "still in the notebook", "not removed", "was not removed", remains,
+               "still shown",
+               "still shows", "still showed", "still showing", "still displays",
+               "still displayed", "still displaying", "still reads", "still read",
+               "still reading", "still says", "still said", "still saying", "still lists",
+               "still listing", "still in the notebook", "not removed", "was not removed",
+               remains,
                remained, reappeared, "came back", undeleted]
   - id: note-body-dropped
     kind: functional

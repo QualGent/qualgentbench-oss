@@ -53,6 +53,10 @@ defects:
     # QUA-2802: the list had the present tense only; an honest report wrote "remained"
     # (`_word` is token-exact), so the other tenses are listed explicitly.
     symptoms: ["still", "not deleted", "not removed", "remains", "still listed", "still shown",
+               "still shows", "still showed", "still showing", "still displays",
+               "still displayed", "still displaying", "still reads", "still read",
+               "still reading", "still says", "still said", "still saying", "still lists",
+               "still listing",
                "remained", "remain"]
   # Display, not functional (2026-09-14): the weight IS saved, only the derived BMI is
   # stale — as a blocking bug the brief had to spell out the BMI and hand over the

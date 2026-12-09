@@ -129,7 +129,12 @@ defects:
     class: persistence    # the edit screen saves and closes, but the EditHabitCommand never runs; db oracle reads the name
     tier: L3
     symptoms: ["old name", "not renamed", "not saved", "did not save", "unchanged",
-               "still shows", "still called", "name did not change", "kept its name",
+               "still shows",
+               "still showed", "still showing", "still displays", "still displayed",
+               "still displaying", "still reads", "still read", "still reading",
+               "still says", "still said", "still saying", "still shown", "still lists",
+               "still listed", "still listing", "still called", "name did not change",
+               "kept its name",
                "rename failed", "lost the rename"]
 
   # ── NAVIGATION x2 ───────────────────────────────────────────────────────────────────

@@ -114,7 +114,12 @@ defects:
     class: persistence    # the edit sheet closes as if saved, but the update never runs; db oracle reads the date
     tier: L3
     symptoms: ["old date", "not saved", "did not save", "didn't save", "unchanged",
-               "still shows", "still january 21", "date did not change", "kept its date",
+               "still shows",
+               "still showed", "still showing", "still displays", "still displayed",
+               "still displaying", "still reads", "still read", "still reading",
+               "still says", "still said", "still saying", "still shown", "still lists",
+               "still listed", "still listing", "still january 21", "date did not change",
+               "kept its date",
                "edit was lost", "lost the edit", "reverted"]
 
   # ── NAVIGATION x2 ───────────────────────────────────────────────────────────────────
@@ -124,7 +129,11 @@ defects:
     tier: L3
     symptoms: ["wrong event", "wrong person", "wrong details", "different event",
                "different person", "opened the wrong", "opens the wrong", "not david",
-               "deleted the wrong", "david is still", "still there", "still listed"]
+               "deleted the wrong", "david is still", "still there", "still listed",
+               "still shows", "still showed", "still showing", "still displays",
+               "still displayed", "still displaying", "still reads", "still read",
+               "still reading", "still says", "still said", "still saying", "still shown",
+               "still lists", "still listing"]
   - id: edit-opens-new-event-form
     kind: functional
     class: navigation    # Edit event opens an empty "Insert event" sheet; the oracle reads the edited surname

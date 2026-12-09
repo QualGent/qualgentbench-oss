@@ -127,7 +127,11 @@ defects:
     tier: L3
     symptoms: ["old name", "still alpha", "name did not change", "rename not saved",
                "edit not saved", "change was not saved", "not renamed", "kept the old name",
-               "still shows alpha", "still listed as alpha"]
+               "still shows alpha",
+               "still showed alpha", "still showing alpha", "still displays alpha",
+               "still displayed alpha", "still displaying alpha", "still reads alpha",
+               "still read alpha", "still reading alpha", "still says alpha",
+               "still said alpha", "still saying alpha", "still listed as alpha"]
 
   # ── NAVIGATION ×2 ─────────────────────────────────────────────────────────────────
   - id: backup-reminder-opens-appearance

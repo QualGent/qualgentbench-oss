@@ -140,7 +140,11 @@ defects:
     tier: L3
     symptoms: [stuck, trapped, unchanged, "wrong screen", "same screen", "wrong view",
                "did not change", "does not change", "did not switch", "does not switch",
-               "still shows", "cannot get back", "went nowhere"]
+               "still shows",
+               "still showed", "still showing", "still displays", "still displayed",
+               "still displaying", "still reads", "still read", "still reading",
+               "still says", "still said", "still saying", "still shown", "still lists",
+               "still listed", "still listing", "cannot get back", "went nowhere"]
 
   # LIFECYCLE / STATE LOSS (QUA-2712). L3: the journey runs to the end and the app is
   # alive, but what the user entered is not what was saved — no crash, no wrong screen.
@@ -242,6 +246,8 @@ defects:
                "still read mark completed", "still labeled mark completed",
                "still labelled mark completed", "still displays mark completed",
                "still displayed mark completed",
+               "still showing mark completed", "still displaying mark completed",
+               "still reading mark completed", "still saying mark completed",
                "not struck through", "no strikethrough", "not struck out"]
   - id: all-day-save-crash
     kind: functional

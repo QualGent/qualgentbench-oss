@@ -1404,6 +1404,20 @@ outcome negated. A "fault fired + report at the fault step" rule was rejected be
 fault fires on every seeded route, so a blind negated-outcome report would earn the bug.
 Dry run over 1,874 saved public episodes: 10 seeded episodes move, no clean one, the same
 under scorer v9 and v10; adversary output unchanged.
+**A "still shows" symptom is listed with every display verb.** `_word` does not swap
+verbs, so `still shows` missed a lab report on `birday-edit-date~seeded` that said the row
+"still displays January 21, 1975" (fault fired, verdict FAIL, scored as a miss plus a false
+report). Its `observed`/`expected` could not carry it either: the case's blocking and
+absence texts are the details screen's day line, and the list row's old date is on the
+clean build's screen too, so it can never be blocking evidence. Corpus wording, no scorer
+change: every list with `still <verb> <rest>` for a display verb (shows/showed/showing,
+displays/displayed/displaying, reads/read/reading, says/said/saying) lists all twelve with
+the same rest, and a bare phrase (`still shows`, `still listed`) also lists `still shown`
+and `still lists/listed/listing`. A passive form with words after it (`still listed as
+alpha`) is not in the family. `tests/test_still_shows_variants.py` pins the rule, the clean
+build and an unrelated seeded report. Dry run over 1,912 saved public episodes under v9 and
+v10: one report moves (an orgzly delete report from consequence to match, found and false
+counts unchanged), no clean episode.
 
 **The adversary the roster cannot hold, and what is asserted about it instead.**
 `symptom-spray` writes the corpus's own symptom vocabulary as prose with nothing quoted
