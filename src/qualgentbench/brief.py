@@ -3,7 +3,15 @@
 Both briefs — hunt (`episode_runner._ablation_instruction`) and journey
 (`journey.brief`) — are byte-identical across arms except for ONE paragraph, the
 tooling note. It lived inline in both, in two copies that happened to agree; it lives
-here so there is one text to change and one version to stamp.
+here so there is one text to change.
+
+`BRIEF_VERSION` below is bumped by hand and versions the JOURNEY brief (and this
+shared note). The hunt brief's report section (`submission.instruction`, which lists
+the step actions) changed under QUA-2709 with no bump, so it has its own stamp derived
+from its rendered text:
+`episode_runner.hunt_brief_sha()` (QUA-2720). Hunt episodes recorded before that
+stamp carry none; they are not backfilled, because a stamp cannot be re-derived for
+text that is no longer in the code.
 """
 
 from __future__ import annotations

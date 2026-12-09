@@ -5,6 +5,7 @@ transcript and evidence. `cli.py` scores what comes back."""
 from __future__ import annotations
 
 import asyncio
+import functools
 import hashlib
 import json
 import logging
@@ -271,6 +272,35 @@ def _prepare_memory(task: BenchmarkTask, opts: EpisodeOptions):
         return _arm.prepare(arm, app_id)
     except (FileNotFoundError, ValueError) as exc:
         raise RuntimeError(f"memory arm cannot run for {app_id or task.id}: {exc}") from exc
+
+
+@functools.lru_cache(maxsize=1)
+def hunt_brief_sha() -> str:
+    """The hunt brief's version, derived from its text (QUA-2720).
+
+    `brief.BRIEF_VERSION` moves by hand and has only tracked the journey brief; the
+    hunt brief's report section (`submission.instruction`, with its list of step
+    actions) changed under QUA-2709 with no stamp moving. This hashes what `_ablation_instruction` renders for a fixed
+    synthetic hunt task, both arms, with and without an app brief, so any change to
+    that text (the action list included) gives a new value. Stamped on hunt and guided
+    episodes and into hunt-mode plans; episodes recorded before this carry none.
+    """
+    spec = {"features": [{"id": "area-a"}, {"id": "area-b"}]}
+    renders = []
+    for instruction in ("Check that each area works as described.", ""):
+        task = BenchmarkTask(id="qgb-brief-probe", name="probe", instruction=instruction,
+                             app_file_id="", app_name="Probe", platform="android",
+                             bundle_id="com.example.probe", bug_spec=spec)
+        renders += [_ablation_instruction(task, "emulator-5554", t) for t in ("raw", "mcp")]
+    return "sha256:" + hashlib.sha256("\x00".join(renders).encode()).hexdigest()[:16]
+
+
+def _uses_hunt_brief(task: BenchmarkTask, creation: object) -> bool:
+    """Whether `_ablation_instruction` gave this episode the hunt brief (not the
+    journey brief, a replay brief or a creation brief)."""
+    spec = task.bug_spec or {}
+    return creation is None and spec.get("report_replay") is None and \
+        str(spec.get("mode") or "") != "journey"
 
 
 def _ablation_instruction(task: BenchmarkTask, device_serial: str, tooling: str) -> str:
@@ -2296,6 +2326,8 @@ async def run_episode(
                                      mcp_isolation=mcp_isolation,
                                      server_identity=server_identity,
                                      episode_id=episode_id, handoff=handoff,
+                                     hunt_brief=(hunt_brief_sha()
+                                                 if _uses_hunt_brief(task, creation) else None),
                                      creation=(creation.provenance()
                                                if creation is not None else None),
                                      agent_auth=context.auth_mode,
@@ -2405,7 +2437,8 @@ async def _provenance(opts: EpisodeOptions, device_serial: str, *,
                       agent_auth: str | None = None,
                       allow_codex_login: bool | None = None,
                       agent_cli_version: str | None = None,
-                      memory: dict | None = None) -> dict:
+                      memory: dict | None = None,
+                      hunt_brief: str | None = None) -> dict:
     """Where the episode ran, and how the harness read its screens. Recorded beside
     every score so a board built from parallel lanes (or a container) can be audited;
     never read by a scorer."""
@@ -2457,6 +2490,9 @@ async def _provenance(opts: EpisodeOptions, device_serial: str, *,
         # v1 episodes and v2 episodes are not directly comparable, and without this a
         # board blends them with nothing to sort on.
         "brief_version": _brief.BRIEF_VERSION,
+        # The hunt brief's own text version (`hunt_brief_sha`, QUA-2720), on hunt and
+        # guided episodes only: BRIEF_VERSION does not move when that text changes.
+        **({"hunt_brief_sha": hunt_brief} if hunt_brief else {}),
         # Which source served each of the harness's own hierarchy dumps this episode
         # (`verify.device.dump_stats`: builtin / u2 / none, plus `builtin_killed`, the
         # built-in attempts SIGKILLed because the UiAutomation slot was held), and the
