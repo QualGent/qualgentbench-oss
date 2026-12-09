@@ -63,6 +63,25 @@ def _provider(cfg: BenchConfig) -> str | None:
         return None
 
 
+def _check_agy(cfg: BenchConfig, route: str | None) -> CheckResult:
+    """antigravity-cli: the arm, the Google credential and env, and the agy pin."""
+    from . import providers
+    from .adapters.antigravity_cli import (AntigravityCliAdapter, arm_refusal,
+                                           credential_problem, credential_source,
+                                           pinned_version)
+    problems = [p for p in (arm_refusal(mcp_server=bool(cfg.mcp_server)),) if p]
+    problems += providers.problems(cfg.agent, route, cfg.model) if route else []
+    problems += [p for p in (AntigravityCliAdapter().auth_refusal(route),) if p]
+    if problems:
+        return CheckResult("Google auth", False, "; ".join(dict.fromkeys(problems)),
+                           fix=f"Set {providers.GOOGLE_PROJECT_ENV} and a credential file "
+                               "(QGB_GOOGLE_CREDENTIALS), and install the pinned agy.")
+    mode, _ = credential_problem(credential_source())
+    return CheckResult("Google auth", True,
+                       f"{mode} credential at {credential_source()}; agy {pinned_version()} "
+                       "(pinned)")
+
+
 def _check_auth(cfg: BenchConfig) -> CheckResult:
     from . import providers
     route = _provider(cfg)
@@ -78,6 +97,8 @@ def _check_auth(cfg: BenchConfig) -> CheckResult:
         return CheckResult(f"{cfg.agent} auth", True,
                            f"{providers.BEDROCK_TOKEN_ENV} + {providers.BEDROCK_REGION_ENV} "
                            f"set — Bedrock")
+    if cfg.agent == "antigravity-cli":
+        return _check_agy(cfg, route)
     if cfg.agent == "codex-cli":
         return check_codex_auth()
     if cfg.agent == "claude-code":

@@ -240,7 +240,7 @@ class BenchConfig(BaseModel):
     # openai | bedrock, claude-code on anthropic | fireworks | bedrock. None = inferred
     # from the model id (a Fireworks slug, a `us.<vendor>.<model>` Bedrock inference
     # profile), else the agent's own. Same as `--provider` / QGB_PROVIDER.
-    provider: Literal["openai", "anthropic", "fireworks", "bedrock"] | None = None
+    provider: Literal["openai", "anthropic", "fireworks", "bedrock", "google"] | None = None
     checkpoint: Checkpoint = Field(default_factory=Checkpoint)
     # A command run on the HOST after every segment — finished, credit-stopped or
     # failed — with QGB_HOOK_* in its environment (segment_hook.py, QUA-2842). Run by

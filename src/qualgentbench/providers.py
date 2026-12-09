@@ -20,6 +20,12 @@ The supported matrix is the one measured live (codex-cli 0.156.1, claude-code
   Anthropic-compatible endpoint (Kimi K3, GLM-5.3-Flash, …). GLM is Fireworks-only.
 * claude-code × bedrock — `CLAUDE_CODE_USE_BEDROCK=1`, Claude models only
   (`us.anthropic.claude-sonnet-5-5`, …); Kimi fails (unrecognized model).
+* antigravity-cli × google — Google's `agy` on Vertex through gcloud Application
+  Default Credentials (`AGY_ADC_AUTH=true`; a user login, service-account key or
+  workload-identity config, `antigravity_cli.credential_source`), Gemini models only,
+  named WITH their effort (`gemini-4-neon-medium`; agy 1.5.26, 2026-12-08). Needs
+  `GOOGLE_CLOUD_QUOTA_PROJECT`; `GOOGLE_CLOUD_LOCATION` must be `global` (the default),
+  the endpoint the pricing rows are for.
 
 Bedrock authenticates with a Bedrock API key (`AWS_BEARER_TOKEN_BEDROCK`) and a region
 (`AWS_REGION`); those two are the only AWS variables an agent ever receives
@@ -35,7 +41,8 @@ from collections.abc import Mapping
 from . import pricing
 
 OPENAI, ANTHROPIC, FIREWORKS, BEDROCK = "openai", "anthropic", "fireworks", "bedrock"
-PROVIDERS = (OPENAI, ANTHROPIC, FIREWORKS, BEDROCK)
+GOOGLE = "google"
+PROVIDERS = (OPENAI, ANTHROPIC, FIREWORKS, BEDROCK, GOOGLE)
 
 #: The process-wide provider choice (`run --provider`, `provider:` in a bench config).
 #: An env var, like QGB_ALLOW_CODEX_LOGIN, so every path into an episode — lanes, the
@@ -43,9 +50,10 @@ PROVIDERS = (OPENAI, ANTHROPIC, FIREWORKS, BEDROCK)
 PROVIDER_ENV = "QGB_PROVIDER"
 
 #: Each harness's own provider, used when nothing else says otherwise.
-NATIVE_PROVIDER = {"codex-cli": OPENAI, "claude-code": ANTHROPIC}
+NATIVE_PROVIDER = {"codex-cli": OPENAI, "claude-code": ANTHROPIC, "antigravity-cli": GOOGLE}
 #: The pairs that are wired at all; which MODELS a pair takes is `pair_refusal`'s call.
-SUPPORTED = {"codex-cli": (OPENAI, BEDROCK), "claude-code": (ANTHROPIC, FIREWORKS, BEDROCK)}
+SUPPORTED = {"codex-cli": (OPENAI, BEDROCK), "claude-code": (ANTHROPIC, FIREWORKS, BEDROCK),
+             "antigravity-cli": (GOOGLE,)}
 
 #: codex-cli's built-in provider for the Bedrock runtime's OpenAI-compatible route.
 CODEX_BEDROCK_PROVIDER = "amazon-bedrock-runtime"
@@ -56,6 +64,11 @@ CODEX_BEDROCK_VENDORS = ("openai", "moonshotai")
 BEDROCK_TOKEN_ENV = "AWS_BEARER_TOKEN_BEDROCK"
 BEDROCK_REGION_ENV = "AWS_REGION"
 FIREWORKS_KEY_ENV = ("FIREWORKS_API_KEY", "FIREWORKS_AI_API_KEY")
+#: The Google Cloud project agy bills and quota-checks Vertex calls against, and the
+#: Vertex location (Gemini 4 previews are served from `global`).
+GOOGLE_PROJECT_ENV = "GOOGLE_CLOUD_QUOTA_PROJECT"
+GOOGLE_LOCATION_ENV = "GOOGLE_CLOUD_LOCATION"
+GOOGLE_DEFAULT_LOCATION = "global"
 
 # Every variable through which a CLI could reach a cloud account it was not handed on
 # purpose: the AWS credential/config family, and claude-code's own switches that
@@ -104,6 +117,16 @@ def pair_refusal(agent: str, provider: str | None, model: str | None) -> str | N
                 f"{', '.join(SUPPORTED[agent])})")
     m = (model or "").strip()
     routed = pricing.provider_of_model(m)
+    if provider == GOOGLE:
+        if not pricing.is_gemini_model(m):
+            return (f"{agent} on Google runs Gemini models only (e.g. "
+                    f"`gemini-4-neon-medium`), got {m or 'no --models'}")
+        if not pricing.gemini_effort(m):
+            # A bare id runs at agy's own default (medium today) and is recorded
+            # without it: the effort is part of the treatment, so it is named.
+            return (f"name the reasoning effort in the Gemini model id "
+                    f"(`{m}-medium` is agy's default; low|medium|high|xhigh|max)")
+        return None
     if provider == BEDROCK:
         parts = pricing.bedrock_parts(m)
         if parts is None:
@@ -144,7 +167,21 @@ def missing_env(provider: str | None, environ: Mapping[str, str] | None = None) 
     if provider == FIREWORKS:
         if not any((env.get(v) or "").strip() for v in FIREWORKS_KEY_ENV):
             return [FIREWORKS_KEY_ENV[0]]
+    if provider == GOOGLE:
+        if not (env.get(GOOGLE_PROJECT_ENV) or "").strip():
+            return [GOOGLE_PROJECT_ENV]
     return []
+
+
+def google_location_problem(environ: Mapping[str, str] | None = None) -> str | None:
+    """A Vertex location other than `global`: the Gemini 4 rows price the global
+    endpoint (regional endpoints list 10% more), and Gemini 4 is served from global."""
+    env = os.environ if environ is None else environ
+    loc = (env.get(GOOGLE_LOCATION_ENV) or "").strip()
+    if loc and loc != GOOGLE_DEFAULT_LOCATION:
+        return (f"{GOOGLE_LOCATION_ENV}={loc}: antigravity-cli runs on the `global` "
+                "Vertex endpoint only (the pricing rows are global prices)")
+    return None
 
 
 def problems(agent: str, provider: str | None, model: str | None) -> list[str]:
@@ -159,9 +196,14 @@ def problems(agent: str, provider: str | None, model: str | None) -> list[str]:
                        + ("a Bedrock API key" if var == BEDROCK_TOKEN_ENV
                           else "the region the inference profile is served from, "
                                "e.g. us-east-2"))
+        elif provider == GOOGLE:
+            out.append(f"{agent} on Google needs {var} in the environment (.env): the "
+                       "Google Cloud project Vertex calls bill against")
         else:
             out.append(f"model {model} runs on Fireworks but {var} is not set "
                        f"(or {FIREWORKS_KEY_ENV[1]})")
+    if provider == GOOGLE and (loc := google_location_problem()):
+        out.append(loc)
     return out
 
 
@@ -173,6 +215,21 @@ def bedrock_env(environ: Mapping[str, str] | None = None) -> dict[str, str]:
         raise ProviderError(f"Bedrock needs {' and '.join(missing)} in the environment")
     return {BEDROCK_TOKEN_ENV: env[BEDROCK_TOKEN_ENV].strip(),
             BEDROCK_REGION_ENV: env[BEDROCK_REGION_ENV].strip()}
+
+
+def google_env(environ: Mapping[str, str] | None = None) -> dict[str, str]:
+    """The only Google variables an antigravity-cli episode receives: ADC auth on, the
+    quota project and the location. The credential itself is a file in the episode's
+    HOME, never a variable. Raises when the project is missing."""
+    env = os.environ if environ is None else environ
+    if missing := missing_env(GOOGLE, env):
+        raise ProviderError(f"Google needs {' and '.join(missing)} in the environment")
+    if loc := google_location_problem(env):
+        raise ProviderError(loc)
+    return {"AGY_ADC_AUTH": "true",
+            GOOGLE_PROJECT_ENV: env[GOOGLE_PROJECT_ENV].strip(),
+            GOOGLE_LOCATION_ENV: (env.get(GOOGLE_LOCATION_ENV) or "").strip()
+            or GOOGLE_DEFAULT_LOCATION}
 
 
 def strip_cloud_env(env: Mapping[str, str]) -> dict[str, str]:

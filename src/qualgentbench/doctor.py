@@ -8,7 +8,7 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from .session import DeviceSession
+from .session import DeviceSession, is_bench_device
 
 
 @dataclass
@@ -172,8 +172,9 @@ async def check_device_connected(url: str | None) -> CheckResult:
     if url is None:
         serial = await session.first_available_device()
         return (CheckResult("Device", True, serial) if serial
-                else CheckResult("Device", False, "no devices found",
-                                 fix="Start an Android emulator: emulator -avd <name>"))
+                else CheckResult("Device", False, "no emulator found",
+                                 fix="Start an Android emulator: emulator -avd <name> "
+                                     "(a physical device is used only when named)"))
     devices = await session.list_devices()
     # Filter out simulators that are listed but not booted
     ready = [d for d in devices if d.get("state", "ready") != "shutdown"]
@@ -192,10 +193,16 @@ async def check_device_connected(url: str | None) -> CheckResult:
         )
     # Lead with the Android emulators runs actually use; list other connected
     # devices separately so they aren't mistaken for booted simulators.
-    android = [d for d in ready if d.get("platform") == "android"]
+    # A physical Android phone is not one of them: it is used only when named.
+    android = [d for d in ready if d.get("platform") == "android"
+               and is_bench_device(str(d.get("id") or ""))]
+    phones = [d for d in ready if d.get("platform") == "android" and d not in android]
     other = [d for d in ready if d.get("platform") != "android"]
     detail = (f"{len(android)} android emulator(s) used by runs: "
               + (", ".join(d.get("id", "?") for d in android) or "none"))
+    if phones:
+        detail += (f"  ·  {len(phones)} physical android device(s), used only when named "
+                   f"with --device/--devices: " + ", ".join(d.get("id", "?") for d in phones))
     if other:
         detail += (f"  ·  {len(other)} other device(s) connected (not used by the Android "
                    f"benchmark): " + ", ".join(d.get("id", "?")[:12] for d in other))
@@ -224,6 +231,7 @@ def check_agent_cli(agent_name: str) -> CheckResult:
     cli_map = {
         "claude-code": "claude",
         "codex-cli": "codex",
+        "antigravity-cli": "agy",
         "native": None,
     }
     cli = cli_map.get(agent_name)
@@ -231,6 +239,16 @@ def check_agent_cli(agent_name: str) -> CheckResult:
         return CheckResult(f"Agent CLI: {agent_name}", True, "no external CLI required")
 
     path = shutil.which(cli)
+    if path and agent_name == "antigravity-cli":
+        # A pinned version: another agy release is another treatment (auto-update is
+        # off inside every episode, but the binary on PATH is shared with the host).
+        from .adapters.antigravity_cli import AntigravityCliAdapter, pinned_version
+        if problem := AntigravityCliAdapter.version_problem():
+            return CheckResult(f"Agent CLI: {agent_name}", False, problem,
+                               fix=f"Install agy {pinned_version()}, or adopt the installed "
+                                   "release with QGB_AGY_VERSION.")
+        return CheckResult(f"Agent CLI: {agent_name}", True,
+                           f"{cli} {pinned_version()} (pinned) found at {path}")
     if path:
         return CheckResult(f"Agent CLI: {agent_name}", True, f"{cli}  found at {path}")
     return CheckResult(
@@ -369,9 +387,10 @@ async def check_db_oracle(serial: str | None) -> CheckResult:
     from .verify.device_oracle import db_denied, db_unreadable
 
     if not serial:
-        return CheckResult(name, False, "skipped — no device to read",
-                           fix="Attach a device and re-run: a database oracle cannot "
-                               "be checked without one.",
+        return CheckResult(name, False, "skipped — no device to read (no emulator; a phone is read only when named)",
+                           fix="Boot an emulator and re-run: a database oracle cannot "
+                               "be checked without one. A physical device is read only "
+                               "when named with --device.",
                            warning=True)
 
     installed = set(await DeviceSession(None).list_installed_apps(serial, "android"))
@@ -504,12 +523,15 @@ async def run_doctor(
     url: str = "http://localhost:51821",
     agent: str | None = None,
     lean: bool = False,
+    device: str | None = None,
 ) -> list[CheckResult]:
     """Full check suite for `qualgent-bench doctor`. lean=True skips the Apps/HF
-    checks — irrelevant when the benchmark installs its own app."""
+    checks — irrelevant when the benchmark installs its own app. `device` is the one
+    the db-oracle probe reads; without it, the first ready emulator (never a physical
+    phone — `DeviceSession.bench_devices`)."""
     results: list[CheckResult] = []
 
-    return await _infrastructure_and_rest(url, agent, lean, results)
+    return await _infrastructure_and_rest(url, agent, lean, results, device)
 
 
 async def _infrastructure_and_rest(
@@ -517,6 +539,7 @@ async def _infrastructure_and_rest(
     agent: str | None,
     lean: bool,
     results: list[CheckResult],
+    device: str | None = None,
 ) -> list[CheckResult]:
     # No --mcp-server means the bare-agent path: no server to check, ask adb.
     if url is None:
@@ -550,7 +573,7 @@ async def _infrastructure_and_rest(
     # before a run, not discovered after two of them.
     serial = None
     if device_check is not None and device_check.passed:
-        serial = await DeviceSession(url).first_available_device()
+        serial = device or await DeviceSession(url).first_available_device()
     results.append(await check_db_oracle(serial))
 
     if agent:

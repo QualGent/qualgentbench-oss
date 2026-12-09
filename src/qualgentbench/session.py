@@ -85,9 +85,19 @@ class DeviceSession:
                 out.append(str(device_id))
         return out
 
+    async def bench_devices(self) -> list[str]:
+        """The ready devices a run may pick WITHOUT being told to: emulators and iOS
+        simulators only (`is_bench_device`). A physical phone is used only when it is
+        named (`--device` / `--devices <serial>`): staging, the oracles and `doctor`'s
+        db probe write to and read an app's sandbox through `run-as`, and a phone on
+        the same USB hub is somebody's real device (2026-12-08: `doctor` with no flag
+        read a database on a connected Pixel 9a because adb listed it first)."""
+        return [d for d in await self.available_devices() if is_bench_device(d)]
+
     async def first_available_device(self) -> str | None:
-        """Return the id of the first ready device, or None."""
-        devices = await self.available_devices()
+        """The first ready emulator/simulator, or None — never a physical device
+        (`bench_devices`); a caller that wants one must name it."""
+        devices = await self.bench_devices()
         return devices[0] if devices else None
 
     # ── App lifecycle ──────────────────────────────────────────────────────────
@@ -510,6 +520,16 @@ def _is_ios_simulator(device: str) -> bool:
     return bool(_SIMULATOR_UDID_RE.match(device))
 
 
+_EMULATOR_SERIAL_RE = re.compile(r"^emulator-\d+$")
+
+
+def is_bench_device(device: str) -> bool:
+    """An Android emulator (`emulator-NNNN`) or an iOS simulator: a device the
+    benchmark may choose on its own. Anything else (a USB or network phone) is used
+    only when explicitly selected."""
+    return bool(_EMULATOR_SERIAL_RE.match(device)) or _is_ios_simulator(device)
+
+
 async def _reset_simulator_app(device: str, bundle_id: str) -> None:
     """Wipe an iOS Simulator app's data container without reinstalling."""
     # Stop the app first; it may not be running, so errors are ignored.
@@ -560,8 +580,9 @@ async def list_adb_devices() -> list[str]:
 
 
 async def _first_adb_device() -> str | None:
-    """First device `adb devices` reports as ready. Used in ADB-only mode."""
-    serials = await list_adb_devices()
+    """First EMULATOR `adb devices` reports as ready (never a physical phone, see
+    `DeviceSession.bench_devices`). Used in ADB-only mode."""
+    serials = [s for s in await list_adb_devices() if is_bench_device(s)]
     return serials[0] if serials else None
 
 

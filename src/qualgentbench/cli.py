@@ -35,7 +35,7 @@ from .doctor import run_doctor
 from .dotenv import load_dotenv
 from .result import RunResult, resolve_artifact_dir
 from .schemas import Condition
-from .session import DEVLOOP_SERVER_NAME, NO_SOURCE
+from .session import DEVLOOP_SERVER_NAME, NO_SOURCE, is_bench_device
 
 console = Console()
 logger = logging.getLogger(__name__)
@@ -52,6 +52,7 @@ _SEGMENT_STARTED: dict = {}
 AGENT_CLI: dict[str, str | None] = {
     "claude-code": "claude",
     "codex-cli": "codex",
+    "antigravity-cli": "agy",
     "native": None,
 }
 
@@ -66,6 +67,7 @@ _REPLAY_TIMEOUT_SEC = 3600
 AGENT_MODELS: dict[str, list[str]] = {
     "claude-code": ["claude-opus-4-8"],
     "codex-cli": ["gpt-5.5"],
+    "antigravity-cli": ["gemini-4-hydrogen-medium"],
     "native": [
         "gpt-4o",
         "llama-3.3-70b",
@@ -186,12 +188,17 @@ def main() -> None:
               help="Skip the Apps/HuggingFace checks (manifest, HF token, per-app "
                    "install) — the benchmark installs its own app (hunt) or fetches a "
                    "customer app live (regression). Keeps bridge/MCP/device/agent/key.")
-def doctor_cmd(agent: str | None, mcp_server: str | None, lean: bool) -> None:
+@click.option("--device", default=None,
+              help="The device the db-oracle probe reads (an adb serial). Default: the "
+                   "first ready emulator; a physical device is read only when named here.")
+def doctor_cmd(agent: str | None, mcp_server: str | None, lean: bool,
+               device: str | None) -> None:
     """Check that all prerequisites are met before running tasks."""
     results = _run_async(run_doctor(
         url=mcp_server,
         agent=agent,
         lean=lean,
+        device=device,
     ))
     failures = _print_checks(results)
     sys.exit(0 if failures == 0 else 1)
@@ -248,7 +255,7 @@ def _print_checks(results) -> int:
                    "(a ChatGPT workspace's credits). Same as `allow_codex_login: true` "
                    "in the config or QGB_ALLOW_CODEX_LOGIN=1; refused without it.")
 @click.option("--provider", default=None,
-              type=click.Choice(["openai", "anthropic", "fireworks", "bedrock"]),
+              type=click.Choice(["openai", "anthropic", "fireworks", "bedrock", "google"]),
               help="Override the config's `provider:` (see `run --provider`).")
 def preflight_cmd(config_path: Path, plan: bool, devices: str | None, as_json: bool,
                   mcp_server: str | None, runs_dir: str | None = None,
@@ -1059,12 +1066,14 @@ def _resume_line(run_id: str, resume: "_checkpoint.ResumePlan",
 
 async def _resolve_devices(session, device: str | None, devices: list[str] | None,
                            lanes: int | None) -> list[str]:
-    """--devices a,b,c | --devices auto (every ready device) | --device x | nothing
-    (first ready device, as before). --lanes caps the count."""
+    """--devices a,b,c | --devices auto (every ready emulator) | --device x | nothing
+    (the first ready emulator). --lanes caps the count. Only a NAMED serial can be a
+    physical device: `auto` and the default pick emulators/simulators alone
+    (`DeviceSession.bench_devices`)."""
     available = await session.available_devices()
     if devices:
         if devices == ["auto"]:
-            chosen = list(available)
+            chosen = [d for d in available if is_bench_device(d)]
         else:
             chosen = list(dict.fromkeys(devices))
             if missing := [d for d in chosen if available and d not in available]:
@@ -1074,7 +1083,7 @@ async def _resolve_devices(session, device: str | None, devices: list[str] | Non
     elif device:
         chosen = [device]
     else:
-        chosen = available[:1]
+        chosen = [d for d in available if is_bench_device(d)][:1]
     if lanes:
         chosen = chosen[:max(1, lanes)]
     return chosen
@@ -1731,7 +1740,7 @@ def _verify_episode(result: RunResult, progress=None, *,
                    "--config or QGB_ALLOW_CODEX_LOGIN=1; recorded as "
                    "provenance.agent_auth=account_login.")
 @click.option("--provider", default=None,
-              type=click.Choice(["openai", "anthropic", "fireworks", "bedrock"]),
+              type=click.Choice(["openai", "anthropic", "fireworks", "bedrock", "google"]),
               help="Which provider serves the model (QUA-3502): codex-cli runs on openai "
                    "or bedrock, claude-code on anthropic, fireworks or bedrock. Default: "
                    "inferred from the model id (a Fireworks slug is fireworks, a "
@@ -1974,6 +1983,7 @@ def run_benchmark(
     _gate_heldout(mode, require_heldout, allow_no_heldout)
     _apply_provider(provider)
     _gate_agent_auth(agent, allow_codex_login, models)
+    _gate_agent_arm(agent, mode, mcp_server, system_addendum_file)
     _gate_clock_tolerance()
     _gate_device_class()
     create_arm = None
@@ -2275,6 +2285,18 @@ SYSTEM_ADDENDUM_MAX_CHARS = 8000
 def _addendum_sha256(text: str) -> str:
     from .episode_runner import addendum_sha256
     return addendum_sha256(text)
+
+
+def _gate_agent_arm(agent: str, mode: str, mcp_server: str | None,
+                    system_addendum_file: Path | None) -> None:
+    """Refuse, before any probe, an arm the agent's adapter does not run
+    (antigravity-cli: the DevLoop arm of a hunt/journey board only)."""
+    if agent != "antigravity-cli":
+        return
+    from .adapters.antigravity_cli import arm_refusal
+    if refusal := arm_refusal(mcp_server=bool(mcp_server), mode=mode,
+                              system_addendum=bool(system_addendum_file)):
+        raise click.ClickException(refusal)
 
 
 def _gate_system_addendum(path: Path | None, mode: str, resume_plan) -> str | None:
@@ -2713,7 +2735,7 @@ async def _preflight(session, mcp_server: str, agent: str,
                 f"{', '.join(sorted(s for s in serials if s)) or '(none)'}")
 
     # 3. The agent CLI itself.
-    cli = {"codex-cli": "codex", "claude-code": "claude"}.get(agent)
+    cli = {"codex-cli": "codex", "claude-code": "claude", "antigravity-cli": "agy"}.get(agent)
     if cli and not _shutil.which(cli):
         problems.append(
             f"`{cli}` is not on PATH, but --agent {agent} needs it.\n"
