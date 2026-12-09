@@ -106,7 +106,7 @@ defects:
     kind: functional
     class: crash    # the process dies when the circle is tapped; the case gates it with crash: DateTimeParseException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "datetimeparseexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
@@ -128,7 +128,7 @@ defects:
     # the calendar's wrong-thread oracle cannot reach this app's Compose-hosted views.
     class: ordering
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "foreign key", "sqlexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).

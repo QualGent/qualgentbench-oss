@@ -63,7 +63,7 @@ defects:
     kind: functional
     class: crash    # the process dies as a two-word search is typed; gated with crash: IndexOutOfBoundsException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
@@ -71,7 +71,7 @@ defects:
     kind: functional
     class: crash    # the process dies on the Anniversary chip of the type filter; gated with crash: IllegalArgumentException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]
@@ -79,7 +79,7 @@ defects:
     kind: functional
     class: crash    # the process dies on Insert event for a new event without a year; gated with crash: DateTimeException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "datetimeexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear", "not added", "not saved"]
@@ -153,7 +153,7 @@ defects:
     kind: functional
     class: ordering
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
                "home screen", "launcher", "closed the app", "app closed", "exited the app",
                "app exited", "disappeared", "disappear"]

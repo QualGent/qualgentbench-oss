@@ -1391,7 +1391,19 @@ Fable runs byte-identical. `journey_adversary_check.py` output unchanged (every 
 When authoring a crash defect, list the effect a tester would see at the fault step, in
 every tense they would write it. QUA-3733: `crashes` and `crashing` were missing from every list that
 had `crash`, so "crashes the app" matched nothing; `tests/test_trial1_scoring.py` now
-requires all three tenses.
+requires all three tenses. **QUA-3796: the screen the app comes BACK on is an effect too.**
+A crash can restart the process onto the screen it died on, with no dialog, or happen on a
+background thread, and the tester then reports only what that screen shows. Credited
+through the same lists, no scorer change: `empty-group-count-crash` lists the Groups
+tab's own empty state (`no items found`), `task-complete-crash` lists the verb and tense
+variants of `still offers mark completed` and of `not crossed out` (`not struck through`,
+`no strikethrough`), `all-day-save-crash` lists `event list is empty`, and every list with
+`closed unexpectedly` also lists `unexpectedly closed`/`unexpectedly closes`
+(`tests/test_postcrash_effects.py`). The phrases name what the app draws, never the brief's
+outcome negated. A "fault fired + report at the fault step" rule was rejected because the
+fault fires on every seeded route, so a blind negated-outcome report would earn the bug.
+Dry run over 1,874 saved public episodes: 10 seeded episodes move, no clean one, the same
+under scorer v9 and v10; adversary output unchanged.
 
 **The adversary the roster cannot hold, and what is asserted about it instead.**
 `symptom-spray` writes the corpus's own symptom vocabulary as prose with nothing quoted

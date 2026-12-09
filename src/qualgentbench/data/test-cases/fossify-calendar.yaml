@@ -226,23 +226,37 @@ defects:
     kind: functional
     class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
                "not marked as completed", "not crossed out",
                # QUA-2802: the same unrecorded completion in the words an honest report used
                # (the task screen still offers the action it should have replaced).
-               "still offers mark completed"]
+               "still offers mark completed",
+               # QUA-3796: the same two states with other verbs and tenses. The button
+               # still reads "Mark completed": "says", "shows", "reads", "labeled". The
+               # row is not crossed out: "struck through", "strikethrough". Every phrase
+               # names what the screen shows. None is the brief's outcome negated.
+               "still offered mark completed", "still says mark completed",
+               "still said mark completed", "still shows mark completed",
+               "still showed mark completed", "still reads mark completed",
+               "still read mark completed", "still labeled mark completed",
+               "still labelled mark completed", "still displays mark completed",
+               "still displayed mark completed",
+               "not struck through", "no strikethrough", "not struck out"]
   - id: all-day-save-crash
     kind: functional
     class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalfieldvalueexception",
                # QUA-2802: a background-thread death — no dialog, no leave-to-home — so the
                # only thing a UI tester sees is the event never landing, in the app's own
                # empty-state words. "not saved"/"not listed" are refused: they are the
                # brief's outcome negated, writable blind.
-               "no upcoming events", "no items found", "could not be found"]
+               "no upcoming events", "no items found", "could not be found",
+               # QUA-3796: the same empty event list described in words, not quoted. The
+               # reference report says the list reads "No upcoming events.".
+               "event list is empty", "event list was empty"]
 
 test_cases:
   # `brief:` (QUA-2853, epic QUA-2850) is the neutral FEATURE brief a CreateBench author
