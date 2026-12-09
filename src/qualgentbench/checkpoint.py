@@ -696,6 +696,12 @@ def compatibility(planned: Mapping[str, Any], current: Mapping[str, Any]) -> lis
         was, now = planned.get(key), current.get(key)
         if was != now:
             diffs.append(f"{key}: plan {_short(was)} → now {_short(now)}")
+    # The hunt brief's text (QUA-2720), when both sides stamp it: a hunt-mode plan from
+    # before the stamp cannot say which hunt brief it ran under.
+    if "hunt_brief_sha" in planned and "hunt_brief_sha" in current \
+            and planned["hunt_brief_sha"] != current["hunt_brief_sha"]:
+        diffs.append(f"hunt_brief_sha: plan {_short(planned['hunt_brief_sha'])} "
+                     f"→ now {_short(current['hunt_brief_sha'])}")
     # The MCP server (QUA-2806). Only when the plan recorded one: a plan from before
     # the stamp has no key, and "unknown" is not a difference the caller can act on.
     if "mcp_server" in planned and "mcp_server" in current:

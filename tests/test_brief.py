@@ -283,3 +283,81 @@ def test_the_report_section_hints_at_no_defect():
     for phrase in ("find bug", "find the bug", "hidden", "seeded", "defect",
                    "something is wrong", "is broken", "are broken", "crash"):
         assert phrase not in low, phrase
+
+
+# ── the hunt brief's own stamp (QUA-2720) ─────────────────────────────────────
+
+def _fresh_hunt_sha():
+    from qualgentbench import episode_runner
+    episode_runner.hunt_brief_sha.cache_clear()
+    return episode_runner.hunt_brief_sha()
+
+
+def test_changing_the_hunt_brief_text_moves_its_stamp(monkeypatch):
+    """The invariant that was missing: the hunt brief's text, including its list of
+    step actions, changed with no stamp moving. Any change to it now moves one, with
+    no hand bump to forget."""
+    from qualgentbench import submission
+    before = _fresh_hunt_sha()
+    assert before.startswith("sha256:") and _fresh_hunt_sha() == before
+    original = submission.instruction
+    monkeypatch.setattr(submission, "instruction", lambda areas: original(areas).replace(
+        "rotate: landscape|portrait", "rotate: landscape|portrait, pinch: in|out"))
+    after = _fresh_hunt_sha()
+    monkeypatch.undo()
+    assert after != before
+    assert _fresh_hunt_sha() == before
+
+
+def test_a_hunt_resume_across_a_hunt_brief_change_is_refused():
+    now = {**environment_fingerprint([]), "hunt_brief_sha": "sha256:new"}
+    was = {**now, "hunt_brief_sha": "sha256:old"}
+    assert any("hunt_brief_sha" in d for d in compatibility(was, now))
+    # A plan from before the stamp, or a journey plan, has no key: nothing to compare.
+    older = {k: v for k, v in now.items() if k != "hunt_brief_sha"}
+    assert compatibility(older, now) == [] and compatibility(now, older) == []
+
+
+def test_only_hunt_mode_plans_and_hunt_episodes_carry_the_stamp(tmp_path, monkeypatch):
+    import asyncio
+
+    from qualgentbench import cli, episode_runner
+    from qualgentbench.episode_runner import EpisodeOptions, _provenance, _uses_hunt_brief
+
+    assert "hunt_brief_sha" in cli._environment_now([], "hunt")
+    assert "hunt_brief_sha" in cli._environment_now([], "guided")
+    assert "hunt_brief_sha" not in cli._environment_now([], "journey")
+    assert _uses_hunt_brief(BenchmarkTask(id="h", name="h", instruction="x", app_file_id="",
+                                          app_name="A", platform="android", bundle_id="b",
+                                          bug_spec={"features": []}), None)
+    journey_task = _journey_task()
+    journey_task.bug_spec = {**journey_task.bug_spec, "mode": "journey"}
+    assert not _uses_hunt_brief(journey_task, None)
+    assert not _uses_hunt_brief(BenchmarkTask(id="h", name="h", instruction="x", app_file_id="",
+                                              app_name="A", platform="android", bundle_id="b",
+                                              bug_spec={"features": []}), object())
+
+    async def _no_avd(serial):
+        return None
+
+    monkeypatch.setattr(episode_runner, "_avd_name", _no_avd)
+    opts = EpisodeOptions(agent="claude-code", model="claude-opus-5", condition="raw",
+                          trial=1, mcp_server=None, runs_dir=tmp_path)
+    assert asyncio.run(_provenance(opts, "emulator-5554", hunt_brief="sha256:x"))["hunt_brief_sha"] == "sha256:x"
+    assert "hunt_brief_sha" not in asyncio.run(_provenance(opts, "emulator-5554"))
+
+
+def test_the_hunt_brief_names_only_replayable_actions():
+    """The brief's action list is written by hand, apart from `submission.ACTIONS`,
+    which the replayer accepts. Every verb it names must replay. It leaves out one the
+    replayer accepts, `append` (QUA-2720 found this): adding it changes what hunt
+    agents are told, a treatment change for the owner, so the gap is pinned here and
+    this test fails if it widens or is closed without updating it."""
+    import re as _re
+
+    from qualgentbench import submission
+    text = submission.instruction(["area-a"])
+    line = " ".join(text.split("  - Actions:", 1)[1].split("  - `expect`", 1)[0].split())
+    named = {_re.match(r"[a-z_]+", item.strip()).group(0) for item in line.split(", ")}
+    assert named <= set(submission.ACTIONS), sorted(named - set(submission.ACTIONS))
+    assert set(submission.ACTIONS) - named == {"append"}

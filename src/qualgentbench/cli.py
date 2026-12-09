@@ -1176,6 +1176,10 @@ def _environment_now(apps: list[dict], mode: str, mcp_identity=_NO_IDENTITY,
                     for app_id, suite in zip(ids, suites)},
         spec_extra=spec_extra,
     )
+    if mode in ("guided", "hunt", "all"):
+        # The hunt brief's text version (QUA-2720): BRIEF_VERSION does not move with it.
+        from .episode_runner import hunt_brief_sha
+        fingerprint["hunt_brief_sha"] = hunt_brief_sha()
     if mcp_identity is not _NO_IDENTITY:
         fingerprint["mcp_server"] = _checkpoint.server_stamp(mcp_identity)
     if create_stamp is not None:
