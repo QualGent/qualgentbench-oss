@@ -40,7 +40,9 @@ PACKAGE = "qualgentbench"
 SRC = Path(__file__).resolve().parent.parent / "src" / PACKAGE
 
 #: Where a verdict is decided. Functions/classes are followed only inside these modules.
-SCORING_MODULES = ("journey", "bugs", "contamination", "interactions")
+#: `gates` is the adapter-side gates (QUA-3827): the verdict reads their results, and runs
+#: them itself for a caller that did not, so the contamination scan stays pinned through it.
+SCORING_MODULES = ("journey", "bugs", "contamination", "interactions", "gates")
 #: The scoring entry points, as (module, name).
 ENTRY_POINTS = (("journey", "journey_verdict"),)
 #: Read by the scorer but not part of the rules: the version label itself, so a bump

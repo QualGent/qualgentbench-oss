@@ -10,7 +10,7 @@ from pathlib import Path
 from .base import AgentAdapter, RunContext
 from .translate import CLAUDE_STREAM, HarnessManifest
 from .. import credit, pricing, providers
-from ..interactions import render_budget_hook
+from .budget_hook import render_budget_hook
 from ..transcript import claude_code_version, claude_session_usage_line
 
 

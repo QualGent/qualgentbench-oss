@@ -19,6 +19,9 @@ configuration, no known block inside one, every one unchecked until its device c
 `--fresh`, no `--org` and no store reviews, re-checks the flags and writes an exploration
 episode record; `crawler-translate RUN_DIR RECORD_DIR` translates a saved run folder
 (QUA-3849, `adapters/crawler.py`; fixtures in `tests/fixtures/crawler_run/`).
+`qa-agent-translate RUN_DIR RECORD_DIR` does the same for a QA Agent (qa-harness) run
+folder (QUA-3848, `adapters/qa_agent.py`; every run-folder assumption is in its RUN FOLDER
+FORMAT block; fixtures written by qa-harness's own notebook in `tests/fixtures/qa_agent_run/`).
 See README.md.
 
 All three tiers are hunt-ready and gate-green: easy (6 apps), medium (10) and hard
@@ -56,6 +59,12 @@ regression set validate, and their grounding, witness, screen-read and final-tru
 texts equal what `journey` reads off the transcripts). The scorer does not read the record
 yet (QUA-3826); until then the reply-shape and harness-line regexes exist in both
 `journey.py` and `translate.py`, held equal by `tests/test_adapter_translators.py`.
+Contamination and the step budget are adapter-side gates (QUA-3827, `gates.py`): run once
+after the agent exits (`run_episode`; `rescore.saved_spec` for a saved episode), stored in
+`bug_spec["gates"]` and `episode.json` `gates`, and the verdict reads only their results
+(`clean|contaminated|not_checkable`, `within|exceeded|not_enforced`, from the manifest's
+`isolation`/`budget` levels). The budget hook itself is `adapters/budget_hook.py`. A canary
+for a defect that was not switched on is `flags_broken`, excluded (`failures.flag_integrity`).
 
 ## Two rules that have caught real bugs
 

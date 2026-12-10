@@ -228,7 +228,7 @@ Journey scoring ignores this file. The exploration track reads it.
 | `corpus_version` | `corpus.corpus_version()` the episode was staged from. |
 | `limits` | `step_cap` (null when none) and `time_limit_s` (null when none). |
 | `stop` | `exit_code` (null when never launched), `truncated` (the step budget ran out), `timed_out` (the time limit stopped it with steps left), optional `call_capped` (a replay episode's call cap). |
-| `gates` | Results of the adapter-side gates that run before scoring (QUA-3827). `contamination`: `clean`, `contaminated` (excluded), `not_checkable`, or null (not run yet). `budget`: `within`, `exceeded`, `not_enforced`, or null. |
+| `gates` | Results of the adapter-side gates that run before scoring (QUA-3827, `src/qualgentbench/gates.py`). `contamination`: `clean`, `contaminated` (excluded), `not_checkable` (the adapter does not declare `isolation: enforced`), or null (not run). `budget`: `within`, `exceeded` (the adapter's hook stopped the harness at `limits.step_cap`; equal to `stop.truncated` under `budget: enforced`), `not_enforced` (`budget: wall_clock_only`), or null. The scan's hits are in `extensions.contamination` for people; the verdict reads only the two results. |
 
 ## `device_facts.json` (bench only)
 
@@ -304,5 +304,6 @@ For the translators (QUA-3825) and the zero-difference check (plan V1):
 | `step_cap` | `episode.json` `limits.step_cap` |
 | `active_bugs`, case id, arm (`tooling`) | `episode.json` `active_defects`, `case_id`, `condition` |
 | Contamination scan, budget hook | `episode.json` `gates` (written by the adapter-side gates, QUA-3827) |
+| A canary for a defect that was not switched on (`flags_broken`, excluded) | `device_facts.json` `fired` not a subset of `episode.json` `active_defects`; derived, no field of its own |
 | `oracle_result`, `fired`, `app_crash_count`, `ended_in_package`, `staging_failed` | `device_facts.json` |
 | Token usage and `pricing.usage_metrics` | `usage.json` |

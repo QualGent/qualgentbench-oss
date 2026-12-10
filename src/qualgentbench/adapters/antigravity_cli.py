@@ -105,7 +105,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import providers
-from ..interactions import render_budget_hook
+from .budget_hook import render_budget_hook
 from ..transcript import CLI_VERSION
 from .base import AgentAdapter, RunContext
 from .translate import CLAUDE_STREAM, HarnessManifest

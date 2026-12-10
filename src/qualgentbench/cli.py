@@ -4344,6 +4344,37 @@ def crawler_translate_cmd(run_dir: Path, record_dir: Path, wall_time_s: float) -
         click.echo(f"problem: {p}")
 
 
+# ── qualgent-bench qa-agent-translate (QUA-3848) ─────────────────────────────
+
+
+@main.command("qa-agent-translate")
+@click.argument("run_dir", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.argument("record_dir", type=click.Path(file_okay=False, path_type=Path))
+@click.option("--wall-time", "wall_time_s", type=float, default=0.0,
+              help="Seconds the run took, when known.")
+@click.option("--time-limit", "time_limit_s", type=float, default=None,
+              help="The exploration deadline in seconds (1800): later work is dropped.")
+@click.option("--started-epoch", type=float, default=None,
+              help="The launcher's start (epoch seconds); default the run's own start.")
+def qa_agent_translate_cmd(run_dir: Path, record_dir: Path, wall_time_s: float,
+                           time_limit_s: float | None, started_epoch: float | None) -> None:
+    """Translate a saved QA Agent (qa-harness) run folder into the adapter's half of an
+    episode record (report.json, events.jsonl, usage.json, tests.json, capabilities.json).
+    episode.json and device_facts.json are the bench's."""
+    from .adapters import qa_agent as _qa_agent
+
+    tr = _qa_agent.translate(run_dir, record_dir, wall_time_s=wall_time_s,
+                             started_epoch=started_epoch, time_limit_s=time_limit_s)
+    click.echo(f"{record_dir}: {tr.bugs} bugs, {tr.tests} tests, {tr.observations} "
+               f"observations, {tr.notes} notes")
+    if any(tr.cut.values()):
+        click.echo(f"after the deadline, dropped: {tr.cut}")
+    if tr.missing:
+        click.echo(f"missing in the run folder: {', '.join(tr.missing)}")
+    for p in tr.problems:
+        click.echo(f"problem: {p}")
+
+
 # Agent memory (QUA-3483): lint, render and snapshot the memory files.
 from .memory.cli import memory as _memory_group
 
