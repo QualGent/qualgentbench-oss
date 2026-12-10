@@ -4094,8 +4094,9 @@ def _stage_defect_ids(doc: dict) -> list[str]:
 @click.option("--device", "--serial", "serial", default=None,
               help="adb serial of the Android emulator to stage on (e.g. emulator-5554).")
 @click.option("--config", "configuration", default=None,
-              help="`clean` (no defect on) or a comma-separated list of defect ids "
-                   "(e.g. contact-delete-broken,phone-number-dropped).")
+              help="`clean` (no defect on), an exploration configuration name (s1, s2, "
+                   "...; listed by --list-defects) or a comma-separated list of defect "
+                   "ids (e.g. contact-delete-broken,phone-number-dropped).")
 @click.option("--list-defects", is_flag=True,
               help="Print the app's defect ids (with class and kind) and exit. Touches "
                    "no device.")
@@ -4151,13 +4152,25 @@ def stage_cmd(app_id: str, serial: str | None, configuration: str | None,
         for i in known:
             m = meta.get(i) or {}
             click.echo(f"  {i:<44} {m.get('class') or '':<18} {m.get('kind') or ''}")
+        from . import exploration_configs as _ec
+        for name, c in _ec.named(app_id).items():
+            state = "checked" if c.get("checked") else "not checked"
+            click.echo(f"  configuration {name} ({state}): {', '.join(c.get('defects') or [])}")
         return
     if not serial or not configuration:
         raise click.UsageError("--device and --config are required (or use --list-defects)")
+    from . import exploration_configs as _ec
+    named_rows = _ec.named(app_id)
+    named = {n: list(c.get("defects") or []) for n, c in named_rows.items()}
     try:
-        active = _staging.parse_configuration(configuration, known)
+        active = _staging.parse_configuration(configuration, known, named)
     except _staging.StagingError as exc:
         raise click.ClickException(str(exc)) from exc
+    config_name = configuration.strip() if configuration.strip() in named else None
+    if config_name and not named_rows[config_name].get("checked"):
+        click.echo(f"warning: configuration {config_name} of {app_id} has not passed its "
+                   "configuration check on a device (docs/exploration-track.md); a defect "
+                   "in it may be masked by another", err=True)
 
     app = suite["app"]
     package = str(app.get("package") or "")
@@ -4172,7 +4185,8 @@ def stage_cmd(app_id: str, serial: str | None, configuration: str | None,
         record = _run_async(_staging.stage_app(
             serial=serial, app_id=app_id, package=package, apk_path=apk, active=active,
             device_setup=suite.get("device_setup"),
-            shared_storage=suite.get("shared_storage")))
+            shared_storage=suite.get("shared_storage"),
+            configuration_name=config_name))
     except _staging.StagingError as exc:
         raise click.ClickException(f"staging failed: {exc}") from exc
     path = record_file or _staging.record_path(serial, app_id)
@@ -4251,6 +4265,83 @@ def stage_check_cmd(app_id: str | None, serial: str | None, record_file: Path | 
         for n in res.notes:
             click.echo(f"  note: {n}")
     sys.exit(0 if res.ok else 1)
+
+
+# ── qualgent-bench crawler-run / crawler-translate (QUA-3849) ────────────────
+
+
+@main.command("crawler-run")
+@click.option("--app", "app_id", required=True, help="The app id given to `stage`.")
+@click.option("--device", "--serial", "serial", required=True,
+              help="The adb serial given to `stage`.")
+@click.option("--minutes", type=float, default=20.0, show_default=True,
+              help="The Crawler's exploring time (`qualock run --minutes`).")
+@click.option("--hunt-minutes", type=float, default=10.0, show_default=True,
+              help="The Crawler's bug-hunt time (`qualock run --hunt-minutes`).")
+@click.option("--time-limit", "time_limit_s", type=float, default=1800.0, show_default=True,
+              help="Wall-clock seconds after which the Crawler is stopped.")
+@click.option("--runs-dir", type=click.Path(file_okay=False, path_type=Path), default=None,
+              help="Where episodes go (default: <runs dir>/_crawler).")
+def crawler_run_cmd(app_id: str, serial: str, minutes: float, hunt_minutes: float,
+                    time_limit_s: float, runs_dir: Path | None) -> None:
+    """Run the Crawler (Qualock) on a build `stage` left, and write an episode record.
+
+    The command is `qualock run <package> --no-publish --no-store-reviews`, never with
+    --fresh or --org, with Qualock's QualGent keys blanked. QGB_QUALOCK_DIR names the
+    Qualock checkout to run (else `qualock` on PATH). The Crawler calls its own models
+    (Fireworks): a run costs money. Exit 0: the record validates and the flags file
+    survived. Exit 1: either did not hold. Exit 2: no staging record.
+    """
+    from . import config as _config
+    from . import staging as _staging
+    from .adapters import crawler as _crawler
+
+    record_file = _staging.record_path(serial, app_id)
+    if not record_file.exists():
+        click.echo(f"no staging record at {record_file}; run `qualgent-bench stage` first",
+                   err=True)
+        sys.exit(2)
+    staged = _staging.StagingRecord.load(record_file)
+    root = runs_dir or (_config.default_runs_dir() / "_crawler")
+    try:
+        out = _run_async(_crawler.run_episode(staged, runs_root=root, minutes=minutes,
+                                              hunt_minutes=hunt_minutes,
+                                              time_limit_s=time_limit_s))
+    except _crawler.CrawlerCommandError as exc:
+        click.echo(f"refused: {exc}", err=True)
+        sys.exit(1)
+    tr = out.translation
+    click.echo(f"episode {out.episode_id}: exit {out.exit_code}, "
+               f"{'timed out, ' if out.timed_out else ''}{out.wall_time_s:.0f} s")
+    click.echo(f"  record   {out.record}  ({tr.bugs} bugs, {tr.tests} tests, "
+               f"{tr.observations} observations)")
+    if tr.missing:
+        click.echo(f"  missing in the run folder: {', '.join(tr.missing)}")
+    click.echo("  flags    " + ("intact" if out.flags_ok else
+                                "NOT intact: " + "; ".join(out.flags_problems)))
+    for p in out.validation:
+        click.echo(f"  invalid  {p}")
+    sys.exit(0 if out.flags_ok and not out.validation else 1)
+
+
+@main.command("crawler-translate")
+@click.argument("run_dir", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.argument("record_dir", type=click.Path(file_okay=False, path_type=Path))
+@click.option("--wall-time", "wall_time_s", type=float, default=0.0,
+              help="Seconds the run took, when known.")
+def crawler_translate_cmd(run_dir: Path, record_dir: Path, wall_time_s: float) -> None:
+    """Translate a saved Crawler run folder into the adapter's half of an episode
+    record (report.json, events.jsonl, usage.json, tests.json, capabilities.json).
+    episode.json and device_facts.json are the bench's; `crawler-run` writes them."""
+    from .adapters import crawler as _crawler
+
+    tr = _crawler.translate(run_dir, record_dir, wall_time_s=wall_time_s)
+    click.echo(f"{record_dir}: {tr.bugs} bugs, {tr.tests} tests, {tr.observations} "
+               f"observations, {tr.notes} notes")
+    if tr.missing:
+        click.echo(f"missing in the run folder: {', '.join(tr.missing)}")
+    for p in tr.problems:
+        click.echo(f"problem: {p}")
 
 
 # Agent memory (QUA-3483): lint, render and snapshot the memory files.

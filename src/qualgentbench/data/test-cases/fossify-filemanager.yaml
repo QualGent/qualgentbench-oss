@@ -56,6 +56,23 @@ apk:
   sha256: 288d6b6526d55523463359b42784d0494b435db9148ad6cfb037f40e4e19253c
   size_bytes: 31422931
 
+# Known clean-build behaviour (QUA-3541 list; a report matching an entry is NEUTRAL on
+# either build). Added by the pre-freeze truth review (QUA-3823).
+known_behaviours:
+  # fm-copy-to-new-folder (clean, Astra board 5e2c6d3a and prompt-shaming stage 1) and
+  # fm-decompress-archive (clean, Astra board): a folder's Properties dialog counts the
+  # sub-folders in "Total files count". QGB holding alpha.txt, beta.txt and Backup/alpha.txt
+  # reads 4 (three files and the Backup folder); after the unzip, alpha.txt, alpha.zip,
+  # beta.txt, alpha/ and alpha/alpha.txt read 5. The measured clean screens in
+  # truth/journey-fossify-filemanager.json carry the same dialog, and no seeding patch
+  # touches the file count (no patch in data/benchmarks/fossify-filemanager.yaml names it).
+  - id: properties-file-count-includes-folders
+    description: >-
+      A folder's Properties dialog counts its sub-folders as well as its files in "Total
+      files count" (upstream).
+    texts: ["Total files count"]
+    symptoms: ["folder", "folders"]
+
 defects:
   # ── CRASH x4 ────────────────────────────────────────────────────────────────────────
   # `kind: functional`, L4: each BLOCKS its case by killing the app. Symptoms are the

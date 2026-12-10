@@ -362,6 +362,29 @@ report; it is copied and re-stamped without a rescore). Held-out changes are cou
 named, in its output. A view of the copy lists the re-label in the
 manifest (`versions.restamped_from`).
 
+### The scorer regression set (QUA-3822)
+
+A scorer change is checked against saved episodes, not against synthetic transcripts
+alone. `scripts/regression_set.py` keeps a fixed set of saved lab episodes and the
+verdicts one scorer gave them (the baseline):
+
+- `build --out <set> <source>...` copies the episodes of lab downloads (or local runs
+  dirs) into `<set>/episodes/` and writes `manifest.jsonl` (episode id, app, case, build,
+  harness, model, experiment, unit, the recorded corpus stamp) and `manifest.json`.
+- `baseline <set>` rescores every episode as a dry run (`rescore.regression_record`: the
+  rescore status and every field a writing rescore would put in result.json, with the
+  episode path replaced by `<episode>`) and writes `baseline.jsonl` and `baseline.json`
+  (scorer version, corpus stamp, bench commit).
+- `diff <set>` rescores again and prints every field that differs from the baseline, by
+  dotted path, plus a corpus or held-out stamp that changed. It exits 1 on any difference.
+  `metrics.scorer_version` alone is left out (a version bump would move every episode);
+  `--ignore FIELD` leaves out more.
+
+The episodes are never put in this repository: they carry full transcripts and the
+held-out episodes. Set `QGB_HELDOUT_DIR` for both runs, or the held-out episodes record
+`no-case`. A rescore never writes the episodes, so the set always rescores from the
+recording, and two runs give byte-identical records.
+
 ### Harness-written lines are not device text (scorer v6)
 
 A tool result reaches the scorer as text, and not all of it came off the device. Journey

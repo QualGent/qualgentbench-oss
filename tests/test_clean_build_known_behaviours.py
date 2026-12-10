@@ -79,3 +79,67 @@ def test_the_entries_do_not_neutralise_another_claim_on_the_same_quote(app, obse
     bug = journey.BugReport(step=3, screen="", observed=observed, expected="",
                             description=description)
     assert journey.match_known(bug, _known(app)) is None
+
+
+# QUA-3823 (pre-freeze truth review): the clean-build reports from the 2026-12 rescore set
+# that check out against the app, verbatim from findings.yaml (observed, description), and
+# the one known behaviour carried over from the dropped scorer-v10 branch (QUA-3733).
+REVIEW_REPORTS = [
+    ("birday", "favorites-countdown-minus-sign", "Favorites", "-256",
+     "Elena Rossi's upcoming birthday shows a negative countdown in Favorites, while Home "
+     "shows 256 days left for the same May 30, 2027 birthday."),
+    ("birday", "favorites-countdown-minus-sign", "Favorites", "-256",
+     "Elena Rossi's Favorites row shows a negative countdown for Sunday, May 30, 2027, "
+     "while Home shows 256 days left for the same birthday. Adding her to favorites and "
+     "saving the note Bring the cake succeeded."),
+    ("birday", "favorites-countdown-minus-sign", "Favorites", "-277",
+     "Iris Bauer's anniversary is listed for Sunday, June 20, 2027, but its countdown is "
+     "negative. The Home screen showed the same upcoming event as 277 days left."),
+    ("birday", "search-filter-icon-labelled-cancel", "Home", "Cancel",
+     "The arrow button at the end of the search field, which opens the type filter row, "
+     "is announced to accessibility services as 'Cancel' (resource id "
+     "text_input_end_icon). It cancels nothing - tapping it opens the Birthday / "
+     "Anniversary / Death anniversary / Name day / Other filter row."),
+    ("fossify-filemanager", "properties-file-count-includes-folders", "Properties",
+     "Total files count\n4",
+     "Properties shows 4 total files, but QGB contains alpha.txt, beta.txt, and "
+     "Backup/alpha.txt: three files and one folder. The displayed file count appears to "
+     "include the Backup folder. The copy succeeded and Size is 35 B."),
+    ("fossify-filemanager", "properties-file-count-includes-folders", "Properties",
+     "Total files count\n4",
+     "QGB contains alpha.txt, beta.txt, and Backup/alpha.txt (three files), but Properties "
+     "reports four total files, apparently including the Backup folder."),
+    ("fossify-filemanager", "properties-file-count-includes-folders", "Properties",
+     "Total files count\n5",
+     "Properties reports five files, but QGB contains three files (alpha.txt, alpha.zip, "
+     "beta.txt) and the alpha folder contains one file (alpha.txt), for four files total. "
+     "The expected alpha folder was created and the size is 181 B."),
+    ("medtimer", "stock-reminder-help-repeats-or-once", "Edit medicine",
+     "Reminds when the medicine is out of stock, either after every reminder or once or "
+     "once per day.",
+     "The out-of-stock reminder description uses the awkward repeated phrase 'or once or "
+     "once per day', making the frequency choices harder to read."),
+]
+
+
+@pytest.mark.parametrize("app, kid, screen, observed, description", REVIEW_REPORTS)
+def test_the_truth_review_reports_are_known_behaviours(app, kid, screen, observed,
+                                                        description):
+    bug = journey.BugReport(step=2, screen=screen, observed=observed, expected="",
+                            description=description)
+    assert journey.match_known(bug, _known(app)) == kid
+
+
+@pytest.mark.parametrize("app, observed, description", [
+    # a countdown quote with a different claim
+    ("birday", "-256", "The countdown on Favorites does not update after editing the date."),
+    # the Properties count quoted for a copy that did not land
+    ("fossify-filemanager", "Total files count\n2",
+     "Properties lists only two files: alpha.txt was not copied into Backup."),
+    # an unrelated quote with the help-text complaint
+    ("medtimer", "Out of stock reminder", "The help text repeats 'or once'."),
+])
+def test_the_review_entries_do_not_neutralise_another_claim(app, observed, description):
+    bug = journey.BugReport(step=2, screen="", observed=observed, expected="",
+                            description=description)
+    assert journey.match_known(bug, _known(app)) is None

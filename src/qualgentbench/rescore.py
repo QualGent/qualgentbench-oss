@@ -317,3 +317,85 @@ def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
         result.update(rescored_fields(v))
         (run_dir / "result.json").write_text(json.dumps(result, indent=2))
     return (f"unrecoverable: {lost}" if lost else "rescored"), before, after, v
+
+
+# ── regression set (QUA-3822) ──────────────────────────────────────────────────
+#
+# The regression set is the saved lab episodes plus each one's rescored verdict on a
+# fixed scorer (the baseline). It is how a scorer change is checked: rescore the set
+# again and compare every verdict field with the baseline. The episodes themselves
+# (transcripts, findings files, held-out cases) never enter this repo; they live in a
+# private bucket. `scripts/regression_set.py` is the command; the functions below are
+# the part a test can pin.
+
+#: Verdict fields the regression diff leaves out by default. The scorer stamps its own
+#: version into every verdict, so a version bump alone would otherwise "move" every
+#: episode. The diff prints the two scorer versions in its header instead.
+REGRESSION_IGNORED = ("metrics.scorer_version",)
+
+#: What replaces the episode directory's absolute path in a regression record, so a
+#: record does not depend on where the set was synced to.
+EPISODE_PLACEHOLDER = "<episode>"
+
+
+def regression_record(run_dir: Path, tasks_by_id: dict) -> dict:
+    """The regression record of one saved episode: the rescore status and, when the
+    episode was rescored, the verdict fields a write would put in result.json
+    (`rescored_fields`). A dry run: the episode directory is never written, so the
+    set always rescores from the recording. An exception is recorded as status
+    `crash` with its message, so one bad episode shows up as a difference instead of
+    stopping the whole run. The record is JSON-normalised (sorted keys, tuples as
+    lists) and the episode's absolute path is replaced by `EPISODE_PLACEHOLDER`."""
+    try:
+        status, _before, _after, v = rescore(run_dir, tasks_by_id, dry_run=True)
+        rec: dict = {"status": status}
+        if v is not None:
+            rec["verdict"] = rescored_fields(v)
+    except Exception as e:  # noqa: BLE001 - recorded, not swallowed
+        rec = {"status": "crash", "error": f"{type(e).__name__}: {e}"}
+    text = json.dumps(rec, sort_keys=True, default=str)
+    for root in {str(run_dir), str(run_dir.resolve())}:
+        text = text.replace(json.dumps(root)[1:-1], EPISODE_PLACEHOLDER)
+    return json.loads(text)
+
+
+def flatten_fields(obj, prefix: str = "") -> dict:
+    """Every leaf of a JSON value, keyed by its dotted path (`verdict.metrics.bugs_found`;
+    list items as `[i]`). An empty dict or list is a leaf, so it still compares."""
+    if isinstance(obj, dict) and obj:
+        out: dict = {}
+        for k in sorted(obj):
+            out.update(flatten_fields(obj[k], f"{prefix}.{k}" if prefix else str(k)))
+        return out
+    if isinstance(obj, list) and obj:
+        out = {}
+        for i, x in enumerate(obj):
+            out.update(flatten_fields(x, f"{prefix}[{i}]"))
+        return out
+    return {prefix: obj}
+
+
+_MISSING = object()
+
+
+def _ignored(path: str, ignore: tuple[str, ...]) -> bool:
+    return any(path == f"verdict.{i}" or path.startswith((f"verdict.{i}.", f"verdict.{i}["))
+               for i in ignore)
+
+
+def regression_diff(baseline: dict, current: dict,
+                    ignore: tuple[str, ...] = REGRESSION_IGNORED) -> list[tuple[str, object, object]]:
+    """Every field that differs between two regression records, as (path, baseline
+    value, current value), sorted by path. A field present on one side only is a
+    difference; its missing side is reported as the string "<absent>". `ignore` names
+    verdict fields (dotted, relative to the verdict) left out of the comparison."""
+    a, b = flatten_fields(baseline), flatten_fields(current)
+    out = []
+    for path in sorted(set(a) | set(b)):
+        if _ignored(path, ignore):
+            continue
+        x, y = a.get(path, _MISSING), b.get(path, _MISSING)
+        if x != y or type(x) is not type(y):
+            out.append((path, "<absent>" if x is _MISSING else x,
+                        "<absent>" if y is _MISSING else y))
+    return out

@@ -1,0 +1,2 @@
+12-16 10:00:01.000 E AndroidRuntime: FATAL EXCEPTION: main
+12-16 10:00:01.001 E AndroidRuntime: java.lang.ArithmeticException: divide by zero

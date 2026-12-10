@@ -1,0 +1,121 @@
+{
+ "app": "org.fossify.contacts.debug",
+ "platform": "Android",
+ "run": "crawler",
+ "verify": {
+  "runs": 3,
+  "must_repeat": 2
+ },
+ "foldable": false,
+ "review_themes": [],
+ "bugs": [
+  {
+   "persona": "careful reader",
+   "probe": "read the counts",
+   "screen": "s003",
+   "screen_title": "Groups",
+   "kind": "error_shown",
+   "severity": "medium",
+   "detail": "'No items found' shown on Groups after a group was made",
+   "steps": [
+    "Launch the app",
+    "Tap Groups",
+    "Look at the list"
+   ],
+   "seen": 3,
+   "tries": 3,
+   "confirmed": true,
+   "unverified": false,
+   "shot": "shots/01-error_shown.png",
+   "video": null,
+   "device_log": "evidence/01.log",
+   "network_pcap": null,
+   "network_summary": null,
+   "title": "Groups list says No items found",
+   "expected": "The group Family is listed",
+   "actual": "No items found",
+   "judged": {
+    "real_bug": true
+   },
+   "review": null,
+   "also": [],
+   "severity_source": "hunt",
+   "severity_about": null,
+   "severity_why": "",
+   "key": "error_shown|s003|read the counts",
+   "screen_text": [
+    "Groups",
+    "No items found",
+    "Contacts",
+    "Favorites"
+   ]
+  },
+  {
+   "persona": "rushed commuter",
+   "probe": "double tap Save",
+   "screen": "s002",
+   "screen_title": "Edit contact",
+   "kind": "input_lost",
+   "severity": "low",
+   "detail": "the typed phone was gone after a double tap on Save",
+   "steps": [
+    "Launch the app",
+    "Tap Alice Example",
+    "Tap Edit",
+    "Double tap Save"
+   ],
+   "seen": 1,
+   "tries": 1,
+   "confirmed": false,
+   "unverified": true,
+   "shot": null,
+   "video": null,
+   "device_log": null,
+   "network_pcap": null,
+   "network_summary": null,
+   "title": "",
+   "expected": "",
+   "actual": "",
+   "judged": {},
+   "review": null,
+   "also": [],
+   "severity_source": "hunt",
+   "severity_about": null,
+   "severity_why": "",
+   "key": "input_lost|s002|double tap Save",
+   "screen_text": null
+  }
+ ],
+ "not_confirmed": [
+  {
+   "persona": "p",
+   "probe": "q",
+   "screen": "s000",
+   "screen_title": "Contacts",
+   "kind": "typo",
+   "severity": "low",
+   "detail": "x",
+   "steps": [],
+   "seen": 1,
+   "tries": 1,
+   "confirmed": false,
+   "unverified": false,
+   "shot": null,
+   "video": null,
+   "device_log": null,
+   "network_pcap": null,
+   "network_summary": null,
+   "title": "",
+   "expected": "",
+   "actual": "",
+   "judged": {},
+   "review": null,
+   "also": [],
+   "severity_source": "hunt",
+   "severity_about": null,
+   "severity_why": "",
+   "screen_text": null
+  }
+ ],
+ "rejected_by_judge": []
+}

@@ -11,6 +11,14 @@ create` runs creation episodes (below);
 journey staging, writes the flags file for that defect set and starts no agent; `stage-check`
 confirms after an outside explorer's run that the flags file is still the one written
 (QUA-3844, `staging.py`; record in `~/.qualgentbench/staging/`, never shown to the agent).
+`--config` also takes an exploration configuration name (`s1`, `s2`, ...), derived by
+`scripts/derive_exploration_configs.py` into `data/exploration/configurations.yaml`
+(QUA-3846; design in docs/exploration-track.md: at most one death defect per
+configuration, no known block inside one, every one unchecked until its device check).
+`crawler-run --app A --device S` runs the Crawler (Qualock) on such a staged build with no
+`--fresh`, no `--org` and no store reviews, re-checks the flags and writes an exploration
+episode record; `crawler-translate RUN_DIR RECORD_DIR` translates a saved run folder
+(QUA-3849, `adapters/crawler.py`; fixtures in `tests/fixtures/crawler_run/`).
 See README.md.
 
 All three tiers are hunt-ready and gate-green: easy (6 apps), medium (10) and hard
