@@ -97,6 +97,17 @@ from .transcript import TranscriptParser
 #:      are never folded under version 3.
 REPLAY_VERSION = 3
 
+#: The same replayer pin (this module's config) replaying an explorer's TEST CASE rather
+#: than a bug report (QUA-3852, `exploration.test_quality`, docs/exploration-track.md
+#: section 4.2). Its own version: bump when that brief, its RESULT rule or its budget
+#: rule changes. Test-replay episodes are never folded with report-replay episodes
+#: (different `task_type`), and episodes of different versions are never counted together.
+#:
+#:   1  title, numbered steps and check; RESULT: passed | failed step=<n> |
+#:      not_followed step=<n>; action budget 3 x the steps (floor 10), call cap 4 x that
+#:      (floor 60); no verdict when truncated, call-capped or no RESULT line.
+TEST_REPLAY_VERSION = 1
+
 #: `result.json`'s `task_type` for a replay episode. Not `journey.TASK_TYPE`, which is
 #: the one value every board, rescore and rate filters on.
 TASK_TYPE = "report_replay"

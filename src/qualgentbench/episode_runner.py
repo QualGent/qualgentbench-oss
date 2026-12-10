@@ -280,6 +280,11 @@ def _ablation_instruction(task: BenchmarkTask, device_serial: str, tooling: str)
     # Use the app's own brief: substituting a bare feature list once dropped the
     # acceptance criteria AND the incremental AREA banking, so truncated ablation
     # episodes scored 0.
+    if (task.bug_spec or {}).get("test_replay") is not None:
+        # A test-replay episode (QUA-3852): staged like `stage --config`; the replayer
+        # gets one explorer-written test case, never who wrote it or the build.
+        from .exploration import testcase_quality
+        return testcase_quality.brief(task, device_serial, tooling)
     if (task.bug_spec or {}).get("report_replay") is not None:
         # A replay-from-report episode (QUA-3591): staged like the journey case, but the
         # replayer is given the bug report, never the test case.
