@@ -202,6 +202,27 @@ count. Adjudicated numbers use the adjudicator's majority verdict. Both are show
 
 Every count carries its denominator and a 95% Wilson interval (`rates.py`).
 
+### 3.3 Implementation (QUA-3851)
+
+`src/qualgentbench/exploration/bug_quality.py`, run as
+`python -m qualgentbench.exploration.bug_quality <record folders or roots> [--out result.json]`.
+It prints one block per row and writes every report's outcome with `--out`, so every number
+can be recomputed from the saved record folders. Where it reads more or less than 3.1 says:
+
+- **Void episodes.** Contract v1 has no field for the `stage-check` result, so the scorer
+  reads the bench's `flags_check.json` beside the record (written by
+  `write_bench_files`), and only to void an episode (`voided_by_harness`). A field in
+  `device_facts.json` would remove that exception (a contract change).
+- **Clean twin pairing.** The record has no repeat index, so every clean episode of the
+  same row and app is a twin (stricter than "same repeat").
+- **Extra columns.** `also_on_clean` and `provisional` are their own counts and are not
+  in the true-report share; the headline counts `caught` only, with a second line that
+  adds the provisional matches. Report form adds `grounded`.
+- **Report-quality gates.** G2 (located) reads the transcript, which this scorer may not
+  read; the record-level form columns of 3.2 stand in for it.
+- **Adjudicator.** Not built yet (QUA-3831): `adjudicated` is null and every undecided
+  report carries its candidates' `reference_report` and measured texts for it.
+
 ## 4. Test-case quality (QUA-3852)
 
 Inputs: the `tests.json` of each clean-build episode (the suite). Suites written on
