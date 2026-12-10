@@ -1,0 +1,15 @@
+{
+  "contract_version": 1,
+  "episode_id": "3f9c2a7b81d4",
+  "track": "journey",
+  "condition": "mcp",
+  "app": {"id": "example-shop", "package": "org.example.shop"},
+  "case_id": "shop-checkout-total",
+  "build": "seeded",
+  "active_defects": ["cart-total-off-by-one"],
+  "brief_version": 5,
+  "corpus_version": "0123456789ab",
+  "limits": {"step_cap": 40, "time_limit_s": 1800},
+  "stop": {"exit_code": 0, "truncated": false, "timed_out": false},
+  "gates": {"contamination": "clean", "budget": "within"}
+}

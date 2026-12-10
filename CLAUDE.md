@@ -32,7 +32,9 @@ then write onto its files (AnkiDroid, QUA-2743).
 This repo was pruned to the seeded-bug benchmark alone during 2026-08-17..19 —
 TrustLoop, CreateBench, the customer track, the legacy `tasks/` layer, the two-arm
 board and all DevLoop naming are gone. Reference docs live in `docs/`
-(architecture.md, scoring.md, the three extension guides, design.html, defect-classes.md).
+(architecture.md, scoring.md, the three extension guides, design.html, defect-classes.md,
+and episode-record.md: the harness-neutral record contract v1, QUA-3824, whose schemas and
+validator are `src/qualgentbench/episode_record/`; examples in `docs/examples/episode-record/`).
 
 ## Two rules that have caught real bugs
 

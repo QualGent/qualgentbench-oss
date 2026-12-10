@@ -1,0 +1,12 @@
+{
+  "contract_version": 1,
+  "harness": {
+    "name": "qa-agent",
+    "version": "unknown",
+    "pin": {"kind": "commit", "value": "0000000000000000000000000000000000000000"}
+  },
+  "observations": "partial",
+  "actions": "full",
+  "isolation": "declared",
+  "budget": "wall_clock_only"
+}

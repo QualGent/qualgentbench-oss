@@ -1,0 +1,16 @@
+{
+  "contract_version": 1,
+  "episode_id": "b07e5c19d2a3",
+  "track": "exploration",
+  "condition": "mcp",
+  "app": {"id": "example-shop", "package": "org.example.shop"},
+  "case_id": null,
+  "build": "seeded",
+  "configuration": "checkout-and-search",
+  "active_defects": ["cart-total-off-by-one", "search-drops-last-result"],
+  "brief_version": 5,
+  "corpus_version": "0123456789ab",
+  "limits": {"step_cap": null, "time_limit_s": 1800},
+  "stop": {"exit_code": 0, "truncated": false, "timed_out": true},
+  "gates": {"contamination": "not_checkable", "budget": "not_enforced"}
+}

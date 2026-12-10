@@ -1,0 +1,12 @@
+{
+  "contract_version": 1,
+  "harness": {
+    "name": "claude-code",
+    "version": "2.1.281",
+    "pin": {"kind": "package_version", "value": "@anthropic-ai/claude-code@2.1.281"}
+  },
+  "observations": "full",
+  "actions": "full",
+  "isolation": "enforced",
+  "budget": "enforced"
+}

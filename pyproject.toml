@@ -25,6 +25,9 @@ dependencies = [
     # each, ~300 per hunt episode). Downscaling to JPEG on the way to disk is ~10x
     # smaller and still readable for audit.
     "pillow>=10.0",
+    # The episode-record contract's JSON schemas (QUA-3824, docs/episode-record.md).
+    # Already installed through `mcp`; listed because the bench imports it directly.
+    "jsonschema>=4.18",
     # Base, not optional: two verdict-changing replay paths need it — the hierarchy
     # fallback on screens that never report idle (uiautomator dump answers "could not
     # get idle state" forever) and ACTION_SET_TEXT `type` semantics. Without it both

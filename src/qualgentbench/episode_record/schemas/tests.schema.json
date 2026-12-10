@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QualGent/qualgentbench-oss/episode-record/1/tests.schema.json",
+  "title": "Episode record v1: tests.json (optional, explorers only)",
+  "description": "Test cases an explorer wrote during the episode. Journey scoring ignores this file; the exploration track reads it. See docs/episode-record.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "tests"],
+  "properties": {
+    "contract_version": {"const": 1},
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "steps", "check", "verdict"],
+        "properties": {
+          "id": {
+            "description": "Unique within the file. Translators with no id of their own use T1, T2, ... in order.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+          },
+          "title": {"type": "string", "minLength": 1},
+          "area": {"description": "The part of the app the harness says the test covers, in its words.", "type": "string"},
+          "steps": {
+            "description": "The test's steps in order, as the harness wrote them, starting from the app's staged state.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text"],
+              "properties": {
+                "text": {"description": "One action or check, as written (a tag such as [act] is removed and put in role).", "type": "string", "minLength": 1},
+                "role": {
+                  "description": "setup: gets the app to where the test starts (launch, sign in). act: acts on the feature under test. verify: a check. Absent when the harness does not say.",
+                  "enum": ["setup", "act", "verify"]
+                }
+              }
+            }
+          },
+          "check": {
+            "description": "What must be true at the end for the test to pass, as the harness wrote it. Empty string when it wrote none (the exploration track then counts the test as not working).",
+            "type": "string"
+          },
+          "verdict": {
+            "description": "The harness's own result for the test on this build: passed, failed, or pending (written but never run). Not trusted for scoring; the neutral replay decides.",
+            "enum": ["passed", "failed", "pending"]
+          },
+          "recorded_actions": {
+            "description": "Ids of the action events in events.jsonl that the harness recorded while running this test, in order. Absent when the steps were written from memory.",
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "finding": {
+            "description": "Id of the bug in report.json this test found, if any.",
+            "type": "string"
+          },
+          "extensions": {"description": "Harness-private data. The scorer never reads it.", "type": "object"}
+        }
+      }
+    },
+    "extensions": {"description": "Harness-private data. The scorer never reads it.", "type": "object"}
+  }
+}
