@@ -218,28 +218,20 @@ def rescored_fields(v: VerifierResult) -> dict:
     return {"metrics": v.metrics, **{k: getattr(v, k) for k in VERDICT_FIELDS}}
 
 
-def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
-            task_types: tuple[str, ...] = (journey.TASK_TYPE,),
-            ) -> tuple[str, float | None, float | None, VerifierResult | None]:
-    """Rescore one saved episode. The returned verdict carries the MERGED metrics
-    (`merge_metrics`) — exactly what a write puts in result.json, dry run or not.
-
-    `task_types` are the recorded task types rescored as journey episodes: journey mode's
-    own, and CreateBench's authored-case runs (`create.grader.TASK_TYPE`), which run the
-    same journey brief and verdict but are kept off the journey board."""
-    result = json.loads((run_dir / "result.json").read_text())
-    if result.get("task_type") not in task_types:
-        return "skip", None, None, None
+def saved_spec(run_dir: Path, result: dict, tasks_by_id: dict):
+    """The `bug_spec` a saved journey episode was scored with, rebuilt from the current
+    corpus task and the episode's recorded facts: `(spec, lost, task)`, or why it cannot
+    be (`no-case`, `no-transcript`). `lost` is `_oracle_unrecoverable`'s answer. The one
+    rebuild `rescore` and the episode-record translation of saved episodes
+    (`episode_record_writer.record_saved_episode`, QUA-3825) share."""
     tid = result["task_id"]
     if tid not in tasks_by_id:                    # an old run: bare case id = seeded version
         tid = journey.task_id(*journey.split_task_id(tid))
     task = tasks_by_id.get(tid)
     if task is None:
-        return "no-case", None, None, None
-    transcript_path = run_dir / "agent" / "transcript.txt"
-    if not transcript_path.exists():
-        return "no-transcript", None, None, None
-    transcript = transcript_path.read_text()
+        return "no-case"
+    if not (run_dir / "agent" / "transcript.txt").exists():
+        return "no-transcript"
     old = result.get("metrics") or {}
     provenance = result.get("provenance") or {}
     spec = dict(task.bug_spec or {})
@@ -280,6 +272,28 @@ def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
         spec["findings_file"] = (run_dir / "workspace" / journey.FILENAME).read_text()
     except OSError:
         spec["findings_file"] = ""
+    return spec, lost, task
+
+
+def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
+            task_types: tuple[str, ...] = (journey.TASK_TYPE,),
+            ) -> tuple[str, float | None, float | None, VerifierResult | None]:
+    """Rescore one saved episode. The returned verdict carries the MERGED metrics
+    (`merge_metrics`) — exactly what a write puts in result.json, dry run or not.
+
+    `task_types` are the recorded task types rescored as journey episodes: journey mode's
+    own, and CreateBench's authored-case runs (`create.grader.TASK_TYPE`), which run the
+    same journey brief and verdict but are kept off the journey board."""
+    result = json.loads((run_dir / "result.json").read_text())
+    if result.get("task_type") not in task_types:
+        return "skip", None, None, None
+    built = saved_spec(run_dir, result, tasks_by_id)
+    if isinstance(built, str):
+        return built, None, None, None
+    spec, lost, task = built
+    transcript = (run_dir / "agent" / "transcript.txt").read_text()
+    old = result.get("metrics") or {}
+    provenance = result.get("provenance") or {}
     # A COPY of the task: the corpus task is shared by every episode of the case, and a
     # spec written back onto it carried one episode's restored oracle outcome into the next
     # (`_restore_oracle` keeps an `oracle_result` already set).

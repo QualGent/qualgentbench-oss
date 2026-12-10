@@ -20,7 +20,7 @@ from pathlib import Path
 
 from . import brief as _brief
 from . import pricing, providers, submission
-from .adapters import ask_auth_refusal, get_adapter
+from .adapters import REGISTRY as ADAPTER_REGISTRY, ask_auth_refusal, get_adapter
 from .adb_meter import AdbMeter
 from .checkpoint import (harness_identity, image_digest, run_meta_dir, server_stamp,
                          write_blinded_marker)
@@ -2220,6 +2220,20 @@ async def run_episode(
 
     # ── 7. Verdict + result ─────────────────────────────────────────────────
     actual_model = model_of_record(transcript, opts.model, opts.force_model, provider)
+    # The episode record (QUA-3825, docs/episode-record.md): the adapter's translator
+    # turns the transcript into events, report and usage, and the bench writes what it
+    # asked for and measured. Written after the agent exited and before the verdict.
+    # Journey episodes only; never fatal (the verdict below does not read it yet).
+    episode_record = None
+    if (task.bug_spec or {}).get("mode") == "journey":
+        episode_record = await asyncio.to_thread(
+            _write_episode_record, run_dir, transcript, task.bug_spec, opts,
+            episode_id=episode_id, condition=cond_label, package=bundle_id,
+            model=actual_model, provider=provider,
+            wall_time_s=(ended_at - started_at).total_seconds(),
+            steps=meter_counts.get("interactions"), agent_launched=agent_launched,
+            time_limit_s=context.task.agent.timeout_sec,
+            agent_cli_version=context.agent_cli_version)
     if opts.verdict_fn is not None:
         verifier = opts.verdict_fn(transcript, actual_model, task)
     else:
@@ -2304,6 +2318,8 @@ async def run_episode(
                                      memory=(memory.provenance()
                                              if memory is not None else None)),
     )
+    if episode_record is not None:
+        result.provenance["episode_record"] = episode_record
     result.write(run_dir / "result.json")
     result.write_ctrf(run_dir / "verifier" / "ctrf.json")
     _write_evidence(run_dir, transcript, task, opts, result,
@@ -2312,6 +2328,40 @@ async def run_episode(
     logger.info("episode complete — passed=%s status=%s",
                 result.passed, verifier.metrics.get("reported_status"))
     return result
+
+
+def _write_episode_record(run_dir: Path, transcript: str, spec: dict, opts: EpisodeOptions,
+                          *, episode_id: str, condition: str, package: str, model: str,
+                          provider: str | None, wall_time_s: float, steps: object,
+                          agent_launched: bool, time_limit_s: float | None,
+                          agent_cli_version: str | None) -> dict:
+    """Write `<run_dir>/record/` and return `provenance.episode_record`: the folder, and
+    whether it validates (`problems` lists the first few when it does not). Never raises:
+    the record is not scored yet, so a failure here must not cost the episode."""
+    from .episode_record_writer import RECORD_DIR, write_record
+    out: dict = {"path": RECORD_DIR}
+    try:
+        commit = None
+        adapter_cls = ADAPTER_REGISTRY.get(opts.agent)
+        manifest = getattr(adapter_cls, "manifest", None)
+        if manifest is not None and not manifest.package:
+            # A harness that is this repository's own code is pinned by its commit.
+            commit = harness_identity().get("git_sha")
+        problems = write_record(
+            run_dir / RECORD_DIR, transcript=transcript, spec=spec, adapter_name=opts.agent,
+            agent_cli_version=agent_cli_version, episode_id=episode_id, condition=condition,
+            package=package, model=model, provider=provider, wall_time_s=wall_time_s,
+            steps=steps if isinstance(steps, int) else None, agent_launched=agent_launched,
+            time_limit_s=time_limit_s, commit=commit)
+    except Exception as exc:  # noqa: BLE001 - the record must never fail a scored run
+        logger.warning("episode record not written for %s: %s", run_dir.name, exc)
+        out.update(valid=False, problems=[f"not written: {exc}"])
+        return out
+    if problems:
+        logger.warning("episode record for %s does not validate: %s", run_dir.name,
+                       "; ".join(problems[:3]))
+    out.update(valid=not problems, problems=problems[:5])
+    return out
 
 
 def _write_evidence(

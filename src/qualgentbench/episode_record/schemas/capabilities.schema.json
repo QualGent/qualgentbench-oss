@@ -13,6 +13,7 @@
       "additionalProperties": false,
       "required": ["name", "version", "pin"],
       "properties": {
+        "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
         "name": {
           "description": "The harness's row name (claude-code, codex-cli, antigravity-cli, native, qa-agent, crawler, ...). Lower case, digits and dashes.",
           "type": "string",
@@ -28,6 +29,7 @@
           "additionalProperties": false,
           "required": ["kind", "value"],
           "properties": {
+            "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
             "kind": {"enum": ["commit", "image_digest", "package_version", "none"]},
             "value": {"description": "A full git commit, an image digest (sha256:...), a package version, or empty for none.", "type": "string"}
           },

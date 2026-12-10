@@ -30,6 +30,7 @@
               "additionalProperties": false,
               "required": ["text"],
               "properties": {
+                "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
                 "text": {"description": "One action or check, as written (a tag such as [act] is removed and put in role).", "type": "string", "minLength": 1},
                 "role": {
                   "description": "setup: gets the app to where the test starts (launch, sign in). act: acts on the feature under test. verify: a check. Absent when the harness does not say.",

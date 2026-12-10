@@ -7,6 +7,7 @@
   "additionalProperties": false,
   "required": ["contract_version", "episode_id", "track", "condition", "app", "case_id", "build", "active_defects", "brief_version", "corpus_version", "limits", "stop", "gates"],
   "properties": {
+    "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
     "contract_version": {"const": 1},
     "episode_id": {"description": "The bench's random episode id.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"},
     "track": {
@@ -23,6 +24,7 @@
       "additionalProperties": false,
       "required": ["id", "package"],
       "properties": {
+        "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
         "id": {"description": "The corpus app id.", "type": "string", "minLength": 1},
         "package": {"description": "The Android package under test.", "type": "string", "minLength": 1}
       }
@@ -52,6 +54,7 @@
       "additionalProperties": false,
       "required": ["step_cap", "time_limit_s"],
       "properties": {
+        "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
         "step_cap": {"description": "The step budget. null when the track sets none.", "type": ["integer", "null"], "minimum": 1},
         "time_limit_s": {"description": "The wall-clock limit. null when none.", "type": ["number", "null"], "exclusiveMinimum": 0}
       }
@@ -62,6 +65,7 @@
       "additionalProperties": false,
       "required": ["exit_code", "truncated", "timed_out"],
       "properties": {
+        "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
         "exit_code": {"description": "The harness process's exit code. null when it was never launched.", "type": ["integer", "null"]},
         "truncated": {"description": "The step budget ran out and the bench stopped the harness.", "type": "boolean"},
         "timed_out": {"description": "The time limit stopped the harness with steps left.", "type": "boolean"},
@@ -74,6 +78,7 @@
       "additionalProperties": false,
       "required": ["contamination", "budget"],
       "properties": {
+        "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
         "contamination": {
           "description": "clean: the scan found no hard hit. contaminated: a hard hit; the episode is excluded. not_checkable: the harness's raw output cannot be scanned (capabilities isolation is not enforced).",
           "enum": ["clean", "contaminated", "not_checkable", null]

@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from .base import AgentAdapter, RunContext
+from .translate import CLAUDE_STREAM, HarnessManifest
 from .. import credit, pricing, providers
 from ..interactions import render_budget_hook
 from ..transcript import claude_code_version, claude_session_usage_line
@@ -15,6 +16,8 @@ from ..transcript import claude_code_version, claude_session_usage_line
 
 class ClaudeCodeAdapter(AgentAdapter):
     name = "claude-code"
+    manifest = HarnessManifest(name="claude-code", record_format=CLAUDE_STREAM,
+                               package="@anthropic-ai/claude-code")
 
     # The benchmark's device server is registered under this name (a creation episode
     # adds a second, `qualgent`, QUA-2856).
