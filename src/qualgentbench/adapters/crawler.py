@@ -43,8 +43,11 @@ rows, fired canaries, the package in front), then the translation, `episode.json
 `device_facts.json` and `flags_check.json` (stage-check's result after the run; the bench
 files' schemas have no field for it yet) in `<runs>/_crawler/<episode id>/record/`.
 
-**Not in the run folder** (so not in the record): the text on screen when a bug was seen
-(QUA-3850 adds it to `hunt/bugs.json`); token counts and cost (the CLI run keeps no usage
+A hunt finding's `screen_text` (Qualock QUA-3850: every line on the screen when its shot was
+taken) becomes a `screen` observation in the bug's `evidence_refs`; a run from a Qualock
+without it has the map's first-seen screen text only.
+
+**Not in the run folder** (so not in the record): token counts and cost (the CLI run keeps no usage
 file), so `usage.json` has `cost_source` `unavailable`.
 """
 
@@ -79,6 +82,11 @@ NO_QUALGENT_ENV = {"QUALOCK_SUPABASE_URL": "", "QUALOCK_SUPABASE_SERVICE_KEY": "
 
 #: Longest device log kept as one observation; a longer one is cut and marked truncated.
 LOG_CHARS = 20_000
+
+#: Qualock's own caps on a finding's `screen_text` (sweep/hunt.py SCREEN_TEXT_MAX,
+#: SCREEN_LINE_MAX): text that reaches either may have been cut.
+SCREEN_TEXT_MAX_LINES = 400
+SCREEN_TEXT_LINE_CHARS = 1000
 
 _ID_BAD = re.compile(r"[^A-Za-z0-9_.:-]")
 _TAG = re.compile(r"^\[(setup|act|verify)\]\s*", re.IGNORECASE)
@@ -329,6 +337,14 @@ def _hunt_bug(n: int, b: dict, hunt: Path, shown: dict[str, list[str]], ev: _Eve
         sid = ev.screenshot(f"hshot-{n}", hunt / shot, f"hunt/{bid}-{Path(shot).name}", bug=bid)
         if sid:
             refs.append(sid)
+    lines = [str(x) for x in b.get("screen_text") or [] if str(x).strip()]
+    if lines:
+        # Qualock (QUA-3850) reads the whole screen when it takes the finding's shot, and cuts
+        # at SCREEN_TEXT_MAX lines of SCREEN_LINE_MAX characters each
+        cut = (len(lines) >= SCREEN_TEXT_MAX_LINES
+               or any(len(x) >= SCREEN_TEXT_LINE_CHARS for x in lines))
+        refs.append(ev.add(f"htext-{n}", "observation", source="screen", text="\n".join(lines),
+                           truncated=cut, extensions={"bug": bid, "shot": shot or None}))
     log = _text(b.get("device_log"))
     if log and (hunt / log).is_file():
         raw = (hunt / log).read_text(errors="replace")

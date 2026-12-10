@@ -42,7 +42,13 @@
    "severity_source": "hunt",
    "severity_about": null,
    "severity_why": "",
-   "key": "error_shown|s003|read the counts"
+   "key": "error_shown|s003|read the counts",
+   "screen_text": [
+    "Groups",
+    "No items found",
+    "Contacts",
+    "Favorites"
+   ]
   },
   {
    "persona": "rushed commuter",
@@ -76,7 +82,8 @@
    "severity_source": "hunt",
    "severity_about": null,
    "severity_why": "",
-   "key": "input_lost|s002|double tap Save"
+   "key": "input_lost|s002|double tap Save",
+   "screen_text": null
   }
  ],
  "not_confirmed": [
@@ -106,7 +113,8 @@
    "also": [],
    "severity_source": "hunt",
    "severity_about": null,
-   "severity_why": ""
+   "severity_why": "",
+   "screen_text": null
   }
  ],
  "rejected_by_judge": []

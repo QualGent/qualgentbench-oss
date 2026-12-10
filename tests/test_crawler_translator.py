@@ -75,8 +75,11 @@ def test_a_hunt_bug_points_at_the_screen_its_shot_and_its_device_log(tmp_path):
     shown = _json(rec, "report.json")["bugs"][2]
     kinds = [(by_id[r]["type"], by_id[r]["source"]) for r in shown["evidence_refs"]]
     assert kinds == [("observation", "screen"), ("observation", "screenshot"),
-                     ("observation", "log")]
-    screen, shot, log = (by_id[r] for r in shown["evidence_refs"])
+                     ("observation", "screen"), ("observation", "log")]
+    screen, shot, seen, log = (by_id[r] for r in shown["evidence_refs"])
+    # QUA-3850: the whole screen when the finding's shot was taken, not cut
+    assert seen["text"] == "Groups\nNo items found\nContacts\nFavorites"
+    assert seen["truncated"] is False
     assert "No items found" in screen["text"] and screen["truncated"] is True
     assert (rec / shot["file"]).is_file()
     assert "ArithmeticException" in log["text"] and log["truncated"] is False

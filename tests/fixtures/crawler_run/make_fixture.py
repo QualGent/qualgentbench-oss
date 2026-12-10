@@ -122,6 +122,8 @@ def build(out: Path, seeded: bool):
 # usage, from a Qualock checkout:
 #   uv run python <this file> <bench>/tests/fixtures/crawler_run
 # then set "run" in each hunt/bugs.json to "crawler" (the writer records an absolute path).
+# With a Qualock older than QUA-3850 (no Finding.screen_text) also add "screen_text": null to
+# every finding, and ["Groups", "No items found", "Contacts", "Favorites"] to the seeded H1.
 root = Path(sys.argv[1])
 build(root / "clean", seeded=False)
 build(root / "seeded", seeded=True)
