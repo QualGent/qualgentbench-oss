@@ -52,15 +52,20 @@ def record_path(serial: str, app_id: str, record_dir: Path | None = None) -> Pat
     return (record_dir or default_record_dir()) / f"{safe}.json"
 
 
-def parse_configuration(text: str, known: list[str]) -> list[str]:
+def parse_configuration(text: str, known: list[str],
+                        named: dict[str, list[str]] | None = None) -> list[str]:
     """`clean` → []; `id1,id2` → those ids in the order given, deduplicated. Every id
-    must be one of `known` (the app's `defects:` list). Raises StagingError."""
+    must be one of `known` (the app's `defects:` list). A name in `named` (the app's
+    exploration configurations, `exploration_configs.named`, QUA-3846) → its ids.
+    Raises StagingError."""
     raw = (text or "").strip()
     if not raw:
-        raise StagingError("no configuration given: pass `clean` or a comma-separated "
-                           "list of defect ids")
+        raise StagingError("no configuration given: pass `clean`, a configuration name "
+                           "or a comma-separated list of defect ids")
     if raw.lower() == CLEAN:
         return []
+    if named and raw in named:
+        return parse_configuration(",".join(named[raw]), known)
     ids: list[str] = []
     for part in raw.split(","):
         p = part.strip()
@@ -164,7 +169,8 @@ async def installed_apk_sha256(serial: str, package: str) -> str | None:
 
 async def stage_app(*, serial: str, app_id: str, package: str, apk_path: Path,
                     active: list[str], device_setup: dict | None = None,
-                    shared_storage: list | None = None) -> StagingRecord:
+                    shared_storage: list | None = None,
+                    configuration_name: str | None = None) -> StagingRecord:
     """Install `apk_path`, clear the app's data, apply journey-episode staging, write
     the flags file for `active` (empty = clean), force-stop the app and send HOME.
     Does not launch the app. Raises StagingError on anything that would leave the
@@ -224,7 +230,7 @@ async def stage_app(*, serial: str, app_id: str, package: str, apk_path: Path,
     first, last = await install_times(serial, package)
     return StagingRecord(
         serial=serial, app_id=app_id, package=package,
-        configuration=",".join(active) if active else CLEAN,
+        configuration=(configuration_name or ",".join(active)) if active else CLEAN,
         active_defects=list(active), flag_nonce=str(spec["flag_nonce"]),
         apk_path=str(apk_path), apk_sha256=apk_sha, installed_apk_sha256=on_device,
         first_install_time=first, last_update_time=last,

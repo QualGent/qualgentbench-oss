@@ -4094,8 +4094,9 @@ def _stage_defect_ids(doc: dict) -> list[str]:
 @click.option("--device", "--serial", "serial", default=None,
               help="adb serial of the Android emulator to stage on (e.g. emulator-5554).")
 @click.option("--config", "configuration", default=None,
-              help="`clean` (no defect on) or a comma-separated list of defect ids "
-                   "(e.g. contact-delete-broken,phone-number-dropped).")
+              help="`clean` (no defect on), an exploration configuration name (s1, s2, "
+                   "...; listed by --list-defects) or a comma-separated list of defect "
+                   "ids (e.g. contact-delete-broken,phone-number-dropped).")
 @click.option("--list-defects", is_flag=True,
               help="Print the app's defect ids (with class and kind) and exit. Touches "
                    "no device.")
@@ -4151,13 +4152,25 @@ def stage_cmd(app_id: str, serial: str | None, configuration: str | None,
         for i in known:
             m = meta.get(i) or {}
             click.echo(f"  {i:<44} {m.get('class') or '':<18} {m.get('kind') or ''}")
+        from . import exploration_configs as _ec
+        for name, c in _ec.named(app_id).items():
+            state = "checked" if c.get("checked") else "not checked"
+            click.echo(f"  configuration {name} ({state}): {', '.join(c.get('defects') or [])}")
         return
     if not serial or not configuration:
         raise click.UsageError("--device and --config are required (or use --list-defects)")
+    from . import exploration_configs as _ec
+    named_rows = _ec.named(app_id)
+    named = {n: list(c.get("defects") or []) for n, c in named_rows.items()}
     try:
-        active = _staging.parse_configuration(configuration, known)
+        active = _staging.parse_configuration(configuration, known, named)
     except _staging.StagingError as exc:
         raise click.ClickException(str(exc)) from exc
+    config_name = configuration.strip() if configuration.strip() in named else None
+    if config_name and not named_rows[config_name].get("checked"):
+        click.echo(f"warning: configuration {config_name} of {app_id} has not passed its "
+                   "configuration check on a device (docs/exploration-track.md); a defect "
+                   "in it may be masked by another", err=True)
 
     app = suite["app"]
     package = str(app.get("package") or "")
@@ -4172,7 +4185,8 @@ def stage_cmd(app_id: str, serial: str | None, configuration: str | None,
         record = _run_async(_staging.stage_app(
             serial=serial, app_id=app_id, package=package, apk_path=apk, active=active,
             device_setup=suite.get("device_setup"),
-            shared_storage=suite.get("shared_storage")))
+            shared_storage=suite.get("shared_storage"),
+            configuration_name=config_name))
     except _staging.StagingError as exc:
         raise click.ClickException(f"staging failed: {exc}") from exc
     path = record_file or _staging.record_path(serial, app_id)
