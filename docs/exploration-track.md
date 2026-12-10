@@ -273,6 +273,51 @@ January (plan 7.2): they add columns and change no frozen code.
 Cut order (plan section 9, cut 1): if QUA-3852 is late, regression value moves to
 January and only "usable as written" ships.
 
+### 4.4 Implementation (QUA-3852)
+
+`src/qualgentbench/exploration/testcase_quality.py` (named so pytest never collects it).
+Device-free commands, then the paid one:
+
+```
+python -m qualgentbench.exploration.testcase_quality plan  RECORDS... --replay-dir D [--clean-only] [--max-tests N]
+python -m qualgentbench.exploration.testcase_quality score RECORDS... --replay-dir D
+python -m qualgentbench.exploration.testcase_quality run   RECORDS... --replay-dir D \
+    --device S --mcp-server URL [--clean-only] [--max-tests N] [--max-episodes N] --yes
+```
+
+`RECORDS` are exploration record folders or directories holding them. `score` writes
+`D/testcase_quality.json` (per row, per suite, per test). The saved replay episodes
+(`D/test-replay-<12 hex>/<episode>/result.json`, task type `test_replay`) are the
+state: a stopped run continues, and episodes from several machines score together.
+
+What the G4 replayer gives and does not give. `quality_replay` replays a bug report on
+a journey case: it stages the case's seeded task (with the case precondition), asks the
+agent to reproduce a bug and judges on the defect's canary plus a truth text. A written
+test has no case, defect or truth text, so that path cannot replay it. Reused
+unchanged: the pin in `data/quality-replay.json`, the action budget and call cap
+(`quality_replay.step_budget`/`call_cap`), and `episode_runner.run_episode`. New: the
+brief (`brief`), the RESULT rule (`decide`), the task (`build_task`: staged from the
+configuration's defect list like `stage --config`, with no journey case) and the
+scoring. `TEST_REPLAY_VERSION = 1` is in `quality_replay.py`. Whether the replayer can
+carry out explorer-written steps on a device has not been run yet.
+
+Where the code departs from sections 4.1 to 4.3, and why:
+
+- `run_episode` launches the app before the replayer starts (`stage` leaves it
+  stopped). The brief says the app is open and that a "launch the app" step is then
+  already done.
+- Trivial: an untagged "open" step is setup only when it opens the app ("Open the
+  app"). "Open the Groups tab" counts as an action. The `qa_eval/adapters.py` text is
+  not in this repository.
+- A seeded replay that gives no verdict twice counts as not passed, so as a kill with
+  no attribution (the clean rule applied to seeded replays).
+- Regression value for a row with several clean suites is summed: distinct attributed
+  defects per suite over the active defects of the app's configurations per suite.
+- The commands are a module entry point, not a `qualgent-bench exploration` group, so
+  `cli.py` is not changed while the sibling tickets change it.
+- A record folder with no `episode.json` (written by `*-translate` alone) is accepted
+  with `--app`, and its build is taken as clean. The suite records that assumption.
+
 ## 5. What the translators must write (QUA-3848, QUA-3849)
 
 Both write `report.json`, `tests.json`, `events.jsonl`, `usage.json` (and `files/`) to
@@ -326,6 +371,8 @@ clean = 10 builds, 20 explorer runs, about 10 device-hours.
   published journey APK is not verified (the configuration check verifies it).
 - The cost and time per replay and the number of tests per suite are assumptions.
 - That the G4 replayer handles explorer-written test steps is the plan's open item
-  (plan section 12); QUA-3852 finds out on its first app.
+  (plan section 12). Read off the code (QUA-3852, 4.4): its report path cannot replay a
+  test, so test replay uses the same pin through its own brief, task and verdict. A
+  real replay on a device has not been run.
 - That the Crawler writes its output on SIGTERM, and that `--org` works with no QualGent
   access (plan section 12), are QUA-3849's to check.
