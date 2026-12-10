@@ -7,6 +7,10 @@ and `create-arm resolve|smoke` for CreateBench v2 creation arms (below); `run --
 create` runs creation episodes (below);
 `corpus-report --json` describes the journey corpus at one version (QUA-2923,
 `corpus_report.py`; the mix arithmetic is `mix.py`, shared with `scripts/mix_report.py`).
+`stage --app A --device S --config clean|id,id` installs an app's journey build, applies
+journey staging, writes the flags file for that defect set and starts no agent; `stage-check`
+confirms after an outside explorer's run that the flags file is still the one written
+(QUA-3844, `staging.py`; record in `~/.qualgentbench/staging/`, never shown to the agent).
 See README.md.
 
 All three tiers are hunt-ready and gate-green: easy (6 apps), medium (10) and hard

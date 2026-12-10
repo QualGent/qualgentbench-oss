@@ -487,6 +487,7 @@ src/qualgentbench/
   transcript.py          transcript parsing; `timeline()` is the reading view
   rescore.py             rescore one saved journey episode (used by view + rescore_journey.py)
   episode_runner.py      the engine: stage the device, run one episode, collect evidence
+  staging.py             `stage` / `stage-check`: stage an app with no agent
   lanes.py, scheduler.py N devices, one queue: lanes, estimates, backoff, ETA
   config.py, preflight.py   bench.config.yaml and "is it runnable?"
   bugs.py                task builders + scorers
@@ -531,6 +532,14 @@ bench.config.example.yaml  a run as a file
   (`src/qualgentbench/quotas.py` has the format); `scripts/mix_report.py --quotas` prints
   the same table. The public-app count sentence under "What is in the corpus" is
   checked against this report by `tests/test_readme_counts.py`.
+- `qualgent-bench stage --app APP --device SERIAL --config clean|ID[,ID...]` — leave a
+  benchmark app ready on an Android emulator for an outside explorer, with no agent
+  started: installs the app's journey build, clears its data, applies the usual start
+  state, writes the defect flags file for the named defects and reads it back, then
+  prints which defects are on. `--list-defects` prints an app's defect ids. After the
+  explorer's run, `qualgent-bench stage-check --device SERIAL --app APP` exits 0 if the
+  flags file is still the one staging wrote and 1 if it was removed or changed (an
+  install, reinstall or data clear removes it, and the app then turns every defect on).
 
 Working on the benchmark itself? `uv sync`, then `uv run qualgent-bench doctor` — and
 before quoting any number, run the gates: `scripts/check_tier_ready.py`,
