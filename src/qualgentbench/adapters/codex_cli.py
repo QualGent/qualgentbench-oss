@@ -14,7 +14,7 @@ from .base import AgentAdapter, AuthRefused, RunContext
 from .bedrock_tool_shim import BedrockToolShim, bedrock_runtime_origin
 from .translate import CODEX_JSONL, HarnessManifest
 from .. import providers
-from ..interactions import render_budget_hook
+from .budget_hook import render_budget_hook
 from ..transcript import CLI_VERSION, codex_state_usage_line
 
 logger = logging.getLogger(__name__)

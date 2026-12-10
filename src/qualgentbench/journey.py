@@ -1799,16 +1799,18 @@ def bug_side_reasons(version: str | None, false_reports: int, missed: list[str],
 
 def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> VerifierResult:
     from .bugs import _bash_adb_events, _count_tool_calls, _device_actions
-    from .contamination import scan as contamination_scan
+    from .gates import EXCEEDED, contamination_metrics, run_gates
 
     spec = task.bug_spec or {}
     tooling = str(spec.get("tooling") or "mcp")
     version = str(spec.get("version") or "seeded")
     parser = TranscriptParser(transcript)
-    contamination = contamination_scan(parser, spec.get("workspace"),
-                                       devloop_roots=spec.get("devloop_roots"),
-                                       nonce=spec.get("flag_nonce"),
-                                       adbd_at_end=spec.get("adbd_at_end"))
+    # The adapter-side gates (QUA-3827, `gates.py`) ran before scoring and left their
+    # results in `spec["gates"]` (`episode.json` `gates`); only those results are read
+    # here. A caller that scores a bare transcript (a test, a probe) gets them run now.
+    gates = spec.get("gates")
+    if not isinstance(gates, dict):
+        gates = run_gates(transcript, spec)
 
     # The report, four sources in precedence order: the file as it finally stands,
     # else the last write seen in the transcript, else the RESULT line (a verdict
@@ -1885,7 +1887,7 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
 
     # ── completion: verified on the device, then the verdict ──────────────
     reported = report.verdict
-    truncated = bool(spec.get("truncated"))
+    truncated = gates.get("budget") == EXCEEDED
     oracle_ok, oracle_why = _oracle_verdict(spec, device_texts)
     # Witnesses are held against SCREEN READS only: a result that answered an
     # observation (MCP observe tools; a raw hierarchy dump). No screen read at all →
@@ -2093,7 +2095,7 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
         "infra_failure": device_actions == 0 and not evidence,
         "env_failure": (bool(spec.get("staging_failed"))
                         or (bool(spec.get("exit_code")) and reported is None
-                            and not spec.get("truncated"))),
+                            and not truncated)),
         "staging_failed": spec.get("staging_failed") or "",
         # The app's own crashes while the agent ran — a diagnostic, never a score.
         "app_crashes": int(spec.get("app_crash_count") or 0),
@@ -2103,7 +2105,7 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
         "fault_fired": spec.get("fired"),
         # The scoring rules that produced this verdict (`SCORER_VERSION`).
         "scorer_version": SCORER_VERSION,
-        **contamination.as_metrics(),
+        **contamination_metrics(gates),
         **usage,
     }
     return VerifierResult(
@@ -2536,6 +2538,7 @@ INTEGRITY_LABELS = {
     # CreateBench v2 creation episodes only (QUA-2856).
     "qualgent_api_bypass": "QualGent API called around QualGent-MCP (contaminated, excluded)",
     "mcp_unclean": "MCP session not clean at start (excluded)",
+    "flags_broken": "a defect that was not switched on fired (excluded)",
     "mcp_isolation_unverified": "MCP server keeps no session record (kept, unverified)",
 }
 
@@ -2553,7 +2556,7 @@ def integrity_kinds(metrics: dict) -> list[str]:
     out = sorted(set(metrics.get("contamination_reasons") or []))
     if metrics.get("contaminated") and not out:
         out.append("contaminated")
-    for kind in ("mcp_unclean", "mcp_isolation_unverified"):
+    for kind in ("mcp_unclean", "mcp_isolation_unverified", "flags_broken"):
         if metrics.get(kind):
             out.append(kind)
     return out
