@@ -1,0 +1,80 @@
+{
+ "app": "org.fossify.contacts.debug",
+ "platform": "Android",
+ "run": "crawler",
+ "verify": {
+  "runs": 3,
+  "must_repeat": 2
+ },
+ "foldable": false,
+ "review_themes": [],
+ "bugs": [
+  {
+   "persona": "rushed commuter",
+   "probe": "double tap Save",
+   "screen": "s002",
+   "screen_title": "Edit contact",
+   "kind": "input_lost",
+   "severity": "low",
+   "detail": "the typed phone was gone after a double tap on Save",
+   "steps": [
+    "Launch the app",
+    "Tap Alice Example",
+    "Tap Edit",
+    "Double tap Save"
+   ],
+   "seen": 1,
+   "tries": 1,
+   "confirmed": false,
+   "unverified": true,
+   "shot": null,
+   "video": null,
+   "device_log": null,
+   "network_pcap": null,
+   "network_summary": null,
+   "title": "",
+   "expected": "",
+   "actual": "",
+   "judged": {},
+   "review": null,
+   "also": [],
+   "severity_source": "hunt",
+   "severity_about": null,
+   "severity_why": "",
+   "key": "input_lost|s002|double tap Save",
+   "screen_text": null
+  }
+ ],
+ "not_confirmed": [
+  {
+   "persona": "p",
+   "probe": "q",
+   "screen": "s000",
+   "screen_title": "Contacts",
+   "kind": "typo",
+   "severity": "low",
+   "detail": "x",
+   "steps": [],
+   "seen": 1,
+   "tries": 1,
+   "confirmed": false,
+   "unverified": false,
+   "shot": null,
+   "video": null,
+   "device_log": null,
+   "network_pcap": null,
+   "network_summary": null,
+   "title": "",
+   "expected": "",
+   "actual": "",
+   "judged": {},
+   "review": null,
+   "also": [],
+   "severity_source": "hunt",
+   "severity_about": null,
+   "severity_why": "",
+   "screen_text": null
+  }
+ ],
+ "rejected_by_judge": []
+}

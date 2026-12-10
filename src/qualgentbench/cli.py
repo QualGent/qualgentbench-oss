@@ -4267,6 +4267,83 @@ def stage_check_cmd(app_id: str | None, serial: str | None, record_file: Path | 
     sys.exit(0 if res.ok else 1)
 
 
+# ── qualgent-bench crawler-run / crawler-translate (QUA-3849) ────────────────
+
+
+@main.command("crawler-run")
+@click.option("--app", "app_id", required=True, help="The app id given to `stage`.")
+@click.option("--device", "--serial", "serial", required=True,
+              help="The adb serial given to `stage`.")
+@click.option("--minutes", type=float, default=20.0, show_default=True,
+              help="The Crawler's exploring time (`qualock run --minutes`).")
+@click.option("--hunt-minutes", type=float, default=10.0, show_default=True,
+              help="The Crawler's bug-hunt time (`qualock run --hunt-minutes`).")
+@click.option("--time-limit", "time_limit_s", type=float, default=1800.0, show_default=True,
+              help="Wall-clock seconds after which the Crawler is stopped.")
+@click.option("--runs-dir", type=click.Path(file_okay=False, path_type=Path), default=None,
+              help="Where episodes go (default: <runs dir>/_crawler).")
+def crawler_run_cmd(app_id: str, serial: str, minutes: float, hunt_minutes: float,
+                    time_limit_s: float, runs_dir: Path | None) -> None:
+    """Run the Crawler (Qualock) on a build `stage` left, and write an episode record.
+
+    The command is `qualock run <package> --no-publish --no-store-reviews`, never with
+    --fresh or --org, with Qualock's QualGent keys blanked. QGB_QUALOCK_DIR names the
+    Qualock checkout to run (else `qualock` on PATH). The Crawler calls its own models
+    (Fireworks): a run costs money. Exit 0: the record validates and the flags file
+    survived. Exit 1: either did not hold. Exit 2: no staging record.
+    """
+    from . import config as _config
+    from . import staging as _staging
+    from .adapters import crawler as _crawler
+
+    record_file = _staging.record_path(serial, app_id)
+    if not record_file.exists():
+        click.echo(f"no staging record at {record_file}; run `qualgent-bench stage` first",
+                   err=True)
+        sys.exit(2)
+    staged = _staging.StagingRecord.load(record_file)
+    root = runs_dir or (_config.default_runs_dir() / "_crawler")
+    try:
+        out = _run_async(_crawler.run_episode(staged, runs_root=root, minutes=minutes,
+                                              hunt_minutes=hunt_minutes,
+                                              time_limit_s=time_limit_s))
+    except _crawler.CrawlerCommandError as exc:
+        click.echo(f"refused: {exc}", err=True)
+        sys.exit(1)
+    tr = out.translation
+    click.echo(f"episode {out.episode_id}: exit {out.exit_code}, "
+               f"{'timed out, ' if out.timed_out else ''}{out.wall_time_s:.0f} s")
+    click.echo(f"  record   {out.record}  ({tr.bugs} bugs, {tr.tests} tests, "
+               f"{tr.observations} observations)")
+    if tr.missing:
+        click.echo(f"  missing in the run folder: {', '.join(tr.missing)}")
+    click.echo("  flags    " + ("intact" if out.flags_ok else
+                                "NOT intact: " + "; ".join(out.flags_problems)))
+    for p in out.validation:
+        click.echo(f"  invalid  {p}")
+    sys.exit(0 if out.flags_ok and not out.validation else 1)
+
+
+@main.command("crawler-translate")
+@click.argument("run_dir", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.argument("record_dir", type=click.Path(file_okay=False, path_type=Path))
+@click.option("--wall-time", "wall_time_s", type=float, default=0.0,
+              help="Seconds the run took, when known.")
+def crawler_translate_cmd(run_dir: Path, record_dir: Path, wall_time_s: float) -> None:
+    """Translate a saved Crawler run folder into the adapter's half of an episode
+    record (report.json, events.jsonl, usage.json, tests.json, capabilities.json).
+    episode.json and device_facts.json are the bench's; `crawler-run` writes them."""
+    from .adapters import crawler as _crawler
+
+    tr = _crawler.translate(run_dir, record_dir, wall_time_s=wall_time_s)
+    click.echo(f"{record_dir}: {tr.bugs} bugs, {tr.tests} tests, {tr.observations} "
+               f"observations, {tr.notes} notes")
+    if tr.missing:
+        click.echo(f"missing in the run folder: {', '.join(tr.missing)}")
+    for p in tr.problems:
+        click.echo(f"problem: {p}")
+
+
 # Agent memory (QUA-3483): lint, render and snapshot the memory files.
 from .memory.cli import memory as _memory_group
 
