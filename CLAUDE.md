@@ -19,6 +19,9 @@ configuration, no known block inside one, every one unchecked until its device c
 `--fresh`, no `--org` and no store reviews, re-checks the flags and writes an exploration
 episode record; `crawler-translate RUN_DIR RECORD_DIR` translates a saved run folder
 (QUA-3849, `adapters/crawler.py`; fixtures in `tests/fixtures/crawler_run/`).
+`qa-agent-translate RUN_DIR RECORD_DIR` does the same for a QA Agent (qa-harness) run
+folder (QUA-3848, `adapters/qa_agent.py`; every run-folder assumption is in its RUN FOLDER
+FORMAT block; fixtures written by qa-harness's own notebook in `tests/fixtures/qa_agent_run/`).
 See README.md.
 
 All three tiers are hunt-ready and gate-green: easy (6 apps), medium (10) and hard
