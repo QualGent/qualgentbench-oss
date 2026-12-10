@@ -1,0 +1,35 @@
+[
+ {
+  "id": "A1",
+  "name": "Contacts",
+  "goals": [
+   {
+    "id": "G1",
+    "text": "Add a phone number to a contact",
+    "tier": "purpose",
+    "status": "tested",
+    "why": "",
+    "items": [
+     "T1",
+     "F2"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A2",
+  "name": "Groups",
+  "goals": [
+   {
+    "id": "G2",
+    "text": "See the contacts in a group",
+    "tier": "data",
+    "status": "tested",
+    "why": "",
+    "items": [
+     "F1"
+    ]
+   }
+  ]
+ }
+]

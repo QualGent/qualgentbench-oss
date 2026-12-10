@@ -1,0 +1,88 @@
+{
+ "run_id": "20251216-154644-contacts",
+ "app": "Contacts",
+ "build": "journey build",
+ "tag": "zqrxzw",
+ "purpose": "explore",
+ "closed": true,
+ "minutes_used": 24.9,
+ "minutes_left": 5.1,
+ "covered": true,
+ "core_flows": [
+  {
+   "goal": "Add a phone number to a contact",
+   "area": "Contacts",
+   "state": "works",
+   "ids": [
+    "T1"
+   ],
+   "why": ""
+  }
+ ],
+ "next": [],
+ "areas": [
+  {
+   "id": "A1",
+   "name": "Contacts",
+   "status": "covered",
+   "goals": [
+    {
+     "id": "G1",
+     "text": "Add a phone number to a contact",
+     "tier": "purpose",
+     "status": "tested",
+     "why": "",
+     "items": [
+      "T1",
+      "F2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "name": "Groups",
+   "status": "covered",
+   "goals": [
+    {
+     "id": "G2",
+     "text": "See the contacts in a group",
+     "tier": "data",
+     "status": "tested",
+     "why": "",
+     "items": [
+      "F1"
+     ]
+    }
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "T1",
+   "title": "Add a phone number to a contact",
+   "verdict": "passed",
+   "results": {
+    "android": "passed"
+   }
+  }
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "title": "Groups list is empty",
+   "status": "seen_once",
+   "severity": "blocks_core",
+   "bug_test": null
+  },
+  {
+   "id": "F2",
+   "title": "Favorites lost",
+   "status": "seen_once",
+   "severity": "wrong_result",
+   "bug_test": null
+  }
+ ],
+ "scout_notes": [],
+ "scout_package": null
+}
