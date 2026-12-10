@@ -136,6 +136,48 @@ def device_facts_doc(spec: dict, *, agent_launched: bool) -> dict:
     return doc
 
 
+def build_record(transcript: str, spec: dict, *, model: str, record_format: str | None = None,
+                 adapter_name: str | None = None, provider: str | None = None,
+                 wall_time_s: float = 0.0, steps: int | None = None,
+                 agent_launched: bool = True, episode_id: str = "in-memory",
+                 condition: str | None = None, package: str = "",
+                 time_limit_s: float | None = None, brief_version: int | None = None,
+                 corpus_version: str | None = None):
+    """The record of one journey episode, in memory, from its transcript and its
+    `bug_spec`: what `journey.journey_verdict` scores (QUA-3826). The same builders as
+    `write_record`, with no folder: images are not written, every event is kept.
+
+    The translator is the named adapter's (`adapter_name`), else the one for
+    `record_format`, else the one the transcript's own shape calls for
+    (`translate.sniff_record_format`). `steps` defaults to the budget hook's count
+    (`hook_steps`), the number the scorer has always used for the step count."""
+    from . import corpus
+    from .adapters import REGISTRY
+    from .adapters.translate import HarnessManifest, TRANSLATORS, sniff_record_format
+    from .brief import BRIEF_VERSION
+    from .episode_record import EpisodeRecord
+
+    manifest = getattr(REGISTRY.get(adapter_name or ""), "manifest", None)
+    fmt = (manifest.record_format if manifest is not None
+           else record_format or sniff_record_format(transcript))
+    if manifest is None:
+        manifest = HarnessManifest(name=adapter_name or "unknown", record_format=fmt)
+    tooling = str(spec.get("tooling") or "mcp")
+    if steps is None and isinstance(spec.get("hook_steps"), int):
+        steps = spec["hook_steps"]
+    events, report, usage = TRANSLATORS[fmt]().build(
+        transcript, tooling=tooling, findings_text=str(spec.get("findings_file") or ""),
+        model=model, provider=provider, wall_time_s=wall_time_s, steps=steps,
+        launched=agent_launched)
+    episode = episode_doc(
+        spec, episode_id=episode_id, condition=condition or tooling, package=package,
+        brief_version=brief_version if brief_version is not None else BRIEF_VERSION,
+        corpus_version=corpus_version or corpus.corpus_version(),
+        time_limit_s=time_limit_s, agent_launched=agent_launched)
+    return EpisodeRecord(episode, device_facts_doc(spec, agent_launched=agent_launched),
+                         report, events, usage, manifest.capabilities(None))
+
+
 def write_record(folder: Path, *, transcript: str, spec: dict, adapter_name: str,
                  agent_cli_version: str | None, episode_id: str, condition: str,
                  package: str, model: str, provider: str | None, wall_time_s: float,
