@@ -12,6 +12,7 @@ from typing import Any
 
 from .base import AgentAdapter, AuthRefused, RunContext
 from .bedrock_tool_shim import BedrockToolShim, bedrock_runtime_origin
+from .translate import CODEX_JSONL, HarnessManifest
 from .. import providers
 from ..interactions import render_budget_hook
 from ..transcript import CLI_VERSION, codex_state_usage_line
@@ -70,6 +71,8 @@ class CodexAuthRefused(AuthRefused):
 
 class CodexCliAdapter(AgentAdapter):
     name = "codex-cli"
+    manifest = HarnessManifest(name="codex-cli", record_format=CODEX_JSONL,
+                               package="@openai/codex")
     _MCP_TOOL_TIMEOUT_SEC = 300
     _DISABLED_GLOBAL_FEATURES = (
         "apps",

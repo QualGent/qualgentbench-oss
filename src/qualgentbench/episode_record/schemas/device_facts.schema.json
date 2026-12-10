@@ -7,12 +7,14 @@
   "additionalProperties": false,
   "required": ["contract_version", "staging", "agent_launched", "oracle", "fired", "app_crash_count", "ended_in_package"],
   "properties": {
+    "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
     "contract_version": {"const": 1},
     "staging": {
       "type": "object",
       "additionalProperties": false,
       "required": ["status"],
       "properties": {
+        "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
         "status": {
           "description": "ok: the app, fixture and flags file were staged and confirmed. failed: staging failed; the episode is an environment failure and is excluded.",
           "enum": ["ok", "failed"]
@@ -31,6 +33,7 @@
       "additionalProperties": false,
       "required": ["result"],
       "properties": {
+        "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
         "result": {
           "description": "The post-run completion oracle. holds: the expected outcome is on the device. violated: it is not, or the app died the way the case's gate names. inconclusive: it could not be judged. not_read: the bench did not read it (agent not launched; a blocked version, judged on its verdict and blocking bug). not_applicable: the case has no device oracle (a screen-witness case) or the track has none (exploration).",
           "enum": ["holds", "violated", "inconclusive", "not_read", "not_applicable"]
@@ -58,6 +61,7 @@
         "additionalProperties": false,
         "required": ["process", "kind", "classification"],
         "properties": {
+          "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
           "process": {"type": "string"},
           "kind": {"enum": ["java", "native", "anr"]},
           "exception": {"type": ["string", "null"]},
@@ -81,6 +85,7 @@
       "type": ["object", "null"],
       "additionalProperties": false,
       "properties": {
+        "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
         "uid": {"type": ["string", "integer", "null"]},
         "rooted": {"type": ["boolean", "null"]},
         "root_primed": {"type": ["boolean", "null"]},

@@ -43,6 +43,14 @@ For an outside harness run through the generic external adapter (QUA-3829), the 
 may leave `report.json`, `events.jsonl`, `usage.json`, `tests.json` and `files/` in the
 folder; the bench writes the other three itself, and replaces any copy the command left.
 
+A journey episode run by the bench gets its record in `<episode dir>/record/`, written
+after the agent exits and before the verdict (QUA-3825); `provenance.episode_record` in
+`result.json` says whether it validated. The four built-in adapters share two
+translators in `qualgentbench.adapters.translate`: one for Claude Code stream-json
+(claude-code, antigravity-cli, native) and one for `codex exec --json` (codex-cli). Each
+adapter's `manifest` gives `capabilities.json`. `scripts/translate_episodes.py` writes
+records for episodes already on disk.
+
 Other files in the folder are allowed (a translator may keep the raw output beside the
 record) and are never read by the scorer. Every object in every file may carry an
 `extensions` object for harness-private data (a raw tool name, a request id); the scorer
@@ -111,7 +119,7 @@ note.**
 
 | Field | Meaning |
 |---|---|
-| `source` | `screen`: a read of what the device shows now (UI hierarchy, view list, accessibility text). `query`: a narrower device answer (find an element, hit test, the package in front, the app list, a file or database read, permissions, orientation). `log`: device or app logs. `crash_dialog`: the device tool reported a crash or ANR dialog as such. `action_reply`: the device's own reply to an action, when it is not an echo. `screenshot`: an image only. |
+| `source` | `screen`: a read of what the device shows now (UI hierarchy, view list, accessibility text). `query`: a narrower read of what the screen shows (find or wait for an element, a hit test, the window in focus). `device_state`: an answer about the device or the app that is not a read of the screen (the app list, orientation, screen size, permissions, a file, database or settings read, profiler or debugger output). `log`: device or app logs. `crash_dialog`: the device tool reported a crash or ANR dialog as such. `action_reply`: the device's own reply to an action, when it is not an echo. `screenshot`: an image only. |
 | `text` | The device's text exactly as returned, with transport escapes (JSON `\uXXXX`) decoded once. Not empty, except for a `screenshot`, where it is empty. |
 | `truncated` | true when the device tool or the translator cut the text, so a string missing from it may still have been on the device. The translator decides this; the scorer never inspects a reply's shape. |
 | `action_id` | Optional: the earlier action event this answers (a tool that acts and then reads; an `action_reply`). |
@@ -140,7 +148,7 @@ layer split it lives only in translators.
 | Field | Meaning |
 |---|---|
 | `kind` | `tap`, `swipe`, `type`, `press`, `launch`, `terminate` or `other` (the bench's interaction vocabulary, `interactions.ACTION_KINDS`). A read is never an action. One tool that acts and reads is one action plus one observation with `action_id`. |
-| `status` | `ok` (carried out), `refused` (rejected before it reached the device), `error` (reached the device and failed). |
+| `status` | `ok` (carried out), `refused` (rejected before it reached the device, by the tool, the server or a harness hook such as the step budget's), `error` (reached the device and failed, or no answer came back before the episode ended). |
 | `target` | Optional: what it aimed at, in the harness's terms (a label, a key, a package, `x,y`). Not evidence. |
 | `input` | Optional: the text a `type` action sent. Not evidence. |
 
@@ -289,7 +297,8 @@ For the translators (QUA-3825) and the zero-difference check (plan V1):
 | `findings.yaml`, parsed by `journey.parse_report` | `report.json` `verdict`, `bugs`, `parse_errors`; `source` from `report_source` |
 | Device evidence: one read and one action, by DevLoop tool name or `adb` shell | Any `observation` and any `action` with status `ok` |
 | Grounding: the quote appears in device results, echoes and refusals dropped | `observation` `text`, every source but `screenshot` |
-| Screen witness and final-read truncation | `observation` with source `screen`, and its `truncated` |
+| Screen witness | `observation` with source `screen` or `query` (today's `_observation_texts`: MCP tools whose rule `reads` is set; raw `uiautomator dump`, `cat *.xml`, `dumpsys window`/`activity`) |
+| The screenshot-only exemption, final-read truncation | `observation` with source `screen` (MCP whole-screen reads; raw `uiautomator dump`, `cat *.xml`), and its `truncated`; the final state starts after the last `action` of any status |
 | `interactions.json`, `hook_steps` | `usage.json` `steps` with `steps_source` `bench_meter` |
 | `truncated`, `timed_out`, `call_capped`, `exit_code` sentinels | `episode.json` `stop` |
 | `step_cap` | `episode.json` `limits.step_cap` |

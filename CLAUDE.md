@@ -39,6 +39,15 @@ board and all DevLoop naming are gone. Reference docs live in `docs/`
 (architecture.md, scoring.md, the three extension guides, design.html, defect-classes.md,
 and episode-record.md: the harness-neutral record contract v1, QUA-3824, whose schemas and
 validator are `src/qualgentbench/episode_record/`; examples in `docs/examples/episode-record/`).
+Every journey episode writes its record to `<episode>/record/` before the verdict (QUA-3825):
+two translators in `adapters/translate.py` (Claude stream-json for claude-code,
+antigravity-cli and native; `codex exec --json` for codex-cli), each adapter's `manifest`
+for `capabilities.json`, `episode_record_writer.py` for the bench files.
+`scripts/translate_episodes.py` translates saved episodes (all 2,811 of the 2026-12-10
+regression set validate, and their grounding, witness, screen-read and final-truncation
+texts equal what `journey` reads off the transcripts). The scorer does not read the record
+yet (QUA-3826); until then the reply-shape and harness-line regexes exist in both
+`journey.py` and `translate.py`, held equal by `tests/test_adapter_translators.py`.
 
 ## Two rules that have caught real bugs
 

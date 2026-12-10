@@ -123,6 +123,40 @@ def test_an_unknown_field_is_refused(journey):
     assert _has(er.validate_record(journey), "report.json", "Additional properties")
 
 
+def _closed_objects(node, path=""):
+    """Every schema object that refuses unknown fields (`additionalProperties: false`)."""
+    if isinstance(node, dict):
+        if node.get("additionalProperties") is False and isinstance(node.get("properties"), dict):
+            yield path or "/", node
+        for key, value in node.items():
+            yield from _closed_objects(value, f"{path}/{key}")
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            yield from _closed_objects(value, f"{path}/{i}")
+
+
+@pytest.mark.parametrize("name", er.SCHEMA_NAMES)
+def test_every_closed_object_accepts_extensions(name):
+    """The doc says every object in every file may carry `extensions`; the bench files
+    (episode.json, device_facts.json) and the nested objects once refused it (found by
+    the QUA-3849 translator, fixed in QUA-3825)."""
+    refusing = [p for p, obj in _closed_objects(er.load_schema(name))
+                if "extensions" not in obj["properties"]]
+    assert refusing == []
+
+
+def test_extensions_validate_in_the_bench_files(journey):
+    ext = {"extensions": {"note": "private"}}
+    _edit(journey, "episode.json", lambda d: (d.update(ext), d["stop"].update(ext),
+                                              d["gates"].update(ext), d["app"].update(ext)))
+    _edit(journey, "device_facts.json", lambda d: (d.update(ext), d["staging"].update(ext),
+                                                   d["oracle"].update(ext)))
+    _edit(journey, "capabilities.json", lambda d: d["harness"]["pin"].update(ext))
+    assert er.validate_record(journey) == []
+    _edit(journey, "episode.json", lambda d: d["stop"].update(other=1))
+    assert _has(er.validate_record(journey), "episode.json", "Additional properties")
+
+
 def test_location_needs_a_symptom_and_symptom_is_a_closed_list(journey):
     _edit(journey, "report.json", lambda d: d["bugs"][0].pop("symptom"))
     assert _has(er.validate_record(journey), "report.json", "location", "symptom")

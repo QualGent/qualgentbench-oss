@@ -21,6 +21,7 @@
         "additionalProperties": false,
         "required": ["id"],
         "properties": {
+          "extensions": {"description": "Private data for people and debugging. The scorer never reads it.", "type": "object"},
           "id": {"type": "string", "minLength": 1},
           "role": {"description": "What the harness used it for (lead, worker, judge, ...).", "type": "string"},
           "input_tokens": {"type": "integer", "minimum": 0},

@@ -42,8 +42,8 @@
         "id": true, "seq": true, "t": true, "extensions": true,
         "type": {"const": "observation"},
         "source": {
-          "description": "screen: a read of what the device shows now (UI hierarchy, view list, accessibility text). query: a device answer to a narrower question (find an element, hit test, the package in front, installed apps, a file or database read, permissions, orientation). log: device or app logs. crash_dialog: the device tool reported a crash or ANR dialog as such. action_reply: the device's own reply to an action, when it is not an echo. screenshot: an image only; text is empty and file is required.",
-          "enum": ["screen", "query", "log", "crash_dialog", "action_reply", "screenshot"]
+          "description": "screen: a read of what the device shows now (UI hierarchy, view list, accessibility text). query: a narrower read of what the screen shows (find or wait for an element, a hit test, the window in focus). device_state: an answer about the device or the app that is not a read of the screen (installed apps, orientation, screen size, permissions, a file, database or settings read, profiler or debugger output). log: device or app logs. crash_dialog: the device tool reported a crash or ANR dialog as such. action_reply: the device's own reply to an action, when it is not an echo. screenshot: an image only; text is empty and file is required.",
+          "enum": ["screen", "query", "device_state", "log", "crash_dialog", "action_reply", "screenshot"]
         },
         "text": {
           "description": "The device's text exactly as returned, after decoding transport escapes once (JSON \\uXXXX). Empty only for a screenshot.",
@@ -80,7 +80,7 @@
           "enum": ["tap", "swipe", "type", "press", "launch", "terminate", "other"]
         },
         "status": {
-          "description": "ok: the device carried it out. refused: the tool or server rejected it before it reached the device (validation error, unknown element). error: it reached the device and failed.",
+          "description": "ok: the device carried it out. refused: the tool, the server or a harness hook rejected it before it reached the device (validation error, unknown element, the step budget). error: it reached the device and failed, or no answer came back before the episode ended.",
           "enum": ["ok", "refused", "error"]
         },
         "target": {

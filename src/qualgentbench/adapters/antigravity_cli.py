@@ -108,6 +108,7 @@ from .. import providers
 from ..interactions import render_budget_hook
 from ..transcript import CLI_VERSION
 from .base import AgentAdapter, RunContext
+from .translate import CLAUDE_STREAM, HarnessManifest
 
 #: `RunContext.auth_mode` (`provenance.agent_auth`) per ADC file type.
 AUTH_MODES = {"authorized_user": "google_user_adc",
@@ -313,6 +314,9 @@ def fetch_server_surface(url: str, *, timeout: float = 20.0) -> dict:
 
 class AntigravityCliAdapter(AgentAdapter):
     name = "antigravity-cli"
+    # Its own stream is translated into Claude stream-json by `run` (`to_claude_stream`).
+    manifest = HarnessManifest(name="antigravity-cli", record_format=CLAUDE_STREAM,
+                               package="agy")
     BINARY = "agy"
 
     def __init__(self) -> None:

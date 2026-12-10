@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from ..schemas import Condition, TaskConfig
+from .translate import HarnessManifest
 
 # The MCP server name every harness MCP config gives the device surface (the metered
 # DevLoop server): claude-code prefixes it (`mcp__device__…`), codex keys its
@@ -191,6 +192,10 @@ class AgentAdapter(ABC):
     """One adapter per coding agent. Adapters are stateless."""
 
     name: str
+    #: The harness manifest (plan section 5.1, QUA-3825): the row name, which translator
+    #: turns its transcript into the episode record, its pin and its capability levels.
+    #: `capabilities.json` is written from it, never by the harness process.
+    manifest: HarnessManifest | None = None
 
     @abstractmethod
     def command(self, instruction: str, context: RunContext) -> list[str]:
