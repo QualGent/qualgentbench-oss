@@ -112,7 +112,8 @@ def test_every_adapter_writes_a_record_that_validates(tmp_path, adapter, version
     episode = json.loads((folder / "episode.json").read_text())
     assert (episode["build"], episode["case_id"]) == (version, "medtimer-check-stock")
     assert (episode["active_defects"] == []) == (version == "clean")
-    assert episode["gates"] == {"contamination": None, "budget": None}
+    # The adapter-side gates ran before the record was written (QUA-3827).
+    assert (episode["gates"]["contamination"], episode["gates"]["budget"]) == ("clean", "within")
     report = json.loads((folder / "report.json").read_text())
     assert report["source"] == "findings_file"
     assert report["verdict"] == ("pass" if version == "clean" else "fail")

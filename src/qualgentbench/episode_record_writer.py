@@ -9,7 +9,9 @@ checked with `episode_record.validate_record`.
 Two callers, one builder: `episode_runner.run_episode` after the agent exits and before
 the verdict, and `record_saved_episode` for an episode already on disk (its spec rebuilt
 the way `rescore.rescore` rebuilds it), which is how the regression set is translated.
-The gates in `episode.json` are left null; the adapter-side gates fill them (QUA-3827).
+The gates in `episode.json` are the adapter-side gates' results (QUA-3827, `gates.py`):
+`spec["gates"]` when the caller ran them (the episode runner, `rescore.saved_spec`),
+else run here at the adapter manifest's levels and stored back into `spec`.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from .adapters.translate import CONTRACT_VERSION, translator_for
+from .gates import record_gates
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +67,7 @@ def episode_doc(spec: dict, *, episode_id: str, condition: str, package: str,
         "limits": {"step_cap": int(step_cap) if isinstance(step_cap, int) and step_cap > 0 else None,
                    "time_limit_s": time_limit_s if time_limit_s and time_limit_s > 0 else None},
         "stop": stop,
-        "gates": {"contamination": None, "budget": None},
+        "gates": record_gates(spec.get("gates")),
     }
 
 
@@ -160,6 +163,10 @@ def write_record(folder: Path, *, transcript: str, spec: dict, adapter_name: str
         # This repository's own harness: its version is the bench's.
         from .checkpoint import package_version
         version = version or package_version()
+    if not isinstance(spec.get("gates"), dict):
+        from .gates import run_gates
+        spec["gates"] = run_gates(transcript, spec, {"isolation": manifest.isolation,
+                                                     "budget": manifest.budget})
     tooling = str(spec.get("tooling") or "mcp")
     translator_for(manifest).write(
         folder, transcript, tooling=tooling, findings_text=str(spec.get("findings_file") or ""),

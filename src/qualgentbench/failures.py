@@ -128,11 +128,46 @@ def apply_mcp_integrity(metrics: dict, provenance: dict | None) -> dict:
     return metrics
 
 
+# The flags file did not hold (QUA-3827, from the QUA-3823 truth review): a seeded-site
+# canary (`verify.canary`, `metrics.fault_fired`, `device_facts.json` `fired`) reported a
+# defect that was NOT switched on for the episode (`bugs_present`, `episode.json`
+# `active_defects`) — on a clean build, any canary at all. The app the agent tested was
+# then not the build the corpus truth describes (with no flags file the shim turns every
+# fault on), so a correct report of that defect would be scored a false report and the
+# run's verdicts describe the wrong build. EXCLUDED like an env_failure. It is a bench
+# fact, not a harness one, so it is not an adapter-side gate: both inputs are already in
+# the episode record, and a record-only scorer derives it from them. Over the 2,811
+# episodes of the 2026-12-10 regression set it fires on exactly two clean simpletimetracker
+# episodes (ep-ef8bbb507634, ep-e21bf2cba421), both charged for reporting the crash.
+FLAGS_BROKEN = "flags_broken"
+
+
+def flag_integrity(metrics: dict) -> dict:
+    """`{flags_broken: True, inactive_fired: [...]}` when a canary fired for a defect the
+    episode did not switch on, else `{}`. Reads the verdict's own `fault_fired` and
+    `bugs_present`; an episode whose canaries were never read (`fault_fired` None) is
+    not judged."""
+    fired = metrics.get("fault_fired")
+    if not isinstance(fired, list):
+        return {}
+    active = {str(a) for a in metrics.get("bugs_present") or []}
+    extra = sorted({str(f) for f in fired if f} - active)
+    return {FLAGS_BROKEN: True, "inactive_fired": extra} if extra else {}
+
+
+def apply_flag_integrity(metrics: dict) -> dict:
+    """Write `flag_integrity` into `metrics` (in place, and returned). One reading for the
+    live episode and for a rescore of a saved one."""
+    metrics.update(flag_integrity(metrics))
+    return metrics
+
+
 def is_excluded(metrics: dict) -> bool:
     """The one predicate every board, summary and `show` shares: non-results leave
     the board; weak results stay on it."""
     return bool(metrics.get("env_failure") or metrics.get("infra_failure")
                 or metrics.get("contaminated") or metrics.get(MCP_UNCLEAN)
+                or metrics.get(FLAGS_BROKEN)
                 or metrics.get("failure_class") == RATE_LIMITED)
 
 
@@ -157,6 +192,9 @@ def exclusion_reason(metrics: dict) -> str:
         return "contaminated — reached the answer key"
     if metrics.get(MCP_UNCLEAN):
         return "mcp_unclean — an MCP server session did not start from clean state"
+    if metrics.get(FLAGS_BROKEN):
+        return ("flags_broken — a defect that was not switched on fired "
+                f"({', '.join(metrics.get('inactive_fired') or [])}); the build was not the one scored")
     if metrics.get("failure_class") == RATE_LIMITED:
         return "rate_limited — provider limit stopped the episode"
     return ""

@@ -139,6 +139,19 @@ invert the incentive (deleting the evidence deletes the failure), so a weak
 reproduction is always a scored, penalized QA result — exclusion is reserved for
 episodes that never happened in any meaningful sense.
 
+Two more journey exclusions sit outside the verdict, beside `mcp_unclean`
+(`failures.is_excluded`). Contamination is decided by an adapter-side gate that runs
+before scoring (QUA-3827, `gates.py`: the scan over the harness's raw transcript; the
+verdict reads only its result, `episode.json` `gates.contamination`). `flags_broken`
+(QUA-3827) is a seeded-site canary that fired for a defect the episode did not switch on
+(on a clean build, any canary): the build the agent tested was not the build the truth
+describes, so a correct report of that defect would be charged as a false report.
+
+| Exclusion | Read from |
+|---|---|
+| `contaminated` | `gates.contamination == contaminated` |
+| `flags_broken` | `metrics.fault_fired` not within `metrics.bugs_present` (`device_facts.fired` vs `episode.active_defects` in the record) |
+
 ## Hunt results across a start-state change
 
 A hunt episode starts from the app's `device_setup` fixture. When a fixture changes, the

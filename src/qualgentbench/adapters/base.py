@@ -145,8 +145,8 @@ class RunContext:
     # Per-episode tool-call budget, enforced for CLI agents by a PreToolUse hook
     # that denies calls past the cap. None = no cap (timeout_sec still applies).
     tool_call_cap: int | None = None
-    # The key of interactions.json the cap is held against (`interactions.BUDGET_UNITS`):
-    # "interactions" everywhere but a replay-from-report episode, which budgets device
+    # The key of interactions.json the cap is held against
+    # (`adapters.budget_hook.BUDGET_UNITS`): "interactions" everywhere but a replay-from-report episode, which budgets device
     # "actions" (QUA-3591).
     budget_unit: str = "interactions"
     # A hard cap on EVERY tool call, beside the budget (None = none). Hitting it ends

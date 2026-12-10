@@ -43,8 +43,8 @@ proxies BELOW the agent — the ADB socket meter and the MCP meter — into one 
 **shared** hook, never its own arithmetic:
 
 ```python
-from ..interactions import BUDGET_HOOK
-script.write_text(BUDGET_HOOK.format(
+from .budget_hook import render_budget_hook
+script.write_text(render_budget_hook(
     count_file=hooks_dir / "count",
     meter_file=context.run_dir / "interactions.json",
     cap=context.tool_call_cap,
@@ -58,7 +58,10 @@ and only there: registering it twice double-charges). Then add your adapter to t
 tuple in `tests/test_interactions.py::test_every_adapter_budgets_from_the_same_file`,
 which asserts exactly this: the hook exists, it reads `interactions.json`, and it
 does not count command strings. The hook fails closed — an unreadable meter stops
-the episode rather than letting it run unmeasured.
+the episode rather than letting it run unmeasured. A CLI with no pre-tool hook cannot
+run it: declare `budget="wall_clock_only"` in the adapter's `HarnessManifest`, and every
+episode's `gates.budget` is then `not_enforced` (only the time limit stops it;
+`src/qualgentbench/gates.py`, QUA-3827).
 
 ## The transcript your agent must emit
 

@@ -176,6 +176,8 @@ def merge_metrics(old: dict, fresh: dict, provenance: dict | None) -> dict:
     merged["failure_class"] = old.get("failure_class")
     # The MCP session record is provenance, not transcript: re-read it (QUA-2806).
     failures.apply_mcp_integrity(merged, provenance)
+    # A canary for a defect that was not switched on: the flags did not hold (QUA-3827).
+    failures.apply_flag_integrity(merged)
     kept = PRESERVED_CONTAMINATION & set(old.get("contamination_reasons") or [])
     if kept:
         merged["contaminated"] = True
@@ -272,7 +274,29 @@ def saved_spec(run_dir: Path, result: dict, tasks_by_id: dict):
         spec["findings_file"] = (run_dir / "workspace" / journey.FILENAME).read_text()
     except OSError:
         spec["findings_file"] = ""
+    spec["gates"] = saved_gates(run_dir, result, spec)
     return spec, lost, task
+
+
+def saved_gates(run_dir: Path, result: dict, spec: dict) -> dict:
+    """The adapter-side gates (QUA-3827, `gates.run_gates`) of a saved episode, run on its
+    transcript at its adapter's levels, before scoring, as `run_episode` runs them live.
+    The hard hits a rescore cannot re-check (`PRESERVED_CONTAMINATION`) are carried over
+    from the recording into the gate, so the record says what the board says."""
+    from .gates import levels_for, run_gates
+    old = result.get("metrics") or {}
+    kept = PRESERVED_CONTAMINATION & set(old.get("contamination_reasons") or [])
+    carried = [h for h in old.get("contamination_hits") or []
+               if isinstance(h, dict) and h.get("kind") in kept]
+    if kept and not carried:
+        # A recording that kept the reason but not its hit (hits are capped at 20).
+        carried = [{"kind": k, "tool": "", "detail": "carried over from the recording"}
+                   for k in sorted(kept)]
+    try:
+        transcript = (run_dir / "agent" / "transcript.txt").read_text()
+    except OSError:
+        transcript = ""
+    return run_gates(transcript, spec, levels_for(result.get("agent")), carried_hits=carried)
 
 
 def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,

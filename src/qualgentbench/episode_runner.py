@@ -2226,6 +2226,12 @@ async def run_episode(
     # Journey episodes only; never fatal (the verdict below does not read it yet).
     episode_record = None
     if (task.bug_spec or {}).get("mode") == "journey":
+        # The adapter-side gates (QUA-3827, `gates.py`): the contamination scan over the
+        # raw transcript and the step budget's outcome, at the adapter's declared levels.
+        # Run once, here, before the record and the verdict; both read `spec["gates"]`.
+        from .gates import levels_for, run_gates
+        task.bug_spec["gates"] = await asyncio.to_thread(
+            run_gates, transcript, task.bug_spec, levels_for(opts.agent))
         episode_record = await asyncio.to_thread(
             _write_episode_record, run_dir, transcript, task.bug_spec, opts,
             episode_id=episode_id, condition=cond_label, package=bundle_id,
@@ -2264,6 +2270,10 @@ async def run_episode(
     from .failures import mcp_integrity
     verifier.metrics.update(mcp_integrity(
         mcp_isolation, (server_identity or {}).get("name")))
+    if (task.bug_spec or {}).get("mode") == "journey":
+        # A canary for a defect the flags did not switch on: excluded (QUA-3827).
+        from .failures import apply_flag_integrity
+        apply_flag_integrity(verifier.metrics)
     if (task.bug_spec or {}).get("mode") == "journey":
         # Which corpus this episode was scored against, and whether the app was public
         # or held out: `corpus_version` / `heldout_version` / `heldout` in result.json's
