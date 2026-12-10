@@ -128,6 +128,10 @@ class Suite:
     tests: tuple[dict[str, Any], ...] = field(compare=False, hash=False)
     #: What the loader had to assume (no episode.json: build taken as clean).
     notes: tuple[str, ...] = ()
+    #: `bug_quality.load_episode`'s verdict on the record: scored, excluded or void
+    #: (flags file lost or rewritten). Only `scored` suites are replayed or counted.
+    status: str = "scored"
+    reason: str = ""
 
     @property
     def row(self) -> str:
@@ -172,6 +176,13 @@ def load_suite(folder: str | Path, *, app_id: str | None = None) -> Suite:
     if app_id and (episode.get("app") or {}).get("id") != app_id:
         raise TestQualityError(f"{folder} is an episode of "
                                f"{(episode.get('app') or {}).get('id')!r}, not {app_id!r}")
+    status, reason = "scored", ""
+    if (folder / "episode.json").exists():
+        # The same reader, exclusions and flags_check.json void rule as the bug scorer,
+        # so the two scorers drop the same episodes (docs/exploration-track.md 2.3).
+        from . import bug_quality
+        ep = bug_quality.load_episode(folder)
+        status, reason = ep.status, ep.reason
     if tests_doc is None:
         notes.append("no tests.json: the explorer wrote no test")
     tests = tuple(t for t in (tests_doc or {}).get("tests") or [] if isinstance(t, dict))
@@ -183,7 +194,7 @@ def load_suite(folder: str | Path, *, app_id: str | None = None) -> Suite:
                  episode_id=str(episode.get("episode_id") or ""),
                  build=str(episode.get("build") or CLEAN),
                  configuration=episode.get("configuration"), tests=tests,
-                 notes=tuple(notes))
+                 notes=tuple(notes), status=status, reason=reason)
 
 
 def find_suites(paths: Iterable[str | Path], *, app_id: str | None = None,
@@ -608,11 +619,16 @@ class TestQualityState:
 
     @property
     def clean_suites(self) -> list[Suite]:
-        return [s for s in self.suites if s.build == CLEAN]
+        return [s for s in self.suites if s.build == CLEAN and s.status == "scored"]
 
     @property
     def seeded_suites(self) -> list[Suite]:
-        return [s for s in self.suites if s.build != CLEAN]
+        return [s for s in self.suites if s.build != CLEAN and s.status == "scored"]
+
+    @property
+    def dropped_suites(self) -> list[Suite]:
+        """Excluded or void records (`bug_quality.load_episode`): never replayed."""
+        return [s for s in self.suites if s.status != "scored"]
 
     def _of(self, target: str) -> list[TestAttempt]:
         return [a for a in self.attempts if a.target == target]
@@ -807,9 +823,16 @@ def score(state: TestQualityState) -> dict[str, Any]:
     rows: dict[str, list[dict[str, Any]]] = {}
     for e in entries:
         rows.setdefault(e["row"], []).append(e)
+    dropped: dict[str, dict[str, int]] = {}
+    for s in state.dropped_suites:
+        rows.setdefault(s.row, [])
+        reason = s.reason if s.status == "void" else s.status
+        per = dropped.setdefault(s.row, {})
+        per[reason] = per.get(reason, 0) + 1
     costs = [a.cost_usd for a in state.attempts if a.cost_usd is not None]
     return {"test_replay_version": TEST_REPLAY_VERSION, "replayer": fingerprint(state.config),
-            "rows": {r: row_metrics(es) for r, es in sorted(rows.items())},
+            "rows": {r: {**row_metrics(es), "dropped_episodes": dropped.get(r, {})}
+                     for r, es in sorted(rows.items())},
             "suites": entries,
             # Suites written on seeded builds are kept and not scored in the freeze.
             "seeded_suites_not_scored": [s.key for s in state.seeded_suites],
@@ -846,6 +869,9 @@ def score_text(doc: dict[str, Any]) -> str:
             (f"  regression value   {_fmt(m['regression_value'])}"
              f" · configurations killed {_fmt(m['configurations_killed'])}"
              f" · unattributed kills {m['unattributed_kills']}")]
+        if m.get("dropped_episodes"):
+            lines.append("  episodes not scored: " + ", ".join(
+                f"{k} {v}" for k, v in sorted(m["dropped_episodes"].items())))
     if doc["seeded_suites_not_scored"]:
         lines.append(f"suites written on seeded builds (kept, not scored): "
                      f"{len(doc['seeded_suites_not_scored'])}")

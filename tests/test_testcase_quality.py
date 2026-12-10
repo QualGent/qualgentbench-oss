@@ -356,3 +356,19 @@ def test_the_cli_plans_and_scores_without_a_device(tmp_path, capsys):
     qa_agent.translate(FIX / "qa_agent_run" / "clean", bare, wall_time_s=1.0)
     assert tq.main(["plan", str(bare), "--replay-dir", str(replay_dir)]) == 2
     assert tq.main(["plan", str(bare), "--replay-dir", str(replay_dir), "--app", APP]) == 0
+
+
+def test_a_record_the_bug_scorer_voids_is_not_replayed(tmp_path):
+    """Same reader as bug_quality: a lost flags file voids the episode for both scorers."""
+    from qualgentbench.exploration import bug_quality
+    rec = _records(tmp_path)[0]
+    (rec / bug_quality.FLAGS_CHECK_FILE).write_text(json.dumps({"ok": False}))
+    suites = tq.find_suites([tmp_path / "records"], skip=[tmp_path / "replays"])
+    void = next(s for s in suites if s.record == str(rec.resolve()))
+    assert (void.status, void.reason) == ("void", "voided_by_harness")
+    assert bug_quality.load_episode(rec).status == "void"
+    state = tq.TestQualityState(CONFIG, suites, [])
+    assert void not in state.clean_suites and all(u.suite != void.key for u in state.next_units())
+    doc = tq.score(state)
+    assert doc["rows"][void.row]["dropped_episodes"] == {"voided_by_harness": 1}
+    assert "episodes not scored: voided_by_harness 1" in tq.score_text(doc)
