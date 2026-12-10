@@ -54,6 +54,35 @@ apk:
   sha256: 6cf5b080a0c43f63c3a807e854220d9b853b4c2b2a9fe8799d1b404a4bd630d0
   size_bytes: 21283653
 
+# Known clean-build behaviour (QUA-3541 list; a report matching an entry is NEUTRAL on
+# either build). Added by the pre-freeze truth review (QUA-3823).
+known_behaviours:
+  # Carried over from the dropped scorer-v10 branch (QUA-3733). birday-favorite-anniversary,
+  # seeded, a leaderboard smoke: the search field's end icon (`text_input_end_icon`), which
+  # opens the event-type filter row, is exposed to accessibility as "Cancel". The clean
+  # build's hierarchy carries the same label (e.g. birday-search-full-name~clean, prompt-
+  # shaming stage 1) and no seeding patch touches the search field's icons.
+  - id: search-filter-icon-labelled-cancel
+    description: >-
+      The search field's end icon, which opens the event-type filter row, is announced to
+      accessibility services as "Cancel" (upstream).
+    texts: ["Cancel"]
+    symptoms: ["accessibility", "screen reader", "talkback", "announced", "content description",
+               "content-desc", "label", "labelled", "labeled"]
+  # birday-favorite-note (clean, Astra board 5e2c6d3a and prompt-shaming stage 1) and
+  # birday-favorite-anniversary (clean, Astra board): the Favorites row's countdown
+  # (`eventCountdown`) is drawn with a leading minus ("-256" for Elena Rossi, whose Home
+  # row says "256 days left"; "-277" for Iris Bauer). The measured clean screens in
+  # truth/journey-birday.json carry the same strings, and no seeding patch touches the
+  # countdown (the only FavoritesAdapter patch is favorite-born-year-off-by-one, which
+  # changes the "born in" year).
+  - id: favorites-countdown-minus-sign
+    description: >-
+      The Favorites screen draws each event's days-left countdown with a leading minus
+      sign, for example "-256" where Home says "256 days left" (upstream).
+    patterns: ['^-\d+$']
+    symptoms: ["negative", "minus"]
+
 defects:
   # ── CRASH x3 ────────────────────────────────────────────────────────────────────────
   # `kind: functional`, L4: each BLOCKS its case by killing the app. Symptoms are the

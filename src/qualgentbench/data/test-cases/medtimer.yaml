@@ -98,6 +98,22 @@ apk:
 # here (section 7 of the doc says why). `reminder-amount-edit-lost` was re-added OPENLY on
 # 2026-10-02 (QUA-2870), with its case, for the CreateBench positive control — see its
 # entry below and the doc's dated addendum (pending owner approval).
+
+# Known clean-build behaviour (QUA-3541 list; a report matching an entry is NEUTRAL on
+# either build). Added by the pre-freeze truth review (QUA-3823).
+known_behaviours:
+  # medtimer-add-reminder (seeded, Astra board 5e2c6d3a): the medicine editor's
+  # out-of-stock reminder help text (`stockReminderHelp`) reads "... either after every
+  # reminder or once or once per day." The clean-build episode of the same case read the
+  # identical string from the hierarchy, and truth/journey-medtimer.json carries it too.
+  # No seeding patch touches it: it is the upstream string. The quote alone identifies
+  # the claim, so the entry has no symptom list.
+  - id: stock-reminder-help-repeats-or-once
+    description: >-
+      The out-of-stock reminder's help text says "either after every reminder or once or
+      once per day", with "or once" repeated (upstream wording).
+    texts: ["or once or once per day"]
+
 defects:
   - id: stock-left-display-low
     kind: display
