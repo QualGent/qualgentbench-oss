@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QualGent/qualgentbench-oss/episode-record/1/event.schema.json",
+  "title": "Episode record v1: one line of events.jsonl",
+  "description": "events.jsonl holds one JSON object per line, in time order. Each line validates against this schema. Three types: observation (what the device returned), action (what was done to the device), note (anything else; never scored). See docs/episode-record.md.",
+  "type": "object",
+  "required": ["id", "seq", "type"],
+  "properties": {
+    "id": {
+      "description": "Unique within the file. report.json evidence_refs and tests.json recorded_actions refer to it.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+    },
+    "seq": {
+      "description": "Position in time order, starting at 0, increasing by exactly 1 per line.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "t": {
+      "description": "Seconds since the agent started, when the harness records time. Never decreases from one line to the next.",
+      "type": "number",
+      "minimum": 0
+    },
+    "type": {"enum": ["observation", "action", "note"]},
+    "extensions": {
+      "description": "Harness-private data (a raw tool name, a request id). The scorer never reads it.",
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"type": {"const": "observation"}}, "required": ["type"]}, "then": {"$ref": "#/$defs/observation"}},
+    {"if": {"properties": {"type": {"const": "action"}}, "required": ["type"]}, "then": {"$ref": "#/$defs/action"}},
+    {"if": {"properties": {"type": {"const": "note"}}, "required": ["type"]}, "then": {"$ref": "#/$defs/note"}}
+  ],
+  "$defs": {
+    "observation": {
+      "description": "Text (or an image) the DEVICE returned. Never text the agent or the harness wrote, never a reply that only repeats the caller's own argument (an echo; see docs/episode-record.md), never a refused call's error reply.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "seq", "type", "source", "text", "truncated"],
+      "properties": {
+        "id": true, "seq": true, "t": true, "extensions": true,
+        "type": {"const": "observation"},
+        "source": {
+          "description": "screen: a read of what the device shows now (UI hierarchy, view list, accessibility text). query: a device answer to a narrower question (find an element, hit test, the package in front, installed apps, a file or database read, permissions, orientation). log: device or app logs. crash_dialog: the device tool reported a crash or ANR dialog as such. action_reply: the device's own reply to an action, when it is not an echo. screenshot: an image only; text is empty and file is required.",
+          "enum": ["screen", "query", "log", "crash_dialog", "action_reply", "screenshot"]
+        },
+        "text": {
+          "description": "The device's text exactly as returned, after decoding transport escapes once (JSON \\uXXXX). Empty only for a screenshot.",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "true when the device tool or the translator cut the text, so a string missing from it may have been on the device.",
+          "type": "boolean"
+        },
+        "action_id": {
+          "description": "The action event this observation answers, when the harness called one tool that acted and then read (tap-and-observe) or when this is an action_reply. Must be the id of an earlier action event.",
+          "type": "string"
+        },
+        "file": {
+          "description": "Path of an image, relative to the record folder, under files/. Required for source screenshot; allowed on any observation that came with an image.",
+          "type": "string",
+          "pattern": "^files/[^\\\\]+$"
+        }
+      },
+      "if": {"properties": {"source": {"const": "screenshot"}}},
+      "then": {"required": ["file"], "properties": {"text": {"const": ""}}},
+      "else": {"properties": {"text": {"minLength": 1}}}
+    },
+    "action": {
+      "description": "One device action the harness sent, whether or not it was carried out.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "seq", "type", "kind", "status"],
+      "properties": {
+        "id": true, "seq": true, "t": true, "extensions": true,
+        "type": {"const": "action"},
+        "kind": {
+          "description": "The bench's interaction vocabulary (interactions.ACTION_KINDS). A read is never an action: it is an observation. other: a device action outside the list (rotate, open a URL, set a permission).",
+          "enum": ["tap", "swipe", "type", "press", "launch", "terminate", "other"]
+        },
+        "status": {
+          "description": "ok: the device carried it out. refused: the tool or server rejected it before it reached the device (validation error, unknown element). error: it reached the device and failed.",
+          "enum": ["ok", "refused", "error"]
+        },
+        "target": {
+          "description": "What the action was aimed at, in the harness's terms: an element label, a key name, a package, coordinates as 'x,y'. Informational; never device evidence.",
+          "type": "string"
+        },
+        "input": {
+          "description": "Text typed by a type action, as the harness sent it. Never device evidence: typing a string does not prove the device showed it.",
+          "type": "string"
+        }
+      }
+    },
+    "note": {
+      "description": "Anything that is not device output: the agent's own messages, harness-written lines, echoed replies, refused replies. Kept for people. The scorer never reads notes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "seq", "type", "text"],
+      "properties": {
+        "id": true, "seq": true, "t": true, "extensions": true,
+        "type": {"const": "note"},
+        "origin": {
+          "description": "agent: the agent's own words or reasoning. harness: a line the harness or CLI wrote. device_echo: a device reply that only repeated the caller's argument. device_refusal: a refused call's error reply.",
+          "enum": ["agent", "harness", "device_echo", "device_refusal"]
+        },
+        "text": {"type": "string"}
+      }
+    }
+  }
+}

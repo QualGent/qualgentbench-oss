@@ -1,0 +1,20 @@
+{
+  "contract_version": 1,
+  "verdict": "fail",
+  "source": "findings_file",
+  "parse_errors": [],
+  "bugs": [
+    {
+      "id": "B1",
+      "step": 3,
+      "screen": "Order summary",
+      "observed": "Total: 3 items",
+      "expected": "Total: 4 items",
+      "description": "four items are listed but the total says three",
+      "repro_steps": ["Tap Cart (4)", "Tap Checkout", "Verify the total on Order summary"],
+      "evidence_refs": ["e9", "e7"],
+      "symptom": "wrong_value",
+      "location": "the total line on Order summary"
+    }
+  ]
+}

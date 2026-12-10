@@ -1,0 +1,12 @@
+{
+  "contract_version": 1,
+  "staging": {"status": "ok", "detail": ""},
+  "agent_launched": true,
+  "oracle": {"result": "holds", "detail": "the app stayed alive while the agent ran"},
+  "fired": ["cart-total-off-by-one"],
+  "app_crash_count": 0,
+  "app_crashes": [],
+  "ended_in_package": "org.example.shop",
+  "off_app": false,
+  "adbd_at_end": {"uid": "2000", "rooted": false, "root_primed": false, "unprimed": false}
+}

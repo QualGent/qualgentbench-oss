@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QualGent/qualgentbench-oss/episode-record/1/device_facts.schema.json",
+  "title": "Episode record v1: device_facts.json (bench only)",
+  "description": "Facts the bench measured on the device over its own adb, before and after the agent ran. No harness writes or can change this file. A fact the bench did not measure is null, never a default. See docs/episode-record.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "staging", "agent_launched", "oracle", "fired", "app_crash_count", "ended_in_package"],
+  "properties": {
+    "contract_version": {"const": 1},
+    "staging": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "description": "ok: the app, fixture and flags file were staged and confirmed. failed: staging failed; the episode is an environment failure and is excluded.",
+          "enum": ["ok", "failed"]
+        },
+        "detail": {"description": "Why staging failed (the bench's staging_failed text). Empty when ok.", "type": "string"}
+      },
+      "if": {"properties": {"status": {"const": "failed"}}},
+      "then": {"required": ["detail"], "properties": {"detail": {"minLength": 1}}}
+    },
+    "agent_launched": {
+      "description": "Whether the harness was started at all. When false, every after-run fact below is null and oracle.result is not_read.",
+      "type": "boolean"
+    },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result"],
+      "properties": {
+        "result": {
+          "description": "The post-run completion oracle. holds: the expected outcome is on the device. violated: it is not, or the app died the way the case's gate names. inconclusive: it could not be judged. not_read: the bench did not read it (agent not launched; a blocked version, judged on its verdict and blocking bug). not_applicable: the case has no device oracle (a screen-witness case) or the track has none (exploration).",
+          "enum": ["holds", "violated", "inconclusive", "not_read", "not_applicable"]
+        },
+        "detail": {"type": "string"}
+      }
+    },
+    "fired": {
+      "description": "Seeded-site canaries that reported themselves after the agent exited (defect ids whose code path ran). Empty when none fired. null when not read.",
+      "type": ["array", "null"],
+      "items": {"type": "string"},
+      "uniqueItems": true
+    },
+    "app_crash_count": {
+      "description": "Crashes and ANRs of the app's own processes while the agent ran, from the device logs (foreign processes are not counted). null when not read.",
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "app_crashes": {
+      "description": "The first crash rows (at most 40), the app's own and foreign ones, as the bench parsed them.",
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["process", "kind", "classification"],
+        "properties": {
+          "process": {"type": "string"},
+          "kind": {"enum": ["java", "native", "anr"]},
+          "exception": {"type": ["string", "null"]},
+          "message": {"description": "At most 200 characters.", "type": ["string", "null"], "maxLength": 200},
+          "signature": {"type": ["string", "null"]},
+          "classification": {"enum": ["app", "app-native", "foreign"]},
+          "timestamp": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "ended_in_package": {
+      "description": "The package in front when the agent exited. Empty string when the bench could not tell; null when not read.",
+      "type": ["string", "null"]
+    },
+    "off_app": {
+      "description": "true when ended_in_package is known and is not the app under test.",
+      "type": ["boolean", "null"]
+    },
+    "adbd_at_end": {
+      "description": "adbd's privilege after the agent (bare-arm integrity input; read by the contamination gate, not by scoring).",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {"type": ["string", "integer", "null"]},
+        "rooted": {"type": ["boolean", "null"]},
+        "root_primed": {"type": ["boolean", "null"]},
+        "unprimed": {"type": "boolean"}
+      }
+    }
+  },
+  "if": {"properties": {"agent_launched": {"const": false}}},
+  "then": {
+    "properties": {
+      "oracle": {"properties": {"result": {"const": "not_read"}}},
+      "fired": {"const": null},
+      "app_crash_count": {"const": null},
+      "ended_in_package": {"const": null}
+    }
+  }
+}

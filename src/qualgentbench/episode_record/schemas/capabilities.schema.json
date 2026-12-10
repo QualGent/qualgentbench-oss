@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QualGent/qualgentbench-oss/episode-record/1/capabilities.schema.json",
+  "title": "Episode record v1: capabilities.json",
+  "description": "Who the harness is and what its adapter guarantees about the rest of the record. Written by the bench-side adapter from its manifest, never by the harness process itself. Every level is defined in docs/episode-record.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "harness", "observations", "actions", "isolation", "budget"],
+  "properties": {
+    "contract_version": {"const": 1},
+    "harness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "pin"],
+      "properties": {
+        "name": {
+          "description": "The harness's row name (claude-code, codex-cli, antigravity-cli, native, qa-agent, crawler, ...). Lower case, digits and dashes.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "version": {
+          "description": "The harness's own version string (a CLI version, a package version). unknown when the adapter could not tell.",
+          "type": "string", "minLength": 1
+        },
+        "pin": {
+          "description": "What fixes the exact code that ran.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value"],
+          "properties": {
+            "kind": {"enum": ["commit", "image_digest", "package_version", "none"]},
+            "value": {"description": "A full git commit, an image digest (sha256:...), a package version, or empty for none.", "type": "string"}
+          },
+          "allOf": [
+            {"if": {"properties": {"kind": {"const": "commit"}}}, "then": {"properties": {"value": {"pattern": "^[0-9a-f]{40}$"}}}},
+            {"if": {"properties": {"kind": {"const": "image_digest"}}}, "then": {"properties": {"value": {"pattern": "^sha256:[0-9a-f]{64}$"}}}},
+            {"if": {"properties": {"kind": {"const": "package_version"}}}, "then": {"properties": {"value": {"minLength": 1}}}},
+            {"if": {"properties": {"kind": {"const": "none"}}}, "then": {"properties": {"value": {"const": ""}}}}
+          ]
+        }
+      }
+    },
+    "observations": {
+      "description": "full: every device read the harness made is an observation event carrying the text the device returned. partial: some reads are recorded with text, or text is recorded for some sources only. none: no device text is recorded (for example a harness that works from screenshots only).",
+      "enum": ["full", "partial", "none"]
+    },
+    "actions": {
+      "description": "full: every device action the harness sent is an action event. none: actions are not recorded.",
+      "enum": ["full", "none"]
+    },
+    "isolation": {
+      "description": "enforced: a mechanism the bench controls keeps the harness away from the answer key and other episodes, and a contamination check reads the harness's raw output. declared: the harness says it reads nothing it should not, and nothing checks it. none: no claim.",
+      "enum": ["enforced", "declared", "none"]
+    },
+    "budget": {
+      "description": "enforced: the harness stops at the bench's step cap, counted by the bench's meter. wall_clock_only: only the time limit stops it.",
+      "enum": ["enforced", "wall_clock_only"]
+    },
+    "extensions": {"description": "Adapter-private data. The scorer never reads it.", "type": "object"}
+  }
+}

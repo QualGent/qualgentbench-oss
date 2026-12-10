@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QualGent/qualgentbench-oss/episode-record/1/usage.schema.json",
+  "title": "Episode record v1: usage.json",
+  "description": "What the episode cost and which model it is boarded under. Written by the adapter's translator. See docs/episode-record.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "model", "input_tokens", "output_tokens", "cost_usd", "cost_source", "wall_time_s", "steps", "steps_source"],
+  "properties": {
+    "contract_version": {"const": 1},
+    "model": {
+      "description": "The model of record: the one model id the row is boarded under, or the string none when no single model is (a model-free harness, or a system that calls several models). This is the only place the row's model is written.",
+      "type": "string",
+      "minLength": 1
+    },
+    "models": {
+      "description": "Every model the harness called, with its own share of the usage. Optional for a single-model harness; required in practice for a multi-model system so its cost can be checked.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "role": {"description": "What the harness used it for (lead, worker, judge, ...).", "type": "string"},
+          "input_tokens": {"type": "integer", "minimum": 0},
+          "output_tokens": {"type": "integer", "minimum": 0},
+          "cached_input_tokens": {"type": "integer", "minimum": 0},
+          "cost_usd": {"type": ["number", "null"], "minimum": 0}
+        }
+      }
+    },
+    "input_tokens": {
+      "description": "Total input tokens over every model call, cached reads included. 0 for a model-free harness.",
+      "type": "integer", "minimum": 0
+    },
+    "output_tokens": {"type": "integer", "minimum": 0},
+    "cached_input_tokens": {"description": "The part of input_tokens read from a prompt cache.", "type": "integer", "minimum": 0},
+    "cache_write_input_tokens": {"description": "Input tokens written to a prompt cache, where the provider bills them separately.", "type": "integer", "minimum": 0},
+    "cost_usd": {
+      "description": "What the episode cost in US dollars. null when it was not measured (cost_source unpriced or unavailable): never 0 for an unmeasured episode.",
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "cost_source": {
+      "description": "The same vocabulary as pricing.usage_metrics. reported: the harness's own cost figure. estimated: measured tokens times the price table. unpriced: tokens measured, model not in the table. unavailable: no usage measured. not_launched: the agent never started (a known 0). model_free: the harness called no model (a known 0).",
+      "enum": ["reported", "estimated", "unpriced", "unavailable", "not_launched", "model_free"]
+    },
+    "wall_time_s": {
+      "description": "Seconds from the agent's start to its exit, as the bench measured them.",
+      "type": "number", "minimum": 0
+    },
+    "steps": {
+      "description": "Device interactions in the bench's unit (one tap, swipe, type, press, launch, terminate or observe each). null when nobody counted them (steps_source none).",
+      "type": ["integer", "null"], "minimum": 0
+    },
+    "steps_source": {
+      "description": "bench_meter: counted by the bench's own meter below the harness (interactions.json). harness: counted by the harness itself and not checked by the bench. none: not counted.",
+      "enum": ["bench_meter", "harness", "none"]
+    },
+    "extensions": {"description": "Harness-private data. The scorer never reads it.", "type": "object"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"steps_source": {"const": "none"}}},
+      "then": {"properties": {"steps": {"const": null}}},
+      "else": {"properties": {"steps": {"type": "integer"}}}
+    },
+    {
+      "if": {"properties": {"cost_source": {"enum": ["unpriced", "unavailable"]}}},
+      "then": {"properties": {"cost_usd": {"const": null}}},
+      "else": {"properties": {"cost_usd": {"type": "number"}}}
+    },
+    {
+      "if": {"properties": {"cost_source": {"enum": ["not_launched", "model_free"]}}},
+      "then": {"properties": {"cost_usd": {"const": 0}, "input_tokens": {"const": 0}, "output_tokens": {"const": 0}}}
+    }
+  ]
+}
