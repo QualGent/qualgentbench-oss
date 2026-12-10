@@ -4056,6 +4056,203 @@ def create_arm_smoke(config_path, qualgent_mcp, devloop, template, qualgent_tool
     console.print(report["serialized_steps"], markup=False, highlight=False)
 
 
+# ── qualgent-bench stage / stage-check (QUA-3844) ────────────────────────────
+
+_STAGE_AFTER = """\
+The app is installed, its data is cleared, and it is NOT running; the launcher is in
+front. Start your explorer against this state now. While it runs:
+  - do not install, reinstall, update or uninstall the app;
+  - do not clear its data (`pm clear`, Settings > Storage > Clear data);
+  - do not show this output or the staging record to the agent under test.
+Any of the first two removes the defect flags file, and the app then runs with EVERY
+seeded defect on, which is not the configuration you staged."""
+
+
+def _stage_suite(app_id: str) -> tuple[dict, dict]:
+    """(suite, test-case doc) for a benchmark app that has a journey test-case file."""
+    from . import journey as _journey
+
+    suites = _select_apps(None, app_id)
+    doc = _journey.load_cases(app_id)
+    if not doc:
+        have = sorted(s["app"]["id"] for s in _select_apps(None, None)
+                      if _journey.has_cases(s["app"]["id"]))
+        raise click.ClickException(
+            f"{app_id} has no journey test-case file, so it has no defect list to stage "
+            f"from. Apps that can be staged: {', '.join(have)}")
+    return suites[0], doc
+
+
+def _stage_defect_ids(doc: dict) -> list[str]:
+    return [str(d["id"]) for d in (doc.get("defects") or []) if d.get("id")]
+
+
+@main.command("stage")
+@click.option("--app", "app_id", required=True,
+              help="Benchmark app id, e.g. fossify-contacts. `--app X --list-defects` "
+                   "prints the defect ids that app's build carries.")
+@click.option("--device", "--serial", "serial", default=None,
+              help="adb serial of the Android emulator to stage on (e.g. emulator-5554).")
+@click.option("--config", "configuration", default=None,
+              help="`clean` (no defect on) or a comma-separated list of defect ids "
+                   "(e.g. contact-delete-broken,phone-number-dropped).")
+@click.option("--list-defects", is_flag=True,
+              help="Print the app's defect ids (with class and kind) and exit. Touches "
+                   "no device.")
+@click.option("--record", "record_file", type=click.Path(dir_okay=False, path_type=Path),
+              default=None,
+              help="Where to write the staging record that `stage-check` reads. Default: "
+                   "~/.qualgentbench/staging/<serial>__<app>.json.")
+@click.option("--json", "as_json", is_flag=True, help="Print the result as JSON.")
+@click.option("-v", "--verbose", is_flag=True, help="Log every staging step.")
+def stage_cmd(app_id: str, serial: str | None, configuration: str | None,
+              list_defects: bool, record_file: Path | None, as_json: bool,
+              verbose: bool) -> None:
+    """Install a benchmark app on an Android emulator and switch on a chosen set of
+    seeded defects. No agent is started.
+
+    \b
+    Examples:
+      qualgent-bench stage --app fossify-contacts --list-defects
+      qualgent-bench stage --app fossify-contacts --device emulator-5554 --config clean
+      qualgent-bench stage --app fossify-contacts --device emulator-5554 \\
+          --config contact-delete-broken,phone-number-dropped
+
+    \b
+    What it does, in order: downloads (or reuses) the app's benchmark build, which is
+    the same APK for clean and seeded runs; installs it; clears its data; applies the
+    benchmark's usual start state (permissions granted, portrait, animations off, the
+    app's fixture data, the device clock pinned to QGB_DEVICE_CLOCK, default
+    2026-09-16 10:00); writes the defect
+    flags file `files/qgb_flags.txt` in the app's private data and reads it back; stops
+    the app and goes to the home screen. Then it prints which defects are on.
+
+    \b
+    The device must be one nobody else is using: staging clears the app's data and
+    changes device settings (clock, rotation, animation scales).
+
+    \b
+    After the explorer run, confirm the flags survived:
+      qualgent-bench stage-check --device <serial> --app <app>
+    """
+    from . import journey as _journey
+    from . import staging as _staging
+
+    _setup_logging(verbose)
+    suite, doc = _stage_suite(app_id)
+    known = _stage_defect_ids(doc)
+    if list_defects:
+        meta = _journey.load_defect_meta(doc)
+        if as_json:
+            click.echo(json.dumps({"app": app_id, "defects": [
+                {"id": i, **(meta.get(i) or {})} for i in known]}, indent=2))
+            return
+        click.echo(f"{app_id}: {len(known)} defect(s) in its benchmark build")
+        for i in known:
+            m = meta.get(i) or {}
+            click.echo(f"  {i:<44} {m.get('class') or '':<18} {m.get('kind') or ''}")
+        return
+    if not serial or not configuration:
+        raise click.UsageError("--device and --config are required (or use --list-defects)")
+    try:
+        active = _staging.parse_configuration(configuration, known)
+    except _staging.StagingError as exc:
+        raise click.ClickException(str(exc)) from exc
+
+    app = suite["app"]
+    package = str(app.get("package") or "")
+    if str(app.get("platform") or "android") != "android" or not package:
+        raise click.ClickException(f"{app_id} is not an Android app with a package id")
+    apk = _resolve_app_apk(app, suite, mode="journey")
+    if not apk.exists():
+        raise click.ClickException(f"no APK for {app_id} (looked for {apk})")
+    if not as_json:
+        click.echo(f"Staging {app_id} on {serial} ({'clean' if not active else 'seeded'})…")
+    try:
+        record = _run_async(_staging.stage_app(
+            serial=serial, app_id=app_id, package=package, apk_path=apk, active=active,
+            device_setup=suite.get("device_setup"),
+            shared_storage=suite.get("shared_storage")))
+    except _staging.StagingError as exc:
+        raise click.ClickException(f"staging failed: {exc}") from exc
+    path = record_file or _staging.record_path(serial, app_id)
+    record.save(path)
+
+    if as_json:
+        click.echo(json.dumps({
+            "ok": True, "app": app_id, "serial": serial, "package": package,
+            "configuration": record.configuration, "defects_on": record.active_defects,
+            "apk_sha256": record.apk_sha256, "record": str(path),
+            "warnings": record.warnings}, indent=2))
+        return
+    click.echo(f"Staged {app_id} on {serial}")
+    click.echo(f"  package     {package}")
+    click.echo(f"  build       {apk.name}  sha256 {record.apk_sha256[:16]}…"
+               + ("  (confirmed on device)" if record.installed_apk_sha256 else ""))
+    if active:
+        click.echo(f"  defects on  {len(active)}: {', '.join(active)}")
+    else:
+        click.echo("  defects on  none (clean)")
+    click.echo(f"  record      {path}")
+    for w in record.warnings:
+        click.echo(f"  warning     {w}")
+    click.echo("")
+    click.echo(_STAGE_AFTER)
+    click.echo("")
+    click.echo(f"After the run:  qualgent-bench stage-check --device {serial} --app {app_id}")
+
+
+@main.command("stage-check")
+@click.option("--app", "app_id", default=None, help="The app id given to `stage`.")
+@click.option("--device", "--serial", "serial", default=None,
+              help="The adb serial given to `stage`.")
+@click.option("--record", "record_file", type=click.Path(dir_okay=False, path_type=Path),
+              default=None, help="The staging record (default: the one `stage` wrote "
+                                 "for --device and --app).")
+@click.option("--json", "as_json", is_flag=True, help="Print the result as JSON.")
+def stage_check_cmd(app_id: str | None, serial: str | None, record_file: Path | None,
+                    as_json: bool) -> None:
+    """Confirm that a staged app still has the defect flags `stage` wrote.
+
+    Run it after the explorer finishes. Exit 0: the flags file is the one staging
+    wrote, with the same defect ids, and the app was not reinstalled. Exit 1: it is
+    missing or changed, so the run did not happen on the staged configuration (with
+    no flags file the app turns every seeded defect on). Exit 2: no staging record.
+    """
+    from . import staging as _staging
+
+    if record_file is None:
+        if not (app_id and serial):
+            raise click.UsageError("give --device and --app, or --record")
+        record_file = _staging.record_path(serial, app_id)
+    if not record_file.exists():
+        click.echo(f"no staging record at {record_file}; run `qualgent-bench stage` first",
+                   err=True)
+        sys.exit(2)
+    record = _staging.StagingRecord.load(record_file)
+    res = _run_async(_staging.check_staging(record))
+    if as_json:
+        click.echo(json.dumps({"ok": res.ok, "app": record.app_id, "serial": record.serial,
+                               "configuration": record.configuration,
+                               "defects_on": record.active_defects,
+                               "staged_at": record.staged_at, "problems": res.problems,
+                               "notes": res.notes}, indent=2))
+    else:
+        what = (f"{len(record.active_defects)} defect(s): "
+                f"{', '.join(record.active_defects)}" if record.active_defects else "clean")
+        if res.ok:
+            click.echo(f"OK  {record.app_id} on {record.serial}: the flags file staged at "
+                       f"{record.staged_at} is intact ({what}).")
+        else:
+            click.echo(f"FAILED  {record.app_id} on {record.serial} (staged {what} at "
+                       f"{record.staged_at}):")
+            for p in res.problems:
+                click.echo(f"  - {p}")
+        for n in res.notes:
+            click.echo(f"  note: {n}")
+    sys.exit(0 if res.ok else 1)
+
+
 # Agent memory (QUA-3483): lint, render and snapshot the memory files.
 from .memory.cli import memory as _memory_group
 
