@@ -30,6 +30,10 @@ Usage (from the repository root):
     VIRTUAL_ENV= uv run python scripts/regression_set.py build --out <set> <lab-download-dir>...
     QGB_HELDOUT_DIR=<split> VIRTUAL_ENV= uv run python scripts/regression_set.py baseline <set>
     QGB_HELDOUT_DIR=<split> VIRTUAL_ENV= uv run python scripts/regression_set.py diff <set>
+    VIRTUAL_ENV= uv run python scripts/regression_set.py movement <set> --step NAME=RECORDS...
+
+`movement` (QUA-3835, `scripts/movement_report.py`) reads only records files: the old and
+new board rates and ranks, and every verdict that moved, step by step. It rescores nothing.
 
 A source is either a lab download directory, what the lab read API gives for one
 experiment (`<dir>/units.json`, the unit rows with `fields=full`, and
@@ -51,6 +55,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).parent))
 
 from qualgentbench import corpus, journey, scoring_release
 from qualgentbench.rescore import (
@@ -317,6 +322,28 @@ def cmd_diff(args) -> int:
     return 1 if (changed or n_fields) else 0
 
 
+def _step(text: str) -> tuple[str, Path]:
+    name, sep, path = text.partition("=")
+    if not sep or not name or not path:
+        raise argparse.ArgumentTypeError(f"expected NAME=RECORDS, got {text!r}")
+    return name, Path(path)
+
+
+def cmd_movement(args) -> int:
+    import movement_report
+    set_dir: Path = args.set
+    steps = [("baseline", set_dir / BASELINE_ROWS), *args.step]
+    md, data = movement_report.report(set_dir, steps, adjudicator_cache=args.adjudicator_cache,
+                                      show_heldout=args.show_heldout)
+    if args.out:
+        args.out.write_text(md)
+    else:
+        print(md)
+    if args.json:
+        args.json.write_text(json.dumps(data, indent=2, sort_keys=True, default=str) + "\n")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -334,8 +361,22 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--out", type=Path, help="also write the current records to this JSONL file")
     d.add_argument("--ignore", action="append", metavar="FIELD",
                    help="a further verdict field to leave out (dotted, e.g. metrics.cost_usd)")
+    mv = sub.add_parser("movement", help="old and new board rates and ranks, and every moved "
+                        "verdict, from records files (no rescore)")
+    mv.add_argument("set", type=Path)
+    mv.add_argument("--step", type=_step, action="append", required=True, metavar="NAME=RECORDS",
+                    help="a records file (regression_set.py diff --out), oldest first; the "
+                         "set's baseline.jsonl is always the first step")
+    mv.add_argument("--adjudicator-cache", type=Path,
+                    help="saved adjudicator answers: adds the rules-plus-adjudicator column "
+                         "for the last step (no model call; needs QGB_HELDOUT_DIR for held-out)")
+    mv.add_argument("--show-heldout", action="store_true",
+                    help="name held-out cases and print their values (curator's terminal only)")
+    mv.add_argument("--out", type=Path, help="write the markdown here instead of stdout")
+    mv.add_argument("--json", type=Path, help="also write the tables as JSON")
     args = ap.parse_args(argv)
-    return {"build": cmd_build, "baseline": cmd_baseline, "diff": cmd_diff}[args.cmd](args)
+    return {"build": cmd_build, "baseline": cmd_baseline, "diff": cmd_diff,
+            "movement": cmd_movement}[args.cmd](args)
 
 
 if __name__ == "__main__":
