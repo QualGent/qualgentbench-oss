@@ -220,8 +220,13 @@ can be recomputed from the saved record folders. Where it reads more or less tha
   adds the provisional matches. Report form adds `grounded`.
 - **Report-quality gates.** G2 (located) reads the transcript, which this scorer may not
   read; the record-level form columns of 3.2 stand in for it.
-- **Adjudicator.** Not built yet (QUA-3831): `adjudicated` is null and every undecided
-  report carries its candidates' `reference_report` and measured texts for it.
+- **Adjudicator.** QUA-3831 (`adjudicator.py`, docs/scoring.md "The adjudicator"):
+  every undecided report carries its candidates' `reference_report` and measured texts,
+  `bug_quality.undecided_question` turns them into the adjudicator's question, and
+  `--adjudications FILE` reads saved verdicts (cache only; `--ask-adjudicator` fills the
+  file, with spend). The row's `adjudicated` block is null without the file; with it, it
+  counts the questions, the decided and split ones, and the seeded catch with the chosen
+  defects added. Rules-only numbers are unchanged.
 
 ## 4. Test-case quality (QUA-3852)
 
