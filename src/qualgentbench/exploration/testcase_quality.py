@@ -1089,13 +1089,22 @@ def _run_cmd(args: argparse.Namespace, config: qr.ReplayConfig, state: TestQuali
     import click
 
     from .. import cli
+    from .. import providers as _providers
+    from ..dotenv import load_dotenv
+    # This entry point is not the `qualgent-bench` click group, which is what loads
+    # `.env` for every other run: without this the replayer's key in `.env` is unseen.
+    load_dotenv()
     print(plan_text(plan_document(state, seeded=seeded)))
     if config.tooling == "mcp" and not args.mcp_server:
         print("error: the replayer's tooling is mcp: pass --mcp-server", file=sys.stderr)
         return 2
     try:
         cli._gate_runs_dir(args.replay_dir, args.allow_runs_in_repo)
-        cli._apply_provider(config.provider)
+        route = _providers.normalize(cli._apply_provider(config.provider))
+        # A missing provider credential (the pin's Bedrock key and region) is refused
+        # here, before a device is needed; `_preflight` would only say so after it.
+        if missing := _providers.problems(str(config.agent), route, config.model):
+            raise click.ClickException("; ".join(missing))
         cli._gate_agent_auth(str(config.agent), False, config.model)
         cli._gate_clock_tolerance()
         cli._gate_device_class()

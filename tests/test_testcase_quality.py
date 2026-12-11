@@ -372,3 +372,39 @@ def test_a_record_the_bug_scorer_voids_is_not_replayed(tmp_path):
     doc = tq.score(state)
     assert doc["rows"][void.row]["dropped_episodes"] == {"voided_by_harness": 1}
     assert "episodes not scored: voided_by_harness 1" in tq.score_text(doc)
+
+
+def test_run_reads_dotenv_and_refuses_a_missing_provider_key_before_any_device(
+        tmp_path, monkeypatch, capsys):
+    """`run` is not the click group that loads `.env`: it loads it itself, and the
+    pin's Bedrock key and region are refused by name before a device is touched."""
+    import click
+
+    from qualgentbench import cli
+    bare = tmp_path / "bare"
+    qa_agent.translate(FIX / "qa_agent_run" / "clean", bare, wall_time_s=1.0)
+    replay_dir = tmp_path / "replays"
+    argv = ["run", str(bare), "--app", APP, "--replay-dir", str(replay_dir),
+            "--clean-only", "--device", "emulator-0", "--mcp-server",
+            "http://127.0.0.1:1", "--yes"]
+    for var in ("AWS_BEARER_TOKEN_BEDROCK", "AWS_REGION"):
+        monkeypatch.setenv(var, "x")     # recorded, so the .env load below is undone
+        monkeypatch.delenv(var)
+    monkeypatch.setattr(cli, "_gate_runs_dir", lambda *a, **k: None)
+    monkeypatch.chdir(tmp_path)
+
+    def _no_device(*a, **k):
+        raise AssertionError("a device was reached")
+    monkeypatch.setattr(cli, "_run_async", _no_device)
+    assert tq.main(argv) == 1
+    assert "AWS_BEARER_TOKEN_BEDROCK" in capsys.readouterr().err
+
+    # With the key in the cwd's .env the provider gate passes; stop at the next gate.
+    (tmp_path / ".env").write_text("AWS_BEARER_TOKEN_BEDROCK=test-key\nAWS_REGION=us-east-2\n")
+
+    def _stop() -> None:
+        raise click.ClickException("stopped after the provider gate")
+    monkeypatch.setattr(cli, "_gate_clock_tolerance", _stop)
+    assert tq.main(argv) == 1
+    err = capsys.readouterr().err
+    assert "stopped after the provider gate" in err and "AWS_BEARER" not in err
