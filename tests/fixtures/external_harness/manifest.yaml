@@ -1,0 +1,11 @@
+# The stub harness's manifest (QUA-3829 tests). The command path is read from this folder.
+name: stub-harness
+version: "0.1.0"
+pin: {kind: none, value: ""}
+command: ["./stub_harness.py"]
+model: none
+capabilities:
+  observations: full
+  actions: full
+  isolation: declared
+  budget: wall_clock_only

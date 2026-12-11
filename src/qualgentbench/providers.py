@@ -99,8 +99,9 @@ def resolve(agent: str, model: str | None, explicit: str | None = None) -> str |
     ``explicit`` (a caller's own choice) wins, then `QGB_PROVIDER`, then the model id's
     shape — a Fireworks slug is Fireworks, a Bedrock inference-profile id
     (`us.<vendor>.<model>`) is Bedrock — then the harness's own provider. None for a
-    harness this module does not route (the native adapter)."""
-    if agent not in NATIVE_PROVIDER:
+    harness this module does not route (the native adapter, an external harness), and
+    for model `none` (a harness with no single model: it owns its own providers)."""
+    if agent not in NATIVE_PROVIDER or pricing.is_model_free(model):
         return None
     chosen = normalize(explicit) or normalize(os.environ.get(PROVIDER_ENV))
     if chosen:
@@ -109,7 +110,13 @@ def resolve(agent: str, model: str | None, explicit: str | None = None) -> str |
 
 
 def pair_refusal(agent: str, provider: str | None, model: str | None) -> str | None:
-    """Why ``agent`` × ``provider`` × ``model`` cannot run, or None when it can."""
+    """Why ``agent`` × ``provider`` × ``model`` cannot run, or None when it can. A
+    harness this module does not route, or model `none`, is never refused here."""
+    if agent not in NATIVE_PROVIDER and pricing.is_model_free(model):
+        return None
+    if agent in NATIVE_PROVIDER and pricing.is_model_free(model):
+        return (f"--agent {agent} runs one model; `none` is the model of record of a "
+                "harness with no single model (an external harness, QUA-3829)")
     if agent not in NATIVE_PROVIDER or provider is None:
         return None
     if provider not in SUPPORTED[agent]:

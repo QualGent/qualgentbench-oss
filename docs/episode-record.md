@@ -42,6 +42,11 @@ No harness process writes `episode.json`, `device_facts.json` or `capabilities.j
 For an outside harness run through the generic external adapter (QUA-3829), the command
 may leave `report.json`, `events.jsonl`, `usage.json`, `tests.json` and `files/` in the
 folder; the bench writes the other three itself, and replaces any copy the command left.
+It also sets `usage.json` `model`, `wall_time_s` and (when its meter counted any) `steps`.
+A harness half that does not validate is moved to `harness/` inside the folder and
+replaced by an empty report (`source` `none`), so the folder always validates and the
+episode scores as "no report" (`src/qualgentbench/adapters/external.py`,
+docs/adding-a-coding-agent.md).
 
 A journey episode run by the bench gets its record in `<episode dir>/record/`, written
 after the agent exits and before the verdict (QUA-3825); `provenance.episode_record` in
