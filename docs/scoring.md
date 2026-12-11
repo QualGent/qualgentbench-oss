@@ -534,8 +534,9 @@ the defect's class and measured string in `location`) as the route's positive co
 must be credited for every classed defect with a string the route reads (127 of 150
 public seeded defects; the rest are functional defects with nothing measured, which keep
 the prose route). Boards key on the brief version (`view` set key `b5`), so brief-4 and
-brief-5 results are not ranked together. Held-out defects are classed by the corpus
-owner, outside the repo; until then they have no structured route (a lint warning).
+brief-5 results are not ranked together. Held-out defects are classed by the same
+method in the private split, each from its own seeded behaviour (QUA-3861), so both
+splits have the structured route; a defect with no class is a lint error on every app.
 
 ### Neutral reports: known clean-build behaviour and downstream effects (scorer v5)
 
