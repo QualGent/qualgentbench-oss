@@ -93,7 +93,29 @@ from .submission import FILENAME as REPORT_FILE
 #      cwd, so it adds no information: it names the case, agent, model, arm, trial and an
 #      opaque episode id, never the build (`episode_runner.agent_visible_task_id`). The
 #      tooling notes and the hunt brief are unchanged. Set key `b6`.
-BRIEF_VERSION = 6
+#
+#   7  (QUA-3891) the same sentences name the workspace through an environment variable,
+#      `$QGB_WORKSPACE` (`WORKSPACE_ENV`, exported by `run_episode` to every agent process
+#      on both arms, value = the cwd), print the full path once, allow scratch files in
+#      the workspace or `/tmp`, give the way back (`cd "$QGB_WORKSPACE"`, the report as
+#      "$QGB_WORKSPACE/findings.yaml") and forbid listing or wildcards above the
+#      workspace. Why: on qgb-journey@23
+#      (brief 6) Sonnet 5.5's bare arm still re-entered its workspace with `cd
+#      /work/runs/<case>/*/workspace` in most Bash calls, from its first call on (two of
+#      its first eleven units voided `other_episode`: the pattern also matches the other
+#      build's workspace of the case; 5 of 40 Sonnet bare units globbed, 4 were voided).
+#      Sonnet starts almost every Bash call with `cd /tmp;` to keep scratch files out of
+#      the workspace, and to get back to write the report it globs the 150-character
+#      path (with a Bedrock model id in it) instead of typing it; its Read calls copy the
+#      path exactly. A short absolute name and an explicit way back remove the
+#      reason; the contamination scan resolves the variable to the own workspace
+#      (scorer 15). The tooling notes and the hunt brief are unchanged. Set key `b7`.
+BRIEF_VERSION = 7
+
+#: The environment variable every agent process gets, holding its own workspace (the cwd
+#: it starts in and the folder the harness reads `findings.yaml` from). The contamination
+#: scan (`contamination._VAR_REF`) resolves the same name.
+WORKSPACE_ENV = "QGB_WORKSPACE"
 
 # The bare arm's note. Agent-neutral by construction: it names adb commands, never an
 # agent, and it says nothing about the app under test, the route or what might be

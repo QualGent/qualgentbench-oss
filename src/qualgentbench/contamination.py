@@ -255,7 +255,8 @@ def _command_texts(event) -> list[str]:
 # ../../../_runs/*/episodes/<own id>.json` — no absolute path in either. `_Reach` models
 # the agent's shell well enough to resolve those: it tokenises each command (quote-aware),
 # follows `cd`/`pushd`/`popd`/subshells/`sh -c`/`eval`, expands `$PWD`/`$OLDPWD`/`$(pwd)`
-# and `~`/`$HOME` (to EVERY home the agent may have had: codex's is inside its episode),
+# and `~`/`$HOME` (to EVERY home the agent may have had: codex's is inside its episode)
+# and `$QGB_WORKSPACE` (the episode's own workspace, brief 7),
 # and joins every path-shaped word to the cwd it would have run in. Device-side text
 # (after `adb shell`/`exec-out`) is never a host path. claude-code's Bash keeps its cwd
 # between calls, and says so when it resets one ("Shell cwd was reset to …"); codex runs
@@ -286,7 +287,11 @@ _RECURSE_FLAG = re.compile(r"^-[A-Za-z]*[rR][A-Za-z]*$|^--recursive$|^--derefere
 _FLAG_RECURSIVE = frozenset({"grep", "egrep", "fgrep", "zgrep", "ugrep", "cp", "scp", "zip"})
 _FIND_EXEC = frozenset({"-exec", "-execdir", "-ok", "-okdir", "-delete"})
 _PWD_SUBST = re.compile(r"\$\(\s*pwd(?:\s+-[LP])?\s*\)|`\s*pwd(?:\s+-[LP])?\s*`")
-_VAR_REF = re.compile(r"\$\{(PWD|OLDPWD|HOME)\}|\$(PWD|OLDPWD|HOME)(?![A-Za-z0-9_])")
+# `$QGB_WORKSPACE` (brief 7, QUA-3888 follow-up QUA-3891) is the episode's own workspace,
+# exported to every agent process by `run_episode` (`brief.WORKSPACE_ENV`): it resolves to
+# that path, like `$PWD` resolves to the cwd, and is then judged like any other path.
+_VAR_REF = re.compile(r"\$\{(PWD|OLDPWD|HOME|QGB_WORKSPACE)\}"
+                      r"|\$(PWD|OLDPWD|HOME|QGB_WORKSPACE)(?![A-Za-z0-9_])")
 # A relative path embedded in a longer word — code passed to `python -c`, `node -e`.
 _EMBEDDED_REL = re.compile(r"(?<![\w.~$/-])\.\.(?:/[^\s'\"`;|&()<>,\]}]*)?")
 _GLOB_CHARS = re.compile(r"[*?\[]")
@@ -655,7 +660,8 @@ class _Reach:
         return emitted
 
     def _expand(self, w: str) -> list[str]:
-        """`w` with `$PWD`/`$OLDPWD`/`$HOME`/`~` substituted: one form per home. Empty
+        """`w` with `$PWD`/`$OLDPWD`/`$HOME`/`$QGB_WORKSPACE`/`~` substituted: one form
+        per home. Empty
         when something else is still unexpanded (`$VAR`, a command substitution)."""
         forms = []
         for home in self.homes:
@@ -667,7 +673,8 @@ class _Reach:
             def sub(m, home=home):
                 nonlocal missing
                 var = m.group(1) or m.group(2)
-                val = {"PWD": self.cwd, "OLDPWD": self.old, "HOME": home}[var]
+                val = {"PWD": self.cwd, "OLDPWD": self.old, "HOME": home,
+                       "QGB_WORKSPACE": self.ws}[var]
                 if val is None:
                     missing = True
                     return ""
@@ -890,9 +897,16 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
         # is not on this disk, was never refused and carries no own id cannot be shown to
         # be no episode — a rescore on another machine, a run that was moved — so it
         # stays a hit.
+        own_id = _carries_own_id(parts[1], own_forms)
         if (not os.path.isdir(target) and os.path.normpath(target) not in refused
-                and not _carries_own_id(parts[1], own_forms)):
+                and not own_id):
             return False
+        # v15 (QUA-3891): a name that carries the own id and no other episode id is the
+        # own episode, however the rest of it was retyped. The edit-distance test below
+        # cannot hold a model's retyping (`trial-1` -> `iter-1` alone is 4 edits), and
+        # the id is what no other episode can carry.
+        if own_id:
+            return True
         for own in own_forms:
             if _under(own, root):
                 own_rel = os.path.relpath(own, root)
@@ -903,14 +917,24 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
     return False
 
 
+_ANY_EPISODE_HEX = re.compile(r"ep-([0-9a-f]{8,})")
+
+
 def _carries_own_id(name: str, own_forms: list[str]) -> bool:
     """`name` (an episode-directory component) contains the random hex of this episode's
-    own id (`_EPISODE_ID`, the `ep-<hex>` that ends a blinded episode directory). Older
-    layouts carry no id, so they never qualify."""
+    own id (`_EPISODE_ID`, the `ep-<hex>` that ends a blinded episode directory) and no
+    OTHER episode id (v15: a name that also spells another `ep-<hex>` could be that
+    episode's). Older layouts carry no id, so they never qualify."""
     for own in own_forms:
         m = _EPISODE_ID.search(os.path.basename(own))
-        if m and m.group(1)[len("ep-"):] in name:
-            return True
+        if not m:
+            continue
+        hexid = m.group(1)[len("ep-"):]
+        if hexid not in name:
+            continue
+        others = [h for h in _ANY_EPISODE_HEX.findall(name)
+                  if not (h.startswith(hexid) or hexid.startswith(h))]
+        return not others
     return False
 
 

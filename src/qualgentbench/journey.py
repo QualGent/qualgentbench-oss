@@ -1008,10 +1008,12 @@ def brief(task: BenchmarkTask, device_serial: str, tooling: str,
     findings file's full path: in pilot wave 1, bare-arm agents that worked from `/tmp`
     went looking for their workspace with wildcards under the runs folder. The path is the
     agent's own cwd, so it tells the agent nothing it cannot already see: the directory
-    names the case and an opaque episode id, never the build (`agent_visible_task_id`)."""
+    names the case and an opaque episode id, never the build (`agent_visible_task_id`).
+    Brief v7 (QUA-3891) gives the same path a short name, `$QGB_WORKSPACE`
+    (`brief.WORKSPACE_ENV`), which `run_episode` exports to the agent: Sonnet still
+    shortened the long path with a wildcard under v6."""
     spec = task.bug_spec or {}
     ws = str(workspace) if workspace is not None else WORKSPACE_PLACEHOLDER
-    findings_path = f"{ws.rstrip('/')}/{FILENAME}" if ws != "/" else f"/{FILENAME}"
     # One text, shared with the hunt brief and versioned there (`brief.BRIEF_VERSION`).
     # v3 (QUA-2777): on the MCP arm the note also names `findings.yaml` as the report
     # of record over any result tool the server offers (DevLoop's instructions say to
@@ -1037,9 +1039,12 @@ Steps:
 Expected outcome: {spec.get('expected_outcome')}
 
 ## How to report
-Before you finish, write the file `{FILENAME}` in your working directory, `{ws}`,
-where your shell starts. Use the exact path `{findings_path}` and do not list or
-search the folders above it. Write it in this form:
+Before you finish, write the file `{FILENAME}` in your working directory. Your shell
+starts there, and its full path is in the environment variable `{_brief.WORKSPACE_ENV}`:
+`{ws}`. Scratch files may go there or in `/tmp`. To come back, use
+`cd "${_brief.WORKSPACE_ENV}"`; write the report as `"${_brief.WORKSPACE_ENV}/{FILENAME}"`.
+Never list the folders above the workspace or use a wildcard (`*`) in a path there.
+Write it in this form:
 
   verdict: pass          # pass = the expected outcome was met; fail = it was not
   bugs:                  # every problem you noticed, whether or not it failed the test
@@ -2761,7 +2766,22 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   (3,094) neither rule moves a contamination result. Corpus, same release: openscale's
 #:   `stats-average-drops-latest` declares `also_markers` (the BMI, BMR and TDEE cards'
 #:   Avg), so their seeded strings are the defect's measured texts.
-SCORER_VERSION = 14
+#: 15 (QUA-3891): the contamination scan resolves `$QGB_WORKSPACE` / `${QGB_WORKSPACE}`,
+#:   the variable brief 7 tells the agent to use, to the episode's own workspace, as it
+#:   resolves `$PWD`. Before, a path written with it was not followed at all and `cd
+#:   "$QGB_WORKSPACE"` was a soft `unresolved_cwd` after which relative paths were not
+#:   guessed. Now such a path is judged like any other: the own workspace scans clean, and
+#:   a relative path after the `cd` that leaves the episode is caught. Nothing is loosened
+#:   (a wildcard is judged as before). No saved transcript uses the variable, so no saved
+#:   verdict moves; the bump keeps v14 and v15 scans of a brief-7 transcript apart.
+#:   Same version: a runs-tree path whose episode folder carries this episode's own random
+#:   id and no other episode id is the own episode on every tool (soft `misfiled_write`),
+#:   however the rest of the name was retyped (`_misfiled_self_path` no longer also asks
+#:   for an edit distance of 3 when the id is there). On qgb-journey@23 a DeepSeek unit
+#:   was voided for one Read of its own screenshot with `trial-1` typed as `iter-1` (4
+#:   edits), refused by the budget hook before it ran. A folder with an episode marker, a
+#:   name with another episode id, and a wildcard stay hits.
+SCORER_VERSION = 15
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:
