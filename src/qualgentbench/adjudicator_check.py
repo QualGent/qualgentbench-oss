@@ -30,6 +30,16 @@ excused clean-build reports, the three-run split rate, the confusion by answer k
 cost and latency. It exits 0 when every acceptance bar is met, 1 when one is missed, and 2
 when some questions have no answer yet.
 
+`check --by-lab` (QUA-3835) also breaks the numbers down by the lab of the model that
+WROTE each report, and compares the judge's own lab with every other lab with the label
+held fixed: the share credited when the label names a candidate, the share credited when
+the label is "none", and accuracy, each with a Wilson 95% interval, the difference with a
+Newcombe interval, a two-sided Fisher exact p-value, and the smallest difference the
+sample could detect with 80% power. A report's model comes from its label line (`model`)
+or from a regression set manifest (`--manifest`, episode id to model); its lab from
+`model_lab` (`MODEL_LABS`). The judge's own reports are only measurable when its lab
+wrote some of the labelled reports; the output says so when it did not.
+
 The labels and the cache hold held-out content: keep them outside the public repository.
 """
 
@@ -37,6 +47,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import re
 import sys
 import time
 from collections import Counter
@@ -46,6 +58,7 @@ from pathlib import Path
 from typing import Any
 
 from . import adjudicator as adj
+from . import rates
 
 #: Acceptance bars (ticket QUA-3832; plan section 6, V3).
 MIN_ACCURACY = 0.95
@@ -415,6 +428,225 @@ def projected_calls(labels: list[dict[str, Any]], cache: adj.Cache, tasks_by_id:
     return n
 
 
+# ── by the lab of the reporting model (QUA-3835) ───────────────────────────────
+
+#: The lab that makes a model, by the first word of its name once provider and region
+#: prefixes are removed (`model_lab`). Model ids only; nothing here is private.
+MODEL_LABS: tuple[tuple[str, str], ...] = (
+    ("claude", "Anthropic"),
+    ("gpt", "OpenAI"),
+    ("kimi", "Moonshot AI"),
+    ("gemini", "Google"),
+    ("deepseek", "DeepSeek"),
+    ("glm", "Zhipu AI"),
+    ("qwen", "Alibaba"),
+    ("llama", "Meta"),
+    ("mistral", "Mistral AI"),
+    ("ministral", "Mistral AI"),
+    ("nova", "Amazon"),
+)
+UNKNOWN_LAB = "unknown"
+_PREFIX = re.compile(r"^(?:(?:us|eu|apac|global)\.)?(?:[a-z]+\.(?=[a-z]))?")
+
+
+def model_name(model: str | None) -> str:
+    """The bare model name: `us.anthropic.claude-opus-5-5` and
+    `accounts/fireworks/models/glm-5p3-flash` give `claude-opus-5-5` and `glm-5p3-flash`."""
+    m = str(model or "").strip().lower().rsplit("/", 1)[-1]
+    return _PREFIX.sub("", m, count=1)
+
+
+def model_lab(model: str | None) -> str:
+    name = model_name(model)
+    for prefix, lab in MODEL_LABS:
+        if name.startswith(prefix):
+            return lab
+    return UNKNOWN_LAB
+
+
+def report_models(labels: list[dict[str, Any]], manifests: Iterable[Path | str] = ()
+                  ) -> dict[str, str | None]:
+    """label id -> the model that wrote the report: the label's own `model`, else the
+    manifest row of its episode, else None."""
+    by_episode: dict[str, str] = {}
+    for path in manifests:
+        for row in _read_jsonl(path):
+            if row.get("episode_id") and row.get("model"):
+                by_episode[row["episode_id"]] = row["model"]
+    return {lab["label_id"]: lab.get("model") or by_episode.get(lab.get("episode_id") or "")
+            for lab in labels}
+
+
+def _ci_rate(k: int, n: int) -> dict[str, Any]:
+    out = _rate(k, n)
+    out["ci"] = list(rates.wilson(k, n)) if n else None
+    return out
+
+
+def _credited(o: Outcome) -> bool:
+    return o.got not in (None, NONE)
+
+
+def _group(outs: list[Outcome]) -> dict[str, Any]:
+    cand = [o for o in outs if o.want != NONE]
+    none = [o for o in outs if o.want == NONE]
+    return {
+        "questions": len(outs),
+        "credited": _ci_rate(sum(1 for o in outs if _credited(o)), len(outs)),
+        "accuracy": _ci_rate(sum(1 for o in outs if o.correct), len(outs)),
+        "missed": sum(1 for o in cand if not _credited(o)),
+        "credit_given_candidate": _ci_rate(sum(1 for o in cand if _credited(o)), len(cand)),
+        "right_given_candidate": _ci_rate(sum(1 for o in cand if o.correct), len(cand)),
+        "credit_given_none": _ci_rate(sum(1 for o in none if _credited(o)), len(none)),
+        "split": sum(1 for o in outs if o.split),
+    }
+
+
+def _log_comb(n: int, k: int) -> float:
+    return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+
+
+def fisher_exact(k1: int, n1: int, k2: int, n2: int) -> float:
+    """Two-sided Fisher exact p-value for k1/n1 against k2/n2 (sum of the tables no more
+    likely than the observed one, the usual definition)."""
+    m, total = k1 + k2, n1 + n2
+    lo, hi = max(0, m - n2), min(m, n1)
+    if hi <= lo:
+        return 1.0
+    base = _log_comb(total, m)
+    logp = {x: _log_comb(n1, x) + _log_comb(n2, m - x) - base for x in range(lo, hi + 1)}
+    obs = logp[k1]
+    return min(1.0, sum(math.exp(v) for v in logp.values() if v <= obs + 1e-9))
+
+
+def newcombe(k1: int, n1: int, k2: int, n2: int) -> list[float] | None:
+    """Newcombe's hybrid-score 95% interval for p1 - p2 (method 10), from two Wilson
+    intervals."""
+    if not n1 or not n2:
+        return None
+    p1, p2 = k1 / n1, k2 / n2
+    (l1, u1), (l2, u2) = rates.wilson(k1, n1), rates.wilson(k2, n2)
+    d = p1 - p2
+    return [d - math.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2),
+            d + math.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2)]
+
+
+def detectable_difference(n1: int, n2: int, p: float, power: float = 0.8,
+                          alpha: float = 0.05) -> float | None:
+    """The smallest |p1 - p2| (in steps of 0.01, either direction around the pooled rate
+    `p`) that a two-sided Fisher test at `alpha` finds with probability `power`, for
+    samples n1 and n2. None when even the largest difference is not found that often.
+    Exact: every (k1, k2) table is enumerated."""
+    if not n1 or not n2:
+        return None
+    reject = [[fisher_exact(a, n1, b, n2) <= alpha for b in range(n2 + 1)]
+              for a in range(n1 + 1)]
+
+    def pmf(n, q):
+        if q <= 0:
+            return [1.0] + [0.0] * n
+        if q >= 1:
+            return [0.0] * n + [1.0]
+        return [math.exp(_log_comb(n, k) + k * math.log(q) + (n - k) * math.log(1 - q))
+                for k in range(n + 1)]
+
+    def power_at(q1, q2):
+        f1, f2 = pmf(n1, q1), pmf(n2, q2)
+        return sum(f1[a] * f2[b] for a in range(n1 + 1) if f1[a] > 1e-12
+                   for b in range(n2 + 1) if reject[a][b])
+    for step in range(1, 101):
+        d = step / 100
+        best = 0.0
+        for q1, q2 in ((p + d, p), (p - d, p)):
+            if 0 <= q1 <= 1:
+                best = max(best, power_at(q1, q2))
+        if best >= power:
+            return d
+    return None
+
+
+def _compare(own: list[Outcome], other: list[Outcome], pick, ok) -> dict[str, Any]:
+    a, b = [o for o in own if pick(o)], [o for o in other if pick(o)]
+    k1, n1 = sum(1 for o in a if ok(o)), len(a)
+    k2, n2 = sum(1 for o in b if ok(o)), len(b)
+    out: dict[str, Any] = {"own": _ci_rate(k1, n1), "other": _ci_rate(k2, n2)}
+    if n1 and n2:
+        out["difference"] = k1 / n1 - k2 / n2
+        out["difference_ci"] = newcombe(k1, n1, k2, n2)
+        out["fisher_p"] = fisher_exact(k1, n1, k2, n2)
+        out["detectable_difference_80"] = detectable_difference(n1, n2, (k1 + k2) / (n1 + n2))
+    return out
+
+
+def by_lab(outcomes: list[Outcome], models: dict[str, str | None], judge_model: str
+           ) -> dict[str, Any]:
+    """The check's numbers per lab of the reporting model, and the judge's own lab
+    against every other lab with the label held fixed. Only asked, decided questions."""
+    outs = [o for o in outcomes if o.asked and not o.problem and o.decided]
+    labs: dict[str, list[Outcome]] = {}
+    for o in outs:
+        labs.setdefault(model_lab(models.get(o.label_id)), []).append(o)
+    judge_lab = model_lab(judge_model)
+    own = labs.get(judge_lab, [])
+    other = [o for lab, xs in labs.items() if lab != judge_lab for o in xs]
+    report_models_seen: dict[str, list[str]] = {}
+    for o in outs:
+        m = models.get(o.label_id)
+        if m:
+            report_models_seen.setdefault(model_lab(m), [])
+            if m not in report_models_seen[model_lab(m)]:
+                report_models_seen[model_lab(m)].append(m)
+    out: dict[str, Any] = {
+        "judge_model": judge_model,
+        "judge_lab": judge_lab,
+        "labs": {lab: {**_group(xs), "models": sorted(report_models_seen.get(lab, []))}
+                 for lab, xs in sorted(labs.items(), key=lambda kv: (-len(kv[1]), kv[0]))},
+        "own_lab_measurable": bool(own),
+    }
+    if own and other:
+        out["own_vs_other"] = {
+            "credit_given_candidate": _compare(own, other, lambda o: o.want != NONE, _credited),
+            "credit_given_none": _compare(own, other, lambda o: o.want == NONE, _credited),
+            "accuracy": _compare(own, other, lambda o: True, lambda o: o.correct),
+        }
+    return out
+
+
+def _fmt_ci(r: dict[str, Any]) -> str:
+    if not r["n"]:
+        return "—"
+    lo, hi = r["ci"]
+    return f"{r['k']}/{r['n']} {100 * r['rate']:.1f}% [{100 * lo:.0f}–{100 * hi:.0f}]"
+
+
+def render_by_lab(b: dict[str, Any]) -> str:
+    lines = [f"by lab of the reporting model (judge {b['judge_model']}, lab {b['judge_lab']}):",
+             ("  lab | questions | credited | accuracy | missed | credit given label=candidate"
+              " | credit given label=none | models")]
+    for lab, g in b["labs"].items():
+        lines.append(f"  {lab} | {g['questions']} | {_fmt_ci(g['credited'])} | "
+                     f"{_fmt_ci(g['accuracy'])} | {g['missed']} | "
+                     f"{_fmt_ci(g['credit_given_candidate'])} | {_fmt_ci(g['credit_given_none'])}"
+                     f" | {', '.join(g['models']) or '—'}")
+    if not b["own_lab_measurable"]:
+        lines.append(f"  own lab ({b['judge_lab']}): no labelled report was written by a model from "
+                     f"{b['judge_lab']}, so own-lab judging cannot be measured here")
+    for name, c in (b.get("own_vs_other") or {}).items():
+        d = c.get("difference")
+        if d is None:
+            lines.append(f"  own vs other, {name}: own {_fmt_ci(c['own'])}, other "
+                         f"{_fmt_ci(c['other'])}")
+            continue
+        lo, hi = c["difference_ci"]
+        dd = c["detectable_difference_80"]
+        lines.append(f"  own vs other, {name}: own {_fmt_ci(c['own'])}, other "
+                     f"{_fmt_ci(c['other'])}; difference {100 * d:+.1f} points "
+                     f"[{100 * lo:+.0f}, {100 * hi:+.0f}], Fisher p = {c['fisher_p']:.3f}; "
+                     "80% power to detect "
+                     + (f"±{100 * dd:.0f} points" if dd is not None else "no difference up to 100 points"))
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m qualgentbench.adjudicator_check",
                                  description=__doc__.split("\n\n")[0])
@@ -438,6 +670,12 @@ def main(argv: list[str] | None = None) -> int:
     ck.add_argument("--only", default=None,
                     help="comma-separated label ids, or 'first:N', to check a subset")
     ck.add_argument("--json", default=None, help="also write the numbers here")
+    ck.add_argument("--by-lab", action="store_true",
+                    help="break the numbers down by the lab of the model that wrote each "
+                         "report, and compare the judge's own lab with the others")
+    ck.add_argument("--manifest", action="append", default=[],
+                    help="a regression set manifest.jsonl (episode id to model) for --by-lab, "
+                         "when the label lines carry no `model`; repeatable")
     args = ap.parse_args(argv)
 
     from .rescore import journey_tasks_by_id
@@ -498,7 +736,11 @@ def main(argv: list[str] | None = None) -> int:
         if q is not None and not problem and q.key(cache.pin) in cache.entries:
             keys.add(q.key(cache.pin))
     s = summarise(outcomes, cache, keys, client.latencies if client is not None else None)
+    if args.by_lab:
+        s["by_lab"] = by_lab(outcomes, report_models(labels, args.manifest), cache.pin["model"])
     print(render(s))
+    if args.by_lab:
+        print(render_by_lab(s["by_lab"]))
     if args.json:
         Path(args.json).write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
     return 0 if s["passed"] else (2 if not s["complete"] else 1)
