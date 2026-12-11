@@ -84,11 +84,13 @@ defects:
   - id: subtasks-left-open
     kind: functional
     class: persistence
+    symptom_class: [unchanged_value, missing_item]
     tier: L3
     symptoms: ["subtask", "passport", "chargers", "still open", "not completed"]
   - id: due-section-shifted
     kind: display
     class: content-format
+    symptom_class: wrong_value
     tier: L2
     marker: "Due tomorrow"
     symptoms: ["due tomorrow", "header", "section", "grouped", "wrong day"]
@@ -105,6 +107,7 @@ defects:
   - id: repeat-complete-crash
     kind: functional
     class: crash    # the process dies when the circle is tapped; the case gates it with crash: DateTimeParseException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "datetimeparseexception",
@@ -127,6 +130,7 @@ defects:
     # classed too. The benchmark spec's comment on the patch has the mechanism, and why
     # the calendar's wrong-thread oracle cannot reach this app's Compose-hosted views.
     class: ordering
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "foreign key", "sqlexception",

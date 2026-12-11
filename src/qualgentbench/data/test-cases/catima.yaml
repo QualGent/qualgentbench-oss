@@ -58,6 +58,7 @@ defects:
   - id: spend-balance-crash
     kind: functional
     class: crash    # the process dies on Spend, before the new balance is written; gated with crash: ArithmeticException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "arithmeticexception",
@@ -67,6 +68,7 @@ defects:
   - id: group-cards-save-crash
     kind: functional
     class: crash    # the process dies on the group screen's Save, before the selection is written; gated with crash: IndexOutOfBoundsException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "indexoutofboundsexception",
@@ -76,6 +78,7 @@ defects:
   - id: duplicate-card-id-crash
     kind: functional
     class: crash    # the process dies as the duplicate opens, before anything is saved; gated with crash: NumberFormatException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "numberformatexception",
@@ -85,6 +88,7 @@ defects:
   - id: card-screen-archive-crash
     kind: functional
     class: crash    # the process dies on the card screen's Archive, before the archive flag is written; gated with crash: IllegalStateException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "illegalstateexception",
@@ -96,6 +100,7 @@ defects:
   - id: list-balance-tenfold
     kind: display
     class: content-format    # the stored balance is right; the card list draws it ten times too large
+    symptom_class: wrong_value
     tier: L2
     marker: "250 points"
     symptoms: ["250 points", "200 points", "ten times", "10 times", "too large",
@@ -104,6 +109,7 @@ defects:
   - id: unarchive-offered-for-active-card
     kind: display
     class: widget-inventory    # an EXTRA control: Unarchive in the menu of a card that is not archived
+    symptom_class: extra_item
     tier: L2
     marker: "Unarchive"
     symptoms: ["unarchive", "should not be there", "out of place", "not archived",
@@ -112,6 +118,7 @@ defects:
   - id: group-card-count-off-by-one
     kind: display
     class: content-format    # the group holds one card; the Groups screen draws its count one too high
+    symptom_class: wrong_value
     tier: L2
     marker: "2 cards"
     symptoms: ["2 cards", "two cards", "count is wrong", "wrong count", "one too many",
@@ -122,6 +129,7 @@ defects:
   - id: edit-not-saved
     kind: functional
     class: persistence    # the editor closes as if saved and the store name keeps its old value; the oracle reads the stored name
+    symptom_class: [unchanged_value, missing_item]
     tier: L3
     symptoms: ["not saved", "did not save", "old name", "still florist",
                "still shows florist", "name did not change",
@@ -131,6 +139,7 @@ defects:
   - id: search-result-opens-other-card
     kind: functional
     class: navigation    # the live app opens another card than the search result tapped; the oracle reads which card was starred there
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong card", "opened aquarium", "aquarium opened",
                "different card", "other card", "opened the wrong",
@@ -142,6 +151,7 @@ defects:
   - id: note-lost-on-rotation
     kind: functional
     class: lifecycle    # the note survives typing and is cleared when the editor is recreated by the rotation
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["note is empty", "note was cleared", "note cleared", "note disappeared",
                "note is gone", "note was lost", "lost the note", "no note", "note missing",
@@ -154,6 +164,7 @@ defects:
   - id: barcode-preview-off-main-thread
     kind: functional
     class: ordering
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "calledfromwrongthreadexception",
@@ -165,6 +176,7 @@ defects:
   - id: group-delete-blocks-main-thread
     kind: functional
     class: anr    # the main thread parks inside the delete dialog's OK handler; Android raises the ANR itself
+    symptom_class: [crash, other]
     tier: L4
     symptoms: ["isn't responding", "not responding", "froze",
                "hangs", "hung", "unresponsive", "anr", "stopped responding"]

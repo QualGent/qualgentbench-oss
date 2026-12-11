@@ -68,6 +68,7 @@ defects:
   - id: viewer-rename-crash
     kind: functional
     class: crash    # the process dies on the viewer's Rename entry, before the dialog opens and before anything is renamed (QUA-3733); gated with crash: StringIndexOutOfBoundsException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "stringindexoutofboundsexception",
@@ -76,6 +77,7 @@ defects:
   - id: group-by-type-crash
     kind: functional
     class: crash    # the process dies as the album regroups by File type; gated with crash: NoSuchElementException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "nosuchelementexception",
@@ -84,6 +86,7 @@ defects:
   - id: bin-restore-crash
     kind: functional
     class: crash    # the process dies on "Restore selected files", before anything is copied back; gated with crash: IllegalStateException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "illegalstateexception",
@@ -95,6 +98,7 @@ defects:
   - id: extension-header-count-off
     kind: display
     class: content-format    # the files and the grouping are right; the header draws count + 1
+    symptom_class: wrong_value
     tier: L2
     marker: "PNG (3)"
     symptoms: ["png (3)", "three", "3 files", "one too many", "off by one", "wrong number",
@@ -102,6 +106,7 @@ defects:
   - id: restore-action-outside-bin
     kind: display
     class: widget-inventory    # an EXTRA control: a restore action in a regular album's selection menu
+    symptom_class: extra_item
     tier: L2
     marker: "Restore selected files"
     symptoms: ["restore", "restore selected files", "recycle bin action", "should not be there",
@@ -111,6 +116,7 @@ defects:
   - id: favorite-not-saved
     kind: functional
     class: persistence    # the favorites row is never inserted; db oracle reads favorites
+    symptom_class: [unchanged_value, missing_item]
     tier: L2
     # The effect wordings (QUA-3476): the star DOES fill, so a tester describes the
     # Favorites folder that never shows up ("Favorites was absent").
@@ -122,12 +128,14 @@ defects:
   - id: viewer-reopens-previous-photo
     kind: functional
     class: navigation    # the live viewer opens the photo tapped FIRST; the oracle reads the destination's size
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong photo", "wrong image", "same photo", "first photo", "previous photo",
                "photo-one", "177 b", "opened the other"]
   - id: excluded-folders-opens-included
     kind: functional
     class: navigation    # Settings starts the included-folders screen; the oracle reads the destination list
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong screen", "included folders", "include", "empty list", "not listed",
                "wrong list", "opened the wrong"]
@@ -138,6 +146,7 @@ defects:
   - id: bin-purged-on-relaunch
     kind: functional
     class: lifecycle    # the photo is in the bin until the route's `relaunch`; the cold start purges it
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["purged", "emptied", "gone", "vanished", "disappeared", "permanently",
                "no longer in the recycle bin", "not in the recycle bin", "bin is empty",
@@ -145,6 +154,7 @@ defects:
   - id: temp-show-hidden-reset-on-rotation
     kind: functional
     class: lifecycle    # the session option holds until the route's `rotate`; the recreated screen drops it
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["disappeared", "vanished", "gone", "hidden again", "reset", "reverted",
                "no longer shown", "not shown", "turned off", "switched off", "lost"]
@@ -157,6 +167,7 @@ defects:
   - id: favorites-selection-off-main-thread
     kind: functional
     class: ordering
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "calledfromwrongthreadexception",
@@ -167,6 +178,7 @@ defects:
   - id: bulk-delete-blocks-main-thread
     kind: functional
     class: anr    # the main thread parks inside the dialog's click handler; Android raises the ANR itself
+    symptom_class: [crash, other]
     tier: L4
     symptoms: ["isn't responding", "not responding", "froze",
                "hangs", "hung", "unresponsive", "anr", "stopped responding"]

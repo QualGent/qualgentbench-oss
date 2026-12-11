@@ -61,6 +61,7 @@ defects:
   - id: transfer-next-skips-code
     kind: functional
     class: crash    # IndexOutOfBoundsException on Next in the Transfer screen
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "indexoutofboundsexception",
@@ -73,6 +74,7 @@ defects:
   - id: delete-dialog-count-format-crash
     kind: functional
     class: crash    # IllegalFormatConversionException building the multi-delete confirmation
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "illegalformatconversionexception",
@@ -82,6 +84,7 @@ defects:
   - id: group-remove-wrong-index-crash
     kind: functional
     class: crash    # IndexOutOfBoundsException confirming a group's removal
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "indexoutofboundsexception",
@@ -90,6 +93,7 @@ defects:
   - id: last-used-date-format-crash
     kind: functional
     class: crash    # IllegalArgumentException (illegal pattern character) opening the editor
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "illegalargumentexception",
@@ -101,6 +105,7 @@ defects:
   - id: audit-reference-issuer-twice
     kind: display
     class: content-format   # the stored entry is Acme / Alpha; the audit line draws "Acme (Acme)"
+    symptom_class: wrong_value
     tier: L2
     marker: "Acme (Acme)"
     symptoms: ["issuer twice", "account name missing", "wrong account name", "acme (acme)",
@@ -108,6 +113,7 @@ defects:
   - id: transfer-single-shows-next
     kind: display
     class: widget-inventory # an extra control: Next on a single-code transfer
+    symptom_class: extra_item
     tier: L2
     marker: "Next"
     symptoms: ["next button", "next control", "extra button", "nowhere to go",
@@ -115,6 +121,7 @@ defects:
   - id: delete-dialog-names-first-entry
     kind: display
     class: content-format   # the selected entry is Globex / Bravo; the dialog names Acme (Alpha)
+    symptom_class: wrong_value
     tier: L2
     marker: "Acme (Alpha)"
     symptoms: ["wrong entry", "names the other entry", "different entry", "acme (alpha)",
@@ -124,6 +131,7 @@ defects:
   - id: edit-entry-not-saved
     kind: functional
     class: persistence      # the edit closes normally; the vault keeps the old entry
+    symptom_class: [unchanged_value, missing_item]
     tier: L3
     symptoms: ["old name", "still alpha", "name did not change", "rename not saved",
                "edit not saved", "change was not saved", "not renamed", "kept the old name",
@@ -133,6 +141,7 @@ defects:
   - id: backup-reminder-opens-appearance
     kind: functional
     class: navigation       # the live app lands on Appearance; the oracle reads the destination
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["appearance", "wrong screen", "wrong settings", "theme", "view mode",
                "did not open the backup settings", "not the backup settings",
@@ -140,6 +149,7 @@ defects:
   - id: edit-opens-first-entry
     kind: functional
     class: navigation       # the editor opens on another entry; the oracle reads the destination
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong entry", "other entry", "different entry", "first entry",
                "opened alpha", "shows alpha", "acme instead", "alpha instead"]
@@ -148,6 +158,7 @@ defects:
   - id: entry-name-lost-on-rotation
     kind: functional
     class: lifecycle        # the typed name is lost only across the route's `rotate`
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["rotation", "rotate", "landscape", "name reverted",
                "old name", "still alpha", "name was lost", "lost the name", "reverted"]
@@ -160,6 +171,7 @@ defects:
   - id: share-ends-selection-mid-loop
     kind: functional
     class: ordering
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "concurrentmodificationexception",

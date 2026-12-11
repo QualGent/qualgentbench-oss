@@ -118,12 +118,14 @@ defects:
   - id: stock-left-display-low
     kind: display
     class: content-format
+    symptom_class: wrong_value
     tier: L2
     marker: "9 left"
     symptoms: ["9 left", "left)", "one less", "one fewer", "under-report"]
   - id: reminder-time-display-shifted
     kind: display
     class: content-format
+    symptom_class: wrong_value
     tier: L2
     marker: "9:00 AM"
     symptoms: ["9:00 AM", "one hour", "hour late", "time shown"]
@@ -138,6 +140,7 @@ defects:
   - id: medicine-list-empty-reminders-crash
     kind: functional
     class: crash
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "nosuchelementexception",
@@ -161,12 +164,14 @@ defects:
   - id: overview-action-blocks-main-thread
     kind: functional
     class: anr      # input is PENDING when the main thread stops, so Android raises the ANR itself
+    symptom_class: [crash, other]
     tier: L4
     symptoms: ["isn't responding", "not responding", "froze",
                "hangs", "hung", "unresponsive", "anr", "stopped responding"]
   - id: analysis-table-freezes-on-open
     kind: functional
     class: stuck    # NOTHING is pending when it stops: no ANR is raised, only the stuck: probe sees it
+    symptom_class: [crash, other]
     tier: L4
     symptoms: ["isn't responding", "not responding", "froze",
                "hangs", "hung", "unresponsive", "anr", "never loads",
@@ -182,6 +187,7 @@ defects:
   - id: new-reminder-time-crash
     kind: functional
     class: crash    # the process dies at "Create reminder"; the case gates it with crash: DateTimeException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "datetimeexception",
@@ -192,6 +198,7 @@ defects:
   - id: dose-edit-save-crash
     kind: functional
     class: crash    # the process dies when the dose editor closes; gated with crash: StringIndexOutOfBoundsException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "stringindexoutofboundsexception",
@@ -211,6 +218,7 @@ defects:
   - id: stock-button-opens-settings
     kind: functional
     class: navigation   # the live app lands on Medicine settings; the oracle reads the destination (present: Amount)
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong screen", "wrong page", "medicine settings", "settings screen",
                "settings page", "settings instead", "opened settings",
@@ -232,6 +240,7 @@ defects:
   - id: reminder-amount-edit-lost
     kind: functional
     class: persistence
+    symptom_class: [unchanged_value, missing_item]
     tier: L2
     symptoms: ["dosage", "reverted", "back to 2", "not saved", "did not save",
                "old dosage", "unchanged"]

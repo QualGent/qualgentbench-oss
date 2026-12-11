@@ -133,8 +133,9 @@ def test_the_version_tracks_the_text_exactly():
     the bare arm's is still v1's, byte-for-byte, so the 70 codex episodes remain the
     same TEXT as a v3 bare-arm run even though the run-wide stamp now differs. v4
     (QUA-3725) changes the journey brief's shared report section, not the notes, which
-    stay v3's byte-for-byte."""
-    assert brief.BRIEF_VERSION == 4
+    stay v3's byte-for-byte. v5 (QUA-3833) does the same: an optional symptom and
+    location per bug, in the shared report section."""
+    assert brief.BRIEF_VERSION == 5
     assert brief.tooling_note("raw", DEVICE) == (
         "Use the tools available in your environment to operate the device "
         "(for example the `adb` command line)."
@@ -279,7 +280,55 @@ def test_the_report_section_hints_at_no_defect():
     from qualgentbench import journey
     text = journey.brief(_journey_task(), DEVICE, "raw")
     added = text[text.index("      repro_steps:"):text.index("  - QUOTE every value")]
+    # The v5 bullet names the fixed symptom list, `crash` among them, on every case and
+    # both builds alike; it is checked on its own below.
+    added = added[:added.index("  - `symptom` is optional")] + \
+        added[added.index("  - `repro_steps` is optional"):]
     low = added.lower()
     for phrase in ("find bug", "find the bug", "hidden", "seeded", "defect",
                    "something is wrong", "is broken", "are broken", "crash"):
         assert phrase not in low, phrase
+
+
+# ── what v5 adds (QUA-3833) ───────────────────────────────────────────────────
+
+def _symptom_bullet(text: str) -> str:
+    start = text.index("  - `symptom` is optional")
+    return text[start:text.index("  - `repro_steps` is optional", start)]
+
+
+def test_the_journey_brief_offers_the_symptom_list_on_both_arms():
+    """v5 asks for an optional `symptom` from the fixed list and an optional `location`,
+    in the shared report section, so both arms read the same words."""
+    from qualgentbench import journey
+    bullets = set()
+    for tooling in ("raw", "mcp"):
+        text = journey.brief(_journey_task(), DEVICE, tooling)
+        bullet = _symptom_bullet(text)
+        bullets.add(bullet)
+        flat = " ".join(bullet.split())
+        for cls in journey.SYMPTOM_CLASSES:
+            assert cls in flat, cls
+        assert "`location` is optional" in flat
+        example = text[text.index("  verdict: pass"):text.index("  - Use `bugs: []`")]
+        assert "symptom: wrong_value" in example and "location:" in example
+    assert len(bullets) == 1
+
+
+def test_the_symptom_bullet_names_only_the_fixed_list():
+    """The bullet is the same text on every case and build: it names the six classes
+    and nothing about where to look or what is planted."""
+    from qualgentbench import journey
+    low = _symptom_bullet(journey.brief(_journey_task(), DEVICE, "raw")).lower()
+    for phrase in ("find bug", "find the bug", "hidden", "seeded", "defect",
+                   "something is wrong", "is broken", "are broken"):
+        assert phrase not in low, phrase
+
+
+def test_the_brief_example_parses_with_its_symptom_and_location():
+    from qualgentbench import journey
+    text = journey.brief(_journey_task(), DEVICE, "raw")
+    block = text[text.index("  verdict: pass"):text.index("  - Use `bugs: []`")]
+    bug = journey.parse_report(block).bugs[0]
+    assert bug.symptom == "wrong_value"
+    assert bug.location == "the total on Order summary"

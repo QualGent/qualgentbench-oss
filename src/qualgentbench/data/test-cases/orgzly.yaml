@@ -103,17 +103,20 @@ defects:
     # wrong rendering. A screen-only reading would say content-format; see
     # docs/defect-classes.md.
     class: persistence
+    symptom_class: [missing_item, wrong_value]
     tier: L4
     symptoms: ["repeat", "repeater", "recurrence", "marked done", "became done", "next occurrence", "now done", "shows done", "as done", "not rescheduled", "same date"]
   - id: priority-letter-shifted
     kind: display
     class: content-format
+    symptom_class: wrong_value
     tier: L2
     marker: "#B"
     symptoms: ["priority", "#b", "shows b", "letter"]
   - id: notebook-count-off-by-one
     kind: display
     class: content-format
+    symptom_class: wrong_value
     tier: L2
     marker: "Contains 32 notes"
     symptoms: ["count", "32", "33", "one fewer", "one less", "under-count"]
@@ -127,6 +130,7 @@ defects:
   - id: deep-outline-indent-crash
     kind: functional
     class: crash    # the process dies as a level-6 note's row is drawn; gated with crash: NullPointerException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "nullpointerexception",
@@ -145,6 +149,7 @@ defects:
   - id: note-tap-opens-next-note
     kind: functional
     class: navigation   # the live app opens the note below the tapped one; the oracle reads the destination (present: the tapped title)
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong note", "different note", "another note", "next note", "note below",
                "one below", "the one below", "opened the wrong",
@@ -167,6 +172,7 @@ defects:
     # only across the route's `rotate`, and that trigger is what the class records
     # (docs/defect-classes.md, section 2, pass 1).
     class: lifecycle
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: [cleared, wiped, erased, emptied, blank, vanished, disappeared, forgot,
                forgotten, "went blank", "came back empty", "came back blank",
@@ -188,6 +194,7 @@ defects:
   - id: note-delete-ignored
     kind: functional
     class: persistence   # a command accepted and silently not applied; the oracle reads the note row
+    symptom_class: [unchanged_value, extra_item]
     tier: L2
     symptoms: ["not deleted", "wasn't deleted", "still listed", "still there",
                "still in the notebook", "not removed", "was not removed", remains,
@@ -195,6 +202,7 @@ defects:
   - id: note-body-dropped
     kind: functional
     class: persistence   # field dropped on save; the oracle reads the stored content
+    symptom_class: [unchanged_value, missing_item]
     tier: L2
     symptoms: ["body is empty", "no body", "body missing", "body is missing",
                "content is empty", "no content", "content missing",

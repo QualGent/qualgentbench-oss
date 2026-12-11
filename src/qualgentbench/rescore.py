@@ -327,7 +327,13 @@ def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
     # saved before the record existed rescores the same way. The format is read off the
     # transcript rather than the recorded adapter name: every adapter writes one of the
     # two formats, and a fixture or a converted transcript need not match the name.
-    v = journey.journey_verdict(transcript, result.get("model") or "", task)
+    if old.get("harness_route") == "external":
+        # An external harness's episode (QUA-3829) has no transcript to translate: its
+        # saved record is scored again against the current corpus.
+        from .adapters.external import record_verdict
+        v = record_verdict(run_dir / "record", task)
+    else:
+        v = journey.journey_verdict(transcript, result.get("model") or "", task)
     if lost:
         # The completion stands as recorded; the bug side is rescored like any episode's.
         v = keep_recorded_completion(v, old, lost)
@@ -340,6 +346,11 @@ def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
         v.metrics.update(episode_fields(
             v.metrics, provenance.get("memory"), run_dir / "workspace",
             ref_steps=(task.bug_spec or {}).get("ref_steps")))
+        # The adjudicator's block follows the rules verdict it was computed from
+        # (QUA-3831): re-applied from the episode's own cache, no model call; dropped when
+        # the episode has no cache, so `merge_metrics` never carries a stale one over.
+        from .adjudicator import reapply
+        reapply(v.metrics, run_dir, spec)
     before, after = old.get("completed"), v.metrics.get("completed")
     if not dry_run:
         result.update(rescore_trace(old))

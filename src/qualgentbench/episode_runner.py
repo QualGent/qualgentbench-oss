@@ -21,6 +21,7 @@ from pathlib import Path
 from . import brief as _brief
 from . import pricing, providers, submission
 from .adapters import REGISTRY as ADAPTER_REGISTRY, ask_auth_refusal, get_adapter
+from .adapters.external import external_manifest
 from .adb_meter import AdbMeter
 from .checkpoint import (harness_identity, image_digest, run_meta_dir, server_stamp,
                          write_blinded_marker)
@@ -1755,6 +1756,12 @@ async def run_episode(
     # Also before the device is touched: a malformed QGB_DEVICE_CLASS refuses the
     # episode now rather than after the agent ran, when provenance records it.
     device_class()
+    # An external harness (QUA-3829) leaves a journey episode record; no other mode has
+    # a record contract yet, so it is refused before the device is touched.
+    if (external_manifest(ADAPTER_REGISTRY.get(opts.agent)) is not None
+            and (task.bug_spec or {}).get("mode") != "journey"):
+        raise RuntimeError(f"--agent {opts.agent} is an external harness: it runs journey "
+                           "episodes only (--mode journey)")
     # In the raw arm there is no MCP server anywhere; the session works adb-only.
     session = DeviceSession(opts.mcp_server)
     bundle_id = task.bundle_id
@@ -1976,6 +1983,8 @@ async def run_episode(
         developer_instructions=_developer_instructions(creation, opts.system_addendum),
         memory_text=(memory.text if memory is not None else None),
         memory_file=(memory.system_file if memory is not None else None),
+        device_serial=device_serial,
+        package=bundle_id,
     )
 
     try:
@@ -2224,7 +2233,13 @@ async def run_episode(
             creation.record(task.bug_spec)
 
     # ── 7. Verdict + result ─────────────────────────────────────────────────
-    actual_model = model_of_record(transcript, opts.model, opts.force_model, provider)
+    external = external_manifest(adapter)
+    if external is not None:
+        # The row's model comes from the manifest and the run, never from what the
+        # command printed (QUA-3829): `none`, or the requested model id.
+        actual_model = external.model_of_record(opts.force_model or opts.model)
+    else:
+        actual_model = model_of_record(transcript, opts.model, opts.force_model, provider)
     # The episode record (QUA-3825, docs/episode-record.md): the adapter's translator
     # turns the transcript into events, report and usage, and the bench writes what it
     # asked for and measured. Written after the agent exited and before the verdict.
@@ -2251,7 +2266,15 @@ async def run_episode(
             agent_launched=agent_launched,
             time_limit_s=context.task.agent.timeout_sec,
             agent_cli_version=context.agent_cli_version)
-    if opts.verdict_fn is not None:
+    if external is not None and episode_record is not None:
+        # The record the command left, completed by the bench, is what is scored.
+        from .adapters.external import record_verdict
+        from .episode_record_writer import RECORD_DIR
+        if not (run_dir / RECORD_DIR / "report.json").is_file():
+            raise RuntimeError(f"external harness {opts.agent}: no episode record was "
+                               f"written ({episode_record.get('problems')})")
+        verifier = await asyncio.to_thread(record_verdict, run_dir / RECORD_DIR, task)
+    elif opts.verdict_fn is not None:
         verifier = opts.verdict_fn(transcript, actual_model, task)
     else:
         verifier = _verdict(transcript, actual_model)

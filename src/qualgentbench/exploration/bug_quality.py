@@ -40,7 +40,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from .. import bugs, corpus, journey, rates
+from .. import adjudicator, bugs, corpus, journey, rates
 from ..episode_record import row_identity, validate_record
 
 #: Bump on any change that can move a number this module prints.
@@ -269,8 +269,22 @@ def match_one(report: journey.BugReport, candidates: list[str],
     return {"outcome": UNMATCHED, "defect": None, "quote_route": False, "matched_by": []}
 
 
-def score_episode(ep: Episode) -> dict[str, Any]:
-    """Every report of one scored episode, matched (before the clean-twin pass)."""
+def undecided_question(bug: dict[str, Any], res: dict[str, Any]) -> adjudicator.Question | None:
+    """The adjudicator's question for one undecided report (QUA-3831): the report and its
+    candidates' `reference_report`s and measured texts. The same question the journey
+    scorer's second pass asks (`adjudicator.question`)."""
+    return adjudicator.question(
+        {"screen": bug.get("screen") or bug.get("location") or "",
+         "observed": bug.get("observed") or "", "expected": bug.get("expected") or "",
+         "description": bug.get("description") or ""},
+        [adjudicator.defect_candidate(c["defect"], c["reference_report"], c["measured_texts"])
+         for c in res.get("for_adjudicator") or []])
+
+
+def score_episode(ep: Episode, adjudications: adjudicator.Cache | None = None) -> dict[str, Any]:
+    """Every report of one scored episode, matched (before the clean-twin pass). With
+    `adjudications`, every undecided report also carries the saved adjudicator verdict
+    (`adjudicated`: decided or not), read from the cache only."""
     specs = defect_specs(ep.app_id)
     known = known_behaviours(ep.app_id)
     if ep.build == "seeded":
@@ -296,6 +310,10 @@ def score_episode(ep: Episode) -> dict[str, Any]:
                                        "reference_report": _reference_report(ep.app_id, d),
                                        "measured_texts": _measured_texts(specs[d])}
                                       for d in res["matched_by"]]
+            q = undecided_question(bug, res)
+            if adjudications is not None and q is not None:
+                res["adjudicated"] = {"key": q.key(adjudications.pin),
+                                      **adjudicator.verdict_of(q, adjudications.get(q))}
         reports.append(res)
     missing = [d for d in ep.active if d not in specs]
     return {"key": str(ep.folder), "episode_id": ep.episode_id, "folder": str(ep.folder), "app": ep.app_id,
@@ -367,8 +385,30 @@ def _r(k: int, n: int) -> dict[str, Any]:
     return {"k": k, "n": n, "p": round(rt.p, 4), "ci": [round(rt.lo, 4), round(rt.hi, 4)]}
 
 
-def row_metrics(scored: list[dict[str, Any]], dropped: list[Episode]) -> dict[str, Any]:
-    """Section 3.2 for one row's scored episodes."""
+def adjudicated_metrics(scored: list[dict[str, Any]]) -> dict[str, Any]:
+    """The adjudicator's second pass over a row's undecided reports (QUA-3831): how many
+    were asked and decided, and seeded defects caught with the defects it chose added to
+    the rules' catch. Rules-only numbers are untouched."""
+    asked = [r for s in scored for r in s["reports"] if "adjudicated" in r]
+    seeded = [s for s in scored if s["build"] == "seeded"]
+    active = sum(len(s["active"]) for s in seeded)
+    caught = 0
+    for s in seeded:
+        ds = {r["defect"] for r in s["reports"] if r.get("credit") == CAUGHT}
+        ds |= {r["adjudicated"]["id"] for r in s["reports"]
+               if (r.get("adjudicated") or {}).get("kind") == adjudicator.DEFECT}
+        caught += len(ds)
+    return {"questions": len(asked),
+            "decided": sum(1 for r in asked if r["adjudicated"]["decided"]),
+            "split": sum(1 for r in asked if r["adjudicated"]["split"]),
+            "credited": sum(1 for r in asked if r["adjudicated"]["kind"] == adjudicator.DEFECT),
+            "seeded_caught": _r(caught, active)}
+
+
+def row_metrics(scored: list[dict[str, Any]], dropped: list[Episode],
+                adjudicated: bool = False) -> dict[str, Any]:
+    """Section 3.2 for one row's scored episodes. `adjudicated`: the reports carry the
+    adjudicator's verdicts (`score(..., adjudications=)`)."""
     seeded = [s for s in scored if s["build"] == "seeded"]
     clean = [s for s in scored if s["build"] == "clean"]
     active = sum(len(s["active"]) for s in seeded)
@@ -433,7 +473,9 @@ def row_metrics(scored: list[dict[str, Any]], dropped: list[Episode]) -> dict[st
         "ranked": grounding == "checked",
         "pins": sorted({s["pin"] for s in scored}),
         "corpus_versions": sorted({s["corpus_version"] for s in scored}),
-        "adjudicated": None,     # QUA-3831: the adjudicator's majority verdicts, when it lands
+        # QUA-3831: the adjudicator's majority verdicts on the undecided reports; None
+        # when the scoring was given no adjudications.
+        "adjudicated": adjudicated_metrics(scored) if adjudicated else None,
     }
 
 
@@ -450,20 +492,22 @@ def find_records(paths: Iterable[str | Path]) -> list[Path]:
     return list(dict.fromkeys(out))
 
 
-def score(folders: Iterable[str | Path]) -> dict[str, Any]:
+def score(folders: Iterable[str | Path],
+          adjudications: adjudicator.Cache | None = None) -> dict[str, Any]:
     """Score every record under `folders`. Returns {scorer_version, corpus_version, rows,
-    episodes, dropped}; rows are keyed by harness/model/condition."""
+    episodes, dropped}; rows are keyed by harness/model/condition. `adjudications` adds
+    the adjudicator's saved verdicts on undecided reports (cache only, no model call)."""
     loaded = [load_episode(f) for f in find_records(folders)]
     ok = [e for e in loaded if e.status == "scored"]
     episodes = {str(e.folder): e for e in ok}
-    scored = [score_episode(e) for e in ok]
+    scored = [score_episode(e, adjudications) for e in ok]
     clean_twin(scored, episodes)
     rows = []
     for key in sorted({e.row for e in loaded if e.row != ("", "", "")} ):
         mine = [s for s in scored if episodes[s["key"]].row == key]
         dropped = [e for e in loaded if e.status != "scored" and e.row == key]
         rows.append({"harness": key[0], "model": key[1], "condition": key[2],
-                     **row_metrics(mine, dropped)})
+                     **row_metrics(mine, dropped, adjudications is not None)})
     unrowed = [e for e in loaded if e.row == ("", "", "")]
     return {"bug_scorer_version": BUG_SCORER_VERSION, "corpus_version": corpus.corpus_version(),
             "rows": rows, "episodes": scored,
@@ -493,6 +537,11 @@ def lines(result: dict[str, Any]) -> list[str]:
                            ("unverified (seeded)", "unverified"), ("undecided", "undecided"),
                            ("also on clean", "also_on_clean"), ("duplicates", "duplicates")):
             out.append(f"  {label:<36} {_cell(row[key])}")
+        if row.get("adjudicated"):
+            a = row["adjudicated"]
+            out.append(f"  {'with adjudicator: defects caught':<36} {_cell(a['seeded_caught'])}  "
+                       f"(undecided {a['questions']}: decided {a['decided']}, "
+                       f"credited {a['credited']}, split {a['split']})")
         form = row["report_form"]
         out.append(f"  {'report form: steps / located':<36} {_cell(form['repro_steps'])} / "
                    f"{_cell(form['screen_or_location'])}")
@@ -516,8 +565,45 @@ def main(argv: list[str] | None = None) -> int:
                                  description=__doc__.split("\n\n")[0])
     ap.add_argument("paths", nargs="+", help="record folders, or folders holding them")
     ap.add_argument("--out", help="write the full result (rows, every report) as JSON here")
+    ap.add_argument("--adjudications", help="an adjudicator cache file (QUA-3831): add its "
+                    "saved verdicts on undecided reports; never calls a model")
+    ap.add_argument("--ask-adjudicator", action="store_true",
+                    help="ask the pinned adjudicator model about undecided reports the "
+                         "--adjudications file does not hold, and save them there (spends)")
+    ap.add_argument("--fake-adjudicator", action="store_true",
+                    help="with --ask-adjudicator: the word-overlap stand-in, no spend")
     args = ap.parse_args(argv)
-    result = score(args.paths)
+    cache = None
+    if args.adjudications:
+        p = adjudicator.pin()
+        client = None
+        if args.ask_adjudicator:
+            if args.fake_adjudicator:
+                client = adjudicator.FakeClient()
+                p = {**p, "model": client.model, "provider": "fake"}
+            else:
+                from ..dotenv import load_dotenv
+                load_dotenv()
+                client = adjudicator.client_for(p)
+        # Read only: the file's own pin (named in the output). Asking: this pin.
+        cache = adjudicator.Cache.load(args.adjudications, p if client is not None else None)
+        if client is not None:
+            stats = adjudicator.Stats()
+            for e in find_records(args.paths):
+                ep = load_episode(e)
+                if ep.status != "scored":
+                    continue
+                for bug, res in zip(ep.bugs, score_episode(ep)["reports"], strict=True):
+                    q = undecided_question(bug, res) if res["outcome"] == UNDECIDED else None
+                    if q is not None:
+                        adjudicator.decide(q, cache, client, stats=stats,
+                                           log=lambda m: print(m, file=sys.stderr))
+            cache.save()
+            print(f"adjudicator: {stats.questions} questions, {stats.cached} cached, "
+                  f"{stats.asked} asked ({stats.called} calls)", file=sys.stderr)
+    elif args.ask_adjudicator:
+        ap.error("--ask-adjudicator needs --adjudications FILE")
+    result = score(args.paths, cache)
     if args.out:
         Path(args.out).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
     print("\n".join(lines(result)))

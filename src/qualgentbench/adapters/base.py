@@ -178,6 +178,10 @@ class RunContext:
     # `memory_file` with `--append-system-prompt-file` and turns its own auto-memory off.
     memory_text: str | None = None
     memory_file: Path | None = None
+    # The staged device and the app under test (QUA-3829). The CLI adapters read the
+    # serial from the brief; the external adapter hands both to its command.
+    device_serial: str | None = None
+    package: str = ""
 
     # Filled in by the runner after the agent exits
     tool_calls: int = 0

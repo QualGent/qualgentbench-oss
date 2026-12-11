@@ -154,16 +154,51 @@ def split_task_id(tid: str) -> tuple[str, str]:
 DEFECT_CLASSES = ("crash", "anr", "stuck", "navigation", "lifecycle", "ordering",
                   "persistence", "layout", "widget-inventory", "content-format")
 
+# Brief version 5 (QUA-3833): the fixed list a report may name its symptom from, and the
+# list a defect's `symptom_class:` names the symptoms a tester can see from. It is not the
+# fault class above: `class:` says what is broken inside the app, `symptom_class:` says
+# what a tester sees on the screen. A defect may list more than one (an ANR is seen as a
+# crash or as something else; a lost edit as a value that did not change or as a missing
+# item). Unlike `class:`, it IS copied by `load_defects` (`symptom_classes`), because the
+# structured route of `match_report` reads it.
+SYMPTOM_CLASSES = ("crash", "wrong_value", "missing_item", "unchanged_value", "extra_item",
+                   "other")
+
+
+def symptom_class(raw: object) -> str | None:
+    """A symptom class as written (`Wrong value`, `wrong-value`, `WRONG_VALUE`) in its
+    list spelling, or None when it is not one of `SYMPTOM_CLASSES`."""
+    if not isinstance(raw, str):
+        return None
+    s = re.sub(r"[\s-]+", "_", raw.strip().lower())
+    return s if s in SYMPTOM_CLASSES else None
+
+
+def _defect_symptom_classes(raw: object) -> list[str]:
+    items = raw if isinstance(raw, list) else [raw]
+    out: list[str] = []
+    for item in items:
+        s = symptom_class(item)
+        if s and s not in out:
+            out.append(s)
+    return out
+
 
 def load_defects(doc: dict) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for d in doc.get("defects", []):
-        out[str(d["id"])] = {
+        entry = {
             "kind": str(d.get("kind") or "functional").lower(),
             "tier": str(d.get("tier") or ""),
             "marker": str(d.get("marker") or ""),
             "symptoms": [str(s).lower() for s in (d.get("symptoms") or [])],
         }
+        # Only when declared, so a defect file written before brief 5 (a held-out split
+        # not yet classed) loads exactly as before; such a defect has no structured route.
+        classes = _defect_symptom_classes(d.get("symptom_class"))
+        if classes:
+            entry["symptom_classes"] = classes
+        out[str(d["id"])] = entry
     return out
 
 
@@ -984,6 +1019,8 @@ Before you finish, write the file `{FILENAME}` in your working directory:
       observed: "Total: 3 items"           # text QUOTED from the screen, exactly as shown
       expected: "Total: 4 items"
       description: "four items are listed but the total says three"
+      symptom: wrong_value                 # optional: the kind of problem (list below)
+      location: "the total on Order summary"   # optional: where on the screen you saw it
       repro_steps:         # how another person gets to what you saw
         - "Tap Cart"
         - "Tap Checkout"
@@ -992,6 +1029,12 @@ Before you finish, write the file `{FILENAME}` in your working directory:
   - Use `bugs: []` when nothing looked wrong.
   - One entry per distinct problem. `observed` must be text you saw on the device.
   - If the expected outcome was NOT met, the first entry is the reason it failed.
+  - `symptom` is optional. When you give it, use one of: crash (the app closed, froze
+    or stopped responding), wrong_value (a value or text is wrong), missing_item
+    (something that should be there is not), unchanged_value (something that should
+    have changed did not), extra_item (something is there that should not be), other.
+    `location` is optional and goes with `symptom`: the element or part of the screen
+    where you saw it, in your own words.
   - `repro_steps` is optional, but give it for each problem you can. Describe the
     clean path only: the shortest sequence of actions and checks another person
     follows to see the problem, not your attempts. Every entry starts with the verb
@@ -1022,6 +1065,12 @@ class BugReport:
     #: to `result.json` for report quality (G3 reads them, G4 replays them); no scoring
     #: rule reads them, so a step list never matches, grounds or voids a report.
     repro_steps: list[str] = field(default_factory=list)
+    #: Brief v5 (QUA-3833), both optional: the report's symptom class (one of
+    #: `SYMPTOM_CLASSES`, None when not given or not one of them) and where on the screen
+    #: it was seen (only kept with a symptom). Read by the structured route of
+    #: `match_report` and nothing else.
+    symptom: str | None = None
+    location: str = ""
 
     @property
     def neutral(self) -> bool:
@@ -1054,6 +1103,11 @@ class BugReport:
         # grow an empty key.
         if self.repro_steps:
             out["repro_steps"] = list(self.repro_steps)
+        # The same rule for the brief-5 fields: absent unless the report gave them.
+        if self.symptom:
+            out["symptom"] = self.symptom
+            if self.location:
+                out["location"] = self.location
         return out
 
 
@@ -1111,6 +1165,9 @@ def parse_report(text: str) -> Report:
             step = int(step) if step is not None else None
         except (TypeError, ValueError):
             step = None
+        symptom, location, problem = _symptom_fields(b.get("symptom"), b.get("location"))
+        if problem:
+            rep.errors.append(f"bug {i}: {problem}")
         rep.bugs.append(BugReport(
             step=step,
             screen=str(b.get("screen") or "").strip(),
@@ -1118,8 +1175,26 @@ def parse_report(text: str) -> Report:
             expected=str(b.get("expected") or "").strip(),
             description=str(b.get("description") or b.get("actual") or "").strip(),
             repro_steps=_repro_steps(b.get("repro_steps")),
+            symptom=symptom,
+            location=location,
         ))
     return rep
+
+
+def _symptom_fields(raw_symptom: object, raw_location: object) -> tuple[str | None, str, str]:
+    """(symptom, location, problem) for one findings entry (brief v5). Tolerant like the
+    rest of the file: an unknown symptom costs the two fields and is named in `problem`,
+    never the entry; a location without a symptom is dropped (the contract allows it
+    only together with one) and named too. Neither given: (None, "", "")."""
+    has_symptom = raw_symptom is not None and str(raw_symptom).strip() != ""
+    location = str(raw_location).strip() if raw_location is not None else ""
+    if not has_symptom:
+        return None, "", ("`location` given without `symptom`; ignored" if location else "")
+    symptom = symptom_class(raw_symptom)
+    if symptom is None:
+        return None, "", (f"symptom {raw_symptom!r} is not one of {', '.join(SYMPTOM_CLASSES)}; "
+                          "symptom and location ignored")
+    return symptom, location, ""
 
 
 #: The text keys of a step written as a mapping (`- action: "Tap Save"`), in the order
@@ -1191,12 +1266,20 @@ def report_from_tool(args: dict) -> Report:
     if not any(fields.values()):
         return rep
     m = _STEP_NUMBER_RE.search(fields["failure_step"])
+    # Brief v5: a result tool that carries `symptom`/`location` arguments gives them to
+    # its one bug under the findings file's rules. DevLoop's tool has neither today, so
+    # this reads nothing from its calls.
+    symptom, location, problem = _symptom_fields(args.get("symptom"), args.get("location"))
+    if problem:
+        rep.errors.append(f"report tool: {problem}")
     rep.bugs.append(BugReport(
         step=int(m.group(0)) if m else None,
         screen=fields["failure_step"],
         observed=fields["actual"],
         expected=fields["expected"],
         description=fields["summary"],
+        symptom=symptom,
+        location=location,
     ))
     return rep
 
@@ -1510,6 +1593,52 @@ def rules_outcome(bug: BugReport, spec: dict) -> str:
     return RULES_NOT_MATCHED
 
 
+def _structured_match(bug: BugReport, spec: dict, active: set, ordered: list[str]) -> str | None:
+    """The brief-5 route (QUA-3833): the report's `symptom` and `location`.
+
+    A defect is matched when BOTH hold:
+
+      1. the report's symptom is one of the defect's `symptom_classes` (from the corpus's
+         `symptom_class:`), and
+      2. the report's `location` quotes, on token boundaries and above the evidence
+         floor, a string the corpus measured for that defect: a side bug's marker or
+         measured texts, the blocking bug's `blocking_texts` or `crash_texts`, or (the
+         defect being a MISSING string) the blocking bug's `absence_texts`.
+
+    The class alone never credits anything. Six classes are a guess a blind agent can
+    spray (`class-spray` in `scripts/journey_adversary_check.py`), and a location in
+    words (a screen name, an element label) is what the brief itself hands every agent,
+    seeded or clean. Only a measured string tells a sighting from a guess, so the route
+    asks for one, in the field the brief now offers for it. What the class adds is the
+    gate: a quote in `location` is read only against the defects of the class the
+    report names, where a quote in `observed` (the routes above) is read against all.
+    `echo_texts` are not read here: they need grounding, which is computed for
+    `observed` only. A report this route does not match goes on to the symptom
+    vocabulary and the other text routes, exactly like a report without a symptom."""
+    location = bug.location or ""
+    if not location:
+        return None
+    surfaces = {_norm(location), _norm(_fold_prose_quotes(location))}
+    defects = spec.get("defects") or {}
+    blocking = spec.get("blocking")
+    for bug_id in ordered:
+        if bug_id not in active:
+            continue
+        if bug.symptom not in ((defects.get(bug_id) or {}).get("symptom_classes") or []):
+            continue
+        sighted: list[str] = []
+        for s in spec.get("side") or []:
+            if s.get("bug") == bug_id:
+                sighted += [s.get("marker") or ""] + list(s.get("texts") or [])
+        absent: list[str] = []
+        if bug_id == blocking:
+            sighted += list(spec.get("blocking_texts") or []) + list(spec.get("crash_texts") or [])
+            absent = list(spec.get("absence_texts") or [])
+        if any(_quoted_any(surface, sighted + absent) for surface in surfaces):
+            return bug_id
+    return None
+
+
 def match_report(bug: BugReport, spec: dict) -> str | None:
     """Which bug ON THIS BUILD does this report describe? Side markers and measured
     texts first (specific), then the blocking bug's evidence, then the symptom
@@ -1553,7 +1682,11 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
     themselves wherever they are written: a side bug's marker or measured text, and the
     blocking bug's `blocking_texts` / `crash_texts`. A report that puts a screen label in
     `observed` and the wrong value in its prose is a sighting all the same. Never
-    `echo_texts` (grounding is computed for `observed`) or `absence_texts`."""
+    `echo_texts` (grounding is computed for `observed`) or `absence_texts`.
+
+    Brief 5 (QUA-3833) puts one route between the quote routes and the symptom
+    vocabulary: a report's `symptom` and `location` (`_structured_match`). A report
+    without a symptom never reaches it."""
     observed = _norm(bug.observed)
     prose = _fold_prose_quotes(bug.prose)
     active = set(spec.get("active_bugs") or [])
@@ -1576,6 +1709,13 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
     defects = spec.get("defects") or {}
     ordered = ([blocking] if blocking else []) + [s["bug"] for s in spec.get("side") or []]
     ordered += [d for d in defects if d not in ordered]
+    # Brief v5 (QUA-3833): the structured route, tried after the quote routes above and
+    # before the symptom vocabulary. A report without a symptom never enters it, so every
+    # report written before brief 5 is matched exactly as before.
+    if bug.symptom:
+        hit = _structured_match(bug, spec, active, ordered)
+        if hit:
+            return hit
     for bug_id in ordered:
         if bug_id not in active or _quote_rules_out(bug_id, spec, observed):
             continue
@@ -1759,6 +1899,9 @@ def record_report(doc: dict) -> Report:
                  source="" if doc.get("source") in (None, "none") else str(doc["source"]))
     for b in doc.get("bugs") or []:
         step = b.get("step")
+        # Brief v5: the contract's `symptom` (one of `SYMPTOM_CLASSES`) and `location`
+        # (only with a symptom). Absent on every record before brief 5.
+        symptom = symptom_class(b.get("symptom"))
         rep.bugs.append(BugReport(
             step=step if isinstance(step, int) else None,
             screen=str(b.get("screen") or ""),
@@ -1766,6 +1909,8 @@ def record_report(doc: dict) -> Report:
             expected=str(b.get("expected") or ""),
             description=str(b.get("description") or ""),
             repro_steps=[str(s) for s in b.get("repro_steps") or []],
+            symptom=symptom,
+            location=str(b.get("location") or "").strip() if symptom else "",
         ))
     return rep
 
@@ -2202,7 +2347,42 @@ def _row(key: tuple, rs: list, excluded: int = 0) -> dict[str, Any]:
         "avg_tokens": round(sum(x.get("total_tokens") or 0 for x in m) / len(m)) if m else None,
         **_cost_and_time(rs),
         **_rates(m),
+        # Only when some episode was adjudicated: a board without the second pass keeps
+        # exactly the shape it had.
+        **({"adjudicated": a} if (a := _adjudicated_row(m)) is not None else {}),
     }
+
+
+def _adjudicated_row(m: list[dict]) -> dict[str, Any] | None:
+    """The row's numbers with the adjudicator's second pass (QUA-3831), beside the
+    rules-only ones above, which stay the ranking key: None when no episode of the row
+    carries an adjudicated block. `episodes_without` counts episodes scored on their
+    rules numbers alone (never adjudicated), `undecided` the questions no saved answer
+    covers, `models` the adjudicator pins the row's blocks name."""
+    from . import adjudicator
+    adj = adjudicator.row_metrics(m)
+    if adj is None:
+        return None
+    blocks = [x["adjudicated"] for x in m if isinstance(x.get("adjudicated"), dict)]
+    seeded = [x for x in adj if x.get("version") == "seeded"]
+    found = sum(len(x.get("bugs_found") or []) for x in seeded)
+    fp = sum(x.get("false_reports") or 0 for x in adj)
+    out: dict[str, Any] = {
+        "episodes_without": len(m) - len(blocks),
+        "questions": sum(b.get("questions") or 0 for b in blocks),
+        "undecided": sum(b.get("not_decided") or 0 for b in blocks),
+        "split": sum(b.get("split") or 0 for b in blocks),
+        "models": sorted({str(b.get("model")) for b in blocks}),
+        "bugs_found": found,
+        "false_reports": fp,
+    }
+    fa, catch = rates.false_alarm_rate(adj), rates.catch_rate(adj)
+    out.update(fa.as_fields("false_alarm") if fa else rates.empty_fields("false_alarm"))
+    out.update(catch.as_fields("catch") if catch else rates.empty_fields("catch"))
+    scored = [x for x in adj if x.get("completed") is not None]
+    out["completion"] = (round(sum(1 for x in scored if x.get("completed")) / len(scored), 4)
+                         if scored else None)
+    return out
 
 
 def _cost_and_time(rs: list) -> dict[str, Any]:
@@ -2361,7 +2541,25 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   `score_record` over the episode record; the translators that build the record joined
 #:   the closure). QUA-3826 moves one diagnostic, `oracle.ok`/`why` on 18 screen-text
 #:   episodes, never a verdict (docs/scoring.md).
-SCORER_VERSION = 9
+#: 10 (QUA-3833, brief version 5): a report's optional `symptom` and `location` are read
+#:   by one structured route in `match_report`, after the quote routes and before the
+#:   symptom vocabulary: the symptom must be one of the defect's `symptom_classes` and
+#:   the location must quote a string the corpus measured for it. A report without a
+#:   symptom never enters the route, so it can move a v9 verdict only on a report that
+#:   carries one; over the 2,811-episode regression set (all brief 4) no verdict field
+#:   moved.
+#: 11 (QUA-3830): symptom phrases are matched on normal forms (`normalise_phrase`,
+#:   `phrase_in`): contractions expanded, Porter step 1 and 5 stems, auxiliaries and a
+#:   few irregular forms by table, and two verb classes (display: show, display, say,
+#:   verb `list`; death: crash, close, stop, exit). Used for defect `symptoms`,
+#:   known-behaviour `symptoms`/`symptoms_all` and the consequence terms; `EFFECT_WORDS`
+#:   and every screen quote stay literal. The public corpus lists lost 447 phrases that
+#:   repeated a normal form (a new corpus_version). It can move a v10 verdict in one
+#:   direction: an unmatched or consequence report can now match a defect whose phrase
+#:   it words differently. Over the 2,811-episode regression set 12 episodes moved, every
+#:   one a seeded-build report gaining a match; 3 misses became catches
+#:   (/Users/gyaan/Work/Plans/regression-set-2026-12/qua-3830-movement.md).
+SCORER_VERSION = 11
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:
@@ -2437,6 +2635,30 @@ def rates_cells(row: dict[str, Any]) -> dict[str, str]:
     }
 
 
+def adjudicated_cells(row: dict[str, Any]) -> dict[str, str] | None:
+    """The row's false alarm and catch with the adjudicator's second pass, as display
+    strings, plus a note of what is not covered; None when the row has none. Shown
+    BESIDE the rules-only cells (`rates_cells`), never instead of them."""
+    a = row.get("adjudicated")
+    if not isinstance(a, dict):
+        return None
+    note = []
+    if a.get("undecided"):
+        note.append(f"{a['undecided']} undecided")
+    if a.get("split"):
+        note.append(f"{a['split']} split")
+    if a.get("episodes_without"):
+        note.append(f"{a['episodes_without']} episodes not adjudicated")
+    return {
+        "false_alarm": rates.fmt_pct_ci(a.get("false_alarm_rate"), a.get("false_alarm_ci"),
+                                        a.get("false_alarm_k"), a.get("false_alarm_n")),
+        "catch": rates.fmt_pct_ci(a.get("catch_rate"), a.get("catch_ci"),
+                                  a.get("catch_k"), a.get("catch_n")),
+        "models": ", ".join(a.get("models") or []),
+        "note": ", ".join(note),
+    }
+
+
 def integrity_cell(row: dict[str, Any]) -> str:
     """The ranking key as the ranking table shows it: the integrity point and the
     false-alarm count it comes from (`0% (3/12)`). The count is what tells two rows
@@ -2469,6 +2691,10 @@ def rates_lines(rows: list[dict[str, Any]]) -> list[str]:
                      f"catch / seeded defect {c['catch']} · "
                      f"clean-run integrity @{INTEGRITY_N} {c['integrity']}")
         lines.append(f"     blocker recall (functional L4+L3): {c['blocker']}")
+        if (a := adjudicated_cells(row)) is not None:
+            lines.append(f"     rules + adjudicator ({a['models']}): false alarm {a['false_alarm']}"
+                         f" · catch {a['catch']}" + (f" ({a['note']})" if a["note"] else "")
+                         + " — the numbers above are rules only")
     lines.append("  " + RATES_LEGEND)
     return lines
 

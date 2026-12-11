@@ -1,5 +1,61 @@
 # Adding a coding agent (a CLI agent like claude-code or codex)
 
+There are two routes. **A CLI agent with a model id** (this page, from "The contract"
+on) gets an adapter class, and the bench translates its transcript into the episode
+record. **Any other harness** (a model-free explorer, a multi-model system, a harness
+you cannot change to print Claude stream-json) takes the external route below: no code
+in this repository, only a manifest and a command that leaves an episode record.
+
+## The external route: a manifest and a command (QUA-3829)
+
+1. Make your harness write the harness half of an episode record into its working
+   folder: `report.json`, `events.jsonl`, `usage.json`, and optionally `tests.json` and
+   `files/`. [episode-record.md](episode-record.md) is the contract;
+   `uv run python -m qualgentbench.episode_record <folder>` checks a folder (copy in the
+   bench half from `docs/examples/episode-record/journey-seeded/` to check yours alone).
+2. Write a manifest (JSON or YAML):
+
+   ```yaml
+   name: my-harness                 # the board row's harness name
+   version: "1.4.0"
+   pin: {kind: commit, value: 0123456789abcdef0123456789abcdef01234567}
+   command: ["./run-my-harness.sh"] # argv; a relative path is read from this file's folder
+   model: none                      # none (no single model) | run (--models is the model)
+   capabilities:
+     observations: full             # full | partial | none
+     actions: full                  # full | none
+     isolation: declared            # declared | none
+     budget: wall_clock_only        # the only level an external command can have
+   ```
+
+3. Run it, journey mode only:
+
+   ```bash
+   export QGB_EXTERNAL_HARNESSES=/path/to/manifest.yaml   # several: separate with ':'
+   uv run qualgent-bench run --agent my-harness --mode journey --app birday \
+     --device emulator-5554 --trials 1
+   ```
+
+The bench stages the device and the flags as for every journey episode, then runs the
+command with the brief on stdin and in `QGB_BRIEF_FILE`, its cwd and `QGB_RECORD_DIR` set
+to the working folder, and `QGB_DEVICE_SERIAL`/`ANDROID_SERIAL`, `QGB_APP_PACKAGE`,
+`QGB_TIME_LIMIT_S`, `QGB_STEP_CAP`, `QGB_TOOLING`, on the MCP arm `QGB_MCP_URL` and
+`QGB_MCP_CONFIG`, and for `model: run` `QGB_MODEL`. Its adb is pointed at the bench's
+meter (`ANDROID_ADB_SERVER_PORT`) as for every agent. The wall clock stops it. Do not
+reinstall the app or clear its data: that removes the defect flags.
+
+After the command exits the bench copies the record into `<episode>/record/`, writes
+`episode.json`, `device_facts.json` and `capabilities.json` (from the manifest), sets
+`usage.json`'s `model` (the row's: `none` or the run's model), `wall_time_s` and, when its
+meter counted any, `steps`, and scores the record with `journey.score_record`. A record
+that does not validate, or no record at all, is scored as "no report" and the command's
+files are kept in `record/harness/`; `provenance.episode_record.valid` is then false and
+`problems` says why. The board row is harness, model (or `none`), condition.
+`isolation: enforced` and `budget: enforced` are refused: the contamination scan and the
+budget hook cannot reach an arbitrary command, so its episodes are gated `not_checkable`
+and `not_enforced`, and the board shows those levels. `tests/test_external_adapter.py`
+runs a stub harness (`tests/fixtures/external_harness/`) end to end.
+
 An agent is one **stateless adapter class** in `src/qualgentbench/adapters/`. The
 harness owns the loop, the budget, the transcript file, and the kill semantics; the
 adapter's job is to say how to launch the CLI and with what environment. Both arms

@@ -56,37 +56,44 @@ defects:
     kind: functional
     tier: L3
     class: content-format          # stored right (TOTRANSAMOUNT saved), the balance SQL misstates it (QueryAccountBills)
+    symptom_class: wrong_value
     symptoms: ["savings", "destination", "not credited", "did not increase", "still 0.00", "stayed at 0", "not received"]
   - id: void-still-counted
     kind: functional
     tier: L3
     class: content-format          # stored right (status V), the balance SQL sums it anyway
+    symptom_class: wrong_value
     symptoms: ["void", "still deducted", "still counted", "75.00"]
   - id: transfer-edit-keeps-old-to-amount
     kind: functional
     tier: L4
     class: persistence          # on no case; hunt edit_transfer reads TOTRANSAMOUNT: the edit is not stored
+    symptom_class: [unchanged_value, missing_item]
     symptoms: ["old amount", "destination amount", "not updated"]
   - id: large-deposit-counted-as-expense
     kind: functional
     tier: L3
     class: content-format          # on no case; stored right, the balance SQL flips its sign (hunt large_deposit reads the screen)
+    symptom_class: wrong_value
     symptoms: ["went down", "negative", "-1,400", "decreased", "subtracted"]
   - id: withdrawal-notes-dropped
     kind: functional
     tier: L2
     class: persistence          # db oracle: NOTES stored empty
+    symptom_class: [unchanged_value, missing_item]
     symptoms: ["note", "not saved", "empty", "blank"]
   - id: summary-income-label-typo
     kind: display
     tier: L1
     class: content-format
+    symptom_class: wrong_value
     marker: "Incomme"
     symptoms: [typo, misspelled, misspelt, "incomme", "spelled", "label"]
   - id: difference-adds-expenses
     kind: display
     tier: L3
     class: content-format          # HomeFragment computes Difference wrong from right totals
+    symptom_class: wrong_value
     symptoms: ["difference", "summary", "income minus", "added instead"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).

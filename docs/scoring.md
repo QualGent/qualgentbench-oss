@@ -491,6 +491,52 @@ final state, or a state change after the truncated reads, puts the witness back 
 hook. The flag is read from the top-level JSON object of the reply, so a drawn string
 that spells it does not count. The bare arm has no such flag (a hierarchy dump is whole).
 
+### Brief 5: the optional symptom class and location (QUA-3833, scorer v10)
+
+Brief version 5 asks each bug, optionally, for a `symptom:` from a fixed list (`crash`,
+`wrong_value`, `missing_item`, `unchanged_value`, `extra_item`, `other`;
+`journey.SYMPTOM_CLASSES`) and a `location:` (where on the screen it was seen, given with a
+symptom). The findings parser, the report tool (when a call carries the two arguments),
+the translator (`report.json` `symptom` / `location`) and `record_report` all apply the
+contract's rules: an unknown symptom costs the two fields and is named in
+`parse_errors`, never the entry; a location without a symptom is dropped and named.
+
+Every corpus defect names the class(es) a tester sees it as (`symptom_class:` in the
+test-case file, one value or a list; `lint_journey_cases.py` rule `symptom`). It is not
+the fault class `class:`. Classes used: crash, and ordering (every ordering defect dies) →
+`crash`; ANR and stuck → `crash` or `other`; display content and layout faults → `wrong_value`;
+widget-inventory (all extra controls) → `extra_item`; navigation → `other` or
+`wrong_value`; lifecycle → `missing_item`, `unchanged_value` or `wrong_value`;
+persistence → `unchanged_value` or `missing_item` (a delete that does not delete:
+`unchanged_value` or `extra_item`).
+
+The order of `match_report` is: the quote routes (side markers and measured texts in
+`observed`, the blocking bug's four lists); then the **structured route**
+(`journey._structured_match`); then the symptom vocabulary on the description; then the
+description as a second sighting surface. The structured route credits a defect only
+when both hold: the report's symptom is one of the defect's classes, AND its `location`
+quotes (token boundaries, evidence floor) a string the corpus measured for that defect —
+a side bug's marker or texts, the blocking bug's `blocking_texts` / `crash_texts`, or its
+`absence_texts`. The class alone never credits anything: six classes are a guess a blind
+agent can spray, and a location in words (a screen name, a label) is what the brief
+hands every agent on both builds. Only a measured string separates a sighting from a
+guess. What the class adds is a gate: a quote in `location` is read only against the
+defects of the named class, while a quote in `observed` is read against all. `echo_texts`
+are not read (they need grounding, computed for `observed` only).
+
+A report without a symptom never enters the route, so every brief-4 report is matched
+exactly as before; a report whose fields do not match goes on to the text routes, so the
+fields never take credit away. Over the 2,811-episode regression set (all brief 4) the
+rescore differs from scorer 9 in nothing. `journey_adversary_check.py` adds `class-spray`
+(every class on every brief and dialog string, as location and in every other field) to
+the zero-credit guessers, and `honest-located` (no quote in `observed`, no symptom prose;
+the defect's class and measured string in `location`) as the route's positive control: it
+must be credited for every classed defect with a string the route reads (127 of 150
+public seeded defects; the rest are functional defects with nothing measured, which keep
+the prose route). Boards key on the brief version (`view` set key `b5`), so brief-4 and
+brief-5 results are not ranked together. Held-out defects are classed by the corpus
+owner, outside the repo; until then they have no structured route (a lint warning).
+
 ### Neutral reports: known clean-build behaviour and downstream effects (scorer v5)
 
 A journey report that `match_report` leaves unmatched is a false report, with two
@@ -537,9 +583,9 @@ found defect), and the verdict counts them (`known_behaviour_reports`,
 behaviour: <id>" and "consequence of <id>". `scripts/lint_journey_cases.py` refuses a
 malformed list (rule `known`), and so does the task builder.
 
-### Symptom phrases are matched on normal forms (scorer v10, QUA-3830)
+### Symptom phrases are matched on normal forms (scorer v11, QUA-3830)
 
-Through scorer 9 a symptom phrase matched only as written: `crash` did not match
+Through scorer 10 a symptom phrase matched only as written: `crash` did not match
 "crashes", and "still shows" did not match "still displayed". Every tense and verb
 variant had to be listed (QUA-3733 added two forms to 48 lists; QUA-3799 proposed 158
 "still shows" variants). Since v10 `journey.normalise_phrase` reduces the report's
@@ -577,6 +623,96 @@ rules decided about one report after `match_report` and `mark_neutral`: `matched
 defect, a known behaviour or a consequence), `undecided` (no label, and one is still
 possible: a defect is active, or the app lists known behaviours) or `not_matched` (no
 label is possible). Only `undecided` reports go to the adjudicator (plan section 4.2).
+
+### The adjudicator: a second pass on reports the rules did not credit (QUA-3831)
+
+Plan F11 (benchmark-freeze-plan section 4.2, option D). `src/qualgentbench/adjudicator.py`.
+The rule scorer above is the first pass and is unchanged: it stays deterministic, calls no
+model, and its numbers are the "rules only" numbers. The adjudicator is a pinned
+open-weights model that reads only what the rules left undecided and stores its result
+BESIDE the rules verdict, in `metrics["adjudicated"]`.
+
+- **What is asked.** Seeded build: every report the rules counted false (`matched` null,
+  not neutral); the candidates are the active defects, then the app's
+  `known_behaviours`. Clean build: every report counted false, when the app lists known
+  behaviours; the candidates are those only. A report the rules matched is never asked.
+- **What it sees.** The report's `screen`, `observed`, `expected` and `description`, and
+  per candidate (as a letter, never its id): a defect's `reference_report` summary,
+  actual and expected, its measured texts (side marker and texts, `blocking_texts`,
+  `crash_texts`) and the clean texts it loses (`absence_texts`); a known behaviour's
+  description and texts. Never the model, the harness or the episode.
+- **One direction.** A chosen defect is added to `bugs_found` and the report stops being
+  false; a chosen known behaviour makes the report neutral. Nothing the rules credited is
+  ever removed. The only completion it can change is a FAIL-expected case whose fail was
+  right and whose blocking bug no report named ("reported fail without naming the
+  blocking bug").
+- **Three runs, majority.** Each question is asked `RUNS` (3) times; an answer given by
+  at least two runs wins. No majority is a split and credits nothing; a 2-1 is counted
+  as split but its majority stands. An answer that does not fit the schema is an
+  `invalid` run.
+- **The pin.** `adjudicator.PIN`: provider, model, temperature, max tokens, runs and
+  prompt version; `pin_sha256()` hashes it with the system prompt and is part of the
+  scoring release (QUA-3834). `tests/test_adjudicator.py` pins the hash. The model is
+  PROVISIONAL (`openai.gpt-oss-120b-1:0` on Bedrock, open weights, not a model under
+  test) until the accuracy check of QUA-3832 picks it.
+- **The cache is the record.** `adjudicator.json` beside `result.json` holds, per
+  question (keyed by SHA-256 of the question and the pin), the exact inputs, the user
+  prompt's hash, every run's raw answer, parsed answer and token usage, and the majority.
+  An entry whose inputs do not hash to its key, or whose verdict is not its runs'
+  majority, is not read. A file of another pin is not read.
+- **Commands.** `python -m qualgentbench.adjudicator ask <dirs>` asks the questions no
+  cache holds (`--max-calls N`; `--fake` for the word-overlap stand-in, stored under its
+  own pin) and then applies; `apply <dirs>` uses cached answers only. `--cache FILE` is a
+  shared store read first and written with every answer used; with `--no-write` nothing
+  in the episode directories changes (a read-only set such as the regression set).
+- **Rescore.** `rescore.rescore` re-applies the episode's own cache to the fresh rules
+  verdict (`adjudicator.reapply`, no model call) and drops the block when there is no
+  cache, so a rescored rules verdict never carries a block computed against another one.
+  The regression set has no cache files, so its diff is unchanged.
+- **Board.** `journey.summary` adds a row's `adjudicated` block only when some episode
+  has one: catch and false alarm with the second pass, the question, undecided and split
+  counts, and how many episodes have no block. The ranking key stays the rules-only
+  numbers. `rates_lines` prints "rules + adjudicator" under the rules line; the view's
+  false-alarm and catch cells read "rules only X" with "with adjudicator Y" under it.
+
+#### Validating the adjudicator (QUA-3832)
+
+Plan F12 (section 6, step V3). `src/qualgentbench/adjudicator_check.py`. The adjudicator
+counts only after it agrees with a labelled set.
+
+- **A label is about a report, not a rule outcome.** Each label holds the report's four
+  fields, the episode's task, build and active defects, and the right answer: a defect
+  id, a known-behaviour id or `none`. At check time the question is rebuilt from the
+  current corpus exactly as the adjudicator builds it (`journey_candidates` +
+  `question`) and asked whether or not today's rules match the report. A change to the
+  rule matcher therefore changes neither the label set nor the numbers. A label whose
+  answer is no longer a candidate (the corpus changed) is listed as a label problem and
+  the check is incomplete.
+- **What is labelled.** `extract` selects, from a regression set and a file of
+  regression records: every report those records count false, and every report the
+  episode's recorded verdict counted false that those records credit (the reports the
+  historic wording patches fixed). It writes them unlabelled, each with the candidates
+  and the exact prompt the model sees, so a labeller reads what the model reads. A clean
+  build of an app with no known behaviours has nothing to choose from; it is never asked
+  and counts as `none`.
+- **The bars** (`MIN_ACCURACY`, `MAX_WRONGLY_EXCUSED_CLEAN`, `MAX_SPLIT_RATE`): agreement
+  with the labels at least 95 percent over the questions asked; no clean-build report
+  labelled `none` given a known behaviour; split rate under 1 percent, where a split is
+  any question whose three runs did not all agree (the adjudicator's own `split`, so a
+  2-1 counts). The check also prints false credit (a candidate chosen where the label is
+  `none`), wrong candidate, missed, the confusion by label kind, cost from the runs'
+  token usage at the pinned model's price (`PRICES`; an unlisted model is unpriced, never
+  $0) and per-call latency for the calls this invocation made.
+- **Commands.**
+  `python -m qualgentbench.adjudicator_check extract --set <set> --verdicts <records> --out <questions.jsonl>`;
+  `python -m qualgentbench.adjudicator_check check <labels.jsonl> --cache <file> [--ask [--max-calls N]] [--fake] [--model ID] [--only first:N|ids] [--json FILE]`.
+  Without `--ask` it reads the cache only. `--ask` refuses before any call when
+  `AWS_BEARER_TOKEN_BEDROCK` or `AWS_REGION` is missing. `--model` measures another
+  Bedrock model under its own pin, for choosing the pin. Exit 0 = every bar met, 1 = a
+  bar missed, 2 = questions without an answer (or a label problem).
+- **Where the labels live.** The label set and its answer cache hold held-out reports,
+  so they are kept with the regression set in private storage, never in this repository.
+  The tests use synthetic reports only (`tests/test_adjudicator_check.py`).
 
 ## Sanity gates on the whole scheme
 

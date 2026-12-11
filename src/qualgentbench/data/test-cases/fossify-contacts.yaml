@@ -85,21 +85,25 @@ defects:
   - id: contact-delete-broken
     kind: functional
     class: persistence
+    symptom_class: [unchanged_value, extra_item]
     tier: L2
     symptoms: [delete, "still listed", "still there", remains, "not removed"]
   - id: phone-number-dropped
     kind: functional
     class: persistence
+    symptom_class: [unchanged_value, missing_item]
     tier: L2
     symptoms: [phone, number, "no number", missing, dropped, "not saved"]
   - id: favorite-not-saved
     kind: functional
     class: persistence
+    symptom_class: [unchanged_value, missing_item]
     tier: L2
     symptoms: [favorite, favourite, star, "not added"]
   - id: contacts-tab-typo
     kind: display
     class: content-format
+    symptom_class: wrong_value
     tier: L1
     marker: "Contatcs"
     symptoms: [typo, misspelled, misspelt, contatcs, spelled, "tab label"]
@@ -114,6 +118,7 @@ defects:
   - id: contact-without-number-open-crash
     kind: functional
     class: crash    # the process dies on tapping a contact with no number; gated with crash: IndexOutOfBoundsException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "indexoutofboundsexception",
@@ -124,6 +129,7 @@ defects:
   - id: empty-group-count-crash
     kind: functional
     class: crash    # the process dies as a new, empty group reaches the Groups tab; gated with crash: NullPointerException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
                "crashed", "force close", "nullpointerexception",
@@ -153,6 +159,7 @@ defects:
     # would say persistence: the typed name is lost only across the route's `rotate`, and
     # that trigger is what the class records. docs/defect-classes.md has the rule.
     class: lifecycle
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: [cleared, wiped, erased, emptied, blank, vanished, disappeared, forgot,
                forgotten, "went blank", "came back empty", "came back blank", "was empty",

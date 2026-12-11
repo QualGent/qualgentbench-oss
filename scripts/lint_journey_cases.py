@@ -24,6 +24,10 @@ episodes, and none of them needs a device to catch:
   class       a `defects:` entry with no `class:`, or one outside the closed vocabulary
               `journey.DEFECT_CLASSES` (docs/defect-classes.md) — the corpus's class mix
               is then checkable only by reading ids and guessing (error).
+  symptom     a `defects:` entry with no `symptom_class:` (brief 5, QUA-3833), or one
+              naming a value outside `journey.SYMPTOM_CLASSES` — the structured route of
+              the matcher never reaches that defect (error; a WARNING on a held-out app,
+              whose files live outside the repo and are classed by the corpus owner).
   columns     a `db:`/`content:` query whose text names none of the brief's key nouns
               (quoted strings, numbers, capitalised names) — the oracle may be checking
               something other than what the brief promises (WARNING only: a fixture id
@@ -107,7 +111,7 @@ class Finding:
 
     def __init__(self, level: str, rule: str, case: str, detail: str) -> None:
         self.level = level          # "error" | "warning"
-        self.rule = rule            # leak | brief | no-oracle | route | class | columns | short
+        self.rule = rule            # leak | brief | no-oracle | route | class | symptom | columns | short
                                     # | reference | quotable | drift | refreport
         self.case = case            # the case id (the defect id for `class`)
         self.detail = detail
@@ -289,6 +293,31 @@ def rule_class(doc: dict) -> list[Finding]:
         elif raw not in journey.DEFECT_CLASSES:
             found.append(Finding("error", "class", did,
                                  f"class {raw!r} is not in the vocabulary — one of: {vocab}"))
+    return found
+
+
+def rule_symptom_class(doc: dict, heldout: bool = False) -> list[Finding]:
+    """Every `defects:` entry names the symptom class(es) a tester sees it as (brief 5,
+    QUA-3833): one value or a list, each from `journey.SYMPTOM_CLASSES`. A missing or
+    unknown value leaves the defect out of the structured route (`journey.
+    _structured_match`) while its text routes still work, so it is an error on a public
+    app and a warning on a held-out one (classed by the corpus owner, outside the repo)."""
+    vocab = ", ".join(journey.SYMPTOM_CLASSES)
+    level = "warning" if heldout else "error"
+    found: list[Finding] = []
+    for d in doc.get("defects") or []:
+        d = d if isinstance(d, dict) else {}
+        did = str(d.get("id") or "?")
+        raw = d.get("symptom_class")
+        items = raw if isinstance(raw, list) else [raw]
+        if raw is None or raw == [] or (isinstance(raw, str) and not raw.strip()):
+            found.append(Finding(level, "symptom", did,
+                                 f"defect has no `symptom_class:` — one or more of: {vocab}"))
+            continue
+        for item in items:
+            if journey.symptom_class(item) != item:
+                found.append(Finding("error", "symptom", did,
+                                     f"symptom_class {item!r} is not in the list — one of: {vocab}"))
     return found
 
 
@@ -530,7 +559,8 @@ def lint_doc(doc: dict, truth: dict | None = None, heldout: bool = False,
     side-bug `reference:` to a warning (rule_reference); `app_name` is the app's display
     name, which Android's crash dialog carries (rule_refreport)."""
     defects = journey.load_defects(doc)
-    findings: list[Finding] = rule_class(doc) + rule_drift(doc, spec_drift_ids) + rule_known(doc)
+    findings: list[Finding] = (rule_class(doc) + rule_symptom_class(doc, heldout=heldout)
+                               + rule_drift(doc, spec_drift_ids) + rule_known(doc))
     for case in doc.get("test_cases") or []:
         findings += rule_no_oracle(case)
         findings += rule_route(case)
