@@ -507,6 +507,42 @@ The comparison output is
 `/Users/gyaan/Work/Plans/regression-set-2026-12/qua-3826-v1-comparison.txt` (outside
 the repository, beside the set).
 
+### Harnesses that cannot return screen text (QUA-3828, plan section 3.4)
+
+Grounding, the screen witness and "the agent drove the device" are read off the record's
+observations. A harness whose `capabilities.json` declares `observations: none` (no
+device text: screenshots only, or nothing) or `partial` (only some reads carry text)
+cannot show them, so `score_record` falls back on what the bench measured over its own
+adb (`device_facts.json`), and only for such a record (`journey.BENCH_FACT_LEVELS`). A
+record at `full`, or with no level, scores exactly as before.
+
+| Rule | Under `none` / `partial` |
+|---|---|
+| Evidence | An action event, or a step on the bench's own meter (`usage.json` `steps_source: bench_meter`), is device evidence beside an observation. |
+| Crash credit | On a death case (the oracle carries a `crash:`/`anr:`/`stuck:` gate and the case has a blocking bug), a report that quotes the platform's crash or ANR dialog (`echo_texts`) earns the blocking bug without grounding when the bench measured the death: the blocking bug's canary is in `fired` and `app_crash_count` is at least 1 (`journey.death_measured`). It is tried only after the report matched nothing on the ordinary routes, so it can only add a match. Brief nouns on other cases are never grounded this way. |
+| Completion | A screen witness the record could not carry is not held against the agent. A `db`/`content` oracle that answered decides alone (`holds` completes, `violated` does not). A screen-text (`present:`/`absent:`) case has no device oracle, so a missing witness leaves completion unscored, never failed; a witness that was seen still completes it. |
+| Grounding | Never inferred. A report's `grounded` stays what the record shows. |
+
+Such a verdict also carries `observation_level` (the level; `observations` stays the adapter side's count of reads), `grounding` (`not_checkable` for
+`none`, `partial` for `partial`) and `device_facts_used` (which rule decided something:
+`evidence`, `crash_credit` with the number of reports credited, `completion` with the
+oracle). A full record's verdict has none of these keys.
+
+On the board (`journey.summary`, `leaderboard.mark_grounding`, plan decision 11) a row's
+grounding follows the exploration track's rule (`leaderboard.grounding_of`):
+`not_checkable` when every episode declared `none`, `mixed` when some did, `checked`
+otherwise (`partial` counts as checked: its reports were held against the text it did
+return). A row that is not `checked` gets `ranked: False`, is printed after every ranked
+row of its block with a "not ranked" tag, and the board prints `journey.NOT_RANKED_NOTE`
+under it. A board of `full` rows is unchanged.
+
+No saved episode is below `full` (the four journey adapters all declare it), so no
+verdict can move and the scorer version is unchanged (its pin was refreshed, on v11 after
+QUA-3830). Checked on the 2,811-episode regression set at each epic merge: the branch's
+records against the epic branch's own, rescored on the same machine with the same
+held-out split, gave zero differing verdict fields every time (records beside the set,
+`qua-3828-*.jsonl`).
+
 ### Harness-written lines are not device text (scorer v6)
 
 A tool result reaches the scorer as text, and not all of it came off the device. Journey

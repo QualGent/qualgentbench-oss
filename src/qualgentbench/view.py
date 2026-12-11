@@ -1640,6 +1640,12 @@ def _with_adjudicator(c: dict, adj: dict | None, key: str) -> str:
             f"{E(adj[key])}{E(note)}</span>")
 
 
+def _grounding_html(row: dict) -> str:
+    """The tag after a board row that is shown and not ranked (QUA-3828, decision 11)."""
+    tag = journey.grounding_tag(row)
+    return f' <span class="warn">({E(tag)})</span>' if tag else ""
+
+
 def _board_tr(i: int, row: dict, rec: dict | None, rescored: bool) -> str:
     held = bool(row.get("heldout"))
     c, money = journey.rates_cells(row), journey.cost_cells(row)
@@ -1661,7 +1667,7 @@ def _board_tr(i: int, row: dict, rec: dict | None, rescored: bool) -> str:
     split = f"held-out {HELDOUT_BADGE_HTML}" if held else "public"
     return (f'<tr><td>{"H" if held else ""}{i}</td>'
             f"<td>{E(row.get('agent'))} · {E(row.get('model'))} · {E(row.get('condition'))}"
-            f"{star}</td><td>{split}</td><td>{' · '.join(eps)}</td>"
+            f"{star}{_grounding_html(row)}</td><td>{split}</td><td>{' · '.join(eps)}</td>"
             f"<td class=num>{_with_adjudicator(c, adj, 'false_alarm')}</td>"
             f"<td class=num>{_with_adjudicator(c, adj, 'catch')}</td>"
             f"<td class=num>{E(c['integrity'])}</td>"
@@ -1702,6 +1708,8 @@ def _summary_html(by_run: dict[str, list[_Summary]], measures: dict[str, dict]) 
             notes.append(f'<p class="warn">* {E(journey.MIXED_BRIEF_NOTE)}</p>')
         if any(r.get("mixed_scoring_release") for r in shown):
             notes.append(f'<p class="warn">* {E(journey.MIXED_RELEASE_NOTE)}</p>')
+        if any(journey.grounding_tag(r) for r in shown):
+            notes.append(f'<p class="warn">{E(journey.NOT_RANKED_NOTE)}</p>')
         if note := journey.integrity_note(shown):
             notes.append(f'<p class="warn">{E(note)}</p>')
         blocks.append(

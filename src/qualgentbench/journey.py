@@ -29,7 +29,7 @@ import hashlib
 import json
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -1892,6 +1892,39 @@ def record_evidence(events: list) -> bool:
     return bool(_observations(events))
 
 
+#: `capabilities.json` `observations` levels under which the scorer falls back on the
+#: bench's own device measurements (QUA-3828, plan section 3.4). Under `full` the record
+#: holds every device read with its text, and nothing below applies.
+BENCH_FACT_LEVELS = ("none", "partial")
+
+#: What each observation level makes of report grounding, as the verdict records it
+#: (`metrics.grounding`). Only `full` is grounding-checked; the board never ranks a row
+#: whose episodes were not (plan decision 11, `leaderboard.grounding_of`).
+GROUNDING_BY_LEVEL = {"full": "checked", "partial": "partial", "none": "not_checkable"}
+
+
+def record_observation_level(capabilities: dict | None) -> str:
+    """The record's declared `observations` level. A record without one (written before
+    the contract required it) is `full`: every saved episode of the four journey adapters
+    is, and their verdicts must not move."""
+    level = (capabilities or {}).get("observations")
+    return level if level in GROUNDING_BY_LEVEL else "full"
+
+
+def death_measured(spec: dict, facts: dict) -> bool:
+    """Did the BENCH measure the blocking bug's death (QUA-3828)? True when the case names
+    a death (its oracle carries a `crash:`/`anr:`/`stuck:` gate and it has a blocking
+    bug), that bug's seeded-site canary fired (`device_facts.json` `fired`), and the
+    device logs counted at least one crash or ANR of the app while the agent ran
+    (`app_crash_count`). Then the platform's crash or ANR dialog was on the device, and a
+    report that quotes it needs no device text to show it: the bench saw the death."""
+    blocking = spec.get("blocking")
+    if not blocking or not (spec.get("oracle") or {}).get("gate"):
+        return False
+    fired = facts.get("fired") or []
+    return blocking in fired and int(facts.get("app_crash_count") or 0) > 0
+
+
 def record_report(doc: dict) -> Report:
     """`report.json` as the scorer's `Report`."""
     rep = Report(verdict=doc.get("verdict") if doc.get("verdict") in ("pass", "fail") else None,
@@ -2020,6 +2053,33 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
     device_texts = record_texts(events)
     expected = str(spec.get("expected") or "PASS").upper()
     blocking = spec.get("blocking")
+    usage = record.usage or {}
+    steps = usage.get("steps") if usage.get("steps_source") == "bench_meter" else None
+
+    # ── bench-measured device facts (QUA-3828, plan section 3.4) ─────────────
+    # A harness that declares `observations: none` or `partial` cannot show (all of) the
+    # device's text, so grounding, the screen witness and "the agent drove the device"
+    # cannot be read off its record. Three rules then use what the BENCH measured over its
+    # own adb instead; none of them applies under `full`, so a full record scores exactly
+    # as before:
+    #   * evidence: an action event, or a step on the bench's own meter, is evidence that
+    #     the device was driven, beside an observation;
+    #   * crash credit: a report quoting the platform's crash/ANR dialog earns the blocking
+    #     bug of a death case without grounding when `death_measured` (its canary fired
+    #     and the device logs counted a crash), tried only after the report matched
+    #     nothing on the ordinary routes, so it can only add a match;
+    #   * completion: a screen witness that the record could not carry is not held
+    #     against the agent; a device oracle (db/content) that answered decides alone,
+    #     and a screen-text case without one stays unscored.
+    # Grounding itself is never inferred: such a row is recorded as `not_checkable` (or
+    # `partial`) and the board does not rank it against grounding-checked rows.
+    level = record_observation_level(record.capabilities)
+    bench_facts = level in BENCH_FACT_LEVELS
+    facts_used: dict[str, Any] = {}
+    if bench_facts and not evidence and (_actions(events) or (steps or 0) > 0):
+        evidence = True
+        facts_used["evidence"] = "actions" if _actions(events) else "bench_meter"
+    measured_death = bench_facts and death_measured(spec, facts)
 
     # Grounding is read off what the DEVICE ANSWERED, never off what the agent sent it
     # — the same rule the screen witness runs under, and for the same reason: a typed
@@ -2031,6 +2091,12 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
         obs = _evidence(b.observed)
         b.grounded = bool(obs) and any(obs in t for t in device_texts)
         b.matched = match_report(b, spec)
+        if b.matched is None and measured_death and not b.grounded:
+            # The death was measured by the bench, so the dialog quote stands in for a
+            # grounded one. `b.grounded` stays what the record shows.
+            b.matched = match_report(replace(b, grounded=True), spec)
+            if b.matched is not None:
+                facts_used["crash_credit"] = facts_used.get("crash_credit", 0) + 1
     found = []
     for b in report.bugs:
         if b.matched and b.matched not in found:
@@ -2095,6 +2161,10 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
     cut_text = ("completion not scored — every screen read of the final state was "
                 "truncated by the device tool")
 
+    partial_text = (f"completion not scored — the harness declares observations "
+                    f"'{level}', so a witness missing from the record is not evidence "
+                    "that it was missing from the screen")
+
     def cut_short() -> bool:
         return record_final_reads_truncated(events)
     if truncated:
@@ -2132,6 +2202,12 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
             completed = None
             completion_scored = False
             reasons.append(cut_text)
+        elif witness["missing"] and bench_facts:
+            # Only part of the device's text is in the record: a missing witness proves
+            # nothing, and a screen-text case has no device oracle to fall back on.
+            completed = None
+            completion_scored = False
+            reasons.append(partial_text)
         else:
             witness["scored"] = True
             completed = not witness["missing"]
@@ -2154,7 +2230,11 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
             reasons.append(f"the outcome was not reached — {oracle_why}")
         elif witness["required"]:
             # The device oracle holds; the brief also promised something on screen.
-            if witness["missing"] and not witnessable:
+            if witness["missing"] and bench_facts:
+                # The record cannot carry the witness (QUA-3828): the bench's own oracle
+                # decides alone, and the witness is not scored.
+                facts_used["completion"] = f"{mode} oracle"
+            elif witness["missing"] and not witnessable:
                 completed = None
                 completion_scored = False
                 reasons.append(no_text)
@@ -2181,8 +2261,6 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
 
     # The step count is the bench meter's (`usage.json` `steps`); None when it has none,
     # and the adapter side fills it in (`journey_verdict`).
-    usage = record.usage or {}
-    steps = usage.get("steps") if usage.get("steps_source") == "bench_meter" else None
     budget = spec.get("step_budget")
     staging = facts.get("staging") or {}
     staging_failed = str(staging.get("detail") or "") if staging.get("status") == "failed" else ""
@@ -2265,6 +2343,14 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
         # The contamination gate's result (QUA-3827): a contaminated episode is excluded.
         "contaminated": gates.get("contamination") == "contaminated",
     }
+    if bench_facts:
+        # Written only for a record below `full` (QUA-3828), so a full record's verdict
+        # keeps exactly the fields it had. `device_facts_used` names each bench-fact rule
+        # that decided something in this verdict: `evidence` (actions | bench_meter),
+        # `crash_credit` (reports credited), `completion` (the oracle that decided alone).
+        metrics["observation_level"] = level
+        metrics["grounding"] = GROUNDING_BY_LEVEL[level]
+        metrics["device_facts_used"] = facts_used
     return VerifierResult(
         passed=passed,
         score=1.0 if (completed if completion_scored else passed) else 0.0,
@@ -2583,6 +2669,13 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   QUA-3834 refreshed v11's pin without a bump: every verdict also carries the scoring
 #:   release (`scoring_release`, `rules_release`; `scoring_release.py`), a stamp no rule
 #:   reads. The release, not this number, is what a board's set key names.
+#:   One refresh kept the number, QUA-3828: the bench-fact rules for a record whose
+#:   harness declares `observations: none` or `partial` (`BENCH_FACT_LEVELS`: evidence
+#:   from actions or the bench meter, crash credit from `death_measured`, completion from
+#:   a device oracle when the witness cannot be carried) and the `observation_level` /
+#:   `grounding` / `device_facts_used` metrics written only for such a record. Every
+#:   journey adapter declares `full`, so no saved verdict can move; no verdict field moved
+#:   on the regression set (rescored against the epic branch at v9, v10 and v11).
 SCORER_VERSION = 11
 
 
@@ -2762,6 +2855,7 @@ def summary(results, by_app: bool = False) -> list[dict[str, Any]]:
             continue
         group.append(r)
     rows = []
+    levels: dict[int, list[str]] = {}
     for key, rs in groups.items():
         row = {"agent": key[0], "model": key[1], "condition": key[2]}
         if by_app:
@@ -2769,9 +2863,13 @@ def summary(results, by_app: bool = False) -> list[dict[str, Any]]:
         row.update(_row(key, rs, excluded.get(key, 0)))
         row["integrity_flags"] = dict(sorted(integrity.get(key, {}).items()))
         rows.append(row)
+        # A verdict carries `observation_level` only below `full` (QUA-3828); the
+        # `observations` metric is a count of reads, written by the adapter side.
+        levels[id(row)] = [(r.metrics or {}).get("observation_level") or "full" for r in rs]
     # Memory arms are internal-only (D13, QUA-3488): flagged, never on a public board.
-    from .leaderboard import mark_internal
-    return sorted(mark_internal(rows), key=ranking_key)
+    # A row whose grounding was not checked is shown, never ranked (decision 11).
+    from .leaderboard import mark_grounding, mark_internal
+    return sorted(mark_grounding(mark_internal(rows), levels), key=ranking_key)
 
 
 # Episode-integrity signals a board must SHOW, not just drop (QUA-2806). Every HARD
@@ -2855,9 +2953,12 @@ def ranking_key(row: dict[str, Any]) -> tuple:
     `clean_integrity_200` is rounded to four places and every rate above ~5% rounds to
     0.0, which would tie every row measured today and hand the ranking to the tie-break.
     A row with no clean episode has no integrity and ranks below every row that has one;
-    likewise a row with no seeded defect below those with a catch rate."""
+    likewise a row with no seeded defect below those with a catch rate.
+
+    A row whose grounding was not checked (`ranked: False`, `leaderboard.mark_grounding`,
+    QUA-3828) comes after every ranked row of its block: shown, never ranked among them."""
     fa, catch = row.get("false_alarm_rate"), row.get("catch_rate")
-    return (bool(row.get("heldout")),
+    return (bool(row.get("heldout")), row.get("ranked", True) is False,
             fa is None, fa if fa is not None else 0.0,
             catch is None, -(catch or 0.0),
             -(row.get("f1") or 0.0))
@@ -2872,6 +2973,19 @@ MIXED_CORPUS_NOTE = "* mixed corpus versions — not comparable"
 MIXED_BRIEF_NOTE = "mixed brief versions — not comparable"
 #: A row whose verdicts were produced by more than one scoring release (QUA-3834).
 MIXED_RELEASE_NOTE = "mixed scoring releases — not comparable until rescored to one release"
+
+#: Under a board with a row whose harness returns no screen text (QUA-3828, decision 11).
+NOT_RANKED_NOTE = ("not ranked — the harness declares no screen text (observations "
+                   "'none'), so its reports' grounding is not checkable; crash credit "
+                   "and completion use the bench's own device measurements, and the row "
+                   "is shown after the ranked rows, never ranked against them")
+
+
+def grounding_tag(row: dict[str, Any]) -> str:
+    """The short tag a board prints after a row that is not ranked, or ""."""
+    if row.get("ranked", True) is not False:
+        return ""
+    return f"not ranked: grounding {row.get('grounding') or 'not_checkable'}"
 
 # ── the held-out block that is not there ───────────────────────────────────────
 # A journey board with no held-out split is a PUBLIC-ONLY measurement, and the one
