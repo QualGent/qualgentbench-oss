@@ -71,6 +71,7 @@ defects:
   - id: todo-toggle-done-crash
     kind: functional
     class: crash    # ArrayIndexOutOfBoundsException on Toggle done in the To-Do editor
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "arrayindexoutofboundsexception",
@@ -80,6 +81,7 @@ defects:
   - id: todo-priority-crash
     kind: functional
     class: crash    # StringIndexOutOfBoundsException when a priority letter is chosen
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "stringindexoutofboundsexception",
@@ -89,6 +91,7 @@ defects:
   - id: template-create-crash
     kind: functional
     class: crash    # IllegalArgumentException on OK in the new-file dialog with a template chosen
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
@@ -98,6 +101,7 @@ defects:
   - id: copy-into-folder-crash
     kind: functional
     class: crash    # IllegalStateException on "Select this folder" in the Copy picker
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalstateexception",
@@ -109,6 +113,7 @@ defects:
   - id: details-word-count-off
     kind: display
     class: content-format    # the file and the line/character counts are right; the word count is one too high
+    symptom_class: wrong_value
     tier: L2
     marker: "1 / 4 / 24"
     symptoms: ["1 / 4 / 24", "4 words", "four words", "one too many", "off by one",
@@ -116,6 +121,7 @@ defects:
   - id: rename-offered-for-multiple
     kind: display
     class: widget-inventory    # an EXTRA control: Rename in the toolbar while two files are selected
+    symptom_class: extra_item
     tier: L2
     marker: "Rename"
     symptoms: ["rename", "rename action", "rename button", "rename icon",
@@ -126,6 +132,7 @@ defects:
   - id: content-not-saved
     kind: functional
     class: persistence    # the save reports success and writes nothing; the Details size reads the file
+    symptom_class: [unchanged_value, missing_item]
     tier: L3
     symptoms: ["not saved", "did not save", "was not saved", "edit was lost", "edit lost",
                "old text", "original text", "unchanged", "still 58 bytes", "58 bytes",
@@ -135,6 +142,7 @@ defects:
   - id: file-browser-opens-notebook-root
     kind: functional
     class: navigation    # the editor's File Browser opens the top folder, not the note's folder
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong folder", "top folder", "notebook folder", "root folder",
                "not the recipes folder", "not in recipes", "opened the wrong",
@@ -142,6 +150,7 @@ defects:
   - id: back-from-editor-resets-folder
     kind: functional
     class: navigation    # back from the editor lands on the top folder, not the subfolder
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong folder", "top folder", "notebook folder", "root folder",
                "left the recipes folder", "not in recipes", "back went to",
@@ -153,6 +162,7 @@ defects:
   - id: rotation-drops-unsaved-edit
     kind: functional
     class: lifecycle    # the rotation's pause skips the save; the recreated editor reloads the old file
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["lost", "disappeared", "vanished", "gone", "reverted", "rotation",
                "after rotating", "after turning", "landscape", "old text",
@@ -160,6 +170,7 @@ defects:
   - id: save-deferred-until-close
     kind: functional
     class: lifecycle    # Save writes nothing until the editor pauses; the route's relaunch kills it first
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["lost", "not saved", "did not save", "was not saved", "edit was lost",
                "after restart", "after restarting", "after reopening the app",
@@ -169,6 +180,7 @@ defects:
   - id: new-folder-blocks-main-thread
     kind: functional
     class: anr    # the main thread parks inside the FOLDER button's click handler; Android raises the ANR itself
+    symptom_class: [crash, other]
     tier: L4
     symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
                "freezes", "hangs", "hung", "unresponsive", "anr", "stopped responding"]

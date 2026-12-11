@@ -609,6 +609,12 @@ def journey_report(transcript: str, findings_text: str, tooling: str) -> dict:
             bug["extensions"] = {"step_as_written": b.step}
         if b.repro_steps:
             bug["repro_steps"] = list(b.repro_steps)
+        # Brief v5 (QUA-3833): the parser keeps a symptom only when it is one of the
+        # contract's six, and a location only with a symptom (`dependentRequired`).
+        if b.symptom:
+            bug["symptom"] = b.symptom
+            if b.location:
+                bug["location"] = b.location
         bugs.append(bug)
     source = report.source or "none"
     verdict = report.verdict if report.verdict in ("pass", "fail") else None

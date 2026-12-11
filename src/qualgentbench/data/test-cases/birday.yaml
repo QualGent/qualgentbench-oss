@@ -91,6 +91,7 @@ defects:
   - id: search-two-words-crash
     kind: functional
     class: crash    # the process dies as a two-word search is typed; gated with crash: IndexOutOfBoundsException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
@@ -99,6 +100,7 @@ defects:
   - id: type-filter-anniversary-crash
     kind: functional
     class: crash    # the process dies on the Anniversary chip of the type filter; gated with crash: IllegalArgumentException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
@@ -107,6 +109,7 @@ defects:
   - id: no-year-save-crash
     kind: functional
     class: crash    # the process dies on Insert event for a new event without a year; gated with crash: DateTimeException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "datetimeexception",
@@ -117,6 +120,7 @@ defects:
   - id: zodiac-sign-shifted
     kind: display
     class: content-format    # the stored date (December 11) is right; the details screen names the next sign
+    symptom_class: wrong_value
     tier: L2
     marker: "capricorn"
     symptoms: ["capricorn", "wrong zodiac", "wrong sign", "zodiac is wrong", "zodiac sign is wrong",
@@ -124,6 +128,7 @@ defects:
   - id: favorite-born-year-off-by-one
     kind: display
     class: content-format    # the stored date (1992) is right; the Favorites row says "born in 1993"
+    symptom_class: wrong_value
     tier: L2
     marker: "born in 1993"
     symptoms: ["born in 1993", "1993", "wrong year", "wrong birth year", "birth year is wrong",
@@ -131,6 +136,7 @@ defects:
   - id: astrology-on-anniversary
     kind: display
     class: widget-inventory    # an EXTRA element: the zodiac row on an anniversary's details screen
+    symptom_class: extra_item
     tier: L2
     marker: "Zodiac sign:"
     symptoms: ["zodiac sign", "star sign", "horoscope", "gemini", "should not be there",
@@ -141,6 +147,7 @@ defects:
   - id: edit-not-saved
     kind: functional
     class: persistence    # the edit sheet closes as if saved, but the update never runs; db oracle reads the date
+    symptom_class: [unchanged_value, missing_item]
     tier: L3
     symptoms: ["old date", "not saved", "did not save", "didn't save", "unchanged",
                "still shows", "still january 21", "date did not change", "kept its date",
@@ -150,6 +157,7 @@ defects:
   - id: search-result-opens-unfiltered-row
     kind: functional
     class: navigation    # a search result opens the first upcoming event's details; the oracle reads which event the route deleted
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong event", "wrong person", "wrong details", "different event",
                "different person", "opened the wrong", "opens the wrong", "not david",
@@ -157,6 +165,7 @@ defects:
   - id: edit-opens-new-event-form
     kind: functional
     class: navigation    # Edit event opens an empty "Insert event" sheet; the oracle reads the edited surname
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["insert event", "new event", "empty form", "blank form", "empty", "blank",
                "not the edit", "wrong sheet", "wrong form", "fields are empty",
@@ -168,6 +177,7 @@ defects:
   - id: type-reset-on-rotation
     kind: functional
     class: lifecycle    # the picked type holds until the route's `rotate`; afterwards the event is inserted as a birthday
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["birthday instead", "saved as a birthday", "as a birthday", "wrong type",
                "type was lost", "type is wrong", "not an anniversary", "lost the type",
@@ -181,6 +191,7 @@ defects:
   - id: notes-save-off-main-thread
     kind: functional
     class: ordering
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
@@ -191,6 +202,7 @@ defects:
   - id: clear-all-blocks-main-thread
     kind: functional
     class: anr    # Delete all events' OK deadlocks the main thread; the next input raises the ANR; nothing is deleted
+    symptom_class: [crash, other]
     tier: L4
     symptoms: ["isn't responding", "not responding", "unresponsive", "froze", "frozen",
                "freeze", "freezes", "hang", "hangs", "hung", "stuck", "anr",

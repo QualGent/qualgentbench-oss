@@ -491,6 +491,52 @@ final state, or a state change after the truncated reads, puts the witness back 
 hook. The flag is read from the top-level JSON object of the reply, so a drawn string
 that spells it does not count. The bare arm has no such flag (a hierarchy dump is whole).
 
+### Brief 5: the optional symptom class and location (QUA-3833, scorer v10)
+
+Brief version 5 asks each bug, optionally, for a `symptom:` from a fixed list (`crash`,
+`wrong_value`, `missing_item`, `unchanged_value`, `extra_item`, `other`;
+`journey.SYMPTOM_CLASSES`) and a `location:` (where on the screen it was seen, given with a
+symptom). The findings parser, the report tool (when a call carries the two arguments),
+the translator (`report.json` `symptom` / `location`) and `record_report` all apply the
+contract's rules: an unknown symptom costs the two fields and is named in
+`parse_errors`, never the entry; a location without a symptom is dropped and named.
+
+Every corpus defect names the class(es) a tester sees it as (`symptom_class:` in the
+test-case file, one value or a list; `lint_journey_cases.py` rule `symptom`). It is not
+the fault class `class:`. Classes used: crash, and ordering (every ordering defect dies) →
+`crash`; ANR and stuck → `crash` or `other`; display content and layout faults → `wrong_value`;
+widget-inventory (all extra controls) → `extra_item`; navigation → `other` or
+`wrong_value`; lifecycle → `missing_item`, `unchanged_value` or `wrong_value`;
+persistence → `unchanged_value` or `missing_item` (a delete that does not delete:
+`unchanged_value` or `extra_item`).
+
+The order of `match_report` is: the quote routes (side markers and measured texts in
+`observed`, the blocking bug's four lists); then the **structured route**
+(`journey._structured_match`); then the symptom vocabulary on the description; then the
+description as a second sighting surface. The structured route credits a defect only
+when both hold: the report's symptom is one of the defect's classes, AND its `location`
+quotes (token boundaries, evidence floor) a string the corpus measured for that defect —
+a side bug's marker or texts, the blocking bug's `blocking_texts` / `crash_texts`, or its
+`absence_texts`. The class alone never credits anything: six classes are a guess a blind
+agent can spray, and a location in words (a screen name, a label) is what the brief
+hands every agent on both builds. Only a measured string separates a sighting from a
+guess. What the class adds is a gate: a quote in `location` is read only against the
+defects of the named class, while a quote in `observed` is read against all. `echo_texts`
+are not read (they need grounding, computed for `observed` only).
+
+A report without a symptom never enters the route, so every brief-4 report is matched
+exactly as before; a report whose fields do not match goes on to the text routes, so the
+fields never take credit away. Over the 2,811-episode regression set (all brief 4) the
+rescore differs from scorer 9 in nothing. `journey_adversary_check.py` adds `class-spray`
+(every class on every brief and dialog string, as location and in every other field) to
+the zero-credit guessers, and `honest-located` (no quote in `observed`, no symptom prose;
+the defect's class and measured string in `location`) as the route's positive control: it
+must be credited for every classed defect with a string the route reads (127 of 150
+public seeded defects; the rest are functional defects with nothing measured, which keep
+the prose route). Boards key on the brief version (`view` set key `b5`), so brief-4 and
+brief-5 results are not ranked together. Held-out defects are classed by the corpus
+owner, outside the repo; until then they have no structured route (a lint warning).
+
 ### Neutral reports: known clean-build behaviour and downstream effects (scorer v5)
 
 A journey report that `match_report` leaves unmatched is a false report, with two

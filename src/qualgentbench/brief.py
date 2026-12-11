@@ -70,7 +70,18 @@ from .submission import FILENAME as REPORT_FILE
 #      tooling notes are v3's byte-for-byte. The hunt brief is unchanged. The scorer
 #      keeps the list on the report (`journey.BugReport.repro_steps`) and reads nothing
 #      else from it: a step list never matches, grounds or voids anything.
-BRIEF_VERSION = 4
+#
+#   5  (QUA-3833, benchmark freeze plan section 4.2, option B as an optional field) the
+#      JOURNEY brief's report section, on BOTH arms, asks for an optional `symptom:` per
+#      bug from a fixed list (crash, wrong_value, missing_item, unchanged_value,
+#      extra_item, other; `journey.SYMPTOM_CLASSES`) and an optional `location:` (where
+#      on the screen, given with a symptom). The tooling notes stay v3's and the hunt
+#      brief is unchanged. The scorer reads the pair in one route, after the quote
+#      routes and before the symptom vocabulary (`journey._structured_match`); a report
+#      without them is scored on its text exactly as before, so brief-4 episodes rescore
+#      unchanged. Boards key on the version (`view` set key `b5`), so brief-4 and brief-5
+#      results are never ranked together.
+BRIEF_VERSION = 5
 
 # The bare arm's note. Agent-neutral by construction: it names adb commands, never an
 # agent, and it says nothing about the app under test, the route or what might be

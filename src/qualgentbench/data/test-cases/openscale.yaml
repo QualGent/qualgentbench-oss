@@ -32,6 +32,7 @@ defects:
     kind: display
     tier: L2
     class: content-format          # StatisticsScreen averages the stored values wrong
+    symptom_class: wrong_value
     # Marker = the seeded Weight-card string (QUA-2789). It was the bare label "Avg:",
     # which both builds draw, so the measured texts carried the clean "Avg: 79 kg" and a
     # report quoting the clean value (computable from the brief's 74/78/85) was credited.
@@ -41,6 +42,7 @@ defects:
     kind: display
     tier: L3
     class: content-format          # birth date stored right; the Users list draws age + 1
+    symptom_class: wrong_value
     # Marker = Alice's seeded Users-list string (QUA-2789). It was the bare label "Age:",
     # which both builds draw, so the clean "Age: 36, …" (computable from the brief's birth
     # date) was a measured text and credited.
@@ -50,6 +52,7 @@ defects:
     kind: functional
     tier: L1
     class: persistence          # db oracle: Measurement id=3 still stored
+    symptom_class: [unchanged_value, extra_item]
     # QUA-2802: the list had the present tense only; an honest report wrote "remained"
     # (`_word` is token-exact), so the other tenses are listed explicitly.
     symptoms: ["still", "not deleted", "not removed", "remains", "still listed", "still shown",
@@ -62,18 +65,21 @@ defects:
     kind: display
     tier: L3
     class: persistence          # pass 2: the derived BMI row is STORED stale (recalc skipped), the card draws it faithfully
+    symptom_class: [wrong_value, unchanged_value]
     marker: "29.4"
     symptoms: ["bmi", "computed", "derived", "stale", "not updated", "29.4"]
   - id: overview-title-typo
     kind: display
     tier: L1
     class: content-format
+    symptom_class: wrong_value
     marker: "Overveiw"
     symptoms: [typo, misspelled, misspelt, "overveiw", "spelled", "spelling", "title"]
   - id: user-delete-wipes-all
     kind: functional
     tier: L2
     class: persistence          # on no case; hunt delete_user reads Measurement rows: another user's are deleted
+    symptom_class: [missing_item]
     symptoms: ["alice", "all measurements", "other user", "everything"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
