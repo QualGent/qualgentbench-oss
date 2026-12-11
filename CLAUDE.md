@@ -60,6 +60,12 @@ texts equal what `journey` reads off the transcripts). The scorer reads only the
 (QUA-3826): `journey.score_record(record, task)` over the record and the case's corpus keys;
 `journey.journey_verdict` builds the record in memory with the translator and adds the
 non-scoring extras (contamination hits, transcript tool-call counts, token usage).
+Every journey verdict also carries the scoring release (QUA-3834, `scoring_release.py`):
+`metrics.scoring_release`, a 12-hex hash of the scorer closure, public corpus, brief
+version, record contract and adjudicator pin, and `metrics.rules_release` (the same minus
+the adjudicator). The view's set key ends in `-s<scoring_release>`; `python -m
+qualgentbench.scoring_release` prints it with its inputs; `tests/scoring_release_pin.txt`
+pins it (refresh with `--pin-line`, docs/scoring.md "The scoring release").
 `tests/test_scorer_boundary.py` fails the build if the scorer's closure reaches a transcript
 parser, an adapter, the tool table, or spells a tool/CLI name. Reply-shape and harness-line
 rules live only in `translate.py`; the old transcript readers are `adapters/transcript_reads.py`

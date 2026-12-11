@@ -8,9 +8,11 @@
 # refreshed when contamination and the step budget became adapter-side gates read by the
 # verdict (QUA-3827, `gates.py`); no verdict moved on the 2026-12-10 regression set. It
 # was refreshed again when the scorer began reading only the episode record and the
-# translators joined the closure (QUA-3826); no verdict field moved on that set. v11's
-# hash was refreshed for the bench-fact rules of records below `observations: full`
-# (QUA-3828); every saved episode is `full`, and no verdict field moved on that set.
+# translators joined the closure (QUA-3826); no verdict field moved on that set.
+# v11's hash was refreshed when `score_record` began stamping the scoring release
+# (`journey._release_stamp`, QUA-3834); a stamp beside the verdict, no rule reads it.
+# It was refreshed again for the bench-fact rules of records below `observations:
+# full` (QUA-3828); every saved episode is `full`, and no verdict field moved on that set.
 1 d9bc8718608ecad3b23d0b7fef385d250b51318f9e4859c7409eeea3e51c6adb
 2 06339c3671ae8e4fd475f7e72b8d2cfadf3a5edb3f6ac02dbd7791c015fb439d
 3 e48f001ebc652c1383f7ef0b384e98706c8043753efeee371f3a1f40ac299734
@@ -21,4 +23,4 @@
 8 f2cb272d0750a6936657bcbce3d031784e3e5ec4d17f164913dddb00ab0bb19d
 9 c9d919b1d1d5e764f646c543e093ff20e53d987af78c205f1ad5577f9f8df778
 10 6a93a0438b36f8f74dea4998d053b034ace611aebf777bfbf4991276758a50f2
-11 d2af734dac39682a7287c83f9ad7cfeca7fa98a315e75ff716c314a2e16d9196
+11 447a4d2d1773ad50db322353c904e9ca0ff906fb5a2f623fb11588fa12f3f0b7

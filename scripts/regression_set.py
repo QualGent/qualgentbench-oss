@@ -52,7 +52,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
-from qualgentbench import corpus, journey
+from qualgentbench import corpus, journey, scoring_release
 from qualgentbench.rescore import (
     REGRESSION_IGNORED,
     journey_tasks_by_id,
@@ -115,6 +115,7 @@ def manifest_row(episode_id: str, ep: Path, unit: dict) -> dict:
         "run_id": r.get("run_id"),
         "heldout": m.get("heldout", prov.get("heldout")),
         "recorded_scorer_version": m.get("scorer_version"),
+        "recorded_scoring_release": m.get("scoring_release"),
         "corpus_version": m.get("corpus_version") or prov.get("corpus_version"),
         "heldout_version": m.get("heldout_version") or prov.get("heldout_version"),
         "brief_version": prov.get("brief_version"),
@@ -234,6 +235,7 @@ def run_meta() -> dict:
         except (OSError, subprocess.CalledProcessError):
             return None
     return {"scorer_version": journey.SCORER_VERSION, **corpus.stamp(),
+            **scoring_release.current(),
             "heldout_dir_set": bool(os.environ.get("QGB_HELDOUT_DIR")),
             "bench_commit": git("rev-parse", "HEAD"),
             "bench_dirty": bool(git("status", "--porcelain", "--", "src")),
@@ -263,8 +265,8 @@ def cmd_baseline(args) -> int:
     meta = {**run_meta(), "episodes": len(rows), "statuses": _statuses(rows),
             "ignored_fields": list(REGRESSION_IGNORED)}
     (set_dir / BASELINE).write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({k: meta[k] for k in ("scorer_version", "corpus_version", "heldout_version",
-                                            "episodes", "statuses")}))
+    print(json.dumps({k: meta[k] for k in ("scorer_version", "scoring_release", "corpus_version",
+                                            "heldout_version", "episodes", "statuses")}))
     return 0
 
 
@@ -283,9 +285,11 @@ def cmd_diff(args) -> int:
         _write_jsonl(args.out, rows)
     meta = run_meta()
     ignore = tuple(REGRESSION_IGNORED) + tuple(args.ignore or ())
-    print(f"baseline: scorer {base_meta.get('scorer_version')} corpus {base_meta.get('corpus_version')} "
+    print(f"baseline: scorer {base_meta.get('scorer_version')} "
+          f"release {base_meta.get('scoring_release') or '-'} corpus {base_meta.get('corpus_version')} "
           f"heldout {base_meta.get('heldout_version')} commit {str(base_meta.get('bench_commit'))[:12]}")
-    print(f"current:  scorer {meta['scorer_version']} corpus {meta['corpus_version']} "
+    print(f"current:  scorer {meta['scorer_version']} "
+          f"release {meta['scoring_release']} corpus {meta['corpus_version']} "
           f"heldout {meta['heldout_version']} commit {str(meta['bench_commit'])[:12]}"
           f"{' (dirty src)' if meta['bench_dirty'] else ''}")
     n_fields = 0

@@ -390,13 +390,81 @@ verdicts one scorer gave them (the baseline):
   (scorer version, corpus stamp, bench commit).
 - `diff <set>` rescores again and prints every field that differs from the baseline, by
   dotted path, plus a corpus or held-out stamp that changed. It exits 1 on any difference.
-  `metrics.scorer_version` alone is left out (a version bump would move every episode);
-  `--ignore FIELD` leaves out more.
+  `metrics.scorer_version`, `metrics.scoring_release` and `metrics.rules_release` are
+  left out (a version bump, or any change to a release input, would move every episode;
+  the header prints both sides' scorer version and scoring release); `--ignore FIELD`
+  leaves out more.
 
 The episodes are never put in this repository: they carry full transcripts and the
 held-out episodes. Set `QGB_HELDOUT_DIR` for both runs, or the held-out episodes record
 `no-case`. A rescore never writes the episodes, so the set always rescores from the
 recording, and two runs give byte-identical records.
+
+### The scoring release (QUA-3834, plan F13)
+
+`SCORER_VERSION` names the scorer code and nothing else, and it is chosen by hand. A
+corpus wording edit, a brief change or a new adjudicator pin moved scores without moving
+it. The scoring release is computed (`src/qualgentbench/scoring_release.py`), so it cannot
+be chosen and it covers every input that can change a verdict:
+
+| Input | What is hashed |
+|---|---|
+| Scorer code | `scorer_closure.closure_sha256()`: the scoring closure that `SCORER_VERSION` is pinned to, the phrase normaliser and its tables included. Since QUA-3834 the closure module is in the package (`src/qualgentbench/scorer_closure.py`); `tests/scorer_closure.py` loads it by path. |
+| Corpus | `corpus_version()`: the public test cases and truth files (known behaviours, phrase lists and symptom classes are in the test-case files). |
+| Brief | `BRIEF_VERSION`. |
+| Contract | the episode-record contract version and the canonical JSON of its schemas. |
+| Adjudicator | `adjudicator.pin_sha256()`: provider, model, temperature, max tokens, runs, prompt version, system prompt. |
+
+Two identifiers come out, each 12 hex digits:
+
+- **`scoring_release`**: all five inputs. The identifier the freeze publishes.
+- **`rules_release`**: the same without the adjudicator. Every rules-only number (the
+  top-level verdict fields, and so the board's ranking key) depends on these four inputs
+  only. Two results with the same `rules_release` have comparable rules-only numbers,
+  even when a later adjudicator pin gave them different scoring releases; the
+  adjudicated block names its own pin (`metrics.adjudicated.pin_sha256`, and the board
+  row's `adjudicated.pins`).
+
+**Where it is.** `journey.score_record` writes both into every journey verdict's metrics
+(`metrics.scoring_release`, `metrics.rules_release`), computed once per process. An
+in-place rescore re-stamps them (the old values go to `rescored_from`, the new ones to
+`rescored_with`). A board row carries `scoring_release`, `scoring_releases`,
+`scoring_release_unstamped` and `mixed_scoring_release`. The view's `versions` carry the
+recorded releases, and **the set key ends in `-s<scoring_release>`**: results of
+different releases never share a set, and a run that holds two (or stamped and
+unstamped verdicts) is `mixed` and files under no set until it is rescored to one
+release. A run recorded before the stamp keeps the key it had. The lab kind reads
+`metrics.scoring_release` from each result.json (where it read `scorer_version`).
+
+**What is not an input, and why.**
+
+- The held-out split. Its files are outside this repository; a release that hashed them
+  would differ between a machine with the split and one without, and an outsider could
+  never reproduce a public release. Held-out content is pinned by `heldout_version`,
+  which every result carries and the set key already holds; the freeze publishes the two
+  together.
+- The exploration track's scorers (`exploration/bug_quality.py`,
+  `exploration/testcase_quality.py`). They never move a journey verdict, and the plan
+  (section 7.2) lets explorer work land after the freeze without touching frozen code;
+  hashing them in would split every journey set on each explorer change. They keep their
+  own stamps (`BUG_SCORER_VERSION`, `TEST_REPLAY_VERSION`). Bug quality matches reports
+  with the journey matcher, so its output also names the `scoring_release`.
+- What the closure does not follow (the transcript parser, pricing, the corpus loader,
+  the result dataclasses): as before, a change there that can move a verdict needs a
+  `SCORER_VERSION` bump by hand.
+
+**Printing and pinning it.** `python -m qualgentbench.scoring_release` prints the release,
+its name if published, the rules release, every hashed input and, not hashed, the
+held-out version, `SCORER_VERSION` and the adjudicator pin. `tests/scoring_release_pin.txt`
+pins the current value (`tests/test_scoring_release.py`), so a change to any input fails
+the suite until the pin is refreshed on purpose:
+
+    VIRTUAL_ENV= uv run python -m qualgentbench.scoring_release --pin-line --ticket QUA-NNNN
+
+and append the line it prints (the last line is the current release; earlier lines are
+history). A corpus edit, an adjudicator change or a scorer change therefore lands with a
+one-line pin refresh and no code change. A published release gets its readable name
+(`2026.12-r1`) in `scoring_release.RELEASE_NAMES`; the stamp stays the hash.
 
 ### The scorer reads the episode record (QUA-3826, plan step V1)
 
