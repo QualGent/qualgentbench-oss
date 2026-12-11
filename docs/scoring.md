@@ -280,12 +280,10 @@ The three QUA-3838 units on `@21` (c6dd5bea, 0a429af3, 4df4526d) keep their v13 
 (`tests/test_listing_contamination.py`). Over every saved transcript the v14 scan and the
 v13 scan give the same hard and soft hits.
 
-**The bare-arm brief.** The brief says only "write the file `findings.yaml` in your
-working directory"; it does not give the absolute path. Sonnet, which `cd`s to `/tmp` for
-its helper scripts, then guessed `/work/runs/*/workspace`. A brief change bumps the brief
-version and is the owner's decision; the proposed wording is "write the file
-`findings.yaml` in your working directory, `<absolute workspace path>`, where your shell
-starts". The path is already visible to the agent (it is its cwd), so it reveals nothing.
+**The bare-arm brief.** Brief 5 said only "write the file `findings.yaml` in your
+working directory"; it did not give the absolute path. Sonnet, which `cd`s to `/tmp` for
+its helper scripts, then guessed `/work/runs/*/workspace`. Brief 6 (QUA-3888, "Brief 6"
+below) names the path; the gate above is unchanged.
 
 **Corpus, same release: `also_markers`.** A display defect may declare `also_markers:`,
 further strings the same defect draws on the route. `derive_journey.py` requires each in
@@ -836,6 +834,46 @@ the prose route). Boards key on the brief version (`view` set key `b5`), so brie
 brief-5 results are not ranked together. Held-out defects are classed by the same
 method in the private split, each from its own seeded behaviour (QUA-3861), so both
 splits have the structured route; a defect with no class is a lint error on every app.
+
+### Brief 6: the full path of the findings file (QUA-3888)
+
+Brief version 6 changes one sentence of the journey brief's report section, on both arms
+(the tooling notes and the hunt brief are unchanged):
+
+    Before you finish, write the file `findings.yaml` in your working directory, `<ws>`,
+    where your shell starts. Use the exact path `<ws>/findings.yaml` and do not list or
+    search the folders above it. Write it in this form:
+
+`<ws>` is the episode's workspace as an absolute path: `run_episode` passes
+`run_dir / "workspace"` (`journey.brief(..., workspace=...)`), which is the cwd every
+adapter launches the agent in (`AgentAdapter.run`'s `cwd`, codex's `--cd`, the external
+adapter's `QGB_RECORD_DIR`, antigravity's file gate), and the folder the harness reads
+`findings.yaml` from. On a host it is `~/.qualgentbench/runs/<case>/<run dir>/workspace`,
+in the lab image `/work/runs/<case>/<run dir>/workspace`. `run_dir` is resolved before the
+brief is written, so the path equals `realpath(cwd)` (what `pwd` prints); in the image the
+agent runs as the `agent` user on the same filesystem, so it sees the same path. The
+native adapter has no file tool and reports as before (report tool, `RESULT:` line); the
+report tool and the external adapter's `report.json` stay read as before.
+
+Why: in pilot wave 1 bare-arm agents that had moved to `/tmp` looked for their workspace
+with wildcards, `ls` and `find` under the runs folder, and the gate excluded those
+episodes. With the exact string handed over there is also nothing to retype, so the
+separator mistypes of the own path (`_mcp-trial-1` for `_mcp_trial-1`, a Bedrock id as a
+slug) that `_misfiled_self_path` excuses should stop arising. The gate is not loosened:
+a write to the stated path is the agent's own reach, and anything else under the runs
+folder is judged by the rules above.
+
+Leak check: the path is the agent's cwd, which it already sees, so it adds no
+information. It names the case, agent, model, arm label, trial and an opaque random
+episode id, never the build (`agent_visible_task_id`, QUA-2806); with the same workspace
+the clean and seeded briefs are byte-identical (`tests/test_brief6_findings_path.py`).
+
+A probe with no episode (`create.grader.runner_fingerprint`'s template hash, tests) gets
+the placeholder `WORKSPACE` (`journey.WORKSPACE_PLACEHOLDER`). The scorer reads nothing
+new: brief-4 and brief-5 reports parse and score as before, and the 2,811-episode
+regression set rescored with no verdict field changed (only the stamps). `BRIEF_VERSION`
+is in the scorer closure as a constant (the record writer's default `brief_version`) and
+in the scoring release, so both hashes move; boards key on `b6`.
 
 ### Neutral reports: known clean-build behaviour and downstream effects (scorer v5)
 

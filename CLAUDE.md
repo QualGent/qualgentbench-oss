@@ -1638,7 +1638,11 @@ classes, `journey.SYMPTOM_CLASSES`) and `location:` per bug in the same shared s
 corpus defect carries `symptom_class:` and `match_report` reads the pair in one structured
 route after the quote routes (class must match AND `location` must quote a measured string;
 the class alone credits nothing, `class-spray` in the adversary check). A report without the
-fields scores exactly as before (docs/scoring.md, "Brief 5"). Keep the note agent-neutral and
+fields scores exactly as before (docs/scoring.md, "Brief 5"). **v6** (QUA-3888) names the
+absolute workspace and `<ws>/findings.yaml` in the same shared section and asks the agent to
+use that exact path and not list or search the folders above it (`journey.brief(...,
+workspace=)`, passed by `run_episode`; the path is the agent's cwd and names no build;
+docs/scoring.md, "Brief 6"). Keep the note agent-neutral and
 app-neutral — anything app-specific there is a hint, anything agent-specific makes the
 arms measure different things (`tests/test_brief.py` pins both, and pins that no adb
 command the note names is on `adb_meter.deny_reason`'s list).

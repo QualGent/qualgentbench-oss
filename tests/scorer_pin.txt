@@ -13,6 +13,9 @@
 # (`journey._release_stamp`, QUA-3834); a stamp beside the verdict, no rule reads it.
 # It was refreshed again for the bench-fact rules of records below `observations:
 # full` (QUA-3828); every saved episode is `full`, and no verdict field moved on that set.
+# v14's hash was refreshed for brief version 6 (QUA-3888): `brief.BRIEF_VERSION` is a
+# constant in the closure (the record writer's default `brief_version`), no rule reads it,
+# and no verdict field moved on the 2026-12-10 regression set.
 1 d9bc8718608ecad3b23d0b7fef385d250b51318f9e4859c7409eeea3e51c6adb
 2 06339c3671ae8e4fd475f7e72b8d2cfadf3a5edb3f6ac02dbd7791c015fb439d
 3 e48f001ebc652c1383f7ef0b384e98706c8043753efeee371f3a1f40ac299734
@@ -26,4 +29,4 @@
 11 447a4d2d1773ad50db322353c904e9ca0ff906fb5a2f623fb11588fa12f3f0b7
 12 329a4da87e4c78807ec02b56c64664caf62ea0b84dc438529601184df2b10bf8
 13 ea710377c323e48b451dfa0db2fdd34c1bccbc4e746f2409364eba73d261cc29
-14 c7ffb66d4dd2c1bf1bfdedeaa36f65619de38d2c997efad5e955e61f7fb68b99
+14 81d3f13a4afe893ad2de9498e3b993d53fd3293a0a92a4699d874907ca76fbd7

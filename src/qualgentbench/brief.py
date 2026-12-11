@@ -81,7 +81,19 @@ from .submission import FILENAME as REPORT_FILE
 #      without them is scored on its text exactly as before, so brief-4 episodes rescore
 #      unchanged. Boards key on the version (`view` set key `b5`), so brief-4 and brief-5
 #      results are never ranked together.
-BRIEF_VERSION = 5
+#
+#   6  (QUA-3888) the JOURNEY brief's report section, on BOTH arms, names the absolute
+#      working directory and the findings file's full path (`journey.brief`'s
+#      `workspace`, the agent process's cwd, which is also the folder the harness reads
+#      `findings.yaml` from), and asks the agent to use that exact path and not to list
+#      or search the folders above it. Why: v5 said only "in your working directory"; in
+#      pilot wave 1 bare-arm agents that had `cd`-ed to `/tmp` looked for their workspace
+#      with `cd /work/runs/*/workspace`, `ls` and `find` under the runs folder, and the
+#      contamination gate (scorer 14, unchanged) excluded those episodes. The path is the
+#      cwd, so it adds no information: it names the case, agent, model, arm, trial and an
+#      opaque episode id, never the build (`episode_runner.agent_visible_task_id`). The
+#      tooling notes and the hunt brief are unchanged. Set key `b6`.
+BRIEF_VERSION = 6
 
 # The bare arm's note. Agent-neutral by construction: it names adb commands, never an
 # agent, and it says nothing about the app under test, the route or what might be
