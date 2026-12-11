@@ -2144,6 +2144,12 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   witness is missing and whose final reads were all truncated. The same release adds
 #:   `crashes`/`crashing` to every crash symptom list and one moneymanagerex known
 #:   behaviour (corpus data, a new corpus_version, not this closure).
+#:   Two refactors kept the number, each with its pin refreshed and no verdict field moved
+#:   on the 2,811-episode regression set: QUA-3827 (contamination and the step budget are
+#:   adapter-side gates whose results the verdict reads) and QUA-3826 (the verdict is
+#:   `score_record` over the episode record; the translators that build the record joined
+#:   the closure). QUA-3826 moves one diagnostic, `oracle.ok`/`why` on 18 screen-text
+#:   episodes, never a verdict (docs/scoring.md).
 SCORER_VERSION = 9
 
 

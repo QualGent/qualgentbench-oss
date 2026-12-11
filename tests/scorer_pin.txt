@@ -6,7 +6,9 @@
 # QUA-3698's matcher change joined QUA-3605 in one scorer bump (QUA-3703). v1's hash was refreshed when the pin grew from
 # three journey functions to the whole closure (QUA-2934); no rule changed. v9's hash was
 # refreshed when contamination and the step budget became adapter-side gates read by the
-# verdict (QUA-3827, `gates.py`); no verdict moved on the 2026-12-10 regression set.
+# verdict (QUA-3827, `gates.py`); no verdict moved on the 2026-12-10 regression set. It
+# was refreshed again when the scorer began reading only the episode record and the
+# translators joined the closure (QUA-3826); no verdict field moved on that set.
 1 d9bc8718608ecad3b23d0b7fef385d250b51318f9e4859c7409eeea3e51c6adb
 2 06339c3671ae8e4fd475f7e72b8d2cfadf3a5edb3f6ac02dbd7791c015fb439d
 3 e48f001ebc652c1383f7ef0b384e98706c8043753efeee371f3a1f40ac299734
@@ -15,4 +17,4 @@
 6 42a9175af98abf0d19b4a7f39fe304f275454c7e2db5b24d33c5684475314cde
 7 7ca7aaa786bd0a4fed7391262acd417d76ad0befc1de30d2cd316846de42e86b
 8 f2cb272d0750a6936657bcbce3d031784e3e5ec4d17f164913dddb00ab0bb19d
-9 ad5bfc3d31803e7737c1347c9cbce61d0701a7c8d5913d7772f0ed590abfd509
+9 c9d919b1d1d5e764f646c543e093ff20e53d987af78c205f1ad5577f9f8df778
