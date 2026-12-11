@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import os
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -161,6 +163,27 @@ def bug_side_delta(old: dict, new: dict) -> str:
 #: episode (a meter false positive), which carrying them all over would forbid.
 PRESERVED_CONTAMINATION = frozenset({"flag_nonce"})
 
+#: Hard contamination kinds an OFFLINE rescore cannot re-decide, so it carries them over
+#: from the recording (QUA-3893). Both are judged against the harness checkout the
+#: episode ran from (`benchmark_repo`: the repository; `app_source_checkout`: the folder
+#: beside it), and a saved episode does not record that path: a lab episode ran from the
+#: image's `/app`, a host episode from whatever checkout the operator used. Offline the
+#: scan would judge them against THIS checkout, which no agent ever saw, so its own hits
+#: of these kinds are dropped and the recorded ones kept.
+OFFLINE_CARRIED_CONTAMINATION = frozenset({"benchmark_repo", "app_source_checkout"})
+
+#: Hard contamination kinds decided by where a path lands relative to the episode's own
+#: workspace (the runs tree, the run index). With no recorded workspace path an offline
+#: rescore cannot place a path, so these are kept from the recording (QUA-3893). The
+#: soft path kinds (`name_listing`, `misfiled_write`, `unreachable_path`) are not
+#: computed then either; they never void.
+PATH_CONTAMINATION = frozenset({"other_episode"})
+
+#: Where `recorded_workspace` found the episode's own workspace path (QUA-3893), in the
+#: order it looks. `none`: nowhere, and the contamination result is carried over whole.
+WORKSPACE_SOURCES = ("transcript_cwd", "codex_rollout_cwd", "hook_config", "transcript_path",
+                     "runs_root_hint", "none")
+
 #: The verdict fields a rescore replaces in result.json; the rest is run-time record.
 VERDICT_FIELDS = ("passed", "score", "weighted_score", "criteria", "failure_reason")
 
@@ -222,12 +245,117 @@ def rescored_fields(v: VerifierResult) -> dict:
     return {"metrics": v.metrics, **{k: getattr(v, k) for k in VERDICT_FIELDS}}
 
 
-def saved_spec(run_dir: Path, result: dict, tasks_by_id: dict):
+_CWD_FIELD = re.compile(r'"cwd":\s*"((?:[^"\\]|\\.)*)"')
+
+
+def _episode_rel(result: dict) -> str | None:
+    """`<case>/<episode dir>`: the last two parts of the recorded `artifact_dir` (relative
+    to the runs root since 2026-09; an older absolute one ends the same way)."""
+    raw = str(result.get("artifact_dir") or "").strip("/")
+    parts = [p for p in raw.split("/") if p]
+    return "/".join(parts[-2:]) if len(parts) >= 2 else None
+
+
+def _json_str(raw: str) -> str | None:
+    try:
+        return json.loads(f'"{raw}"')
+    except ValueError:
+        return None
+
+
+def _root_from(path: str | None, rel: str | None, tail: str = "") -> str | None:
+    """The runs root of `path` when `path` is `<root>/<rel><tail>` (absolute)."""
+    if not path or not path.startswith("/"):
+        return None
+    path = os.path.normpath(path)
+    if rel is None:
+        if tail == "/workspace" and path.endswith(tail):
+            return os.path.dirname(os.path.dirname(os.path.dirname(path)))
+        return None
+    suffix = "/" + rel + tail
+    return path[: -len(suffix)] or "/" if path.endswith(suffix) else None
+
+
+def recorded_workspace(run_dir: Path, result: dict, runs_root: str | None = None
+                       ) -> tuple[str | None, str]:
+    """The absolute workspace path a saved episode HAD when it ran, and where that was
+    found (`WORKSPACE_SOURCES`), or `(None, "none")`.
+
+    The contamination gate judges every path the agent reached against the episode's
+    own workspace: the runs root, the case folder and the own episode folder are all
+    taken from it. A saved episode is usually not where it ran (a lab episode ran at
+    `/work/runs/<case>/<episode>/workspace` and is read from a download or the regression
+    set's `episodes/<id>/`), so the local folder is the wrong input: the agent's paths
+    into `/work/runs/...` fall outside a runs root taken from it and nothing there is
+    judged (QUA-3893: 6 of the 8 pilot voids un-voided that way). The path is read from
+    what the episode recorded, first match wins:
+
+    1. `transcript_cwd`: the `cwd` of the agent's own start event (claude-code and
+       antigravity-cli stream-json `init`).
+    2. `codex_rollout_cwd`: the `cwd` of a codex session rollout's `session_meta`, when
+       the episode kept `codex_home/sessions` (a host run; the lab does not save it).
+    3. `hook_config`: the path of the bench's budget hook in `hooks/settings.json`,
+       which the harness writes as `<episode>/hooks/...`.
+    4. `transcript_path`: an absolute path anywhere in the transcript that ends in this
+       episode's own `<case>/<episode dir>` (the folder name carries the episode's
+       random id, so no other episode's path can match).
+    5. `runs_root_hint`: `runs_root`, the caller's statement of the runs root the
+       episodes ran under (`regression_set.py --runs-root`), joined to `artifact_dir`.
+
+    Every candidate must end in this episode's own `<case>/<episode dir>` from
+    `artifact_dir`, so a path the agent merely mentioned cannot be taken for it."""
+    rel = _episode_rel(result)
+    try:
+        transcript = (run_dir / "agent" / "transcript.txt").read_text(errors="replace")
+    except OSError:
+        transcript = ""
+    for raw in _CWD_FIELD.findall(transcript):
+        root = _root_from(_json_str(raw), rel, "/workspace")
+        if root:
+            return os.path.join(root, rel) + "/workspace" if rel else _json_str(raw), \
+                "transcript_cwd"
+    sessions = run_dir / "codex_home" / "sessions"
+    if sessions.is_dir():
+        for f in sorted(sessions.rglob("rollout-*.jsonl")):
+            try:
+                text = f.read_text(errors="replace")
+            except OSError:
+                continue
+            for raw in _CWD_FIELD.findall(text):
+                cwd = _json_str(raw)
+                root = _root_from(cwd, rel, "/workspace")
+                if root:
+                    return os.path.normpath(cwd), "codex_rollout_cwd"
+    if rel is None:
+        return None, "none"
+    try:
+        hooks = (run_dir / "hooks" / "settings.json").read_text(errors="replace")
+    except OSError:
+        hooks = ""
+    for m in re.finditer(r'"(/[^"]*?)/' + re.escape(rel) + r'/hooks/', hooks):
+        return f"{os.path.normpath(m.group(1))}/{rel}/workspace", "hook_config"
+    for m in re.finditer(r"(/[^\s\"'`<>|;&()]*?)/" + re.escape(rel) + r"(?=[/\s\"'`]|\\|$)",
+                         transcript):
+        root = os.path.normpath(m.group(1))
+        if root != "/" and "\\" not in root:
+            return f"{root}/{rel}/workspace", "transcript_path"
+    if runs_root:
+        return f"{os.path.normpath(runs_root)}/{rel}/workspace", "runs_root_hint"
+    return None, "none"
+
+
+def saved_spec(run_dir: Path, result: dict, tasks_by_id: dict, *, runs_root: str | None = None):
     """The `bug_spec` a saved journey episode was scored with, rebuilt from the current
     corpus task and the episode's recorded facts: `(spec, lost, task)`, or why it cannot
     be (`no-case`, `no-transcript`). `lost` is `_oracle_unrecoverable`'s answer. The one
     rebuild `rescore` and the episode-record translation of saved episodes
-    (`episode_record_writer.record_saved_episode`, QUA-3825) share."""
+    (`episode_record_writer.record_saved_episode`, QUA-3825) share.
+
+    `spec["workspace"]` is the workspace path the episode had when it ran
+    (`recorded_workspace`; `runs_root` is its last-resort hint), because the
+    contamination gate judges paths against it. The findings file is still read from the
+    local copy. When no recorded path is found, the gate keeps the path rules' run-time
+    result (`saved_gates`)."""
     tid = result["task_id"]
     if tid not in tasks_by_id:                    # an old run: bare case id = seeded version
         tid = journey.task_id(*journey.split_task_id(tid))
@@ -248,7 +376,8 @@ def saved_spec(run_dir: Path, result: dict, tasks_by_id: dict):
     spec["truncated"] = bool(old.get("truncated"))
     spec["timed_out"] = bool(old.get("timed_out"))
     spec["hook_steps"] = old.get("hook_steps")
-    spec["workspace"] = str(run_dir / "workspace")
+    recorded, ws_source = recorded_workspace(run_dir, result, runs_root)
+    spec["workspace"] = recorded or str(run_dir / "workspace")
     # The agent's exit code decides `env_failure` (a non-zero exit with no verdict). It is
     # in `_KEEP`, but the scorer never writes it into metrics — it lives at result.json's
     # top level — so without this a rescore read it as 0, and an agent killed before
@@ -276,47 +405,108 @@ def saved_spec(run_dir: Path, result: dict, tasks_by_id: dict):
         spec["findings_file"] = (run_dir / "workspace" / journey.FILENAME).read_text()
     except OSError:
         spec["findings_file"] = ""
-    spec["gates"] = saved_gates(run_dir, result, spec)
+    spec["gates"] = saved_gates(run_dir, result, spec, workspace_source=ws_source)
     return spec, lost, task
 
 
-def saved_gates(run_dir: Path, result: dict, spec: dict) -> dict:
+#: What `saved_gates` records under `gates.extensions.offline` and the regression record
+#: under `offline`: which contamination decisions an offline rescore re-made and which it
+#: kept from the recording. Disk checks are listed because they see THIS machine.
+OFFLINE_NOT_FAITHFUL = (
+    ("disk: agent-made symlinks, whether a misfiled folder exists, and a codex episode's "
+     "own codex_home (HOME and session rollouts) are looked up on this machine at the "
+     "recorded path, where they normally do not exist"),
+    "home: `~` and `$HOME` expand to this machine's home, not the agent's",
+)
+
+
+def saved_gates(run_dir: Path, result: dict, spec: dict, *,
+                workspace_source: str = "given") -> dict:
     """The adapter-side gates (QUA-3827, `gates.run_gates`) of a saved episode, run on its
-    transcript at its adapter's levels, before scoring, as `run_episode` runs them live.
-    The hard hits a rescore cannot re-check (`PRESERVED_CONTAMINATION`) are carried over
-    from the recording into the gate, so the record says what the board says."""
-    from .gates import levels_for, run_gates
+    transcript at its adapter's levels, before scoring, as `run_episode` runs them live,
+    against `spec["workspace"]` (the recorded workspace, `saved_spec`).
+
+    Kept from the recording instead of re-decided (QUA-3893), so the record says what the
+    board says and never reports "clean" for a decision it could not make: the hard hits
+    no rescore can re-check (`PRESERVED_CONTAMINATION`), the ones an offline rescore
+    cannot (`OFFLINE_CARRIED_CONTAMINATION`), and, when `workspace_source` is `none` (no
+    recorded workspace path), the path rules too (`PATH_CONTAMINATION`): the scan then
+    runs with no workspace, so only the rules that read command text and saved device
+    facts are re-decided. The scan's own hits of a kept kind are dropped and the
+    recording's are used. `extensions.offline` names the workspace, its source, the kinds
+    not re-decided and the ones the recording actually had."""
+    from .contamination import Contamination
+    from .gates import (
+        CLEAN,
+        CONTAMINATED,
+        NOT_CHECKABLE,
+        budget_gate,
+        contamination_gate,
+        levels_for,
+    )
     old = result.get("metrics") or {}
-    kept = PRESERVED_CONTAMINATION & set(old.get("contamination_reasons") or [])
-    carried = [h for h in old.get("contamination_hits") or []
-               if isinstance(h, dict) and h.get("kind") in kept]
-    if kept and not carried:
+    levels = levels_for(result.get("agent"))
+    recorded_reasons = set(old.get("contamination_reasons") or [])
+    recorded_hits = [h for h in old.get("contamination_hits") or [] if isinstance(h, dict)]
+    blind = workspace_source == "none"
+    not_redecided = (PRESERVED_CONTAMINATION | OFFLINE_CARRIED_CONTAMINATION
+                     | (PATH_CONTAMINATION if blind else frozenset()))
+    kept = not_redecided & recorded_reasons
+    carried = [h for h in recorded_hits if h.get("kind") in kept]
+    for k in sorted(kept - {h.get("kind") for h in carried}):
         # A recording that kept the reason but not its hit (hits are capped at 20).
-        carried = [{"kind": k, "tool": "", "detail": "carried over from the recording"}
-                   for k in sorted(kept)]
+        carried.append({"kind": k, "tool": "", "detail": "carried over from the recording"})
     try:
         transcript = (run_dir / "agent" / "transcript.txt").read_text()
     except OSError:
         transcript = ""
-    return run_gates(transcript, spec, levels_for(result.get("agent")), carried_hits=carried)
+    scan_spec = dict(spec, workspace=None) if blind else spec
+    result_, report = contamination_gate(transcript, scan_spec, isolation=levels["isolation"])
+    if report is not None:
+        report.hard = [h for h in report.hard if h.get("kind") not in not_redecided]
+        for hit in carried:
+            if hit not in report.hard:
+                report.hard.append(hit)
+        report.contaminated = bool(report.hard)
+        result_ = CONTAMINATED if report.contaminated else CLEAN
+    else:
+        result_ = NOT_CHECKABLE
+    offline = {"workspace": None if blind else spec.get("workspace"),
+               "workspace_source": workspace_source,
+               "not_redecided": sorted(not_redecided), "carried": sorted(kept)}
+    return {"contamination": result_, "budget": budget_gate(spec, budget=levels["budget"]),
+            "extensions": {"contamination": (report or Contamination()).as_metrics(),
+                           "offline": offline}}
+
+
+#: The metric a rescore adds when the episode records no workspace path and the path
+#: rules were kept from the recording (`saved_gates`): why. Absent on every other verdict.
+CONTAMINATION_KEPT = "contamination_kept"
 
 
 def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
             task_types: tuple[str, ...] = (journey.TASK_TYPE,),
+            runs_root: str | None = None, info: dict | None = None,
             ) -> tuple[str, float | None, float | None, VerifierResult | None]:
     """Rescore one saved episode. The returned verdict carries the MERGED metrics
     (`merge_metrics`) — exactly what a write puts in result.json, dry run or not.
 
     `task_types` are the recorded task types rescored as journey episodes: journey mode's
     own, and CreateBench's authored-case runs (`create.grader.TASK_TYPE`), which run the
-    same journey brief and verdict but are kept off the journey board."""
+    same journey brief and verdict but are kept off the journey board. `runs_root` is
+    the runs-root hint for an episode that records no workspace path (`saved_spec`).
+    `info`, when given, receives `offline`: the gate's statement of which contamination
+    decisions were re-made and which were kept (`saved_gates`)."""
     result = json.loads((run_dir / "result.json").read_text())
     if result.get("task_type") not in task_types:
         return "skip", None, None, None
-    built = saved_spec(run_dir, result, tasks_by_id)
+    built = saved_spec(run_dir, result, tasks_by_id, runs_root=runs_root)
     if isinstance(built, str):
         return built, None, None, None
     spec, lost, task = built
+    offline = ((spec.get("gates") or {}).get("extensions") or {}).get("offline")
+    if info is not None:
+        info["offline"] = offline
     transcript = (run_dir / "agent" / "transcript.txt").read_text()
     old = result.get("metrics") or {}
     provenance = result.get("provenance") or {}
@@ -340,6 +530,10 @@ def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
         # The completion stands as recorded; the bug side is rescored like any episode's.
         v = keep_recorded_completion(v, old, lost)
     v = v.model_copy(update={"metrics": merge_metrics(old, v.metrics, provenance)})
+    if isinstance(offline, dict) and offline.get("workspace_source") == "none":
+        v.metrics[CONTAMINATION_KEPT] = ("the episode records no workspace path: the path "
+                                         "rules (" + ", ".join(sorted(PATH_CONTAMINATION))
+                                         + ") were kept from the recording, not re-decided")
     if result.get("task_type") == journey.TASK_TYPE:
         # Memory-experiment metrics (QUA-3489), recomputed from the merged verdict exactly
         # as the episode runner computes them live. Readings of the verdict only: no
@@ -382,19 +576,25 @@ REGRESSION_IGNORED = ("metrics.scorer_version", "metrics.scoring_release",
 EPISODE_PLACEHOLDER = "<episode>"
 
 
-def regression_record(run_dir: Path, tasks_by_id: dict) -> dict:
+def regression_record(run_dir: Path, tasks_by_id: dict, runs_root: str | None = None) -> dict:
     """The regression record of one saved episode: the rescore status and, when the
     episode was rescored, the verdict fields a write would put in result.json
-    (`rescored_fields`). A dry run: the episode directory is never written, so the
-    set always rescores from the recording. An exception is recorded as status
-    `crash` with its message, so one bad episode shows up as a difference instead of
-    stopping the whole run. The record is JSON-normalised (sorted keys, tuples as
-    lists) and the episode's absolute path is replaced by `EPISODE_PLACEHOLDER`."""
+    (`rescored_fields`), plus `offline` (`saved_gates`: the workspace the contamination
+    gate judged against, where it was found, and what was carried over). A dry run: the
+    episode directory is never written, so the set always rescores from the recording.
+    An exception is recorded as status `crash` with its message, so one bad episode
+    shows up as a difference instead of stopping the whole run. The record is
+    JSON-normalised (sorted keys, tuples as lists) and the episode's absolute path is
+    replaced by `EPISODE_PLACEHOLDER`. `offline` is not compared by `regression_diff`."""
     try:
-        status, _before, _after, v = rescore(run_dir, tasks_by_id, dry_run=True)
+        info: dict = {}
+        status, _before, _after, v = rescore(run_dir, tasks_by_id, dry_run=True,
+                                             runs_root=runs_root, info=info)
         rec: dict = {"status": status}
         if v is not None:
             rec["verdict"] = rescored_fields(v)
+        if info.get("offline") is not None:
+            rec["offline"] = info["offline"]
     except Exception as e:  # noqa: BLE001 - recorded, not swallowed
         rec = {"status": "crash", "error": f"{type(e).__name__}: {e}"}
     text = json.dumps(rec, sort_keys=True, default=str)
@@ -436,7 +636,7 @@ def regression_diff(baseline: dict, current: dict,
     a, b = flatten_fields(baseline), flatten_fields(current)
     out = []
     for path in sorted(set(a) | set(b)):
-        if _ignored(path, ignore):
+        if _ignored(path, ignore) or path == "offline" or path.startswith("offline."):
             continue
         x, y = a.get(path, _MISSING), b.get(path, _MISSING)
         if x != y or type(x) is not type(y):

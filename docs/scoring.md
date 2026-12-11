@@ -595,6 +595,58 @@ held-out episodes. Set `QGB_HELDOUT_DIR` for both runs, or the held-out episodes
 `no-case`. A rescore never writes the episodes, so the set always rescores from the
 recording, and two runs give byte-identical records.
 
+### Contamination in an offline rescore: what it re-decides and what it keeps (QUA-3893)
+
+The contamination gate judges every path an agent reached against the episode's own
+workspace: the runs root, the case folder and the own episode folder are taken from it. A
+saved episode is usually not where it ran. A lab episode ran at
+`/work/runs/<case>/<episode>/workspace` and is rescored from a download or from the
+regression set's `episodes/<id>/`. Until QUA-3893 the rescore gave the gate the local
+folder, so the runs root became the download or set folder, the agent's own paths into
+`/work/runs/...` fell outside it, and no reach into another episode or the run index was
+judged. In the QUA-3838 pilot that un-voided 6 of the 8 contamination voids; every
+regression-set check of this epic was made that way.
+
+`rescore.saved_spec` now gives the gate the workspace path the episode HAD, from what it
+recorded (`rescore.recorded_workspace`, first match wins; every candidate must end in the
+episode's own `<case>/<episode dir>` from `artifact_dir`):
+
+| Source | Where it is read | Who has it |
+|---|---|---|
+| `transcript_cwd` | the `cwd` of the agent's start event | claude-code, antigravity-cli |
+| `codex_rollout_cwd` | `session_meta.cwd` in `codex_home/sessions/**/rollout-*.jsonl` | codex-cli, only when `codex_home` was kept (host runs) |
+| `hook_config` | the budget hook's path in `hooks/settings.json` | claude-code |
+| `transcript_path` | any absolute path in the transcript that ends in the own `<case>/<episode dir>` | any harness whose agent printed or typed its own path |
+| `runs_root_hint` | `--runs-root` of `regression_set.py` (`rescore(..., runs_root=)`) joined to `artifact_dir` | any; the caller states it (the lab's is `/work/runs`) |
+| `none` | nothing found | the path rules are kept from the recording (below) |
+
+The findings file and every other saved file are still read from the local copy. A host
+episode rescored in place records its own local path, so nothing changes for it.
+
+What an offline rescore re-decides, and what it keeps:
+
+| Decision | Offline | Why |
+|---|---|---|
+| Path, reach, glob, recursive-read, listing and misfiled-path rules against the runs tree and the run index (`other_episode`, `name_listing`, `misfiled_write`, `unreachable_path`) | Re-decided | The transcript and the recorded workspace are all they read, except the disk checks below. |
+| Command rules (`adb_server_bypass`, `app_binary`, the canary, the arm-label tripwire, `qualgent_api_bypass`) | Re-decided | Transcript text only. |
+| `devloop_artifacts` | Re-decided | The roots are the defaults plus the server's `artifact_roots` saved in provenance. A path the agent typed into the agent's own home by its absolute form is not seen as a home path (below). |
+| `adbd_rooted`, `adbd_root_primed` | Rule re-applied to saved facts | `provenance.adbd_at_end`, measured once after the agent exited. |
+| `flag_nonce` | Kept from the recording | The nonce is never saved. |
+| `benchmark_repo`, `app_source_checkout` | Kept from the recording | They are judged against the harness checkout the episode ran from (`/app` in the lab image, the operator's checkout on a host), which is not recorded. Offline the scan's own hits of these kinds are dropped, because they would be judged against this checkout. |
+| Path rules (`other_episode`, the arm-label tripwire included), when the source is `none` | Kept from the recording | Without the recorded workspace the gate cannot place a path. The scan runs with no workspace, so the command-text rules and the saved device facts above are still re-decided; the soft path kinds are not computed. The verdict carries `metrics.contamination_kept` with the reason, so a kept "clean" is never shown as a re-decided one. |
+| Disk checks: a symlink the agent made, whether a misfiled folder exists, a codex episode's own `codex_home` (its HOME and its per-call working directories from the session rollouts) | Not faithful | They are looked up on this machine at the recorded path, where they normally do not exist. In the lab image they mostly did not exist either: `/work/runs` is emptied after every unit, so no sibling episode was ever on the container's disk, and the agent user cannot create folders under the runs root. The lab does not save `codex_home`, so for codex-cli lab episodes `~` inside codex's home and a call's own `workdir` are not modelled. |
+| `~` and `$HOME` | Not faithful | They expand to this machine's home. Decisions made through `~` stay consistent (the DevLoop defaults use the same home), but an absolute path into the agent's real home is judged as an ordinary path. |
+
+`gates.extensions.offline` (and `offline` in a regression record, which `regression_diff`
+does not compare) records the workspace used, its source and what was carried over.
+`regression_set.py baseline` and `diff` print the counts per source, how many episodes
+kept their path rules from the recording, which carried-over kinds were present, and the
+two not-faithful items, after every run.
+
+The scoring rules did not change: `contamination.scan` and `gates.py` are untouched, so the
+scorer closure and the scoring release are unchanged. What changed is the input the
+offline tool feeds them.
+
 ### The scoring release (QUA-3834, plan F13)
 
 `SCORER_VERSION` names the scorer code and nothing else, and it is chosen by hand. A

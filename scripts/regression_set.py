@@ -59,6 +59,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from qualgentbench import corpus, journey, scoring_release
 from qualgentbench.rescore import (
+    OFFLINE_CARRIED_CONTAMINATION,
+    OFFLINE_NOT_FAITHFUL,
+    PATH_CONTAMINATION,
+    PRESERVED_CONTAMINATION,
     REGRESSION_IGNORED,
     journey_tasks_by_id,
     regression_diff,
@@ -208,25 +212,58 @@ def _count(rows, key) -> dict:
 _TASKS: dict | None = None
 
 
-def _record(path: str) -> dict:
+def _record(job: tuple[str, str | None]) -> dict:
     global _TASKS
     if _TASKS is None:
         _TASKS = journey_tasks_by_id()
-    return regression_record(Path(path), _TASKS)
+    path, runs_root = job
+    return regression_record(Path(path), _TASKS, runs_root=runs_root)
 
 
-def rescore_set(set_dir: Path, jobs: int) -> list[dict]:
+def rescore_set(set_dir: Path, jobs: int, runs_root: str | None = None) -> list[dict]:
     """One regression record per manifest episode, in manifest order. Each line carries
-    the episode id. Parallel across processes; the records do not depend on the order."""
+    the episode id. Parallel across processes; the records do not depend on the order.
+    `runs_root` is the hint for episodes that record no workspace path
+    (`rescore.recorded_workspace`)."""
     ids = [json.loads(line)["episode_id"]
            for line in (set_dir / MANIFEST_ROWS).read_text().splitlines() if line.strip()]
-    paths = [str((set_dir / EPISODES / i).resolve()) for i in ids]
+    paths = [(str((set_dir / EPISODES / i).resolve()), runs_root) for i in ids]
     if jobs > 1:
         with ProcessPoolExecutor(jobs) as ex:
             recs = list(ex.map(_record, paths, chunksize=16))
     else:
         recs = [_record(p) for p in paths]
     return [{"episode_id": i, **r} for i, r in zip(ids, recs, strict=True)]
+
+
+def offline_summary(rows: list[dict]) -> list[str]:
+    """What the offline rescore could and could not re-decide for these records
+    (QUA-3893): where each episode's workspace path came from, which contamination
+    kinds were kept from the recording, and the checks that are never faithful offline.
+    Printed by `baseline` and `diff`."""
+    sources: dict[str, int] = {}
+    carried: dict[str, int] = {}
+    for r in rows:
+        off = r.get("offline") or {}
+        if not off:
+            continue
+        src = off.get("workspace_source") or "?"
+        sources[src] = sources.get(src, 0) + 1
+        for k in off.get("carried") or []:
+            carried[k] = carried.get(k, 0) + 1
+    blind = sources.get("none", 0)
+    return [
+        "contamination offline: workspace path from "
+        + (", ".join(f"{k} {v}" for k, v in sorted(sources.items())) or "nothing rescored"),
+        f"contamination offline: {blind} episodes record no workspace path: their path rules "
+        f"({', '.join(sorted(PATH_CONTAMINATION))}) are kept from the recording, not re-decided"
+        + (" (pass --runs-root to re-decide them)" if blind else ""),
+        "contamination offline: always kept from the recording, never re-decided: "
+        + ", ".join(sorted(PRESERVED_CONTAMINATION | OFFLINE_CARRIED_CONTAMINATION))
+        + "; recorded hits carried over: "
+        + (", ".join(f"{k} {v}" for k, v in sorted(carried.items())) or "none"),
+        *(f"contamination offline: not faithful: {note}" for note in OFFLINE_NOT_FAITHFUL),
+    ]
 
 
 def run_meta() -> dict:
@@ -265,13 +302,14 @@ def cmd_baseline(args) -> int:
     if not os.environ.get("QGB_HELDOUT_DIR"):
         print("warning: QGB_HELDOUT_DIR is not set; held-out episodes record status no-case",
               file=sys.stderr)
-    rows = rescore_set(set_dir, args.jobs)
+    rows = rescore_set(set_dir, args.jobs, args.runs_root)
     _write_jsonl(out, rows)
     meta = {**run_meta(), "episodes": len(rows), "statuses": _statuses(rows),
             "ignored_fields": list(REGRESSION_IGNORED)}
     (set_dir / BASELINE).write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
     print(json.dumps({k: meta[k] for k in ("scorer_version", "scoring_release", "corpus_version",
                                             "heldout_version", "episodes", "statuses")}))
+    print("\n".join(offline_summary(rows)))
     return 0
 
 
@@ -285,7 +323,7 @@ def cmd_diff(args) -> int:
     base_meta = json.loads((set_dir / BASELINE).read_text())
     base = {json.loads(line)["episode_id"]: json.loads(line)
             for line in (set_dir / BASELINE_ROWS).read_text().splitlines() if line.strip()}
-    rows = rescore_set(set_dir, args.jobs)
+    rows = rescore_set(set_dir, args.jobs, args.runs_root)
     if args.out:
         _write_jsonl(args.out, rows)
     meta = run_meta()
@@ -317,6 +355,7 @@ def cmd_diff(args) -> int:
             print(f"{eid}  {path}: {_short(old)} -> {_short(new)}")
             n_fields += 1
             changed.add(eid)
+    print("\n".join(offline_summary(rows)))
     print(f"{len(cur)} episodes rescored; {len(changed)} with differences; "
           f"{n_fields} differing fields (ignored: {', '.join(ignore)})")
     return 1 if (changed or n_fields) else 0
@@ -344,6 +383,11 @@ def cmd_movement(args) -> int:
     return 0
 
 
+RUNS_ROOT_HELP = ("the runs root the episodes ran under (the lab: /work/runs), used only for "
+                  "an episode that records no workspace path of its own; without it such an "
+                  "episode keeps its run-time contamination result")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -355,9 +399,11 @@ def main(argv: list[str] | None = None) -> int:
     bl.add_argument("set", type=Path)
     bl.add_argument("--force", action="store_true")
     bl.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
+    bl.add_argument("--runs-root", help=RUNS_ROOT_HELP)
     d = sub.add_parser("diff", help="rescore the set and print every field that differs from the baseline")
     d.add_argument("set", type=Path)
     d.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
+    d.add_argument("--runs-root", help=RUNS_ROOT_HELP)
     d.add_argument("--out", type=Path, help="also write the current records to this JSONL file")
     d.add_argument("--ignore", action="append", metavar="FIELD",
                    help="a further verdict field to leave out (dotted, e.g. metrics.cost_usd)")
