@@ -583,6 +583,57 @@ found defect), and the verdict counts them (`known_behaviour_reports`,
 behaviour: <id>" and "consequence of <id>". `scripts/lint_journey_cases.py` refuses a
 malformed list (rule `known`), and so does the task builder.
 
+### The adjudicator: a second pass on reports the rules did not credit (QUA-3831)
+
+Plan F11 (benchmark-freeze-plan section 4.2, option D). `src/qualgentbench/adjudicator.py`.
+The rule scorer above is the first pass and is unchanged: it stays deterministic, calls no
+model, and its numbers are the "rules only" numbers. The adjudicator is a pinned
+open-weights model that reads only what the rules left undecided and stores its result
+BESIDE the rules verdict, in `metrics["adjudicated"]`.
+
+- **What is asked.** Seeded build: every report the rules counted false (`matched` null,
+  not neutral); the candidates are the active defects, then the app's
+  `known_behaviours`. Clean build: every report counted false, when the app lists known
+  behaviours; the candidates are those only. A report the rules matched is never asked.
+- **What it sees.** The report's `screen`, `observed`, `expected` and `description`, and
+  per candidate (as a letter, never its id): a defect's `reference_report` summary,
+  actual and expected, its measured texts (side marker and texts, `blocking_texts`,
+  `crash_texts`) and the clean texts it loses (`absence_texts`); a known behaviour's
+  description and texts. Never the model, the harness or the episode.
+- **One direction.** A chosen defect is added to `bugs_found` and the report stops being
+  false; a chosen known behaviour makes the report neutral. Nothing the rules credited is
+  ever removed. The only completion it can change is a FAIL-expected case whose fail was
+  right and whose blocking bug no report named ("reported fail without naming the
+  blocking bug").
+- **Three runs, majority.** Each question is asked `RUNS` (3) times; an answer given by
+  at least two runs wins. No majority is a split and credits nothing; a 2-1 is counted
+  as split but its majority stands. An answer that does not fit the schema is an
+  `invalid` run.
+- **The pin.** `adjudicator.PIN`: provider, model, temperature, max tokens, runs and
+  prompt version; `pin_sha256()` hashes it with the system prompt and is part of the
+  scoring release (QUA-3834). `tests/test_adjudicator.py` pins the hash. The model is
+  PROVISIONAL (`openai.gpt-oss-120b-1:0` on Bedrock, open weights, not a model under
+  test) until the accuracy check of QUA-3832 picks it.
+- **The cache is the record.** `adjudicator.json` beside `result.json` holds, per
+  question (keyed by SHA-256 of the question and the pin), the exact inputs, the user
+  prompt's hash, every run's raw answer, parsed answer and token usage, and the majority.
+  An entry whose inputs do not hash to its key, or whose verdict is not its runs'
+  majority, is not read. A file of another pin is not read.
+- **Commands.** `python -m qualgentbench.adjudicator ask <dirs>` asks the questions no
+  cache holds (`--max-calls N`; `--fake` for the word-overlap stand-in, stored under its
+  own pin) and then applies; `apply <dirs>` uses cached answers only. `--cache FILE` is a
+  shared store read first and written with every answer used; with `--no-write` nothing
+  in the episode directories changes (a read-only set such as the regression set).
+- **Rescore.** `rescore.rescore` re-applies the episode's own cache to the fresh rules
+  verdict (`adjudicator.reapply`, no model call) and drops the block when there is no
+  cache, so a rescored rules verdict never carries a block computed against another one.
+  The regression set has no cache files, so its diff is unchanged.
+- **Board.** `journey.summary` adds a row's `adjudicated` block only when some episode
+  has one: catch and false alarm with the second pass, the question, undecided and split
+  counts, and how many episodes have no block. The ranking key stays the rules-only
+  numbers. `rates_lines` prints "rules + adjudicator" under the rules line; the view's
+  false-alarm and catch cells read "rules only X" with "with adjudicator Y" under it.
+
 ## Sanity gates on the whole scheme
 
 Before quoting a number: `scripts/adversary_check.py` runs synthetic spray / prior /

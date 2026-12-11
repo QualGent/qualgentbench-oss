@@ -1603,9 +1603,21 @@ def _how_to_read_html() -> str:
             f"The exact formulas are under the board, in the expert details.</p></details>")
 
 
+def _with_adjudicator(c: dict, adj: dict | None, key: str) -> str:
+    """A false-alarm or catch cell: the rules-only number, and under it, when the row was
+    adjudicated (QUA-3831), the number with the adjudicator's second pass. Both are
+    labelled; a row without the second pass shows the rules number alone, as before."""
+    if adj is None:
+        return E(c[key])
+    note = f" ({adj['note']})" if adj["note"] else ""
+    return (f"rules only {E(c[key])}<br><span class=\"dim\">with adjudicator "
+            f"{E(adj[key])}{E(note)}</span>")
+
+
 def _board_tr(i: int, row: dict, rec: dict | None, rescored: bool) -> str:
     held = bool(row.get("heldout"))
     c, money = journey.rates_cells(row), journey.cost_cells(row)
+    adj = journey.adjudicated_cells(row)
     star = "*" if row.get("mixed_corpus") or row.get("mixed_brief") else ""
     eps = [E(str(row.get("episodes", 0)))]
     if row.get("excluded_episodes"):
@@ -1623,7 +1635,8 @@ def _board_tr(i: int, row: dict, rec: dict | None, rescored: bool) -> str:
     return (f'<tr><td>{"H" if held else ""}{i}</td>'
             f"<td>{E(row.get('agent'))} · {E(row.get('model'))} · {E(row.get('condition'))}"
             f"{star}</td><td>{split}</td><td>{' · '.join(eps)}</td>"
-            f"<td class=num>{E(c['false_alarm'])}</td><td class=num>{E(c['catch'])}</td>"
+            f"<td class=num>{_with_adjudicator(c, adj, 'false_alarm')}</td>"
+            f"<td class=num>{_with_adjudicator(c, adj, 'catch')}</td>"
             f"<td class=num>{E(c['integrity'])}</td>"
             f"<td class=num>{E(str(row.get('false_reports', 0)))}</td>"
             f"<td class=num>{E(completion)}</td><td class=num>{E(money['cost'])}</td>"
