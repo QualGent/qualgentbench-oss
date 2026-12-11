@@ -398,6 +398,47 @@ held-out episodes. Set `QGB_HELDOUT_DIR` for both runs, or the held-out episodes
 `no-case`. A rescore never writes the episodes, so the set always rescores from the
 recording, and two runs give byte-identical records.
 
+### The scorer reads the episode record (QUA-3826, plan step V1)
+
+The journey verdict is `journey.score_record(record, task)`. It reads the episode record
+(docs/episode-record.md: `episode.json` with its gates, `device_facts.json`,
+`report.json`, the observation and action events, `usage.json`) and the case's corpus
+keys (`journey.CASE_KEYS`). It never reads a transcript, a tool name, a reply shape, a
+harness-written line, a note or an `extensions` object; `tests/test_scorer_boundary.py`
+fails the build if anything it can reach does. Which reply is an echo, a refusal, a screen
+read, a read with no screen in it or a truncated read is decided once, by the translator
+(`adapters.translate`), when the record is built. `journey.journey_verdict` builds the
+record in memory from the transcript (`episode_record_writer.build_record`, the adapter's
+translator; `rescore` names the episode's adapter) and adds what is not scoring: the
+contamination scan's hits behind the gate (QUA-3827), the transcript's own tool-call
+counts (`device_actions`, `device_tool_calls`, `observations`, `total_tool_calls`), the
+result tool's channel (`report_tool`) and token usage. The transcript readers the scorer
+used before are in `adapters/transcript_reads.py`, for report-quality replay, the
+CreateBench runner and the translator parity tests.
+
+No rule changed, and the scorer version stays 9 (its pin was refreshed). Checked on the
+2,811-episode regression set against a baseline recorded on the epic branch before this
+change and before QUA-3827 (bench b56f376, corpus 34626f44c243, held-out 23e39de3d4a4):
+
+- **Zero differing verdict fields**: completion, witness, evidence, bugs found and
+  missed, false and neutral reports, grounding, report source, steps, passed, score.
+- **18 differing diagnostic fields**: `metrics.oracle.ok` (True to False) and its reason
+  `metrics.oracle.why`, on 18 screen-text (`present:`) episodes whose completion is the
+  witness, so neither moves any verdict. The present-oracle evidence used to read the
+  agent's own call arguments and echoed replies with the device's answers (the date in a
+  `mobile_app_logs` echo, the text handed to `mobile_await_element`); the record holds
+  those only as notes or `extensions`, which no scorer reads. Accepted by the owner
+  (2026-12-10). The episodes: ep-038dad2a231f, ep-0a0b09d85f38, ep-1bd587f9c1f7,
+  ep-48d26bb2459e, ep-58a5f8d09938, ep-5e0314596163, ep-64fa0f50fb6c, ep-65475cd058d4,
+  ep-750bbdbf5014, ep-77357741bc77, ep-7e05ac22e503, ep-9f566af34913, ep-a0e509b36f62,
+  ep-a6ac424859de, ep-ab033901af4c, ep-b5cc9395d178, ep-ba175a743c3a, ep-f2d01105ec1b.
+- **2 episodes newly excluded by QUA-3827** (`flags_broken`, a canary for a defect that
+  was not switched on): ep-ef8bbb507634 and ep-e21bf2cba421.
+
+The comparison output is
+`/Users/gyaan/Work/Plans/regression-set-2026-12/qua-3826-v1-comparison.txt` (outside
+the repository, beside the set).
+
 ### Harness-written lines are not device text (scorer v6)
 
 A tool result reaches the scorer as text, and not all of it came off the device. Journey

@@ -2228,7 +2228,8 @@ async def run_episode(
     # The episode record (QUA-3825, docs/episode-record.md): the adapter's translator
     # turns the transcript into events, report and usage, and the bench writes what it
     # asked for and measured. Written after the agent exited and before the verdict.
-    # Journey episodes only; never fatal (the verdict below does not read it yet).
+    # Journey episodes only; never fatal. The verdict below scores the same record, built
+    # again in memory from the same transcript and spec by `journey.journey_verdict`.
     episode_record = None
     if (task.bug_spec or {}).get("mode") == "journey":
         # The adapter-side gates (QUA-3827, `gates.py`): the contamination scan over the
@@ -2242,7 +2243,12 @@ async def run_episode(
             episode_id=episode_id, condition=cond_label, package=bundle_id,
             model=actual_model, provider=provider,
             wall_time_s=(ended_at - started_at).total_seconds(),
-            steps=meter_counts.get("interactions"), agent_launched=agent_launched,
+            # The budget hook's count when it has one: the step count the verdict reads
+            # (QUA-3826), else the meter's.
+            steps=(task.bug_spec.get("hook_steps")
+                   if isinstance(task.bug_spec.get("hook_steps"), int)
+                   else meter_counts.get("interactions")),
+            agent_launched=agent_launched,
             time_limit_s=context.task.agent.timeout_sec,
             agent_cli_version=context.agent_cli_version)
     if opts.verdict_fn is not None:
@@ -2352,7 +2358,7 @@ def _write_episode_record(run_dir: Path, transcript: str, spec: dict, opts: Epis
                           agent_cli_version: str | None) -> dict:
     """Write `<run_dir>/record/` and return `provenance.episode_record`: the folder, and
     whether it validates (`problems` lists the first few when it does not). Never raises:
-    the record is not scored yet, so a failure here must not cost the episode."""
+    the verdict scores its own in-memory copy, so a failure here must not cost the episode."""
     from .episode_record_writer import RECORD_DIR, write_record
     out: dict = {"path": RECORD_DIR}
     try:

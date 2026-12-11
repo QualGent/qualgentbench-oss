@@ -11,6 +11,9 @@ hashed is everything a journey verdict can depend on inside the scoring modules:
   `qualgentbench` module, so a rule table defined elsewhere (`submission.LIVENESS_MODES`
   under `journey.DEVICE_ORACLE_MODES`) still counts.
 
+Since QUA-3826 the translators and the record builder are scoring modules too: they decide
+what the record holds, and the record is all `journey.score_record` reads.
+
 Not followed: functions and classes outside the scoring modules (the transcript parser,
 pricing, the corpus loader, the result dataclasses) and method calls on an object whose
 class is not named in a reached body. A change there that can move a verdict still

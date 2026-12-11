@@ -46,7 +46,7 @@ def read_pin(path: Path = PIN) -> dict[int, str]:
 
 
 def _source(module: str) -> str:
-    return (SRC / f"{module}.py").read_text(encoding="utf-8")
+    return SRC.joinpath(*module.split(".")).with_suffix(".py").read_text(encoding="utf-8")
 
 
 def _edited(module: str, old: str, new: str) -> str:
@@ -111,9 +111,14 @@ def test_a_helper_edit_in_another_scoring_module_trips_the_pin():
                    "prev[j - 1] + 2 * (ca != cb)") != before
     assert _edited("contamination", "MISFILED_MAX_EDITS = 3",
                    "MISFILED_MAX_EDITS = 4") != before
-    # interactions.py: the echo rule.
-    assert _edited("interactions", "    return bool(rule and rule.echo)\n",
-                   "    return bool(rule)\n") != before
+    # The translator (QUA-3826): which reply is an echo, a refused envelope, a screen.
+    assert _edited("adapters.translate", "    if rule.echo:\n",
+                   "    if False:\n") != before
+    assert _edited("adapters.translate", "def refused_reply(reply: str) -> bool:\n",
+                   "def refused_reply(reply: str, _x=1) -> bool:\n") != before
+    # interactions.py: the tool table the translator reads.
+    assert _edited("interactions", "    return _UNKNOWN_MOBILE if",
+                   "    return None if") != before
     # A rule table defined in a non-scoring module but read by the scorer.
     assert _edited("submission", 'LIVENESS_MODES = ("crash", "anr", "stuck")',
                    'LIVENESS_MODES = ("crash", "anr")') != before

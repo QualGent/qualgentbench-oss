@@ -11,7 +11,6 @@ must stay equal to the translator's until QUA-3826 deletes them."""
 from __future__ import annotations
 
 import json
-import re
 
 import pytest
 
