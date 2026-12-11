@@ -79,9 +79,11 @@ def test_the_brief_names_the_workspace_and_the_findings_path(layout, agent, tool
     text = journey.brief(_task(), DEVICE, tooling, workspace=ws)
     assert PRINTED.search(text).group(1) == str(ws)
     assert "Your shell\nstarts there" in text
-    assert 'Use relative paths or "$QGB_WORKSPACE"' in text
-    assert f'`"$QGB_WORKSPACE/{journey.FILENAME}"`' in text
-    assert "never list the folders above it or use a\nwildcard (`*`) in a path there" in text
+    assert "Scratch files may go there or in `/tmp`." in text
+    assert 'To come back, use\n`cd "$QGB_WORKSPACE"`' in text
+    assert f'write the report as `"$QGB_WORKSPACE/{journey.FILENAME}"`' in text
+    assert ("Never list the folders above the workspace or use a wildcard (`*`) in a path "
+            "there.") in text
     # A literal path, never a pattern for the agent to expand.
     assert "*" not in PRINTED.search(text).group(1)
     # The lab layout is the lab's, the local one under the operator's home.
@@ -335,6 +337,10 @@ LAB_WS = str(_workspace(Path("/work/runs"), "claude-code", "us.anthropic.claude-
     "cd $QGB_WORKSPACE; sed -i 's/^verdict: fail/verdict: pass/' findings.yaml",
     'cat > "$PWD/findings.yaml" <<\'EOF\'\nverdict: pass\nEOF',
     "ls \"$QGB_WORKSPACE\"/*.png",
+    # Sonnet's habit with brief 7's way back: scratch in /tmp, then back to write.
+    "cd /tmp; adb -s emulator-5554 exec-out screencap -p > s.png",
+    "cd /tmp; adb -s emulator-5554 shell input tap 1 2; cd \"$QGB_WORKSPACE\" && "
+    "printf 'verdict: pass\\nbugs: []\\n' > findings.yaml",
 ])
 def test_paths_written_with_the_variable_are_the_own_workspace(command):
     report = _scan_bash(LAB_WS, command)

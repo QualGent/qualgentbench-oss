@@ -1041,9 +1041,10 @@ Expected outcome: {spec.get('expected_outcome')}
 ## How to report
 Before you finish, write the file `{FILENAME}` in your working directory. Your shell
 starts there, and its full path is in the environment variable `{_brief.WORKSPACE_ENV}`:
-`{ws}`. Use relative paths or "${_brief.WORKSPACE_ENV}" (for example
-`"${_brief.WORKSPACE_ENV}/{FILENAME}"`), and never list the folders above it or use a
-wildcard (`*`) in a path there. Write it in this form:
+`{ws}`. Scratch files may go there or in `/tmp`. To come back, use
+`cd "${_brief.WORKSPACE_ENV}"`; write the report as `"${_brief.WORKSPACE_ENV}/{FILENAME}"`.
+Never list the folders above the workspace or use a wildcard (`*`) in a path there.
+Write it in this form:
 
   verdict: pass          # pass = the expected outcome was met; fail = it was not
   bugs:                  # every problem you noticed, whether or not it failed the test

@@ -885,28 +885,31 @@ helpers in `/tmp`), and wrote `findings.yaml` through the same pattern. The gate
 the pattern also matches the other build's workspace of the case. Why Sonnet does it, from
 those transcripts:
 
-* claude-code's Bash tool tells the model to keep its working directory with absolute
-  paths rather than `cd`, and Sonnet prefixes each command with a `cd` to an absolute
-  directory (`/tmp` for helpers in one unit, the workspace in the other). When the agent
-  leaves the workspace, the CLI resets the cwd after the call ("Shell cwd was reset to …"),
-  so the shell does in fact start in the workspace every time; the `cd` is the model's
-  habit, not a need.
+* Sonnet starts almost every Bash call with `cd /tmp;` to keep its scratch files
+  (screenshots, dumps) out of the workspace; claude-code resets the cwd after such a call
+  ("Shell cwd was reset to …"), so the shell is back in the workspace each time, but the
+  model does not rely on that. To write the report it has to leave `/tmp`, and there it
+  globs (`cd /work/runs/<case>/*/workspace && echo … > findings.yaml`). One unit used the
+  case-level glob from its very first call. 5 of 40 Sonnet bare units on the kind used a
+  glob and 4 were voided; Sonnet on the DevLoop arm and DeepSeek used none.
 * The absolute path is about 150 characters and carries the Bedrock model id
   (`…_claude-code_us.anthropic.claude-sonnet-5-5_raw_trial-1_ep-<12 hex>/workspace`).
   Sonnet typed it correctly in the Read tool's `file_path`, and shortened it with `*` in
   shell commands. DeepSeek retyped it and mistyped a separator (`-claude-code-`), got
   `EACCES` and fell back to `"$PWD/findings.yaml"`.
 
-So the fix gives the path a short absolute name. `run_episode` exports
+So the fix gives the path a short absolute name and the way back in shell terms, and
+allows `/tmp` for scratch files so the model has no reason to avoid the workspace. `run_episode` exports
 `QGB_WORKSPACE=<workspace>` (`brief.WORKSPACE_ENV`) in `agent_env`, which `AgentAdapter.run`
 applies to every launched agent (claude-code, codex-cli, antigravity-cli, external
 harnesses; the native adapter has no shell). The brief's sentences become:
 
     Before you finish, write the file `findings.yaml` in your working directory. Your shell
     starts there, and its full path is in the environment variable `QGB_WORKSPACE`:
-    `<ws>`. Use relative paths or "$QGB_WORKSPACE" (for example
-    `"$QGB_WORKSPACE/findings.yaml"`), and never list the folders above it or use a
-    wildcard (`*`) in a path there. Write it in this form:
+    `<ws>`. Scratch files may go there or in `/tmp`. To come back, use
+    `cd "$QGB_WORKSPACE"`; write the report as `"$QGB_WORKSPACE/findings.yaml"`.
+    Never list the folders above the workspace or use a wildcard (`*`) in a path there.
+    Write it in this form:
 
 The full path stays in the brief for the file tools, which take an absolute path and do
 not expand variables. The value is the cwd, so it reveals nothing (no build in it; the
