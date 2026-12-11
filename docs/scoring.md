@@ -588,6 +588,45 @@ BESIDE the rules verdict, in `metrics["adjudicated"]`.
   numbers. `rates_lines` prints "rules + adjudicator" under the rules line; the view's
   false-alarm and catch cells read "rules only X" with "with adjudicator Y" under it.
 
+#### Validating the adjudicator (QUA-3832)
+
+Plan F12 (section 6, step V3). `src/qualgentbench/adjudicator_check.py`. The adjudicator
+counts only after it agrees with a labelled set.
+
+- **A label is about a report, not a rule outcome.** Each label holds the report's four
+  fields, the episode's task, build and active defects, and the right answer: a defect
+  id, a known-behaviour id or `none`. At check time the question is rebuilt from the
+  current corpus exactly as the adjudicator builds it (`journey_candidates` +
+  `question`) and asked whether or not today's rules match the report. A change to the
+  rule matcher therefore changes neither the label set nor the numbers. A label whose
+  answer is no longer a candidate (the corpus changed) is listed as a label problem and
+  the check is incomplete.
+- **What is labelled.** `extract` selects, from a regression set and a file of
+  regression records: every report those records count false, and every report the
+  episode's recorded verdict counted false that those records credit (the reports the
+  historic wording patches fixed). It writes them unlabelled, each with the candidates
+  and the exact prompt the model sees, so a labeller reads what the model reads. A clean
+  build of an app with no known behaviours has nothing to choose from; it is never asked
+  and counts as `none`.
+- **The bars** (`MIN_ACCURACY`, `MAX_WRONGLY_EXCUSED_CLEAN`, `MAX_SPLIT_RATE`): agreement
+  with the labels at least 95 percent over the questions asked; no clean-build report
+  labelled `none` given a known behaviour; split rate under 1 percent, where a split is
+  any question whose three runs did not all agree (the adjudicator's own `split`, so a
+  2-1 counts). The check also prints false credit (a candidate chosen where the label is
+  `none`), wrong candidate, missed, the confusion by label kind, cost from the runs'
+  token usage at the pinned model's price (`PRICES`; an unlisted model is unpriced, never
+  $0) and per-call latency for the calls this invocation made.
+- **Commands.**
+  `python -m qualgentbench.adjudicator_check extract --set <set> --verdicts <records> --out <questions.jsonl>`;
+  `python -m qualgentbench.adjudicator_check check <labels.jsonl> --cache <file> [--ask [--max-calls N]] [--fake] [--model ID] [--only first:N|ids] [--json FILE]`.
+  Without `--ask` it reads the cache only. `--ask` refuses before any call when
+  `AWS_BEARER_TOKEN_BEDROCK` or `AWS_REGION` is missing. `--model` measures another
+  Bedrock model under its own pin, for choosing the pin. Exit 0 = every bar met, 1 = a
+  bar missed, 2 = questions without an answer (or a label problem).
+- **Where the labels live.** The label set and its answer cache hold held-out reports,
+  so they are kept with the regression set in private storage, never in this repository.
+  The tests use synthetic reports only (`tests/test_adjudicator_check.py`).
+
 ## Sanity gates on the whole scheme
 
 Before quoting a number: `scripts/adversary_check.py` runs synthetic spray / prior /
