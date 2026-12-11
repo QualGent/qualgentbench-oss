@@ -759,6 +759,26 @@ BESIDE the rules verdict, in `metrics["adjudicated"]`.
   the model answer by matching two labels. That is the `class-spray` attack the rules
   refuse (a class alone credits nothing, "Brief 5" above). The question stays blind to
   the model, the harness and the defect id.
+- **Consequences (prompt version 3, QUA-3832).** Under version 2 the pinned model
+  answered "none" to every report of a downstream effect of a planted crash or freeze
+  ("the note was not saved after relaunch"), because the question showed only the crash
+  itself: 62 of 62 errors in the live check were of that kind, and the rule scorer
+  already credits those reports through the defects' effect wordings. Version 3 shows,
+  per defect candidate, what the corpus already knows about its effects
+  (`adjudicator.defect_effects`): `stops the app` (crash or freeze; from the case's
+  oracle gate when the defect blocks the case, else from the defect's fault `class`, never
+  from `symptom_class`), `result of the tester's action it prevents` (the case's
+  `expected_outcome`, only for the blocking defect) and `words testers have used for it`
+  (the defect's `symptoms:` list). One system-prompt rule says a visible consequence of a
+  planted problem describes it, and bounds that: the app closing, freezing, restarting or
+  returning home, or the PREVENTED result missing afterwards, at the problem's own action
+  only, and only for a problem that says it stops the app or names the result it
+  prevents. A misbehaviour of another feature, a later problem the fault would not
+  cause, a visual or timing glitch, or a wrong value the problem does not name stays
+  "none", and sharing words with the wordings list is not enough. Known behaviours and
+  clean-build questions are unchanged apart from the system prompt. The exploration
+  track's `undecided_question` passes the same facts without the case outcome, because an
+  explorer follows no case.
 - **One direction.** A chosen defect is added to `bugs_found` and the report stops being
   false; a chosen known behaviour makes the report neutral. Nothing the rules credited is
   ever removed. The only completion it can change is a FAIL-expected case whose fail was
@@ -771,11 +791,12 @@ BESIDE the rules verdict, in `metrics["adjudicated"]`.
 - **The pin.** `adjudicator.PIN`: provider, model, temperature, max tokens, runs and
   prompt version; `pin_sha256()` hashes it with the system prompt and is part of the
   scoring release (QUA-3834). `tests/test_adjudicator.py` pins the hash of every prompt
-  version (current: 2). Bumping the version changes the hash, so cache entries written
-  under version 1 are not read under version 2 (a rescore that re-applies an episode's own
+  version (current: 3). Bumping the version changes the hash, so cache entries written
+  under an older version are not read under the current one (a rescore that re-applies an episode's own
   version-1 file still uses that file's pin, and the block names it). The model is
-  PROVISIONAL (`openai.gpt-oss-120b-1:0` on Bedrock, open weights, not a model under
-  test) until the accuracy check of QUA-3832 picks it.
+  `qwen.qwen3-235b-a22b-2507-v1:0` on Bedrock (open weights, not a model under test),
+  chosen over `openai.gpt-oss-120b-1:0` by the QUA-3832 check below; neither met every
+  bar yet.
 - **The cache is the record.** `adjudicator.json` beside `result.json` holds, per
   question (keyed by SHA-256 of the question and the pin), the exact inputs, the user
   prompt's hash, every run's raw answer, parsed answer and token usage, and the majority.
@@ -809,9 +830,9 @@ counts only after it agrees with a labelled set.
   rule matcher therefore changes neither the label set nor the numbers. A label whose
   answer is no longer a candidate (the corpus changed) is listed as a label problem and
   the check is incomplete. The 2026-12 label set comes from brief-4 episodes, so no
-  label carries `symptom` or `location`; under prompt version 2 each of its 320 asked
-  questions has the same user prompt as the label's stored `prompt` (checked, QUA-3862).
-  The stored `prompt` is for the labeller only; the check never reads it.
+  label carries `symptom` or `location`. The stored `prompt` is the one the labellers read
+  (prompt version 1); the check never reads it and always rebuilds the question with the
+  current version, so a version-3 question also shows the effect lines above.
 - **What is labelled.** `extract` selects, from a regression set and a file of
   regression records: every report those records count false, and every report the
   episode's recorded verdict counted false that those records credit (the reports the
@@ -834,6 +855,27 @@ counts only after it agrees with a labelled set.
   `AWS_BEARER_TOKEN_BEDROCK` or `AWS_REGION` is missing. `--model` measures another
   Bedrock model under its own pin, for choosing the pin. Exit 0 = every bar met, 1 = a
   bar missed, 2 = questions without an answer (or a label problem).
+- **Result, 2026-12-10/11 (prompt version 3, all 320 asked questions, labels not yet
+  checked by a person).**
+
+  | | gpt-oss-120b | Qwen3 235B A22B 2507 |
+  |---|---|---|
+  | accuracy, all asked | 287/320 (89.7%) | 292/320 (91.2%) |
+  | accuracy, reports the v11 rules leave false | 124/137 (90.5%) | 130/137 (94.9%) |
+  | false credit (label none, a candidate chosen) | 0/101 | 0/101 |
+  | clean-build reports excused wrongly | 0 | 0 |
+  | split (runs differ) | 18/320 (5.6%) | 7/320 (2.2%) |
+  | no majority | 0 | 0 |
+  | cost per question (3 runs) | $0.00099 | $0.00073 |
+  | median / p90 call | 1.5 s / 3.5 s | 1.0 s / 1.3 s |
+
+  Every error of both models is a report labelled as a planted defect answered "none";
+  every split is on such a question. Qwen3 is right on all 113 high-confidence labels
+  among the reports the v11 rules leave false; its 28 misses are on 18 medium-, 5 low-
+  and 5 high-confidence labels. Under prompt version 2, gpt-oss-120b was right on 125 of
+  187 answered questions (the key expired mid-run), every error being a consequence
+  report. Accuracy and split rate miss their bars for both models; the person check of
+  the medium- and low-confidence labels decides how far.
 - **Where the labels live.** The label set and its answer cache hold held-out reports,
   so they are kept with the regression set in private storage, never in this repository.
   The tests use synthetic reports only (`tests/test_adjudicator_check.py`).
