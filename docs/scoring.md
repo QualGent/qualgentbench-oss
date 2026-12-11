@@ -690,8 +690,9 @@ BESIDE the rules verdict, in `metrics["adjudicated"]`.
   version (current: 3). Bumping the version changes the hash, so cache entries written
   under an older version are not read under the current one (a rescore that re-applies an episode's own
   version-1 file still uses that file's pin, and the block names it). The model is
-  PROVISIONAL (`openai.gpt-oss-120b-1:0` on Bedrock, open weights, not a model under
-  test) until the accuracy check of QUA-3832 picks it.
+  `qwen.qwen3-235b-a22b-2507-v1:0` on Bedrock (open weights, not a model under test),
+  chosen over `openai.gpt-oss-120b-1:0` by the QUA-3832 check below; neither met every
+  bar yet.
 - **The cache is the record.** `adjudicator.json` beside `result.json` holds, per
   question (keyed by SHA-256 of the question and the pin), the exact inputs, the user
   prompt's hash, every run's raw answer, parsed answer and token usage, and the majority.
@@ -750,6 +751,27 @@ counts only after it agrees with a labelled set.
   `AWS_BEARER_TOKEN_BEDROCK` or `AWS_REGION` is missing. `--model` measures another
   Bedrock model under its own pin, for choosing the pin. Exit 0 = every bar met, 1 = a
   bar missed, 2 = questions without an answer (or a label problem).
+- **Result, 2026-12-10/11 (prompt version 3, all 320 asked questions, labels not yet
+  checked by a person).**
+
+  | | gpt-oss-120b | Qwen3 235B A22B 2507 |
+  |---|---|---|
+  | accuracy, all asked | 287/320 (89.7%) | 292/320 (91.2%) |
+  | accuracy, reports the v11 rules leave false | 124/137 (90.5%) | 130/137 (94.9%) |
+  | false credit (label none, a candidate chosen) | 0/101 | 0/101 |
+  | clean-build reports excused wrongly | 0 | 0 |
+  | split (runs differ) | 18/320 (5.6%) | 7/320 (2.2%) |
+  | no majority | 0 | 0 |
+  | cost per question (3 runs) | $0.00099 | $0.00073 |
+  | median / p90 call | 1.5 s / 3.5 s | 1.0 s / 1.3 s |
+
+  Every error of both models is a report labelled as a planted defect answered "none";
+  every split is on such a question. Qwen3 is right on all 113 high-confidence labels
+  among the reports the v11 rules leave false; its 28 misses are on 18 medium-, 5 low-
+  and 5 high-confidence labels. Under prompt version 2, gpt-oss-120b was right on 125 of
+  187 answered questions (the key expired mid-run), every error being a consequence
+  report. Accuracy and split rate miss their bars for both models; the person check of
+  the medium- and low-confidence labels decides how far.
 - **Where the labels live.** The label set and its answer cache hold held-out reports,
   so they are kept with the regression set in private storage, never in this repository.
   The tests use synthetic reports only (`tests/test_adjudicator_check.py`).

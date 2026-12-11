@@ -68,13 +68,15 @@ PROMPT_VERSION = 3
 # use for it; one rule says a visible consequence of the problem at its own action counts.
 #: Runs per question; the majority answer wins.
 RUNS = 3
-#: The pinned model. PROVISIONAL until the accuracy check of QUA-3832 (plan section 6,
-#: V3) picks the model: open weights (outsiders can run it) and not one of the models
-#: under test. Changing any value changes `pin_sha256`, so answers of one pin are never
-#: read under another.
+#: The pinned model: open weights (outsiders can run it) and not one of the models under
+#: test. QUA-3832 measured two under prompt v3 on the 320-question label set and pinned the
+#: better one, Qwen3 235B A22B 2507 (accuracy 292/320 against 287/320 for gpt-oss-120b,
+#: split 7/320 against 18/320, no false credit for either). Neither met every bar yet:
+#: docs/scoring.md, "Validating the adjudicator". Changing any value changes
+#: `pin_sha256`, so answers of one pin are never read under another.
 PIN: dict[str, Any] = {
     "provider": "bedrock",
-    "model": "openai.gpt-oss-120b-1:0",
+    "model": "qwen.qwen3-235b-a22b-2507-v1:0",
     "temperature": 0,
     "max_tokens": 4000,
     "runs": RUNS,

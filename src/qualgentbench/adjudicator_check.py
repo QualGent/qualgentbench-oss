@@ -58,6 +58,9 @@ MAX_WRONGLY_EXCUSED_CLEAN = 0
 #: A model not listed is reported unpriced, never as $0.
 PRICES: dict[str, tuple[float, float]] = {
     "openai.gpt-oss-120b-1:0": (0.15, 0.60),
+    # Same source and date: `USE2-Qwen3-235B-A22B-input-tokens` $0.00022 / 1K,
+    # `-output-tokens` $0.00088 / 1K.
+    "qwen.qwen3-235b-a22b-2507-v1:0": (0.22, 0.88),
 }
 
 #: The two variables the Bedrock client needs (`providers.bedrock_env`).

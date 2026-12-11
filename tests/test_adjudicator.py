@@ -19,7 +19,8 @@ from qualgentbench.rescore import journey_tasks_by_id
 #: Editing the prompt or the pin without a bump (and a new line here) fails.
 PIN_SHA = {1: "f05c8d945f176b52ff33b40aefc213f671abd3737a86531d50bcb0ee7fe0573d",
            2: "06593ae56dd8723c0797b030e86d8dca4d41294be6f943d9172b1e41cd94f753",
-           3: "edd198a61a3389df46867308fa1ba5e9a52e48e1b4f4f38b3e8bddbf3205cbcb"}
+           # v3 with the Qwen3 235B pin (QUA-3832); v3 never shipped with gpt-oss-120b.
+           3: "7286f2ccb157306b9b5f81822672b50ff25dae3d29fbc030027d46de4c4ec3a5"}
 
 SEEDED = "birday-search-full-name~seeded"
 CLEAN = "birday-search-full-name~clean"
@@ -63,7 +64,7 @@ UNRELATED = _report(screen="Settings", observed="Dark theme",
 def test_the_pin_names_an_open_weights_model_and_three_runs():
     assert adj.PIN["runs"] == adj.RUNS == 3
     assert adj.PIN["prompt_version"] == adj.PROMPT_VERSION
-    assert adj.PIN["provider"] == "bedrock" and adj.PIN["model"].startswith("openai.gpt-oss")
+    assert adj.PIN["provider"] == "bedrock" and adj.PIN["model"] == "qwen.qwen3-235b-a22b-2507-v1:0"
 
 
 def test_the_prompt_and_pin_hash_is_pinned_per_version():
@@ -412,7 +413,7 @@ def test_bedrock_client_sends_the_pinned_request(monkeypatch):
     client = adj.client_for(transport=httpx.MockTransport(handler))
     reply = client.complete("sys", "user")
     assert seen["url"] == ("https://bedrock-runtime.us-east-2.amazonaws.com/model/"
-                           "openai.gpt-oss-120b-1%3A0/converse")
+                           "qwen.qwen3-235b-a22b-2507-v1%3A0/converse")
     assert seen["auth"] == "Bearer test-token"
     assert seen["body"]["inferenceConfig"] == {"maxTokens": adj.PIN["max_tokens"], "temperature": 0}
     assert adj.parse_answer(reply.text, ["A"])["answer"] == "A"
