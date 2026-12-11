@@ -33,7 +33,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from qualgentbench import bugs, cli, corpus, journey, lanes, session, view, viz
+from qualgentbench import bugs, cli, corpus, journey, lanes, scoring_release, session, view, viz
 from qualgentbench.rescore import rescore
 from qualgentbench.result import RunResult
 from qualgentbench.task import BenchmarkTask
@@ -618,6 +618,7 @@ def test_every_view_writes_a_manifest(runs):
                           "ranking_note": journey.RANKING_NOTE,
                           "mixed_corpus_note": journey.MIXED_CORPUS_NOTE,
                           "mixed_brief_note": journey.MIXED_BRIEF_NOTE,
+                          "mixed_release_note": journey.MIXED_RELEASE_NOTE,
                           "plain": view.PLAIN}                         # QUA-2938
     # QUA-2931: the legend describes only what `board` carries — no blocker recall.
     assert "blocker recall =" not in m["notes"]["rates_legend"]
@@ -634,7 +635,8 @@ def test_every_view_writes_a_manifest(runs):
     # An explicit corpus: rescored, but nothing to name the corpus by.
     assert run["rescored_with"] == {
         "corpus": None, "corpus_versions": [], "heldout": None, "heldout_versions": [],
-        "scorer": None, "scorer_versions": [], "stamped": 0, "unstamped": 4,
+        "scorer": None, "scorer_versions": [],
+        "scoring_release": None, "scoring_releases": [], "stamped": 0, "unstamped": 4,
         "not_rescored": 1}
     assert run["public"]["episodes"] == 4 and run["heldout"]["episodes"] == 1
     assert run["public"]["cases"] == 2 and run["public"]["apps"] == 1
@@ -778,7 +780,8 @@ def test_rescored_with_is_stamped_only_under_the_default_corpus(runs, tmp_path, 
     monkeypatch.setattr("qualgentbench.rescore.journey_tasks_by_id", lambda *a, **k: _tasks())
     default = view.build_view(runs, [RUN_ID], tmp_path / "d", allow_outside_runs=True)
     docs = [json.loads(p.read_text()) for p in (default.out_dir / "ep").glob("*.json")]
-    stamp = {**corpus.stamp(), "scorer_version": str(journey.SCORER_VERSION)}
+    stamp = {**corpus.stamp(), "scorer_version": str(journey.SCORER_VERSION),
+             "scoring_release": scoring_release.current()["scoring_release"]}
     assert [d["rescored_with"] for d in docs if d["rescored_result"] is not None] == [stamp] * 4
     assert not [d for d in docs if d["rescored_result"] is None and "rescored_with" in d]
     rw = _run_entry(default)["rescored_with"]

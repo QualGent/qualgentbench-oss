@@ -134,7 +134,8 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.request import pathname2url
 
-from . import corpus, glossary, journey, quality_rates, report_quality, tooltip, viz
+from . import (corpus, glossary, journey, quality_rates, report_quality, scoring_release,
+               tooltip, viz)
 from .checkpoint import read_episode_marker, run_meta_dir, scan_for_secrets
 from .evidence_manifest import steps_chain_of
 from .failures import exclusion_reason, is_excluded
@@ -223,6 +224,10 @@ PORTABLE_NOTE = ("This view shows the answer key (matched bug ids) and, when the
 #:                                                 # |"unstamped" (QUA-2928)
 #:                  "scorer_versions": [str],      # recorded verdicts' scorer, "1", "2", ...
 #:                  "scorer_unstamped": int,       # recorded verdicts with none (QUA-2934)
+#:                  "scoring_release": str|null,   # the one release every recorded
+#:                  "scoring_releases": [str],     # verdict names, the distinct ones,
+#:                  "scoring_release_unstamped": int,  # and those with none (QUA-3834)
+#:                  "rules_release": str|null, "rules_releases": [str],
 #:                  "device_class": str|null,      # the one class every episode ran on
 #:                  "device_classes": [str],       # the distinct classes, sorted
 #:                  "device_class_unstamped": int, # episodes with no recorded class
@@ -230,7 +235,7 @@ PORTABLE_NOTE = ("This view shows the answer key (matched bug ids) and, when the
 #:                  # only on a re-labelled run (QUA-3553, `relabel`):
 #:                  "restamped_from": {"episodes": int, "run_ids", "corpus_versions",
 #:                                     "heldout_versions": [str]}},
-#:     "set_key": "j-<corpus>-<heldout|none>-b<brief|none>[-d<device class>]"
+#:     "set_key": "j-<corpus>-<heldout|none>-b<brief|none>[-d<device class>][-s<release>]"
 #:                | "c-<corpus>-g<grader>-cb<brief>"
 #:                | null,                    # null: mixed, unstamped corpus, or not journey
 #:     "rescored_with": {"corpus", "heldout", "scorer": str|null,
@@ -277,6 +282,19 @@ PORTABLE_NOTE = ("This view shows the answer key (matched bug ids) and, when the
 #: run on any class but the legacy one gets `-d<class>` appended to its `set_key`, so
 #: its results never pool with another class's. A run on the legacy class, stamped or
 #: not, keeps the set key it always had.
+#:
+#: The scoring release (QUA-3834, still format 2, additive): `scoring_release` /
+#: `scoring_releases` / `scoring_release_unstamped` are the `metrics.scoring_release`
+#: values on the run's RECORDED journey verdicts (`scoring_release.py`: a 12-hex hash of
+#: the scorer closure, public corpus, brief version, record contract and adjudicator pin),
+#: and `rules_release(s)` the same without the adjudicator. Unlike the scorer lane it is
+#: part of the measurement: two releases, or stamped and unstamped verdicts, set `mixed`,
+#: and a stamped run's `set_key` ends in `-s<release>`, so results of different releases
+#: never share a set until rescored in place to one. A run recorded before the stamp
+#: keeps its key. `rescored_with` gains `scoring_release(s)` from the summaries' stamps,
+#: board rows gain `scoring_release(s)` / `scoring_release_unstamped` /
+#: `mixed_scoring_release`, an adjudicated row block gains `pins`, and `notes` gains
+#: `mixed_release_note`.
 #:
 #: QUA-2938 adds `notes.plain` = `PLAIN`, `{term: one-line plain definition}` — the
 #: wording of the run page's "How to read this page" box and its tooltips — so a page
@@ -1382,6 +1400,9 @@ def _mixed_parts(v: dict) -> list[str]:
             out.append(f"{name}: {_version_text(None, vals, un, fmt)}")
     if len(classes := v.get("device_classes") or []) > 1:
         out.append("device class: " + ", ".join(classes))
+    rels, rel_un = v.get("scoring_releases") or [], v.get("scoring_release_unstamped") or 0
+    if corpus.is_mixed(rels, rel_un):
+        out.append("scoring release: " + _version_text(None, rels, rel_un, str))
     return out
 
 
@@ -1472,6 +1493,11 @@ def _versions_html(by_run: dict[str, list[_Summary]], measures: dict[str, dict])
                  ("device tools",
                   "DevLoop " + _version_text(v.get("devloop"), v.get("devloops")))]
         parts.append(("set", f"set {v.get('set_key') or '—'}"))
+        if v.get("scoring_releases"):
+            parts.append(("scoring release", "scoring release " + _version_text(
+                scoring_release.name(v.get("scoring_release")),
+                [scoring_release.name(x) for x in v["scoring_releases"]],
+                v.get("scoring_release_unstamped") or 0)))
         # The lanes: listed beside the set, never part of it (QUA-2927/2928).
         if scorer := _scorer_chip(by_run[run_id], rw):
             parts.append(("scorer", scorer))
@@ -1618,7 +1644,8 @@ def _board_tr(i: int, row: dict, rec: dict | None, rescored: bool) -> str:
     held = bool(row.get("heldout"))
     c, money = journey.rates_cells(row), journey.cost_cells(row)
     adj = journey.adjudicated_cells(row)
-    star = "*" if row.get("mixed_corpus") or row.get("mixed_brief") else ""
+    star = ("*" if row.get("mixed_corpus") or row.get("mixed_brief")
+            or row.get("mixed_scoring_release") else "")
     eps = [E(str(row.get("episodes", 0)))]
     if row.get("excluded_episodes"):
         # QUA-2943: one definition of "excluded", on hover.
@@ -1673,6 +1700,8 @@ def _summary_html(by_run: dict[str, list[_Summary]], measures: dict[str, dict]) 
             notes.append(f'<p class="warn">{E(journey.MIXED_CORPUS_NOTE)}</p>')
         if any(r.get("mixed_brief") for r in shown):
             notes.append(f'<p class="warn">* {E(journey.MIXED_BRIEF_NOTE)}</p>')
+        if any(r.get("mixed_scoring_release") for r in shown):
+            notes.append(f'<p class="warn">* {E(journey.MIXED_RELEASE_NOTE)}</p>')
         if note := journey.integrity_note(shown):
             notes.append(f'<p class="warn">{E(note)}</p>')
         blocks.append(
@@ -2407,6 +2436,8 @@ def _summary_stamp(stamp: dict | None, rescored: RunResult | None) -> dict | Non
     sv = (rescored.metrics or {}).get("scorer_version")
     if sv is not None:
         out["scorer_version"] = str(sv)
+    if rel := (rescored.metrics or {}).get("scoring_release"):
+        out["scoring_release"] = str(rel)
     return out
 
 
@@ -2604,10 +2635,12 @@ def _versions(eps: list[_Summary]) -> dict:
     agent_clis = sorted({_agent_cli(e.result) for e in scope})
     harnesses = sorted({_harness(e.result) for e in scope})
     _, scorers, scorer_un = _recorded_scorers(eps)
+    rel, rels, rel_un = corpus.distinct_versions(ms, "scoring_release")
+    rrel, rrels, _ = corpus.distinct_versions(ms, "rules_release")
     classes = sorted({device_class_of(e.result.provenance) for e in scope})
     class_un = sum(1 for e in scope if not (e.result.provenance or {}).get("device_class"))
     mixed = (mode == "mixed" or corpus.is_mixed(cs, cu) or corpus.is_mixed(hs, hu)
-             or corpus.is_mixed(bs, bu) or len(classes) > 1)
+             or corpus.is_mixed(bs, bu) or len(classes) > 1 or corpus.is_mixed(rels, rel_un))
     out = {"mode": mode, "modes": sorted({e.result.task_type for e in eps}),
            "corpus": c, "corpus_versions": cs, "corpus_unstamped": cu,
            "heldout": h, "heldout_versions": hs, "heldout_unstamped": hu,
@@ -2619,6 +2652,11 @@ def _versions(eps: list[_Summary]) -> dict:
            "agent_cli_versions": agent_clis, "harness_versions": harnesses,
            # The recorded scorer (QUA-2934): a lane too, never `mixed`, not in set_key.
            "scorer_versions": scorers, "scorer_unstamped": scorer_un,
+           # The scoring release (QUA-3834): part of the measurement, like the corpus.
+           # Two releases, or stamped and unstamped verdicts, set `mixed`.
+           "scoring_release": rel, "scoring_releases": rels,
+           "scoring_release_unstamped": rel_un,
+           "rules_release": rrel, "rules_releases": rrels,
            # Part of the measurement, unlike the lanes: two classes set `mixed`.
            "device_class": classes[0] if len(classes) == 1 else None,
            "device_classes": classes, "device_class_unstamped": class_un,
@@ -2640,20 +2678,28 @@ def _versions(eps: list[_Summary]) -> dict:
 
 
 def _set_key(v: dict) -> str | None:
-    """`j-<corpus>-<held-out version | none>-b<brief | none>[-d<device class>]`: the
-    comparable set a journey run belongs to. The device-class component is there only
-    for a class other than the legacy one (`result.LEGACY_DEVICE_CLASS`, also what an
-    unstamped episode reads as), so every earlier run keeps its key while runs on
-    another class form sets of their own. None for a mixed run, a non-journey run, a
-    run whose corpus is unstamped, or one whose recorded class is not a class name —
-    none of those is one measurement of a known benchmark."""
+    """`j-<corpus>-<held-out version | none>-b<brief | none>[-d<device class>][-s<scoring
+    release>]`: the comparable set a journey run belongs to. The device-class component
+    is there only for a class other than the legacy one (`result.LEGACY_DEVICE_CLASS`,
+    also what an unstamped episode reads as), so every earlier run keeps its key while
+    runs on another class form sets of their own. The scoring-release component
+    (QUA-3834, `scoring_release.py`) is there once the verdicts carry one: results
+    scored by different releases never share a set unless rescored to one release, and
+    a run whose verdicts predate the stamp keeps the key it had. None for a mixed run
+    (two releases included), a non-journey run, a run whose corpus is unstamped, or one
+    whose recorded class is not a class name — none of those is one measurement of a
+    known benchmark."""
     if v.get("mode") != journey.MODE or v.get("mixed") or not v.get("corpus"):
         return None
     key = f"j-{v['corpus']}-{v.get('heldout') or 'none'}-b{v.get('brief') or 'none'}"
     dc = v.get("device_class") or LEGACY_DEVICE_CLASS
-    if dc == LEGACY_DEVICE_CLASS:
-        return key
-    return f"{key}-d{dc}" if is_device_class(dc) else None
+    if dc != LEGACY_DEVICE_CLASS:
+        if not is_device_class(dc):
+            return None
+        key = f"{key}-d{dc}"
+    if v.get("scoring_release"):
+        key = f"{key}-s{v['scoring_release']}"
+    return key
 
 
 def _experiment_set_key(env: dict | None) -> str | None:
@@ -2680,9 +2726,11 @@ def _rescored_with_block(eps: list[_Summary]) -> dict:
     c, cs, _ = corpus.distinct_versions(stamps, "corpus_version")
     h, hs, _ = corpus.distinct_versions(stamps, "heldout_version")
     sc, scs, _ = corpus.distinct_versions(stamps, "scorer_version", corpus.numeric_order)
+    rel, rels, _ = corpus.distinct_versions(stamps, "scoring_release")
     stamped = sum(1 for e in done if e.rescored_with)
     return {"corpus": c, "corpus_versions": cs, "heldout": h, "heldout_versions": hs,
-            "scorer": sc, "scorer_versions": scs, "stamped": stamped,
+            "scorer": sc, "scorer_versions": scs,
+            "scoring_release": rel, "scoring_releases": rels, "stamped": stamped,
             "unstamped": len(done) - stamped, "not_rescored": len(js) - len(done)}
 
 
@@ -2856,6 +2904,7 @@ MANIFEST_NOTES = {"rates_legend": BOARD_RATES_LEGEND, "blocker_off_note": BLOCKE
                   "ranking_note": journey.RANKING_NOTE,
                   "mixed_corpus_note": journey.MIXED_CORPUS_NOTE,
                   "mixed_brief_note": journey.MIXED_BRIEF_NOTE,
+                  "mixed_release_note": journey.MIXED_RELEASE_NOTE,
                   "plain": PLAIN}
 #: The keys of a `runs[]` entry before QUA-2917 — what an experiment's per-run
 #: breakdown (`experiment.runs`) keeps.
