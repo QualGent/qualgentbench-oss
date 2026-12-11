@@ -245,8 +245,9 @@ seeded builds are kept and not scored in the freeze.
 ### 4.2 The replay
 
 - **Replayer**: the G4 pin in `data/quality-replay.json` (agent, model, provider, tooling),
-  unchanged (plan decision 9). Its own version constant, `TEST_REPLAY_VERSION` (now 2,
-  QUA-3881), beside `REPLAY_VERSION`.
+  unchanged (plan decision 9). Its own version constant, `TEST_REPLAY_VERSION` (now 3,
+  QUA-3889), beside `REPLAY_VERSION`. Episodes of an earlier version are never counted
+  under a later one.
 - **Staging**: every replay is staged fresh with `stage` (clean, or the seeded
   configuration). This is why a test must not depend on data the explorer created.
 - **Setup steps** (owner decision 2026-12-11, QUA-3881, version 2): steps with role
@@ -258,11 +259,25 @@ seeded builds are kept and not scored in the freeze.
   app" stays a step.
 - **Brief**: the test's title, its setup lines (`S1`, `S2`, ... when it has any), its
   numbered steps and its check, and: make every setup line true first, then run the steps
-  in order, then decide whether the check holds; end with `RESULT: passed`, `RESULT: failed
-  step=<n>`, `RESULT: not_followed step=<n>` (a step could not be carried out as
-  written) or, for a test with setup lines, `RESULT: setup_failed step=<n>` (setup line
-  `S<n>` could not be made true). A test with no setup line gets no setup text. The
-  replayer never sees which explorer wrote the test or the build.
+  in order, then decide whether the check holds; end with `RESULT: passed`, `RESULT: passed
+  wording_differs step=<n>` (below), `RESULT: failed step=<n>`, `RESULT: not_followed
+  step=<n>` (a step could not be carried out as written) or, for a test with setup
+  lines, `RESULT: setup_failed step=<n>` (setup line `S<n>` could not be made true). A
+  test with no setup line gets no setup text. The replayer never sees which explorer
+  wrote the test or the build.
+- **Wording differences** (owner decision 2026-12-11, QUA-3889, version 3): the pass rule
+  stays lenient, and a lenient pass is reported apart. When every step was carried out
+  and the intended outcome holds, but a step or the check is worded differently on the
+  screen, the replayer ends `RESULT: passed wording_differs step=<n>` (n is the step, or
+  the number after the last step for the check) and adds one line per difference,
+  `WORDING: expected "<the test's text>" seen "<the screen's text>"`. The brief defines a
+  wording difference as the SAME value shown with different formatting, a different
+  label or different casing; a different value (other digits, another name, a missing
+  item, a different count or state) is a failure. `RESULT: passed` is kept for a pass
+  worded as the test words it. The first real replays (version 2) showed why: the check
+  asked for a number with a space under one label, the app showed it with a hyphen
+  under another, and all 3 replays answered `passed` while writing that a strict reading
+  would fail.
 - **Budget**: as G4 version 3: device actions, 3 x the number of steps, at least 10; call
   cap 4 x that, at least 60. A setup line counts as 3 steps (a stated fact can take
   several actions to make true).
@@ -272,7 +287,10 @@ seeded builds are kept and not scored in the freeze.
   truth. The seeded replays below are anchored on the canary. `setup_failed` is never a
   pass: on the clean build it counts as a replay that did not pass, so a test whose setup
   cannot be established does not work (0 of 3). On a seeded build it is neither a pass
-  nor a kill, because only the action steps are scored; it is counted on its own.
+  nor a kill, because only the action steps are scored; it is counted on its own. A
+  `passed wording_differs` replay is a pass everywhere a pass counts (usable, needs
+  repair, false failures, a seeded replay that is not a kill); the episode keeps
+  `wording_differs: true` and the quoted lines.
 
 ### 4.3 Metrics per row
 
@@ -286,6 +304,7 @@ seeded builds are kept and not scored in the freeze.
 | Regression value (headline) | is the suite worth having | each usable test is replayed once on every seeded configuration of the app. A replay that does not pass is a kill. It is attributed to defect d when d is the only active defect that fired in that replay, or when d is the configuration's death defect, it fired, and the app crashed or hung in that replay. Regression value = distinct attributed defects / active defects over the app's seeded configurations. Kills with no attribution are shown as "unattributed kills". |
 | Configurations killed | coarse regression value | seeded configurations with ≥ 1 kill / seeded configurations |
 | Needs setup (side number) | how much a test leans on prepared state | tests with ≥ 1 `setup` step / all tests written. Beside it: tests with ≥ 1 counted clean replay that ended `setup_failed`, and seeded replays that ended so |
+| Wording differs (side number, version 3) | how much the lenient pass rule carries | tests with ≥ 1 counted clean replay that ended `passed wording_differs` (`wording_differs_tests`), and seeded replays that passed so (`seeded_wording_differs`). Beside it, over the counted clean replays of tests with all 3 measured: the clean pass rate (`clean_pass_rate`, every pass) and the strict pass rate (`strict_clean_pass_rate`, exact passes only), and "usable as written, strict" (3 of 3 exact passes over all tests written) |
 
 The "repair allowed" replay, coverage of the reference flows and judged approval are
 January (plan 7.2): they add columns and change no frozen code.
@@ -322,7 +341,14 @@ scoring. `TEST_REPLAY_VERSION` is in `quality_replay.py`. The first real check
 (2026-12-11, version 1, the QA Agent's one fossify-contacts test on the clean build) ended
 `not_followed step=1` on all 3 replays: the test's first step was the setup line "Alice
 Example is a contact", which a fresh build does not have. About $0.17 per replay, each
-stopped after one action. Version 2 (QUA-3881) adds the setup rule above.
+stopped after one action. Version 2 (QUA-3881) adds the setup rule above. Its first real
+check (2026-12-11, the same test) passed 3 of 3 at about $0.60 per replay, each with a
+note that the screen worded the check differently; version 3 (QUA-3889) makes that a
+result form of its own. One version-3 replay of the same test (2026-12-11, $0.64) ended
+`passed wording_differs step=2` with three WORDING lines (the button, the field label and
+the hyphenated number); the step number names the first differing step. Per test, `testcase_quality.json` carries `clean_exact_passes`,
+`clean_wording_differs` and each replay's `wording_differs` and `wording` quotes; per
+row, the numbers in the "Wording differs" line of 4.3, which the printed score shows.
 
 Where the code departs from sections 4.1 to 4.3, and why:
 

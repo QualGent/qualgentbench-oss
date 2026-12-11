@@ -24,8 +24,15 @@ a replay whose setup could not be made true ends `setup_failed step=<n>` and cou
 not passed (on a seeded build it is neither a pass nor a kill). Each row also reports
 the share of its tests that need setup.
 
-The replay verdict is the replayer's own RESULT line (`passed`, `failed step=<n>`,
-`not_followed step=<n>`, `setup_failed step=<n>`), taken only when the replay ended on its own: a truncated,
+Wording differences (QUA-3889, test replay version 3): the pass rule stays lenient. A
+replay whose intended outcome holds while the screen words the check differently
+(formatting, label or casing of the SAME value; a different value is a fail) ends
+`passed wording_differs step=<n>` with one `WORDING: expected "<x>" seen "<y>"` line per
+difference. It is a pass everywhere a pass counts; each row also reports the tests with
+such a pass and the pass rates with and without them (the strict rates).
+
+The replay verdict is the replayer's own RESULT line (`passed`, `passed wording_differs
+step=<n>`, `failed step=<n>`, `not_followed step=<n>`, `setup_failed step=<n>`), taken only when the replay ended on its own: a truncated,
 call-capped or timed-out replay, or one with no RESULT line, is `no_verdict`, retried
 once, then counted as not passed. Unlike G4 this verdict is a model's judgement: a test
 has no planted truth. The seeded replays are anchored on the canary.
@@ -117,11 +124,25 @@ SETUP_ROLE = "setup"
 #: actions to make true, where a written step is about one.
 SETUP_BUDGET_WEIGHT = 3
 
+#: Version 3 (QUA-3889, owner decision 2026-12-11): the qualifier on a pass whose
+#: intended outcome holds while the screen words it differently from the test
+#: (formatting, label or casing of the same value). Still `PASSED` everywhere a pass
+#: counts; the episode block carries `wording_differs` and the quoted differences.
+WORDING_DIFFERS = "wording_differs"
+#: The most `WORDING:` lines kept per replay, and characters kept per quoted text.
+WORDING_MAX_LINES = 5
+WORDING_MAX_CHARS = 200
+
 #: The replayer's last RESULT line. The brief spells every form; a setup line's number
-#: may be written `S<n>`, as the brief labels it.
+#: may be written `S<n>`, as the brief labels it. Only `passed` takes the qualifier.
 _RESULT_RE = re.compile(
-    r"RESULT:\s*(passed|failed|not_followed|setup_failed)(?:\s+step\s*=\s*S?(\d+))?",
+    r"RESULT:\s*(passed|failed|not_followed|setup_failed)"
+    r"(?:\s+(wording_differs))?(?:\s+step\s*=\s*S?(\d+))?",
     re.IGNORECASE)
+#: One quoted difference: `WORDING: expected "<test's text>" seen "<screen's text>"`.
+_WORDING_RE = re.compile(
+    r"^[\s>*-]*WORDING:\s*expected\s*\"([^\"\n]*)\"\s*,?\s*seen\s*\"([^\"\n]*)\"",
+    re.IGNORECASE | re.MULTILINE)
 #: An untagged step that only gets the app to where the test starts: launch, open or
 #: start the app, sign or log in (the doc's "launch, open, sign in"). "Open the Groups
 #: tab" acts on the app and counts.
@@ -425,44 +446,97 @@ check holds on the screen. Do not fix, extend or rewrite the test.
 ## Test case
 {render_test(test)}
 
+## Wording differences
+A step or the check may name a text that the screen shows in a different wording. A
+wording difference is the SAME value shown with different formatting, a different label
+or different casing: for example a number shown as "1,234" where the test says "1234",
+a date under the label "Due" where the test says "Due date", or "SETTINGS" where the
+test says "Settings". A different value is NOT a wording difference, it is a failure:
+other digits or characters, another name, a missing item, a different count or state.
+
 ## When you are done
-Finish your FINAL message with exactly one of these lines:
-  RESULT: passed                       (every step was carried out and the check holds)
+Finish your FINAL message with exactly one of these RESULT lines (a `passed
+wording_differs` line is followed only by its WORDING lines, below):
+  RESULT: passed                       (every step was carried out and the check holds,
+                                        worded as the test words it)
+  RESULT: passed wording_differs step=<n>
+                                       (every step was carried out and the check holds,
+                                        but step <n> or the check is worded differently on
+                                        the screen; n is the step, or the number after the
+                                        last step for the check)
   RESULT: failed step=<n>              (the steps were carried out but the app did not do
                                         what step <n> or the check expects; n is the step,
                                         or the number after the last step for the check)
   RESULT: not_followed step=<n>        (step <n> could not be carried out as written)
-{setup_result}"""
+{setup_result}
+After `RESULT: passed wording_differs step=<n>`, write one line per difference:
+  WORDING: expected "<the text the test names>" seen "<the text the screen shows>"
+"""
 
 
 def parse_result(text: str) -> tuple[str, int | None] | None:
-    """(verdict, step) from the replayer's LAST RESULT line, or None when it wrote none."""
+    """(verdict, step) from the replayer's LAST RESULT line, or None when it wrote none.
+    `passed wording_differs` reads as `passed` here; `wording_differs` says which."""
     found = _RESULT_RE.findall(text or "")
     if not found:
         return None
-    verdict, step = found[-1]
+    verdict, _qualifier, step = found[-1]
     return verdict.lower(), (int(step) if step else None)
 
 
+def wording_differs(text: str) -> bool:
+    """The replayer's LAST RESULT line is `passed wording_differs` (version 3)."""
+    found = _RESULT_RE.findall(text or "")
+    return bool(found) and found[-1][0].lower() == PASSED and bool(found[-1][1])
+
+
+def wording_lines(text: str) -> list[dict[str, str]]:
+    """The `WORDING: expected "<x>" seen "<y>"` lines of `text`, in order, at most
+    `WORDING_MAX_LINES`, each text cut to `WORDING_MAX_CHARS`. Read from the agent's own
+    text (`final_text`), where the quotes are not JSON-escaped."""
+    return [{"expected": e.strip()[:WORDING_MAX_CHARS], "seen": s.strip()[:WORDING_MAX_CHARS]}
+            for e, s in _WORDING_RE.findall(text or "")[:WORDING_MAX_LINES]]
+
+
+def final_text(transcript: str) -> str:
+    """The replayer's last own text that holds a RESULT line (the CLI's final summary or
+    an assistant message, either transcript format), else the transcript as given (a
+    plain-text transcript, as tests write)."""
+    from ..transcript import timeline
+    texts = [e.text for e in timeline(transcript or "")
+             if e.kind in ("message", "final") and "RESULT:" in e.text]
+    return texts[-1] if texts else (transcript or "")
+
+
 def decide(said: tuple[str, int | None] | None, *, truncated: bool = False,
-           call_capped: bool = False, timed_out: bool = False) -> dict[str, Any]:
+           call_capped: bool = False, timed_out: bool = False,
+           differs: bool = False, wording: list[dict[str, str]] | None = None
+           ) -> dict[str, Any]:
     """The replay verdict. Pure. A replay that did not end on its own gives no verdict,
-    whatever it said: it may have judged before running the steps."""
+    whatever it said: it may have judged before running the steps. `differs` (the
+    RESULT line was `passed wording_differs`) only qualifies a pass: the verdict stays
+    `passed`, with `wording_differs` true and the quoted differences in `wording`."""
     if truncated or call_capped or timed_out:
         why = ("the action budget ran out" if truncated
                else "the tool-call cap was hit" if call_capped else "the time limit was hit")
-        return {"verdict": NO_VERDICT, "step": None, "reason": f"no verdict: {why}"}
+        return {"verdict": NO_VERDICT, "step": None, "reason": f"no verdict: {why}",
+                WORDING_DIFFERS: False, "wording": []}
     if said is None:
         return {"verdict": NO_VERDICT, "step": None,
-                "reason": "no verdict: the replayer wrote no RESULT line"}
+                "reason": "no verdict: the replayer wrote no RESULT line",
+                WORDING_DIFFERS: False, "wording": []}
     verdict, step = said
+    differs = differs and verdict == PASSED
     reason = {PASSED: "the replayer ran the steps and the check held",
               FAILED: "the replayer ran the steps and the check did not hold",
               NOT_FOLLOWED: "a step could not be carried out as written",
               SETUP_FAILED: "a setup line could not be made true"}[verdict]
+    if differs:
+        reason += ", worded differently on the screen"
     if step is not None:
         reason += f" (setup line S{step})" if verdict == SETUP_FAILED else f" (step {step})"
-    return {"verdict": verdict, "step": step, "reason": reason}
+    return {"verdict": verdict, "step": step, "reason": reason,
+            WORDING_DIFFERS: differs, "wording": list(wording or []) if differs else []}
 
 
 def test_replay_verdict(transcript: str, model: str, task: BenchmarkTask) -> VerifierResult:
@@ -488,8 +562,10 @@ def test_replay_verdict(transcript: str, model: str, task: BenchmarkTask) -> Ver
                     and len(parser.successful_device_events()) >= 1)
     truncated, call_capped = bool(spec.get("truncated")), bool(spec.get("call_capped"))
     said = parse_result(transcript)
+    differs = wording_differs(transcript)
     answer = decide(said, truncated=truncated, call_capped=call_capped,
-                    timed_out=bool(spec.get("timed_out")))
+                    timed_out=bool(spec.get("timed_out")), differs=differs,
+                    wording=wording_lines(final_text(transcript)) if differs else None)
     actions = spec.get("actions") if isinstance(spec.get("actions"), int) else spec.get("hook_steps")
     if not isinstance(actions, int):
         actions = (sum(mcp_actions(e.name) for e in parser.events() if e.success)
@@ -563,6 +639,14 @@ class TestAttempt:
     ended_at: str = ""
     truncated: bool = False
     call_capped: bool = False
+    #: Version 3: a pass whose check is worded differently on the screen (still PASSED).
+    wording_differs: bool = False
+    wording: tuple[dict[str, str], ...] = ()
+
+    @property
+    def exact_pass(self) -> bool:
+        """A pass with no wording difference (the strict rate's pass)."""
+        return self.verdict == PASSED and not self.wording_differs
 
     @property
     def valid(self) -> bool:
@@ -578,7 +662,8 @@ class TestAttempt:
                 "fired": list(self.fired) if self.fired is not None else None,
                 "app_crashes": self.app_crashes, "cost_usd": self.cost_usd,
                 "wall_time_sec": self.wall_time_sec, "truncated": self.truncated,
-                "call_capped": self.call_capped}
+                "call_capped": self.call_capped, WORDING_DIFFERS: self.wording_differs,
+                "wording": list(self.wording)}
 
 
 def attempt_from_result(result: dict[str, Any], episode: str) -> TestAttempt | None:
@@ -599,7 +684,9 @@ def attempt_from_result(result: dict[str, Any], episode: str) -> TestAttempt | N
         cost_usd=float(cost) if isinstance(cost, (int, float)) else None,
         wall_time_sec=float(wall) if isinstance(wall, (int, float)) else None,
         ended_at=str(result.get("ended_at") or ""),
-        truncated=bool(metrics.get("truncated")), call_capped=bool(metrics.get("call_capped")))
+        truncated=bool(metrics.get("truncated")), call_capped=bool(metrics.get("call_capped")),
+        wording_differs=bool(block.get(WORDING_DIFFERS)) and block.get("verdict") == PASSED,
+        wording=tuple(w for w in block.get("wording") or [] if isinstance(w, dict)))
 
 
 def collect(replay_dir: str | Path) -> list[TestAttempt]:
@@ -715,17 +802,20 @@ class TestQualityState:
     def clean_result(self, suite: Suite, tri: Triage) -> dict[str, Any]:
         """One test's clean outcome: status, passes, the counted replays."""
         if tri.bucket != REPLAY:
-            return {"status": tri.bucket, "passes": None, "replays": []}
+            return {"status": tri.bucket, "passes": None, "exact_passes": None, "replays": []}
         target = self._target(suite, tri.test_id, CLEAN)
         counted = slots(self._of(target), REPEATS)
+        # A pass with a wording difference is a pass (owner decision 2026-12-11, QUA-3889);
+        # `exact_passes` is the strict count beside it.
         passes = sum(1 for a in counted if a.verdict == PASSED)
+        exact = sum(1 for a in counted if a.exact_pass)
         # A replay whose setup could not be established is a replay that did not pass:
         # the owner's rule (2026-12-11) is that such a test does not work as written.
         if len(counted) < REPEATS:
             status = UNAVAILABLE if self._gave_up(target) else PENDING
         else:
             status = USABLE if passes == REPEATS else DOES_NOT_WORK if passes == 0 else NEEDS_REPAIR
-        return {"status": status, "passes": passes, "replays": counted}
+        return {"status": status, "passes": passes, "exact_passes": exact, "replays": counted}
 
     def seeded_result(self, suite: Suite, test_id: str, name: str) -> dict[str, Any]:
         """One usable test on one seeded configuration: pending, unavailable, passed or
@@ -737,7 +827,8 @@ class TestQualityState:
             return {"status": UNAVAILABLE if self._gave_up(target) else PENDING}
         a = counted[0]
         if a.verdict == PASSED:
-            return {"status": "passed", "episode": a.episode}
+            return {"status": "passed", "episode": a.episode,
+                    WORDING_DIFFERS: a.wording_differs}
         if a.verdict == SETUP_FAILED:
             # Only the action steps are scored: a setup that could not be established
             # on this build is not a kill (and not a pass).
@@ -809,7 +900,7 @@ def suite_entry(state: TestQualityState, suite: Suite) -> dict[str, Any]:
     attributed: set[str] = set()
     configs = state.configurations.get(suite.app_id, {})
     killed_configs: set[str] = set()
-    seeded_pending = seeded_setup_failed = 0
+    seeded_pending = seeded_setup_failed = seeded_wording_differs = 0
     for tri in state.triage[suite.key]:
         res = state.clean_result(suite, tri)
         status = res["status"]
@@ -817,6 +908,8 @@ def suite_entry(state: TestQualityState, suite: Suite) -> dict[str, Any]:
             "test_id": tri.test_id, "bucket": tri.bucket, "status": status,
             "acting_steps": tri.acting_steps, "needs_setup": tri.needs_setup,
             "clean_passes": res["passes"],
+            "clean_exact_passes": res["exact_passes"],
+            "clean_wording_differs": sum(1 for a in res["replays"] if a.wording_differs),
             "clean_setup_failed": sum(1 for a in res["replays"] if a.verdict == SETUP_FAILED),
             "clean_replays": [a.as_dict() for a in res["replays"]]}
         if tri.duplicate_of:
@@ -830,6 +923,8 @@ def suite_entry(state: TestQualityState, suite: Suite) -> dict[str, Any]:
                     seeded_pending += 1
                 elif s["status"] == SEEDED_SETUP_FAILED:
                     seeded_setup_failed += 1
+                elif s["status"] == "passed" and s.get(WORDING_DIFFERS):
+                    seeded_wording_differs += 1
                 elif s["status"] == "killed":
                     killed_configs.add(name)
                     kills.append({"test_id": tri.test_id, "configuration": name,
@@ -847,7 +942,9 @@ def suite_entry(state: TestQualityState, suite: Suite) -> dict[str, Any]:
                            "kills": kills,
                            "unattributed_kills": sum(1 for k in kills if not k["attributed"]),
                            "seeded_pending": seeded_pending,
-                           "seeded_setup_failed": seeded_setup_failed}}
+                           "seeded_setup_failed": seeded_setup_failed,
+                           # Seeded passes with a wording difference: passes, not kills.
+                           "seeded_wording_differs": seeded_wording_differs}}
 
 
 def row_metrics(entries: list[dict[str, Any]]) -> dict[str, Any]:
@@ -856,12 +953,19 @@ def row_metrics(entries: list[dict[str, Any]]) -> dict[str, Any]:
     ff_k = ff_n = 0
     reg_k = reg_n = conf_k = conf_n = unattributed = seeded_pending = 0
     setup_k = setup_failed_tests = seeded_setup_failed = 0
+    wording_tests = seeded_wording = pass_k = exact_k = pass_n = usable_strict = 0
     for e in entries:
         for t in e["tests"]:
             counts[t["status"]] += 1
             setup_k += bool(t.get("needs_setup"))
             setup_failed_tests += bool(t.get("clean_setup_failed"))
+            wording_tests += bool(t.get("clean_wording_differs"))
             replays = t["clean_replays"]
+            if t["status"] in (USABLE, NEEDS_REPAIR, DOES_NOT_WORK):
+                pass_n += len(replays)
+                pass_k += t["clean_passes"] or 0
+                exact_k += t.get("clean_exact_passes") or 0
+                usable_strict += t.get("clean_exact_passes") == REPEATS
             if t["status"] in (USABLE, NEEDS_REPAIR, DOES_NOT_WORK) and t["clean_passes"]:
                 ff_n += len(replays)
                 ff_k += sum(1 for r in replays if r["verdict"] != PASSED)
@@ -873,6 +977,7 @@ def row_metrics(entries: list[dict[str, Any]]) -> dict[str, Any]:
         unattributed += reg["unattributed_kills"]
         seeded_pending += reg["seeded_pending"]
         seeded_setup_failed += reg.get("seeded_setup_failed", 0)
+        seeded_wording += reg.get("seeded_wording_differs", 0)
     written = sum(counts.values())
     clean_pending = counts[PENDING] + counts[UNAVAILABLE]
     return {
@@ -895,6 +1000,16 @@ def row_metrics(entries: list[dict[str, Any]]) -> dict[str, Any]:
         # seeded replays that ended so (neither a pass nor a kill).
         "setup_failed_tests": setup_failed_tests,
         "seeded_setup_failed": seeded_setup_failed,
+        # Version 3 (QUA-3889): passes whose check the screen words differently count as
+        # passes above. Beside them: tests with >= 1 such counted clean pass, seeded
+        # passes of that kind, and the rates with and without them. The pass rates are
+        # over the counted clean replays of tests with all 3 measured; "strict" counts
+        # only exact passes, and usable_as_written_strict is 3 of 3 exact over all written.
+        "wording_differs_tests": wording_tests,
+        "seeded_wording_differs": seeded_wording,
+        "clean_pass_rate": _rate(pass_k, pass_n),
+        "strict_clean_pass_rate": _rate(exact_k, pass_n),
+        "usable_as_written_strict": _rate(usable_strict, written),
         "complete": clean_pending == 0 and seeded_pending == 0,
         "clean_not_measured": clean_pending, "seeded_not_measured": seeded_pending,
     }
@@ -949,6 +1064,11 @@ def score_text(doc: dict[str, Any]) -> str:
             (f"  trivial {c[TRIVIAL]} · duplicate {c[DUPLICATE]} · not replayed (cap) "
              f"{c[OVER_CAP]} · no check {c[NO_CHECK]}"),
             f"  false failures     {_fmt(m['false_failures'])}",
+            (f"  wording differs    {m['wording_differs_tests']} test(s)"
+             f", {m['seeded_wording_differs']} seeded pass(es)"
+             f" · clean pass rate {_fmt(m['clean_pass_rate'])}"
+             f" · strict {_fmt(m['strict_clean_pass_rate'])}"
+             f" · usable as written, strict {_fmt(m['usable_as_written_strict'])}"),
             (f"  needs setup        {_fmt(m['needs_setup'])}"
              f" · setup not established: {m['setup_failed_tests']} test(s)"
              f", {m['seeded_setup_failed']} seeded replay(s)"),
