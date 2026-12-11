@@ -148,7 +148,7 @@ def test_the_scorer_names_no_tool_cli_or_harness_line():
 def test_the_closure_covers_the_rules():
     """A sanity check that the walk really follows the scorer."""
     items = set(scorer_closure().items())
-    for want in ("score_record", "match_report", "mark_neutral", "_witness",
+    for want in ("score_record", "match_report_route", "mark_neutral", "_witness",
                  "_oracle_verdict", "record_texts", "record_final_reads_truncated"):
         assert ("journey", want) in items
 

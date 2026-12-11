@@ -236,3 +236,22 @@ def test_the_same_report_without_the_fields_scores_as_before():
         assert set(m["bugs_found"]) <= set(m["bugs_present"])
         for r in m["reports"]:
             assert ("location" in r) <= ("symptom" in r)
+
+
+# ── the route that credited a report (QUA-3883) ─────────────────────────────────
+
+@pytest.mark.parametrize("bug,want", [
+    (dict(observed="Total: 3 items"), ("side-total", "quote")),
+    (dict(observed="Recovered draft"), ("dies", "quote")),
+    (dict(expected="Saved 4 items"), ("dies", "quote")),
+    (dict(symptom="wrong_value", location="the Total: 3 items line"), ("side-total", "structured")),
+    (dict(description="the app keeps stopping"), ("dies", "symptom")),
+    (dict(observed="Order", description='it said "Total: 3 items" here'),
+     ("side-total", "description_quote")),
+    (dict(observed="nothing", description="all fine"), (None, None)),
+])
+def test_the_route_is_recorded_and_agrees_with_match_report(bug, want):
+    b = _bug(**bug)
+    assert journey.match_report_route(b, _spec()) == want
+    assert journey.match_report(b, _spec()) == want[0]
+    assert set(journey.MATCH_ROUTES) >= {r for r in [want[1]] if r}
