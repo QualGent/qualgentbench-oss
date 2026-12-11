@@ -117,6 +117,41 @@ def mark_internal(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return rows
 
 
+def grounding_of(levels: Iterable[str]) -> str:
+    """A board row's grounding from its episodes' `observations` levels (QUA-3828, plan
+    decision 11), by the exploration track's rule (`exploration.bug_quality`):
+    `not_checkable` when every episode declared `none`, `checked` when none did, `mixed`
+    otherwise. `partial` counts as checked: the harness returns screen text, so its
+    reports were held against it."""
+    levels = sorted(set(levels))
+    if levels == ["none"]:
+        return "not_checkable"
+    return "checked" if "none" not in levels else "mixed"
+
+
+def mark_grounding(rows: list[dict[str, Any]], levels: dict[int, list[str]]) -> list[dict[str, Any]]:
+    """Set `observations`, `grounding` and `ranked: False` on every board row that has an
+    episode whose harness declared observations below `full` (`levels`: `id(row)` ->
+    its episodes' levels). A row that is not grounding-checked is shown and never
+    ranked against rows that are (decision 11); `journey.ranking_key` puts it after them.
+    A row whose episodes are all `full` is left exactly as it was, so a board of the
+    four journey adapters is byte-identical."""
+    for row in rows:
+        mine = levels.get(id(row)) or []
+        if not mine or set(mine) == {"full"}:
+            continue
+        row["observations"] = sorted(set(mine))
+        row["grounding"] = grounding_of(mine)
+        if row["grounding"] != "checked":
+            row["ranked"] = False
+    return rows
+
+
+def is_ranked(row: dict[str, Any]) -> bool:
+    """Is this board row ranked with the grounding-checked rows (`mark_grounding`)?"""
+    return row.get("ranked", True) is not False
+
+
 def public_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The rows a public board may show."""
     return [r for r in rows if not r.get("internal")

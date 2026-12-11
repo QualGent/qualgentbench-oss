@@ -193,7 +193,9 @@ levels:
 
 A row's levels are shown on the board. A row with `observations` `none` is scored with
 grounding "not checkable" and is never ranked against rows whose grounding was checked
-(plan decision 11).
+(plan decision 11). Under `none` or `partial` the journey scorer uses the bench's device
+facts for evidence, crash credit and completion (QUA-3828, docs/scoring.md "Harnesses
+that cannot return screen text").
 
 ## `tests.json` (optional; explorers)
 
@@ -250,7 +252,9 @@ measure is null, never a default.
 These are today's `bug_spec` keys from `episode_runner.py` (`staging_failed`,
 `oracle_result`/`oracle_detail`, `fired`, `app_crash_count`/`app_crashes`,
 `ended_in_package`/`off_app`, `adbd_at_end`). The canaries and crash count were recorded
-and not scored before; QUA-3828 uses them when a harness declares no observations.
+and not scored before; QUA-3828 uses them when a harness declares `observations` `none` or
+`partial` (`journey.death_measured`: the blocking bug's canary fired and the crash count is
+at least 1).
 
 ## Rules that span files
 

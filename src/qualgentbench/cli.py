@@ -3367,6 +3367,9 @@ def _print_journey_table(results: list[RunResult]) -> None:
             # A row that mixes corpus versions is not one measurement: starred here,
             # explained in the note under the table.
             who = f"{row['agent']} · {row['model']}" + ("[yellow]*[/]" if row.get("mixed_corpus") else "")
+            if tag := _journey.grounding_tag(row):
+                # Shown, never ranked against grounding-checked rows (QUA-3828).
+                who += f" [yellow]({tag})[/]"
             money = _journey.cost_cells(row)
             table.add_row(f"{prefix}{i}", who, row["condition"], eps,
                           f"[yellow]{row['truncated']}[/]" if row["truncated"] else "0",
@@ -3380,6 +3383,8 @@ def _print_journey_table(results: list[RunResult]) -> None:
                           money["cost"], money["minutes"])
         console.print(table)
         console.print(f"[dim]{_journey.corpus_note(block)}[/]")
+        if any(_journey.grounding_tag(r) for r in block):
+            console.print(f"[yellow]{_journey.NOT_RANKED_NOTE}[/]")
 
     def rates(block: list[dict], title: str, prefix: str) -> None:
         # The Rates block: the two numbers a QA team budgets against, each with an
