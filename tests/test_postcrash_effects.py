@@ -122,15 +122,18 @@ def test_an_unrelated_seeded_report_is_not_the_crash(app_id, case, description):
     assert _match(app_id, f"{case}~seeded", description=description) is None
 
 
-def test_every_crash_vocabulary_lists_both_word_orders():
-    """A list that says `closed unexpectedly` also says `unexpectedly closed`: the token
-    matcher does not reorder words, and testers write both (QUA-3796)."""
+def test_every_crash_vocabulary_matches_both_word_orders():
+    """A list that says `closed unexpectedly` also matches `unexpectedly closed` and
+    `unexpectedly closes`: the normaliser joins tenses (QUA-3830) but does not reorder
+    words, and testers write both orders (QUA-3796)."""
     missing = []
     for suite in bugs.load_apps():
         doc = journey.load_cases(suite["app"]["id"]) or {}
         for d in doc.get("defects") or []:
-            syms = {str(s).lower() for s in d.get("symptoms") or []}
-            if "closed unexpectedly" in syms and not {"unexpectedly closed",
-                                                       "unexpectedly closes"} <= syms:
-                missing.append(f"{suite['app']['id']}:{d['id']}")
+            syms = [str(s) for s in d.get("symptoms") or []]
+            if "closed unexpectedly" not in {s.lower() for s in syms}:
+                continue
+            for prose in ("it unexpectedly closed", "it unexpectedly closes"):
+                if not any(journey.phrase_in(s, journey.normalise_phrase(prose)) for s in syms):
+                    missing.append(f"{suite['app']['id']}:{d['id']}:{prose}")
     assert missing == []

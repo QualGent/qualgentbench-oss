@@ -60,40 +60,40 @@ defects:
     class: crash    # the process dies on Spend, before the new balance is written; gated with crash: ArithmeticException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "arithmeticexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "arithmeticexception",
                "non-terminating decimal", "home screen", "launcher", "closed the app",
-               "app closed", "exited the app", "app exited", "disappeared", "disappear",
+               "app closed", "disappeared",
                "balance was not updated", "balance did not change", "still 20 points"]
   - id: group-cards-save-crash
     kind: functional
     class: crash    # the process dies on the group screen's Save, before the selection is written; gated with crash: IndexOutOfBoundsException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "0 cards", "group is empty",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "indexoutofboundsexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "0 cards", "group is empty",
                "card was not added", "not in the group"]
   - id: duplicate-card-id-crash
     kind: functional
     class: crash    # the process dies as the duplicate opens, before anything is saved; gated with crash: NumberFormatException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "no duplicate",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "numberformatexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "no duplicate",
                "duplicate was not created", "only one card", "only one gym"]
   - id: card-screen-archive-crash
     kind: functional
     class: crash    # the process dies on the card screen's Archive, before the archive flag is written; gated with crash: IllegalStateException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalstateexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "not archived",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalstateexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "not archived",
                "still in the list", "still listed"]
 
   # ── DISPLAY x3 (side bugs; each case's own oracle holds on both arms) ────────────────
@@ -131,8 +131,8 @@ defects:
     class: persistence    # the editor closes as if saved and the store name keeps its old value; the oracle reads the stored name
     symptom_class: [unchanged_value, missing_item]
     tier: L3
-    symptoms: ["not saved", "did not save", "didn't save", "old name", "still florist",
-               "still shows florist", "name did not change", "name didn't change",
+    symptoms: ["not saved", "did not save", "old name", "still florist",
+               "still shows florist", "name did not change",
                "rename was lost", "change was lost", "reverted", "kept the old name"]
 
   # ── NAVIGATION x1 ───────────────────────────────────────────────────────────────────
@@ -141,9 +141,9 @@ defects:
     class: navigation    # the live app opens another card than the search result tapped; the oracle reads which card was starred there
     symptom_class: [other, wrong_value]
     tier: L3
-    symptoms: ["wrong card", "opened aquarium", "opens aquarium", "aquarium opened",
-               "different card", "other card", "opened the wrong", "opens the wrong",
-               "not the museum", "aquarium was starred", "aquarium is starred"]
+    symptoms: ["wrong card", "opened aquarium", "aquarium opened",
+               "different card", "other card", "opened the wrong",
+               "not the museum", "aquarium was starred"]
 
   # ── LIFECYCLE x1 ────────────────────────────────────────────────────────────────────
   # Fires ONLY across the route's `rotate` (docs/defect-classes.md section 2, pass 1: the
@@ -166,10 +166,10 @@ defects:
     class: ordering
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "card was not saved",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "calledfromwrongthreadexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "card was not saved",
                "bookshop is missing"]
 
   # ── ANR x1 ──────────────────────────────────────────────────────────────────────────
@@ -178,8 +178,8 @@ defects:
     class: anr    # the main thread parks inside the delete dialog's OK handler; Android raises the ANR itself
     symptom_class: [crash, other]
     tier: L4
-    symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
-               "freezes", "hangs", "hung", "unresponsive", "anr", "stopped responding"]
+    symptoms: ["isn't responding", "not responding", "froze",
+               "hangs", "hung", "unresponsive", "anr", "stopped responding"]
 
 test_cases:
   # `brief:` (QUA-2853) is the neutral FEATURE brief a CreateBench author reads instead of

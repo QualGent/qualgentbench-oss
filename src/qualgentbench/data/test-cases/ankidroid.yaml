@@ -99,8 +99,8 @@ defects:
     class: crash    # the process dies when the browser shows an empty deck; gated with crash: IndexOutOfBoundsException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "indexoutofboundsexception",
                # QUA-2802: the crash's visible EFFECT. AnkiDroid's process restarts on its
                # root activity, the deck list, so a tester sees the app "go back".
                "returned to the deck list", "back to the deck list", "returned to the main",
@@ -111,8 +111,8 @@ defects:
     class: crash    # the process dies at "Show answer"; gated with crash: NullPointerException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "nullpointerexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "nullpointerexception",
                # QUA-2802: the crash's visible EFFECT. AnkiDroid's process restarts on its
                # root activity, the deck list, so a tester sees the app "go back".
                "returned to the deck list", "back to the deck list", "returned to the main",
@@ -134,9 +134,9 @@ defects:
     tier: L3
     symptoms: ["add note screen", "add screen", "add note", "new note", "blank note",
                "empty note", "blank form", "empty form", "empty fields", "blank fields",
-               "fields were empty", "fields are empty", "fields were blank", "wrong screen",
+               "fields were empty", "fields were blank", "wrong screen",
                "wrong page", "not the card", "instead of the card", "did not open the card",
-               "didn't open the card", "opened a new note", "opens a new note",
+               "opened a new note",
                "blank editor", "empty editor"]
 
   # PERSISTENCE, RE-ADMITTED 2026-10-02 (QUA-2870, CreateBench v2 positive control), with
@@ -151,10 +151,10 @@ defects:
     class: persistence
     symptom_class: [unchanged_value, missing_item]
     tier: L3
-    symptoms: ["second field", "only the front", "back is empty", "back was empty",
-               "back is blank", "back was blank", "answer is empty", "answer was empty",
-               "answer is blank", "answer was blank", "no answer", "empty answer",
-               "blank answer", "back field is empty", "back field was empty", dropped]
+    symptoms: ["second field", "only the front", "back is empty",
+               "back is blank", "answer is empty",
+               "answer is blank", "no answer", "empty answer",
+               "blank answer", "back field is empty", dropped]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.

@@ -72,28 +72,28 @@ defects:
     class: crash    # the process dies on SAVE of a new category; gated with crash: IllegalArgumentException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalargumentexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
   - id: tag-save-crash
     kind: functional
     class: crash    # the process dies on SAVE of a new record tag; gated with crash: IndexOutOfBoundsException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "indexoutofboundsexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
   - id: record-comment-save-crash
     kind: functional
     class: crash    # the process dies on SAVE of a record with a comment; gated with crash: NumberFormatException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "numberformatexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # ── DISPLAY x3 (side bugs; each case's own oracle holds on both arms) ────────────────
   - id: statistics-share-halved
@@ -110,7 +110,7 @@ defects:
     symptom_class: wrong_value
     tier: L2
     marker: "2h"
-    symptoms: ["2h", "2 hours", "two hours", "doubled", "double", "twice", "wrong goal",
+    symptoms: ["2h", "2 hours", "two hours", "doubled", "twice", "wrong goal",
                "goal is wrong", "instead of 1h", "not 1h"]
   - id: new-activity-offers-archive
     kind: display
@@ -137,8 +137,8 @@ defects:
     class: navigation    # tapping the second category opens the FIRST one; the oracle reads which category the route then deleted
     symptom_class: [other, wrong_value]
     tier: L3
-    symptoms: ["wrong category", "opened home", "opens home", "opened the other",
-               "opens the other", "first category", "different category", "wrong screen",
+    symptoms: ["wrong category", "opened home", "opened the other",
+               "first category", "different category", "wrong screen",
                "wrong one", "deleted the wrong", "deleted home", "home was deleted",
                "work is still", "home is gone", "home disappeared"]
 
@@ -160,7 +160,7 @@ defects:
     tier: L3
     symptoms: ["timer is gone", "timer disappeared", "timer stopped", "no longer running",
                "not running", "stopped running", "lost the timer", "timer was lost",
-               "after restart", "after restarting", "after reopening", "not tracking"]
+               "after restart", "after reopening", "not tracking"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The name-error update runs on a worker thread instead of the main thread, with the
@@ -172,10 +172,10 @@ defects:
     class: ordering
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "calledfromwrongthreadexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # ── ANR x1 ──────────────────────────────────────────────────────────────────────────
   - id: record-delete-blocks-main-thread
@@ -183,8 +183,8 @@ defects:
     class: anr    # the main thread parks inside Delete's click handler; Android raises the ANR itself
     symptom_class: [crash, other]
     tier: L4
-    symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
-               "freezes", "hangs", "hung", "unresponsive", "anr", "stopped responding"]
+    symptoms: ["isn't responding", "not responding", "froze",
+               "hangs", "hung", "unresponsive", "anr", "stopped responding"]
 
 test_cases:
   # `brief:` (QUA-2853) is the neutral FEATURE brief a CreateBench author reads instead of

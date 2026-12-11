@@ -70,28 +70,28 @@ defects:
     class: crash    # the process dies on the viewer's Rename entry, before the dialog opens and before anything is renamed (QUA-3733); gated with crash: StringIndexOutOfBoundsException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "stringindexoutofboundsexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "stringindexoutofboundsexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
   - id: group-by-type-crash
     kind: functional
     class: crash    # the process dies as the album regroups by File type; gated with crash: NoSuchElementException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "nosuchelementexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "nosuchelementexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
   - id: bin-restore-crash
     kind: functional
     class: crash    # the process dies on "Restore selected files", before anything is copied back; gated with crash: IllegalStateException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalstateexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "not restored", "still in the bin",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalstateexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "not restored", "still in the bin",
                "still in the recycle bin"]
 
   # ── DISPLAY x2 (side bugs; each case's own oracle holds on both arms) ────────────────
@@ -122,7 +122,7 @@ defects:
     # Favorites folder that never shows up ("Favorites was absent").
     symptoms: ["not a favorite", "no favorites", "not added", "not saved",
                "missing", "did not stick", "not listed", "unmarked", "no favorite album",
-               "absent", "did not appear", "does not appear", "never appeared"]
+               "absent", "did not appear", "never appeared"]
 
   # ── NAVIGATION x2 ───────────────────────────────────────────────────────────────────
   - id: viewer-reopens-previous-photo
@@ -131,14 +131,14 @@ defects:
     symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong photo", "wrong image", "same photo", "first photo", "previous photo",
-               "photo-one", "photo one", "177 b", "opened the other", "opens the other"]
+               "photo-one", "177 b", "opened the other"]
   - id: excluded-folders-opens-included
     kind: functional
     class: navigation    # Settings starts the included-folders screen; the oracle reads the destination list
     symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong screen", "included folders", "include", "empty list", "not listed",
-               "wrong list", "opened the wrong", "opens the wrong"]
+               "wrong list", "opened the wrong"]
 
   # ── LIFECYCLE x2 ────────────────────────────────────────────────────────────────────
   # Both fire ONLY across the route's lifecycle step (docs/defect-classes.md section 2,
@@ -148,7 +148,7 @@ defects:
     class: lifecycle    # the photo is in the bin until the route's `relaunch`; the cold start purges it
     symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
-    symptoms: ["purged", "emptied", "empty", "gone", "vanished", "disappeared", "permanently",
+    symptoms: ["purged", "emptied", "gone", "vanished", "disappeared", "permanently",
                "no longer in the recycle bin", "not in the recycle bin", "bin is empty",
                "recycle bin was empty", "lost"]
   - id: temp-show-hidden-reset-on-rotation
@@ -169,10 +169,10 @@ defects:
     class: ordering
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "calledfromwrongthreadexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # ── ANR x1 ──────────────────────────────────────────────────────────────────────────
   - id: bulk-delete-blocks-main-thread
@@ -180,8 +180,8 @@ defects:
     class: anr    # the main thread parks inside the dialog's click handler; Android raises the ANR itself
     symptom_class: [crash, other]
     tier: L4
-    symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
-               "freezes", "hangs", "hung", "unresponsive", "anr", "stopped responding"]
+    symptoms: ["isn't responding", "not responding", "froze",
+               "hangs", "hung", "unresponsive", "anr", "stopped responding"]
 
 test_cases:
   # `brief:` (QUA-2853) is the neutral FEATURE brief a CreateBench author reads instead of

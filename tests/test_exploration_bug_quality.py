@@ -83,10 +83,12 @@ def test_the_explorer_fixtures_score(fixtures_scored):
     _, result = fixtures_scored
     assert result["dropped"] == []
     # The Crawler's hunt report quotes the Groups tab's empty state, a symptom of the
-    # fired crash; its clean run reported nothing like it, so the catch stands.
+    # fired crash; its clean run reported nothing like it, so the catch stands. Its case
+    # report "Contacts closed after tapping Groups" is the same crash in other words:
+    # since the normaliser (QUA-3830) "closed" is in the death class with "crash".
     assert _outcomes(result, "crawler") == {
         "clean": [("H1", "unmatched", None, None)],
-        "seeded": [("R1", "unmatched", None, None), ("R2", "unmatched", None, None),
+        "seeded": [("R1", "matched", CRASH, "caught"), ("R2", "unmatched", None, None),
                    ("H1", "matched", CRASH, "caught"), ("H2", "unmatched", None, None)],
     }
     # The QA Agent filed the same "Groups list is empty" report on the clean build too,
@@ -105,8 +107,8 @@ def test_row_metrics_carry_their_denominators(fixtures_scored):
     assert (row["reached"]["k"], row["reached"]["n"]) == (1, 3)
     assert (row["caught_given_reached"]["k"], row["caught_given_reached"]["n"]) == (1, 1)
     assert (row["clean_false_report_rate"]["k"], row["clean_false_report_rate"]["n"]) == (1, 1)
-    assert (row["true_report_share"]["k"], row["true_report_share"]["n"]) == (1, 4)
-    assert (row["unverified"]["k"], row["unverified"]["n"]) == (3, 4)
+    assert (row["true_report_share"]["k"], row["true_report_share"]["n"]) == (2, 4)
+    assert (row["unverified"]["k"], row["unverified"]["n"]) == (2, 4)
     assert row["grounding"] == "checked" and row["ranked"] is True
     lo, hi = row["seeded_caught"]["ci"]
     assert 0 < lo < 1 / 3 < hi < 1
