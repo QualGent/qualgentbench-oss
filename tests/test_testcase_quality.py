@@ -429,7 +429,7 @@ def test_setup_lines_are_given_apart_and_only_the_other_steps_are_numbered():
     assert tq.needs_setup(SETUP_TEST) and not tq.needs_setup(_t("T2", ACT2))
     # An untagged "Launch the app" is a step, not a setup line.
     assert not tq.needs_setup(_t("T3", ["Launch the app", *ACT2]))
-    assert tq.TEST_REPLAY_VERSION == 2
+    assert tq.TEST_REPLAY_VERSION == 3
 
 
 def test_the_brief_asks_for_setup_first_and_spells_setup_failed_only_when_needed():
@@ -492,3 +492,113 @@ def test_fake_replayer_setup_established_setup_failed_and_no_setup(tmp_path):
     reg = doc["suites"][0]["regression"]
     assert reg["attributed"] == ["phone-number-dropped"] and reg["configurations_killed"] == ["s1"]
     assert "needs setup        2/3" in tq.score_text(doc)
+
+
+# ── wording differences (QUA-3889, version 3) ──────────────────────────────────
+
+WORDED = ("The number shows with a hyphen.\nRESULT: passed wording_differs step=6\n"
+          'WORDING: expected "555 0199" seen "555-0199"\n'
+          'WORDING: expected "Phone" seen "Mobile"')
+
+
+def test_the_brief_defines_a_wording_difference_and_spells_the_form():
+    text = tq.brief(tq.build_task(_unit(), _suite_doc(), CONFIG), "emulator-5554", "mcp")
+    assert "RESULT: passed wording_differs step=<n>" in text
+    assert 'WORDING: expected "<the text the test names>" seen "<the text the screen shows>"' in text
+    assert "SAME value shown with different formatting, a different label" in text
+    assert "A different value is NOT a wording difference, it is a failure" in text
+    assert "0199" not in text and "Phone" not in text       # no hint at a real test
+
+
+def test_wording_differs_is_read_only_on_a_pass():
+    assert tq.parse_result("RESULT: passed wording_differs step=6") == ("passed", 6)
+    assert tq.wording_differs("RESULT: passed wording_differs step=6")
+    assert not tq.wording_differs("RESULT: passed")
+    assert not tq.wording_differs("RESULT: passed wording_differs step=6\nRESULT: passed")
+    assert tq.parse_result("RESULT: failed wording_differs step=2") == ("failed", 2)
+    assert not tq.wording_differs("RESULT: failed wording_differs step=2")
+    assert tq.wording_lines(WORDED) == [{"expected": "555 0199", "seen": "555-0199"},
+                                        {"expected": "Phone", "seen": "Mobile"}]
+    out = tq.decide(("failed", 2), differs=True, wording=[{"expected": "a", "seen": "b"}])
+    assert out[tq.WORDING_DIFFERS] is False and out["wording"] == []
+
+
+def test_the_verdict_function_keeps_a_worded_pass_a_pass_with_the_quotes():
+    # The text arrives JSON-escaped in the stream-json transcript; the quotes are read
+    # from the agent's own text.
+    v = _ran(_unit(), WORDED)
+    block = v.metrics[tq.KEY]
+    assert v.passed and block["verdict"] == tq.PASSED and block["step"] == 6
+    assert block[tq.WORDING_DIFFERS] is True and "worded differently" in block["reason"]
+    assert block["wording"] == [{"expected": "555 0199", "seen": "555-0199"},
+                                {"expected": "Phone", "seen": "Mobile"}]
+    exact = _ran(_unit(), "All steps done. RESULT: passed").metrics[tq.KEY]
+    assert exact[tq.WORDING_DIFFERS] is False and exact["wording"] == []
+    # A worded pass that did not end on its own is still no verdict.
+    v = _ran(_unit(), WORDED, truncated=True)
+    assert not v.passed and v.metrics[tq.KEY][tq.WORDING_DIFFERS] is False
+
+
+def test_fake_replayer_exact_pass_worded_pass_and_fail_are_counted_apart(tmp_path):
+    """T1: exact pass 3 of 3. T2: passes 3 of 3, one with a wording difference (usable,
+    not usable strict). T3: fails 3 of 3. On the seeded configuration T2 passes worded
+    (a pass, not a kill) and T1 is killed."""
+    suite = tq.Suite(record="/r", harness="h", model="none", condition="raw", app_id=APP,
+                     episode_id="e1", build="clean", configuration=None,
+                     tests=(_t("T1", ACT2), _t("T2", [*ACT2, "Tap Bob"]),
+                            _t("T3", [*ACT2, "Tap x"])))
+    confs = {APP: {"s1": {"defects": ["phone-number-dropped"], "death": None}}}
+    state = tq.TestQualityState(CONFIG, [suite], [], configurations=confs)
+
+    def answer(unit: tq.TestUnit):
+        if unit.configuration == tq.CLEAN:
+            if unit.test_id == "T3":
+                return ("RESULT: failed step=4", [], 0)
+            if unit.test_id == "T2" and unit.attempt == 2:
+                return (WORDED, [], 0)
+            return ("RESULT: passed", [], 0)
+        if unit.test_id == "T2":
+            return (WORDED, [], 0)
+        return ("RESULT: failed step=4", ["phone-number-dropped"], 0)
+
+    replay_dir = tmp_path / "replays"
+    assert asyncio.run(tq.run(state, FakeReplayer(replay_dir, answer))) == 9 + 2
+    doc = tq.write_score(state, replay_dir)
+    m = doc["rows"]["h · none · raw"]
+    assert doc["test_replay_version"] == 3 and m["complete"]
+    assert m["counts"][tq.USABLE] == 2 and m["counts"][tq.DOES_NOT_WORK] == 1
+    assert m["wording_differs_tests"] == 1 and m["seeded_wording_differs"] == 1
+    assert (m["clean_pass_rate"]["k"], m["clean_pass_rate"]["n"]) == (6, 9)
+    assert (m["strict_clean_pass_rate"]["k"], m["strict_clean_pass_rate"]["n"]) == (5, 9)
+    assert (m["usable_as_written"]["k"], m["usable_as_written_strict"]["k"]) == (2, 1)
+    # A worded pass is a pass in the flakiness count too: no false failure for T2.
+    assert (m["false_failures"]["k"], m["false_failures"]["n"]) == (0, 6)
+    tests = {t["test_id"]: t for t in doc["suites"][0]["tests"]}
+    assert tests["T2"]["clean_passes"] == 3 and tests["T2"]["clean_exact_passes"] == 2
+    assert tests["T2"]["clean_wording_differs"] == 1 and tests["T1"]["clean_wording_differs"] == 0
+    worded = [r for r in tests["T2"]["clean_replays"] if r[tq.WORDING_DIFFERS]]
+    assert worded[0]["wording"][0] == {"expected": "555 0199", "seen": "555-0199"}
+    assert tests["T2"]["seeded"]["s1"] == {**tests["T2"]["seeded"]["s1"], "status": "passed",
+                                           tq.WORDING_DIFFERS: True}
+    assert tests["T1"]["seeded"]["s1"]["status"] == "killed"
+    assert doc["suites"][0]["regression"]["attributed"] == ["phone-number-dropped"]
+    text = tq.score_text(doc)
+    assert "wording differs    1 test(s), 1 seeded pass(es)" in text
+    assert "clean pass rate 6/9" in text and "strict 5/9" in text
+    assert "usable as written, strict 1/3" in text
+    saved = json.loads((replay_dir / tq.SCORE_FILE).read_text())["rows"]["h · none · raw"]
+    assert saved["wording_differs_tests"] == 1 and saved["strict_clean_pass_rate"]["k"] == 5
+    # The saved episodes fold back to the same score.
+    again = tq.TestQualityState(CONFIG, [suite], tq.collect(replay_dir), configurations=confs)
+    assert tq.score(again)["rows"] == doc["rows"]
+
+
+def test_version_2_episodes_are_not_counted_under_version_3():
+    suite = tq.Suite(record="/r", harness="h", model="none", condition="raw", app_id=APP,
+                     episode_id="e1", build="clean", configuration=None, tests=(_t("T1", ACT2),))
+    v2 = {**tq.fingerprint(CONFIG), "test_replay_version": 2}
+    old = [tq.TestAttempt(unit={"target": f"{APP}/e1#T1@clean"}, replayer=v2, episode=f"e{i}",
+                          verdict=tq.PASSED, step=None, reason="", invalid="") for i in range(3)]
+    state = tq.TestQualityState(CONFIG, [suite], old, configurations={APP: {}})
+    assert state.other_replayer == 3
+    assert state.clean_result(suite, state.triage[suite.key][0])["status"] == tq.PENDING
