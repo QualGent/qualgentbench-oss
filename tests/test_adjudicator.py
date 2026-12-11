@@ -17,7 +17,8 @@ from qualgentbench.rescore import journey_tasks_by_id
 
 #: The SHA-256 of each prompt version's fixed text (`pin_sha256` over the CURRENT pin).
 #: Editing the prompt or the pin without a bump (and a new line here) fails.
-PIN_SHA = {1: "f05c8d945f176b52ff33b40aefc213f671abd3737a86531d50bcb0ee7fe0573d"}
+PIN_SHA = {1: "f05c8d945f176b52ff33b40aefc213f671abd3737a86531d50bcb0ee7fe0573d",
+           2: "06593ae56dd8723c0797b030e86d8dca4d41294be6f943d9172b1e41cd94f753"}
 
 SEEDED = "birday-search-full-name~seeded"
 CLEAN = "birday-search-full-name~clean"
@@ -80,6 +81,69 @@ def test_the_question_shows_no_model_harness_or_defect_id(tasks):
     # The defect's own description and measured text reach the model.
     assert "IndexOutOfBoundsException" in shown or "crash" in shown.lower()
     assert [c.kind for c in q.candidates] == [adj.DEFECT] + [adj.KNOWN] * 2
+
+
+_KNOWN = adj.known_candidate({"id": "k1", "description": "The list scrolls to the top",
+                              "texts": ["Today"]})
+_BASE = {"screen": "Event list", "observed": "Birday closed", "expected": "Results",
+         "description": "The app crashes on search"}
+#: The user prompt of `_BASE` exactly as prompt version 1 wrote it.
+_V1_TEXT = ("REPORT\nscreen: Event list\nobserved: Birday closed\nexpected: Results\n"
+            "description: The app crashes on search\n\nPROBLEMS\nA. KNOWN BEHAVIOUR\n"
+            "   description: The list scrolls to the top\n   screen texts: \"Today\"\n\n"
+            "Answer with one of: A, none.\n")
+
+
+def test_a_report_without_symptom_or_location_asks_the_v1_question():
+    q = adj.question(_BASE, [_KNOWN])
+    assert adj.user_prompt(q) == _V1_TEXT
+    assert set(q.inputs()["report"]) == set(adj.REPORT_FIELDS)
+    # A location without a symptom, or a symptom outside the six classes, is not shown
+    # (journey's reader drops both the same way).
+    for extra in ({"location": "Search bar"}, {"symptom": "weird", "location": "Search"}):
+        q2 = adj.question({**_BASE, **extra}, [_KNOWN])
+        assert adj.user_prompt(q2) == _V1_TEXT and q2.inputs() == q.inputs()
+
+
+def test_a_report_with_symptom_and_location_shows_them():
+    q = adj.question({**_BASE, "symptom": "Wrong value", "location": "Search results"},
+                     [_KNOWN])
+    text = adj.user_prompt(q)
+    assert ("description: The app crashes on search\nsymptom: wrong value\n"
+            "location: Search results\n\nPROBLEMS\n") in text
+    assert text.replace("symptom: wrong value\nlocation: Search results\n", "") == _V1_TEXT
+    assert q.inputs()["report"]["symptom"] == "wrong_value"
+    assert q.inputs()["report"]["location"] == "Search results"
+    # The key moves with the fields, so a v2 answer is never served to the other report.
+    assert q.key() != adj.question(_BASE, [_KNOWN]).key()
+    only = adj.question({**_BASE, "symptom": "crash"}, [_KNOWN])
+    assert "symptom: crash\n\nPROBLEMS" in adj.user_prompt(only)
+    assert "location" not in only.inputs()["report"]
+
+
+def test_the_candidate_side_never_shows_the_defect_symptom_class(tasks):
+    spec = dict(tasks[SEEDED].bug_spec)
+    report = {**CRASH_REPORT, "symptom": "crash", "location": "Event list"}
+    [(_, q)] = adj.journey_questions(_metrics("seeded", [report]), spec)
+    shown = adj.user_prompt(q)
+    assert shown.count("symptom") == 1 and "symptom: crash" in shown
+    for c in q.inputs()["candidates"]:
+        assert "symptom" not in json.dumps(c) and "symptom_class" not in c
+
+
+def test_a_version_1_cache_is_not_read_under_the_current_pin(tmp_path):
+    v1 = {**adj.PIN, "prompt_version": 1}
+    assert adj.pin_sha256(v1) != adj.pin_sha256()
+    q = adj.question(_BASE, [_KNOWN])
+    cache = adj.Cache(path=tmp_path / "c.json", pin=v1)
+    run = {"answer": "none", "reason": "", "raw": "{}", "usage": {}}
+    cache.entries[q.key(v1)] = {"inputs": q.inputs(), "user_prompt_sha256": "x",
+                                "runs": [run] * 3, "answer": "none", "split": False}
+    cache.save()
+    assert len(adj.Cache.load(tmp_path / "c.json", v1).entries) == 1
+    assert adj.Cache.load(tmp_path / "c.json", adj.pin()).entries == {}
+    # The same file's own pin is still how a rescore re-applies it, and says so.
+    assert adj.Cache.load(tmp_path / "c.json").pin["prompt_version"] == 1
 
 
 def test_a_clean_build_asks_only_about_known_behaviours(tasks):

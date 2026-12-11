@@ -276,7 +276,9 @@ def undecided_question(bug: dict[str, Any], res: dict[str, Any]) -> adjudicator.
     return adjudicator.question(
         {"screen": bug.get("screen") or bug.get("location") or "",
          "observed": bug.get("observed") or "", "expected": bug.get("expected") or "",
-         "description": bug.get("description") or ""},
+         "description": bug.get("description") or "",
+         # Brief 5: `adjudicator.question` keeps them only as `journey` reads them.
+         "symptom": bug.get("symptom"), "location": bug.get("location")},
         [adjudicator.defect_candidate(c["defect"], c["reference_report"], c["measured_texts"])
          for c in res.get("for_adjudicator") or []])
 
