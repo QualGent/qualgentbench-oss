@@ -922,6 +922,71 @@ async def _stage_device_setup(device: str, spec_setup: dict | None) -> None:
                 len(spec_setup.get("sql", [])), len(spec_setup.get("emu", [])))
 
 
+#: Gboard, the on-screen keyboard of the google_apis images the corpus runs on, and the
+#: file it keeps its settings in (device-encrypted storage since Android 7).
+GBOARD = "com.google.android.inputmethod.latin"
+GBOARD_PREFS = f"/data/user_de/0/{GBOARD}/shared_prefs/{GBOARD}_preferences.xml"
+#: The Gboard settings that change what an agent typed (QUA-3883), each forced off. The
+#: names are the ones Gboard 14.2 writes when the same switches are turned off in its
+#: "Text correction" screen (read back from the file on the android-35 image):
+#: auto-correction, auto-capitalisation, the suggestion strip (a tap on a suggestion
+#: replaces the word being edited) and next-word suggestions.
+GBOARD_OFF = ("pref_key_auto_correction", "enable_auto_capitalization", "show_suggestions",
+              "next_word_prediction")
+_KEYBOARD_STATE: dict[str, str] = {}
+
+
+def keyboard_corrections_script(values: dict[str, bool] | None = None) -> str:
+    """The root shell script that writes `values` (default: every `GBOARD_OFF` key off)
+    into Gboard's settings file and restarts Gboard so it reads them. The file is
+    rewritten through `cat >`, so its owner, mode and SELinux label stay Gboard's; a
+    device where Gboard never ran (no file) is left alone and says so (exit 3)."""
+    values = values if values is not None else dict.fromkeys(GBOARD_OFF, False)
+    drop = " ".join(f"-e '/name=\"{k}\"/d'" for k in values)
+    lines = "".join(f'    <boolean name="{k}" value="{"true" if v else "false"}" />\\n'
+                    for k, v in values.items())
+    return (f'F={GBOARD_PREFS}; [ -f "$F" ] || exit 3; '
+            f'sed {drop} -e \'s#</map>#{lines}</map>#\' "$F" > "$F.qgb" '
+            f'&& cat "$F.qgb" > "$F" && rm -f "$F.qgb" && am force-stop {GBOARD}')
+
+
+async def disable_keyboard_corrections(device: str) -> str:
+    """Turn off what the on-screen keyboard does to typed text (QUA-3883), and the
+    system spell checker. Returns what was done: `off`, or `unchanged: <why>`.
+
+    In a pilot unit the agent set a text field to the brief's two words, then tapped
+    near the keyboard; Gboard's suggestion replaced one word with a similar one,
+    which the agent reported as a bug: a false report on a clean build, caused by the
+    keyboard, not the app, and possible on every text-entry case. The spell checker
+    (`spell_checker_enabled`) is a secure setting the shell user may write; Gboard keeps
+    its own switches in its private settings file, written as root by the harness's own
+    `su 0` over its own adb (as `clear_crash_history` does; the agent's `su` is refused
+    at the meter), or under `adb root` handed back unrooted where the image has no `su`.
+    Never fails staging: a device it cannot change keeps its keyboard and the episode's
+    provenance says so (`keyboard`)."""
+    await _adb("-s", device, "shell", "settings", "put", "secure", "spell_checker_enabled", "0")
+    script = keyboard_corrections_script()
+    _, su = await _adb("-s", device, "shell", "which su")
+    rc = 1
+    if su.strip().startswith("/"):
+        rc, _ = await _adb("-s", device, "shell", f"su 0 sh -c {shlex.quote(script)}")
+    else:
+        try:
+            if await set_adb_root(device, True):
+                rc, _ = await _adb("-s", device, "shell", script)
+        finally:
+            try:
+                await set_adb_root(device, False)
+            except Exception as exc:  # noqa: BLE001 - logged; the invariant check catches it
+                logger.warning("keyboard: could not unroot %s: %s", device, exc)
+    state = ("off" if rc == 0 else "unchanged: Gboard has no settings file" if rc == 3
+             else f"unchanged: settings write failed (exit {rc})")
+    if state != "off":
+        logger.warning("keyboard corrections on %s: %s", device, state)
+    _KEYBOARD_STATE[device] = state
+    return state
+
+
 async def normalize_app_env(device: str, bundle_id: str) -> None:
     """Restore PORTRAIT, re-grant permissions, allow the MANAGE_EXTERNAL_STORAGE app-op
     (`pm grant` cannot set it), zero animation scales. Runs after every reset: pm clear
@@ -974,8 +1039,11 @@ async def normalize_app_env(device: str, bundle_id: str) -> None:
                   "animator_duration_scale"):
         await sh("shell", "settings", "put", "global", scale, "0")
 
-    logger.info("env normalised for %s: %d/%d runtime permissions granted",
-                bundle_id, granted, len(requested))
+    # QUA-3883: what the agent types must land as typed.
+    keyboard = await disable_keyboard_corrections(device)
+
+    logger.info("env normalised for %s: %d/%d runtime permissions granted, keyboard "
+                "corrections %s", bundle_id, granted, len(requested), keyboard)
 
 
 async def isolate_app_under_test(device: str, bundle_id: str) -> None:
@@ -2570,6 +2638,10 @@ async def _provenance(opts: EpisodeOptions, device_serial: str, *,
         # Episodes run under different pins met different date and time strings, and
         # the journey truth was derived under the default one; this is how to tell.
         "device_clock": device_clock_pin().isoformat(),
+        # The on-screen keyboard's own corrections at staging (QUA-3883,
+        # `disable_keyboard_corrections`): `off`, or `unchanged: <why>`. None when
+        # staging did not run on this device in this process.
+        "keyboard": _KEYBOARD_STATE.get(device_serial),
         # Why the agent's cwd would inherit instructions (a CLAUDE.md / AGENTS.md on
         # its ancestor chain, or a workspace inside the repo). Always [] unless the run
         # was started with --allow-runs-in-repo, which makes the episode contaminated

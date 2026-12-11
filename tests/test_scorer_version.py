@@ -74,7 +74,7 @@ def test_the_closure_reaches_the_helpers_and_the_other_scoring_modules():
     """The rules the v1 history names live outside journey.py; they must be hashed."""
     items = set(Closure().items())
     for want in [("journey", n) for n in (
-                     "journey_verdict", "score_record", "match_report", "_witness",
+                     "journey_verdict", "score_record", "match_report_route", "_witness",
                      "_quote_rules_out", "record_texts", "record_screen_texts",
                      "record_has_screen_text", "record_final_reads_truncated",
                      "record_evidence", "record_report", "_evidence", "parse_report",

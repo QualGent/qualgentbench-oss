@@ -152,6 +152,102 @@ describes, so a correct report of that defect would be charged as a false report
 | `contaminated` | `gates.contamination == contaminated` |
 | `flags_broken` | `metrics.fault_fired` not within `metrics.bugs_present` (`device_facts.fired` vs `episode.active_defects` in the record) |
 
+### What the contamination gate does not void: name-only listings and the own id (scorer v13, QUA-3883)
+
+The QUA-3838 pilot (DeepSeek V4.1 Flash on the lab kind) excluded three units as
+`other_episode`. In each, the agent mistyped a separator of its own episode path
+(`_mcp-trial-1` for `_mcp_trial-1`). The Write to that path was refused at its mkdir and
+was already excused (v8, v12). What voided the episodes were the calls that followed:
+
+- listings of the folders around the episode: `ls -la <runs>/<case>/`, `ls -la <runs>/`,
+  `ls -la <runs>/_runs/`, `ls -ld <runs>/<case>`, and `cd <runs>/<case> && ls -1b &&
+  ls -d */ && stat */`;
+- `ls`, `touch`, `cd` and Read on the mistyped path, each failing with "No such file or
+  directory", which is not a mkdir refusal, so neither v7 (the folder exists without a
+  marker) nor v8 (a refused mkdir) applied.
+
+In the lab the runs root holds only the current episode (the kind empties it between
+units), so none of those calls could reach another episode. Decisions (controller
+defaults, the owner may overrule):
+
+1. **A listing that shows only names is not contamination.** A call qualifies when every
+   command in it is a lister (`ls` without `-R`, `ls -d`, `stat`), navigation (`cd`,
+   `pushd`, `popd`, `pwd`), one of the shell's non-readers (`echo`, `printf`, ...), `id`,
+   `whoami`, or a filter reading its stdin (`head`, `tail`, `wc`, `sort`, `uniq`, `cut`,
+   `tr`, `cat`, non-recursive `grep`). Such a call's listed path is a soft `name_listing`
+   when it lies at most:
+   - one level below the runs root for `ls P` (P's children are case, episode or run
+     folders: their names only);
+   - two levels below for `ls -d P` and `stat P` (P is an episode or run folder: its name
+     and inode metadata, nothing inside it);
+   - one level below for `cd P`, and only when the call leaves the cwd outside those
+     folders (claude-code keeps its cwd between calls, and a command with no path, such
+     as `find` or `ls -R`, would then read the folder unseen).
+
+   Still hard `other_episode`: anything inside an episode folder (`ls <sibling>`,
+   `ls <case>/*/`, `stat <sibling>/result.json`, any read, copy or search), a recursive
+   listing (`ls -R`, `find`, `grep -r`, `tar`, `cp -r`), a `cd` into an episode folder,
+   a listing of the run index's entries (`ls <runs>/_runs/<run>/episodes`), and any
+   listing in a call that also runs something else (an interpreter, `find`, `xargs`, an
+   unknown program), because such a command can read relative to a cwd the call moved
+   into or name a path in text the path model does not parse. A listing whose OUTPUT
+   carries an arm label is still a hit by the arm-label tripwire.
+2. **A path whose episode folder carries the own random episode id is the agent's own**
+   (soft `misfiled_write`, `contamination._carries_own_id`), whatever the call did. The id
+   is 12 random hex digits per episode and the harness makes one folder per id, so no
+   other episode's folder can carry it, on this disk or any other. A folder with an
+   episode marker on disk is still a hit, and a near miss that garbles the id itself is
+   excused only by the v7 or v8 rule.
+
+The pilot units under v13 (replayed in `tests/test_listing_contamination.py`):
+
+| Unit | v12 | v13 | Why |
+|---|---|---|---|
+| orgzly seeded, DevLoop | void | not void | every hit was a listing above or the mistyped own path |
+| orgzly clean, bare | void | void | `cd <runs>/<case>/*/workspace && cp screen1.png ui1.xml /tmp/qa/`: a copy through a wildcard that matches the sibling's workspace wherever the sibling exists |
+| uhabits seeded, DevLoop | void | void | `find <runs>/<case> -name findings.yaml`: a search inside every episode folder of the case |
+
+A note on what names alone can tell. On a host run both versions of a case share the
+case folder; where the two versions run in a fixed order, the existence and start time
+of a sibling folder can hint which version an episode is. The names carry no arm label
+(QUA-2806), and decision 1 accepts this residue. The wall that removes it is the
+follow-up to make the runs root and case folders listable by the harness only (0711,
+`_runs` 0700) when the agent runs as its own user (the image).
+
+### The route that credited a report (scorer v13, QUA-3883)
+
+Every report in a journey verdict's `metrics.reports` carries `route`, the route that
+decided it (`journey.MATCH_ROUTES`), so an audit can count, for example, how often brief
+5's structured fields did the work:
+
+| `route` | Meaning |
+|---|---|
+| `quote` | a side bug's marker or measured text in `observed`, or the blocking bug's evidence in `observed` (or, for a missing string, `expected`) |
+| `structured` | brief 5's `symptom` class and a measured string in `location` |
+| `symptom` | the defect's symptom vocabulary in the description |
+| `description_quote` | a self-proving quote found in the description |
+| `known` | not a find: a known clean-build behaviour (neutral) |
+| `consequence` | not a find: a downstream effect of a found defect (neutral) |
+| `null` | a false report |
+
+It is a record of the decision and no rule reads it: `match_report` returns the same defect
+for every report as before (`match_report_route` is the same function with the route).
+Over the 2,811-episode regression set the only field that moved is this new key.
+
+### The on-screen keyboard is staged with its corrections off (QUA-3883)
+
+In a pilot unit the agent set a text field to the brief's two words; a later tap landed on
+Gboard's suggestion strip, one word became a similar one, and the agent reported it as a bug on a clean
+build. The scorer counts that, correctly, as a false report: the episode stays as recorded.
+From this harness version, staging (`episode_runner.normalize_app_env`, every live
+episode, local and in the lab) calls `disable_keyboard_corrections`: the system spell
+checker off (`spell_checker_enabled 0`) and Gboard's auto-correction, auto-capitalisation,
+suggestion strip and next-word suggestions off, written into Gboard's settings file as root
+by the harness's own `su 0` (or `adb root`, handed back) and Gboard restarted. Every result
+records the outcome in `provenance.keyboard` (`off`, or `unchanged: <why>`). It changes no
+truth (replays type through the harness, and hierarchy dumps drop the keyboard), no
+corpus version and no scoring release; episodes before it met the keyboard's defaults.
+
 ## Hunt results across a start-state change
 
 A hunt episode starts from the app's `device_setup` fixture. When a fixture changes, the

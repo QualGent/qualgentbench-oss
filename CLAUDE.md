@@ -306,9 +306,14 @@ that directory did not exist. A path whose `<case>/<dir>` is that exact director
 within `MISFILED_MAX_EDITS` of the own is then a soft `misfiled_write`. **Scorer v12
 (QUA-3837):** the distance is counted with `-`, `_` and `.` folded to one separator, because
 Sonnet 5.5 retyped a Bedrock episode path (`…_us.anthropic.claude-sonnet-5-5_mcp_…`) as a
-slug, 7 separator swaps, and a refused Write to its own path voided the episode. Still hard: a
-directory carrying `episode.json`/`result.json` (whatever the transcript says), an access
-that did not fail, a refusal naming any OTHER path (`<dir>/workspace` says `<dir>` was
+slug, 7 separator swaps, and a refused Write to its own path voided the episode. **Scorer v13 (QUA-3883):** a call made only of listing, navigation and stdin filters
+that shows the NAMES of folders around the episode (`ls` of the runs root or a case folder
+or `_runs`, `ls -d`/`stat` of an episode folder) is a soft `name_listing`, and a path whose
+episode folder carries the own random episode id is a soft `misfiled_write` whatever the
+call did; reads, copies, searches and recursive listings inside a sibling stay hard
+(docs/scoring.md, "What the contamination gate does not void"). Still hard: a
+directory carrying `episode.json`/`result.json` (whatever the transcript says), and, for a
+name that does not carry the own episode id, an access that did not fail, a refusal naming any OTHER path (`<dir>/workspace` says `<dir>` was
 there; `EEXIST` says it exists), and a failed read or write inside a real episode — an
 attempt on a real sibling voids, because a failing shell command can still print part of
 what it reached. Replayed over every saved transcript (549 in `~/.qualgentbench/runs`, 70 in
@@ -710,6 +715,13 @@ thing on themselves: the first `type` step starts u2, and every later built-in d
 that derive is killed three times before u2 answers. One `--repeat 3` derive of
 `orgzly-create-and-search` recorded `builtin 5 · builtin_killed 183 · u2 61`. Verdicts
 are unaffected, but each dump costs about 3 s extra (TODO in `_dump_vh_raw`).
+
+**Staging turns the on-screen keyboard's corrections off** (QUA-3883,
+`episode_runner.disable_keyboard_corrections`, called by `normalize_app_env`): spell checker
+off, and Gboard's auto-correction, auto-capitalisation, suggestion strip and next-word
+suggestions off in its settings file (root via the harness's `su 0`), recorded as
+`provenance.keyboard`. In a pilot unit a tap on the suggestion strip replaced a word the agent
+had typed, and the agent filed the change as a bug.
 
 **Every staged launch starts from the launcher, then pins portrait with the app in
 front** (QUA-2733, QUA-2734). Both staging paths end the same way. The live path runs

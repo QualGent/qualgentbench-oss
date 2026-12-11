@@ -69,8 +69,9 @@ def test_a_double_spaced_device_string_credits_witness_evidence_and_grounding(au
 def test_grounding_uses_the_folded_results(monkeypatch):
     """The scorer's own grounding flag, not a re-implementation of it."""
     seen = []
-    real = journey.match_report
-    monkeypatch.setattr(journey, "match_report", lambda b, spec: (seen.append(b.grounded), real(b, spec))[1])
+    real = journey.match_report_route
+    monkeypatch.setattr(journey, "match_report_route",
+                        lambda b, spec: (seen.append(b.grounded), real(b, spec))[1])
     journey.journey_verdict(_transcript(
         _obs('{"text": "TODO  #B  Book flights"}'), _obs('{"text": "9:00\u202fAM"}'),
         _write("pass", _bug(1, "TODO  #B  Book flights", "x") + _bug(2, "9:00 AM", "y")

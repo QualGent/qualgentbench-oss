@@ -358,8 +358,9 @@ def test_the_sibling_arm_is_never_a_near_miss(tree):
 def test_a_near_miss_that_is_not_on_disk_is_still_a_hit(tree):
     """Absence is not evidence: an episode this machine does not hold (a rescore
     elsewhere, a moved run) has no marker to find, so only a directory that EXISTS
-    without one is excused."""
-    path = _misfiled(tree, tree["own"].name + "a")
+    without one is excused. Since v13 (QUA-3883) a name that still carries the own random
+    episode id is excused too, so this near miss garbles the id itself."""
+    path = _misfiled(tree, tree["own"].name.replace(OWN_ID, OWN_ID[:-1] + "b"))
     assert _hard(tree, _tx(("Read", {"file_path": path}, "verdict: fail"))) == ["other_episode"]
 
 
@@ -411,6 +412,13 @@ def lab_tree(tmp_path):
             "ws": own / "workspace"}
 
 
+# A mistyped own path whose episode id is garbled too: since v13 (QUA-3883) a name that
+# still carries the own id is excused whatever the call did, so the tests of the v8
+# refusal rule below use a name that does not.
+DS_GARBLED_ID = DS_OWN.replace("claude-code_deepseek", "claude-code-deepseek").replace(
+    "ep-2030bbddbbf0", "ep-2030bbdbbf0")
+
+
 def _lab_scan(t, transcript):
     return scan(TranscriptParser(transcript), t["ws"], repo_root=REPO, home=t["home"])
 
@@ -448,8 +456,7 @@ def test_a_refused_misfiled_mkdir_in_a_shell_is_not_a_void(lab_tree):
 def test_a_misfiled_path_is_still_a_hit_when_the_call_was_not_an_error(lab_tree):
     """The refusal is read only off a result flagged as an error: output that merely
     prints the line (a successful `cat` of a log, an echo) proves nothing."""
-    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
-                                                          "claude-code-deepseek")
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_GARBLED_ID
     path = str(bad_dir / "workspace" / "findings.yaml")
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(bad_dir), False)))
@@ -459,8 +466,7 @@ def test_a_misfiled_path_is_still_a_hit_when_the_call_was_not_an_error(lab_tree)
 def test_a_refusal_that_names_another_directory_excuses_nothing(lab_tree):
     """Only a refusal to create exactly `<runs>/<case>/<dir>` proves `<dir>` was absent.
     One naming a path BELOW it (`<dir>/workspace`) says `<dir>` was there."""
-    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
-                                                          "claude-code-deepseek")
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_GARBLED_ID
     path = str(bad_dir / "workspace" / "findings.yaml")
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"},
@@ -469,8 +475,7 @@ def test_a_refusal_that_names_another_directory_excuses_nothing(lab_tree):
 
 
 def test_an_eexist_mkdir_is_not_a_refusal(lab_tree):
-    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
-                                                          "claude-code-deepseek")
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_GARBLED_ID
     path = str(bad_dir / "workspace" / "findings.yaml")
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"},

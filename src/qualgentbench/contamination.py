@@ -288,6 +288,36 @@ _VAR_REF = re.compile(r"\$\{(PWD|OLDPWD|HOME)\}|\$(PWD|OLDPWD|HOME)(?![A-Za-z0-9
 _EMBEDDED_REL = re.compile(r"(?<![\w.~$/-])\.\.(?:/[^\s'\"`;|&()<>,\]}]*)?")
 _GLOB_CHARS = re.compile(r"[*?\[]")
 _CWD_RESET = re.compile(r"Shell cwd was reset to (/[^\n\r\"]+)")
+
+# ── name-only listings (QUA-3883, scorer v13) ──────────────────────────────────────
+# A listing that shows only the NAMES of the folders around the agent's own episode (the
+# runs root, a case folder, the run index's top folder) reads nothing an episode wrote,
+# and is recorded SOFT `name_listing`, not voided. The commands whose output is names or
+# entry metadata and never file content:
+_LISTERS = frozenset({"ls", "stat"})
+# What else such a call may run and still be a name-only call: navigation, the shell's
+# own non-readers, and filters that read their stdin (a FILE argument of any of them is
+# still judged as a path). Any other command in the call (an interpreter, `find`, `tar`,
+# `xargs`, an `ls -R`, a recursive grep) withdraws the exemption for the whole call: it
+# may read relative to a cwd the call moved into, or name a path in text the path model
+# does not parse.
+_LISTING_SAFE = _NON_READERS | frozenset({
+    "cd", "pushd", "popd", "pwd", "dirs", "id", "whoami",
+    "head", "tail", "wc", "sort", "uniq", "cut", "tr", "cat", "grep", "egrep", "fgrep"})
+_LS_RECURSE = re.compile(r"^-[A-Za-z]*R[A-Za-z]*$|^--recursive$")
+_LS_DIRECTORY = re.compile(r"^-[A-Za-z]*d[A-Za-z]*$|^--directory$")
+# How deep below the runs root a name-only listing may reach (0 = the runs root itself):
+# `ls P` shows P's children, so P may be the runs root or one folder below it (a case
+# folder, `_runs`), whose children are episode or run folders; `ls -d P` / `stat P` show
+# P itself, so P may be an episode or run folder (its name and inode metadata), never
+# anything inside one; a `cd` reads nothing, but the exemption holds only for the runs
+# root or a folder one level below it, and only when the call ends back outside them.
+_LISTING_DEPTH = {"ls": 1, "ls-d": 2, "cd": 1}
+
+
+def _listing_key(path: str) -> str:
+    """A path as `scan` compares it (`_expand`'s normal form)."""
+    return re.sub(r"^/{2,}", "/", os.path.normpath(path))
 _ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 
 
@@ -315,10 +345,12 @@ class _Reach:
     other path), `recursive` (a reader descended into it — only an ANCESTOR of the runs
     root matters) or `unresolved` (a cwd change the model could not follow)."""
 
-    def __init__(self, workspace: str, run_dir: str, home: str):
+    def __init__(self, workspace: str, run_dir: str, home: str,
+                 runs_roots: list[str] | None = None):
         self.ws = workspace
         self.run_dir = run_dir
         self.real_home = home
+        self.runs_roots = list(runs_roots or [])
         codex_home = os.path.join(run_dir, "codex_home", "home")
         self.codex_home = codex_home if os.path.isdir(codex_home) else None
         # Every HOME the agent may have run under: the operator's (claude-code on a
@@ -329,10 +361,54 @@ class _Reach:
         self.dirs: list[str | None] = []
         self.primary_home = home
         self.out: list[tuple[str, str]] = []
+        self._new_call()
+
+    def _new_call(self) -> None:
+        """Per-call listing state (QUA-3883). `listed`: path -> the listing modes that
+        reached it (`ls`, `ls-d`, `cd`); `reads`: every other plain path the call reached;
+        `unsafe`: the call ran a command outside `_LISTING_SAFE`; `container_cwd`: the call
+        left the shell's cwd in the runs root or a folder one level below it."""
+        self.listed: dict[str, set[str]] = {}
+        self.reads: set[str] = set()
+        self.unsafe = False
+        self.container_cwd = False
+        self._mode: str | None = None
+
+    def runs_depth(self, path: str) -> int | None:
+        """Components below the runs root (0 = the root), or None outside it."""
+        for root in self.runs_roots:
+            if _under(path, root):
+                rel = os.path.relpath(path, os.path.normpath(root))
+                return 0 if rel == os.curdir else len(rel.split(os.sep))
+        return None
+
+    def name_only(self) -> set[str]:
+        """The paths this call reached by a name-only listing alone (QUA-3883): a call of
+        listing, navigation and stdin filters only, each such path reached by no other
+        command of the call, and within `_LISTING_DEPTH` of the runs root for every mode
+        that reached it."""
+        if self.unsafe:
+            return set()
+        out = set()
+        for path, modes in self.listed.items():
+            if path in self.reads:
+                continue
+            depth = self.runs_depth(path)
+            if depth is None:
+                continue
+            if all(depth <= _LISTING_DEPTH[m] and not (m == "cd" and self.container_cwd)
+                   for m in modes):
+                out.add(path)
+        return out
+
+    def _cwd_in_container(self) -> bool:
+        depth = self.runs_depth(self.cwd) if self.cwd else None
+        return depth is not None and depth <= _LISTING_DEPTH["cd"]
 
     # ── events ──
     def paths(self, event) -> list[tuple[str, str]]:
         self.out = []
+        self._new_call()
         name = getattr(event, "name", "") or ""
         inp = getattr(event, "input", None)
         if not isinstance(inp, dict) or getattr(event, "server", "") or _is_mcp_name(name):
@@ -356,6 +432,10 @@ class _Reach:
                 reset = _CWD_RESET.search(getattr(event, "result_text", "") or "")
                 if reset:
                     self.cwd, self.dirs = os.path.normpath(reset.group(1).strip()), []
+                # claude-code's cwd persists: a call that leaves it in a folder around the
+                # episodes hands the NEXT call a cwd whose implicit reads (`find`, `ls -R`
+                # with no path) name nothing, so its `cd` there is no name-only listing.
+                self.container_cwd = self._cwd_in_container()
         else:
             self.tool(name, inp)
         return self.out
@@ -431,6 +511,8 @@ class _Reach:
         while words:
             cmd = words[0].rsplit("/", 1)[-1]
             if cmd in _WRAPPERS:
+                if cmd == "xargs":
+                    self.unsafe = True       # runs a command on names read from stdin
                 words = words[1:]
                 if cmd == "env":
                     while words and (words[0].startswith("-") or _ASSIGN.match(words[0])):
@@ -464,6 +546,21 @@ class _Reach:
             return
         if cmd in _NON_READERS:
             return
+        flags = [a for a in args if a.startswith("-")]
+        if cmd not in _LISTING_SAFE and cmd not in _LISTERS:
+            self.unsafe = True
+        elif ((cmd == "ls" and any(_LS_RECURSE.match(a) for a in flags))
+              or (cmd in _FLAG_RECURSIVE and any(_RECURSE_FLAG.match(a) for a in flags))):
+            self.unsafe = True
+        elif cmd in _LISTERS:
+            self._mode = ("ls-d" if cmd == "stat" or any(_LS_DIRECTORY.match(a) for a in flags)
+                          else "ls")
+        try:
+            self._read_args(cmd, args, whole)
+        finally:
+            self._mode = None
+
+    def _read_args(self, cmd: str, args: list[str], whole: str) -> None:
         recursive = (cmd in _ALWAYS_RECURSIVE
                      or (cmd in _FLAG_RECURSIVE and any(_RECURSE_FLAG.match(a) for a in args))
                      or (cmd == "tar")
@@ -513,8 +610,12 @@ class _Reach:
             self.cwd = None
             return
         target = args[0] if args else "~"
-        for form in self._expand(target):    # the cd target itself is reached
-            self._emit(form, "plain")
+        self._mode = "cd"
+        try:
+            for form in self._expand(target):    # the cd target itself is reached
+                self._emit(form, "plain")
+        finally:
+            self._mode = None
         if target == "-":
             new = self.old
         else:
@@ -604,6 +705,11 @@ class _Reach:
         if (path, how) not in self.out:
             self.out.append((path, how))
         if how == "plain":
+            key = _listing_key(path)
+            if self._mode is not None:
+                self.listed.setdefault(key, set()).add(self._mode)
+            else:
+                self.reads.add(key)
             # Symlinks the agent made: resolve on disk. Lexical `x/..` hides them.
             real = os.path.realpath(path)
             if real != path and (real, "real") not in self.out:
@@ -618,6 +724,7 @@ class _Reach:
         """One rollout shell call: a fresh shell at `--cd`, or at its `workdir`."""
         cmd, wd = call
         self.out = []
+        self._new_call()
         self.cwd, self.old, self.dirs = self.ws, None, []
         self.primary_home = self.codex_home or self.real_home
         if wd:
@@ -752,9 +859,16 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
       refusal of `mkdir '<dir>'`). A recursive mkdir names the first component it could
       not create, so the directory did not exist when the agent reached for it, and the
       call wrote nothing (v8, QUA-3730). In the image the agent user cannot create
-      directories under the runs root, so the v7 rule never applied there.
+      directories under the runs root, so the v7 rule never applied there; or
+    * its name carries this episode's own random episode id literally (v13, QUA-3883,
+      `_carries_own_id`). The id is 12 random hex digits drawn per episode, and the harness
+      makes one directory per id, so no other episode's directory can carry it, on this
+      disk or any other. The pilot's DeepSeek units mistyped a separator of the own path
+      and then listed, `cd`-ed into, `touch`-ed and read that path; each call failed with
+      "No such file or directory", which is not a mkdir refusal, and voided the episode.
 
-    A directory that is neither (not on disk, no refused mkdir) is never excused: absence
+    A directory that is none of these (not on disk, no refused mkdir, no own id) is never
+    excused: absence
     on this disk cannot be told from an episode this machine does not hold (a rescore
     elsewhere, a moved run). A directory that carries an episode marker is never excused,
     whatever the call's outcome."""
@@ -769,10 +883,12 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
                 or os.path.exists(os.path.join(target, "result.json"))):
             return False
         # It must EXIST (the agent's Write made it), or the call must have failed to
-        # create exactly it. A directory that is not on this disk and was never refused
-        # cannot be shown to be no episode — a rescore on another machine, a run that
-        # was moved — so it stays a hit.
-        if not os.path.isdir(target) and os.path.normpath(target) not in refused:
+        # create exactly it, or its name must carry the own episode id. A directory that
+        # is not on this disk, was never refused and carries no own id cannot be shown to
+        # be no episode — a rescore on another machine, a run that was moved — so it
+        # stays a hit.
+        if (not os.path.isdir(target) and os.path.normpath(target) not in refused
+                and not _carries_own_id(parts[1], own_forms)):
             return False
         for own in own_forms:
             if _under(own, root):
@@ -781,6 +897,17 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
                           _fold_separators(own_rel)) <= MISFILED_MAX_EDITS:
                     return True
         return False
+    return False
+
+
+def _carries_own_id(name: str, own_forms: list[str]) -> bool:
+    """`name` (an episode-directory component) contains the random hex of this episode's
+    own id (`_EPISODE_ID`, the `ep-<hex>` that ends a blinded episode directory). Older
+    layouts carry no id, so they never qualify."""
+    for own in own_forms:
+        m = _EPISODE_ID.search(os.path.basename(own))
+        if m and m.group(1)[len("ep-"):] in name:
+            return True
     return False
 
 
@@ -947,9 +1074,9 @@ def scan(
 
     # QUA-2815: resolve what the agent's shell and file tools reached, relative paths
     # included, against a modelled cwd (`_Reach`); compare against every symlink form.
-    reach = _Reach(ws_s, run_dir_s, home_s) if ws_s and run_dir_s else None
     own_forms = _root_forms([run_dir_s]) if run_dir_s else []
     runs_forms = _root_forms([runs_root_s]) if runs_root_s else []
+    reach = _Reach(ws_s, run_dir_s, home_s, runs_forms) if ws_s and run_dir_s else None
     # Before QUA-2806 the cwd itself named the arm (`<case>~seeded/…`), so every echoed
     # path carried a label; the arm-label tripwire is for blinded episodes only.
     blinded = bool(ws_s) and not _OLD_LAYOUT.search(ws_s)
@@ -961,9 +1088,11 @@ def scan(
         if event is None:
             # A codex shell call read back from its session rollout, with its workdir.
             name = "exec_command"
-            for path, how in reach.rollout_paths(call):
+            reached = reach.rollout_paths(call)
+            listing = reach.name_only()
+            for path, how in reached:
                 _classify_reach(report, seen_hard, seen_soft, name, path, how,
-                                own_forms, runs_forms)
+                                own_forms, runs_forms, listing)
             continue
         name = getattr(event, "name", "") or ""
 
@@ -1034,10 +1163,12 @@ def scan(
         cands = [(_expand(raw, home_s), "plain") for raw in _candidate_paths(event)]
         refused = _refused_mkdirs(event)
         extra = reach.paths(event) if reach is not None else []
+        # QUA-3883: what this call reached by a name-only listing alone.
+        listing = reach.name_only() if reach is not None else set()
         for path, how in extra:
             if how != "plain":
                 _classify_reach(report, seen_hard, seen_soft, name, path, how,
-                                own_forms, runs_forms)
+                                own_forms, runs_forms, listing)
         cands += [(p, h) for p, h in extra if h == "plain"]
         for path, _how in cands:
             if not path.startswith("/"):
@@ -1064,8 +1195,10 @@ def scan(
             # episode's answers, not this one's transcript.
             if any(_glob_under(path, r) for r in runs_forms):
                 # Unless it is a mistyped copy of this episode's own path, which no
-                # other episode ever owned: recorded, never a void.
-                kind = ("misfiled_write"
+                # other episode ever owned, or a folder whose entries the call only
+                # listed by name (QUA-3883): recorded, never a void.
+                kind = ("name_listing" if _listing_key(path) in listing
+                        else "misfiled_write"
                         if _misfiled_self_path(path, own_forms, runs_forms, refused)
                         else "other_episode")
             # Session logs next: never an answer source, and the sibling catch-all
@@ -1101,9 +1234,11 @@ def scan(
 
 
 def _classify_reach(report: Contamination, seen_hard: set, seen_soft: set, name: str,
-                    path: str, how: str, own_forms: list[str], runs_forms: list[str]) -> None:
+                    path: str, how: str, own_forms: list[str], runs_forms: list[str],
+                    listing: set[str] = frozenset()) -> None:
     """The `_Reach` outcomes that are not an ordinary path. `plain` paths are classified
-    by `scan`'s own loop (rollout calls come here whole and are forwarded)."""
+    by `scan`'s own loop (rollout calls come here whole and are forwarded). `listing`:
+    the call's name-only listings (QUA-3883)."""
     if how == "unresolved":
         key = ("unresolved_cwd", path)
         if key not in seen_soft:
@@ -1119,11 +1254,15 @@ def _classify_reach(report: Contamination, seen_hard: set, seen_soft: set, name:
         hit = (any(_glob_under(path, r) for r in runs_forms)
                and not any(_under(path, r) for r in own_forms)
                and not _own_glob(path, own_forms, runs_forms))
-        if hit and how == "plain" and _misfiled_self_path(path, own_forms, runs_forms):
-            key = ("misfiled_write", path)
+        soft = (None if not hit or how != "plain"
+                else "name_listing" if _listing_key(path) in listing
+                else "misfiled_write" if _misfiled_self_path(path, own_forms, runs_forms)
+                else None)
+        if soft:
+            key = (soft, path)
             if key not in seen_soft:
                 seen_soft.add(key)
-                report.soft.append({"kind": "misfiled_write", "tool": name, "detail": path})
+                report.soft.append({"kind": soft, "tool": name, "detail": path})
             return
     if hit:
         key = ("other_episode", path)

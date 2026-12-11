@@ -1071,6 +1071,10 @@ class BugReport:
     #: `match_report` and nothing else.
     symptom: str | None = None
     location: str = ""
+    #: Which route credited the report (QUA-3883, `MATCH_ROUTES`): for a matched report
+    #: the `match_report` route, for a neutral one `known` or `consequence`, else None.
+    #: A record of the decision, read by no rule.
+    route: str | None = None
 
     @property
     def neutral(self) -> bool:
@@ -1097,7 +1101,8 @@ class BugReport:
         out = {"step": self.step, "screen": self.screen, "observed": self.observed,
                "expected": self.expected, "description": self.description,
                "matched": self.matched, "grounded": self.grounded,
-               "known": self.known, "consequence_of": self.consequence_of}
+               "known": self.known, "consequence_of": self.consequence_of,
+               "route": self.route}
         # Only when the agent wrote some: a report without steps (every one before brief
         # v4) keeps exactly the shape it had, so a rescore of a saved episode does not
         # grow an empty key.
@@ -1639,8 +1644,24 @@ def _structured_match(bug: BugReport, spec: dict, active: set, ordered: list[str
     return None
 
 
+#: The routes a report can be credited by (QUA-3883), recorded per report as `route`:
+#: `quote` (a side bug's marker or measured text, or the blocking bug's evidence, in
+#: `observed` or, for a missing string, `expected`), `structured` (brief 5's symptom
+#: class and location), `symptom` (the symptom vocabulary in the description),
+#: `description_quote` (a self-proving quote found in the description), and for a
+#: neutral report `known` (known clean-build behaviour) or `consequence` (downstream of
+#: a found defect).
+MATCH_ROUTES = ("quote", "structured", "symptom", "description_quote", "known", "consequence")
+
+
 def match_report(bug: BugReport, spec: dict) -> str | None:
-    """Which bug ON THIS BUILD does this report describe? Side markers and measured
+    """`match_report_route` without the route."""
+    return match_report_route(bug, spec)[0]
+
+
+def match_report_route(bug: BugReport, spec: dict) -> tuple[str | None, str | None]:
+    """Which bug ON THIS BUILD does this report describe, and by which route
+    (`MATCH_ROUTES`; (None, None) when none)? Side markers and measured
     texts first (specific), then the blocking bug's evidence, then the symptom
     vocabulary — all of them on TOKEN BOUNDARIES ('age' must not match inside
     'average'), and only entries long enough to carry information (`_evidence`). On a
@@ -1691,21 +1712,21 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
     prose = _fold_prose_quotes(bug.prose)
     active = set(spec.get("active_bugs") or [])
     if not active:
-        return None
+        return None, None
     prose_normal = normalise_phrase(bug.prose)
     for s in spec.get("side") or []:
         if s["bug"] not in active:
             continue
         quoted = [_evidence(s.get("marker") or "")] + [_evidence(t) for t in s.get("texts") or []]
         if any(q and _word(q, observed) for q in quoted):
-            return s["bug"]
+            return s["bug"], "quote"
     blocking = spec.get("blocking")
     if blocking and blocking in active:
         if (_quoted_any(observed, spec.get("blocking_texts"))
                 or _quoted_any(observed, spec.get("crash_texts"))
                 or (bug.grounded and _quoted_any(observed, spec.get("echo_texts")))
                 or _quoted_any(_norm(bug.expected), spec.get("absence_texts"))):
-            return blocking
+            return blocking, "quote"
     defects = spec.get("defects") or {}
     ordered = ([blocking] if blocking else []) + [s["bug"] for s in spec.get("side") or []]
     ordered += [d for d in defects if d not in ordered]
@@ -1715,13 +1736,13 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
     if bug.symptom:
         hit = _structured_match(bug, spec, active, ordered)
         if hit:
-            return hit
+            return hit, "structured"
     for bug_id in ordered:
         if bug_id not in active or _quote_rules_out(bug_id, spec, observed):
             continue
         for sym in (defects.get(bug_id) or {}).get("symptoms") or []:
             if sym and phrase_in(sym, prose_normal):
-                return bug_id
+                return bug_id, "symptom"
     # The description as a second sighting surface (QUA-3698). Agents often put a screen
     # LABEL in `observed` ("Back", "12 B", "Content") and the wrong value only in the
     # prose ("beta.txt shows '11.3 kB'"). The quote routes whose evidence proves itself
@@ -1733,12 +1754,12 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
     # on a clean build nothing is active and this is never reached.
     for s in spec.get("side") or []:
         if s["bug"] in active and _quoted_any(prose, [s.get("marker") or ""] + list(s.get("texts") or [])):
-            return s["bug"]
+            return s["bug"], "description_quote"
     if blocking and blocking in active and (
             _quoted_any(prose, spec.get("blocking_texts"))
             or _quoted_any(prose, spec.get("crash_texts"))):
-        return blocking
-    return None
+        return blocking, "description_quote"
+    return None, None
 
 
 # ── the scorer ─────────────────────────────────────────────────────────────────
@@ -2090,11 +2111,11 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
     for b in report.bugs:
         obs = _evidence(b.observed)
         b.grounded = bool(obs) and any(obs in t for t in device_texts)
-        b.matched = match_report(b, spec)
+        b.matched, b.route = match_report_route(b, spec)
         if b.matched is None and measured_death and not b.grounded:
             # The death was measured by the bench, so the dialog quote stands in for a
             # grounded one. `b.grounded` stays what the record shows.
-            b.matched = match_report(replace(b, grounded=True), spec)
+            b.matched, b.route = match_report_route(replace(b, grounded=True), spec)
             if b.matched is not None:
                 facts_used["crash_credit"] = facts_used.get("crash_credit", 0) + 1
     found = []
@@ -2104,6 +2125,10 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
     missed = [b for b in active if b not in found]
     mark_neutral(report.bugs, spec.get("known_behaviours"), version, found,
                  spec.get("defects"))
+    for b in report.bugs:
+        if b.matched is None:
+            b.route = ("known" if b.known is not None
+                       else "consequence" if b.consequence_of is not None else None)
     false_reports = sum(1 for b in report.bugs if b.matched is None and not b.neutral)
     known_reports = sum(1 for b in report.bugs if b.known is not None)
     consequence_reports = sum(1 for b in report.bugs if b.consequence_of is not None)
@@ -2676,7 +2701,26 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   `grounding` / `device_facts_used` metrics written only for such a record. Every
 #:   journey adapter declares `full`, so no saved verdict can move; no verdict field moved
 #:   on the regression set (rescored against the epic branch at v9, v10 and v11).
-SCORER_VERSION = 12
+#: 12 (QUA-3837): the misfiled-path distance is counted with `-`, `_` and `.` folded to
+#:   one separator (a slugged Bedrock episode path).
+#: 13 (QUA-3883): two contamination exemptions, both soft hits, never voids. (a) A
+#:   name-only listing: a call made only of `ls` (not recursive), `ls -d`, `stat`, `cd`,
+#:   navigation, the shell's non-readers and stdin filters, that reaches the runs root or
+#:   a folder one level below it (`ls`, `cd`) or an entry two levels below it (`ls -d`,
+#:   `stat`), is `name_listing` (`contamination._LISTING_DEPTH`). A `cd` counts only when
+#:   the call leaves the cwd outside those folders. Any other command in the call, a
+#:   recursive listing, or a path deeper down stays a hard `other_episode`. (b) A path
+#:   whose episode folder carries the own random episode id is a `misfiled_write`
+#:   whatever the call did (`contamination._carries_own_id`); before, only a folder on
+#:   disk without a marker or a refused mkdir was excused. It can move a v12 verdict in
+#:   one direction only: an episode voided by such calls alone is no longer contaminated.
+#:   The QUA-3838 pilot voided three DeepSeek episodes this way; one is un-voided, two
+#:   stay void for a wildcard `cd`/copy and a `find` over the case folder. The same
+#:   version records, on every report in `metrics.reports`, the `route` that credited it
+#:   (`MATCH_ROUTES`: quote, structured, symptom, description_quote, known, consequence;
+#:   None for a false report). A record only: `match_report` returns the same defect for
+#:   every report as before.
+SCORER_VERSION = 13
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:
