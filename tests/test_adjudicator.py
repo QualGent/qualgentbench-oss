@@ -82,7 +82,11 @@ def test_the_question_shows_no_model_harness_or_defect_id(tasks):
     assert set(q.inputs()["report"]) == set(adj.REPORT_FIELDS)
     # The defect's own description and measured text reach the model.
     assert "IndexOutOfBoundsException" in shown or "crash" in shown.lower()
-    assert [c.kind for c in q.candidates] == [adj.DEFECT] + [adj.KNOWN] * 2
+    # The seeded defect, then every birday known behaviour (counted from the corpus, so a
+    # truth-review entry does not break this test; QUA-3837 added the third).
+    n_known = len(spec.get("known_behaviours") or [])
+    assert n_known >= 3
+    assert [c.kind for c in q.candidates] == [adj.DEFECT] + [adj.KNOWN] * n_known
 
 
 _KNOWN = adj.known_candidate({"id": "k1", "description": "The list scrolls to the top",

@@ -703,6 +703,18 @@ def _glob_under(path: str, root: str) -> bool:
 #: `claude-code_deepseek`, `mcp-trial-1`, one doubled hex digit in the episode id).
 MISFILED_MAX_EDITS = 3
 
+#: The separators an agent swaps when it retypes its episode path. The directory name
+#: joins `<ts>_<case>_<agent>_<model>_<arm>_trial-N_<ep-id>` with `_` and keeps the
+#: model id's own `.`/`-`, so a Bedrock inference profile (`us.anthropic.claude-sonnet-5-5`)
+#: gives a name with all three. Sonnet 5.5 retyped one as a slug, every `_` and `.` a `-`
+#: (7 substitutions, QUA-3837 L2b); the distance is counted with the three folded to one,
+#: so a separator-only garble is 0 edits and the other edits still count.
+_PATH_SEPARATORS = re.compile(r"[-_.]")
+
+
+def _fold_separators(s: str) -> str:
+    return _PATH_SEPARATORS.sub("-", s)
+
 
 def _edits(a: str, b: str) -> int:
     prev = list(range(len(b) + 1))
@@ -725,7 +737,8 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
     `other_episode` voided them though no other episode was touched.
 
     Two conditions, both required. First, `<case>/<dir>` is within `MISFILED_MAX_EDITS`
-    of the episode's own `<case>/<dir>`, so an arbitrary directory under the runs root is
+    of the episode's own `<case>/<dir>`, counted with `-`, `_` and `.` folded to one
+    separator (QUA-3837), so an arbitrary directory under the runs root is
     still a hit. Edit distance alone is not enough: two real older-layout episodes
     started a second apart are one edit apart. Second, the target directory is shown NOT
     to be an episode, in one of two ways:
@@ -764,7 +777,8 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
         for own in own_forms:
             if _under(own, root):
                 own_rel = os.path.relpath(own, root)
-                if _edits(f"{parts[0]}/{parts[1]}", own_rel) <= MISFILED_MAX_EDITS:
+                if _edits(_fold_separators(f"{parts[0]}/{parts[1]}"),
+                          _fold_separators(own_rel)) <= MISFILED_MAX_EDITS:
                     return True
         return False
     return False

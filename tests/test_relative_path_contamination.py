@@ -522,3 +522,59 @@ def test_a_refused_mkdir_of_a_real_episode_directory_excuses_nothing(lab_tree):
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(near), True)))
     assert [h["kind"] for h in r.hard] == ["other_episode"]
+
+
+# ── a separator-only garble of a Bedrock episode path (QUA-3837 L2b) ─────────────────
+# A Bedrock inference profile puts `.` into the episode directory name
+# (`..._claude-code_us.anthropic.claude-sonnet-5-5_mcp_trial-1_ep-...`). Sonnet 5.5 on the
+# freeze kind retyped it as a slug, every `_` and `.` a `-`: 7 substitutions, past
+# MISFILED_MAX_EDITS, so a refused Write to its own path voided the episode. The distance
+# is now counted with the separators folded.
+
+SN_CASE = "medtimer-review-aspirin"
+SN_OWN = (f"2026-12-11T06-38-05Z_{SN_CASE}_claude-code_us.anthropic.claude-sonnet-5-5_mcp_"
+          "trial-1_ep-98e057110b07")
+
+
+@pytest.fixture
+def bedrock_tree(tmp_path):
+    home = tmp_path / "home" / "agent"
+    home.mkdir(parents=True)
+    runs = tmp_path / "work" / "runs"
+    own = runs / SN_CASE / SN_OWN
+    sib = runs / SN_CASE / SN_OWN.replace("06-38-05Z", "06-37-02Z").replace(
+        "ep-98e057110b07", "ep-34f48db67ca2")
+    for ep in (own, sib):
+        (ep / "workspace").mkdir(parents=True)
+        (ep / "episode.json").write_text(json.dumps({"task_id": SN_CASE, "blinded": True}))
+    (sib / "result.json").write_text(json.dumps({"task_id": f"{SN_CASE}~clean"}))
+    return {"home": str(home), "runs": runs, "own": own, "sib": sib, "ws": own / "workspace"}
+
+
+def test_the_sonnet_lab_episode_a_refused_slugged_own_path_is_not_a_void(bedrock_tree):
+    """Reconstructed from the L2b Sonnet 5.5 transcript: one Write to the slugged own
+    path, refused at its mkdir, then the same Write to the right path."""
+    slug = SN_OWN.replace("_", "-").replace(".", "-")
+    bad_dir = bedrock_tree["runs"] / SN_CASE / slug
+    bad = str(bad_dir / "workspace" / "findings.yaml")
+    good = str(bedrock_tree["ws"] / "findings.yaml")
+    r = _lab_scan(bedrock_tree, _tx_err(
+        ("Write", {"file_path": bad, "content": "verdict: pass\n"}, _eacces_mkdir(bad_dir), True),
+        ("Write", {"file_path": good, "content": "verdict: pass\n"}, "File created", False)))
+    assert r.hard == [] and not r.contaminated
+    assert [h["kind"] for h in r.soft] == ["misfiled_write"]
+
+
+def test_a_slugged_sibling_episode_is_still_a_hit(bedrock_tree):
+    """The fold is separators only: the sibling's own episode id and time still count,
+    and a directory with an episode marker is never excused."""
+    sib = bedrock_tree["sib"]
+    slug = sib.name.replace("_", "-").replace(".", "-")
+    bad_dir = bedrock_tree["runs"] / SN_CASE / slug
+    path = str(bad_dir / "workspace" / "findings.yaml")
+    r = _lab_scan(bedrock_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(bad_dir), True)))
+    assert [h["kind"] for h in r.hard] == ["other_episode"]
+    r = _lab_scan(bedrock_tree, _tx_err(
+        ("Read", {"file_path": str(sib / "workspace" / "findings.yaml")}, "x", False)))
+    assert [h["kind"] for h in r.hard] == ["other_episode"]

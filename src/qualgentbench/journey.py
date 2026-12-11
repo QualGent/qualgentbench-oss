@@ -2676,7 +2676,7 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   `grounding` / `device_facts_used` metrics written only for such a record. Every
 #:   journey adapter declares `full`, so no saved verdict can move; no verdict field moved
 #:   on the regression set (rescored against the epic branch at v9, v10 and v11).
-SCORER_VERSION = 11
+SCORER_VERSION = 12
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:
