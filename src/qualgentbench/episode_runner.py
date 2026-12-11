@@ -274,10 +274,14 @@ def _prepare_memory(task: BenchmarkTask, opts: EpisodeOptions):
         raise RuntimeError(f"memory arm cannot run for {app_id or task.id}: {exc}") from exc
 
 
-def _ablation_instruction(task: BenchmarkTask, device_serial: str, tooling: str) -> str:
+def _ablation_instruction(task: BenchmarkTask, device_serial: str, tooling: str,
+                          workspace: Path | None = None) -> str:
     """Neutral QA assignment for the MCP-ablation experiment (hunt episodes).
     Never states that bugs exist or how many to expect, and the wording is identical
-    in both conditions except the tooling note — so the only difference is MCP."""
+    in both conditions except the tooling note — so the only difference is MCP.
+
+    ``workspace`` is the episode's working directory (the agent's cwd); the journey
+    brief names it and the findings file's full path (brief v6, QUA-3888)."""
     # Use the app's own brief: substituting a bare feature list once dropped the
     # acceptance criteria AND the incremental AREA banking, so truncated ablation
     # episodes scored 0.
@@ -293,7 +297,7 @@ def _ablation_instruction(task: BenchmarkTask, device_serial: str, tooling: str)
         return quality_replay.brief(task, device_serial, tooling)
     if str((task.bug_spec or {}).get("mode") or "") == "journey":
         from . import journey
-        return journey.brief(task, device_serial, tooling)
+        return journey.brief(task, device_serial, tooling, workspace=workspace)
     features = [f["id"] for f in (task.bug_spec or {}).get("features", [])
                 if not f.get("hidden")]
     feature_lines = "\n".join(f"- {fid}" for fid in features)
@@ -1988,7 +1992,7 @@ async def run_episode(
     mcp_config_path.write_text(json.dumps(mcp_cfg, indent=2))
 
     instruction = (creation.instruction() if creation is not None else _ablation_instruction(
-        task, device_serial, "mcp" if opts.mcp_server else "raw"))
+        task, device_serial, "mcp" if opts.mcp_server else "raw", workspace=workspace_dir))
     (run_dir / "instruction_sent.md").write_text(instruction)
 
     # Enforced per-episode step budget (see _step_budget).

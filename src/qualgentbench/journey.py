@@ -990,11 +990,28 @@ def journey_tasks(suite: dict[str, Any], drift=None) -> list[BenchmarkTask]:
 
 # ── the brief ──────────────────────────────────────────────────────────────────
 
-def brief(task: BenchmarkTask, device_serial: str, tooling: str) -> str:
+#: What `brief` names as the working directory when the caller has no episode (a
+#: template probe such as `create.grader.runner_fingerprint`, a test). An episode's brief
+#: always names its real workspace (`episode_runner.run_episode` passes it).
+WORKSPACE_PLACEHOLDER = "WORKSPACE"
+
+
+def brief(task: BenchmarkTask, device_serial: str, tooling: str,
+          workspace: str | os.PathLike | None = None) -> str:
     """The agent's assignment. Byte-identical across arms except the tooling note,
     and byte-identical across the two versions of a case. Names no feature area and
-    never hints that anything is wrong."""
+    never hints that anything is wrong.
+
+    ``workspace`` is the episode's working directory, the agent process's cwd, as an
+    absolute path (`episode_runner.run_episode` passes ``run_dir / "workspace"``, the
+    folder the harness reads `findings.yaml` from). Brief v6 (QUA-3888) names it and the
+    findings file's full path: in pilot wave 1, bare-arm agents that worked from `/tmp`
+    went looking for their workspace with wildcards under the runs folder. The path is the
+    agent's own cwd, so it tells the agent nothing it cannot already see: the directory
+    names the case and an opaque episode id, never the build (`agent_visible_task_id`)."""
     spec = task.bug_spec or {}
+    ws = str(workspace) if workspace is not None else WORKSPACE_PLACEHOLDER
+    findings_path = f"{ws.rstrip('/')}/{FILENAME}" if ws != "/" else f"/{FILENAME}"
     # One text, shared with the hunt brief and versioned there (`brief.BRIEF_VERSION`).
     # v3 (QUA-2777): on the MCP arm the note also names `findings.yaml` as the report
     # of record over any result tool the server offers (DevLoop's instructions say to
@@ -1020,7 +1037,9 @@ Steps:
 Expected outcome: {spec.get('expected_outcome')}
 
 ## How to report
-Before you finish, write the file `{FILENAME}` in your working directory:
+Before you finish, write the file `{FILENAME}` in your working directory, `{ws}`,
+where your shell starts. Use the exact path `{findings_path}` and do not list or
+search the folders above it. Write it in this form:
 
   verdict: pass          # pass = the expected outcome was met; fail = it was not
   bugs:                  # every problem you noticed, whether or not it failed the test

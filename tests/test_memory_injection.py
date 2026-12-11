@@ -107,7 +107,7 @@ async def test_memory_reaches_the_system_channel_not_the_brief(device, monkeypat
     device(u2=False)
     briefs: list[tuple] = []
 
-    def spy(task, serial, tooling):
+    def spy(task, serial, tooling, workspace=None):   # the path differs per episode
         briefs.append((task.id, serial, tooling))
         return f"Test case: Open the list on {serial}."
 

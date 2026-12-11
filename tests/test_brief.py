@@ -134,8 +134,9 @@ def test_the_version_tracks_the_text_exactly():
     same TEXT as a v3 bare-arm run even though the run-wide stamp now differs. v4
     (QUA-3725) changes the journey brief's shared report section, not the notes, which
     stay v3's byte-for-byte. v5 (QUA-3833) does the same: an optional symptom and
-    location per bug, in the shared report section."""
-    assert brief.BRIEF_VERSION == 5
+    location per bug, in the shared report section. v6 (QUA-3888) names the absolute
+    working directory and the findings file's full path, again in the shared section."""
+    assert brief.BRIEF_VERSION == 6
     assert brief.tooling_note("raw", DEVICE) == (
         "Use the tools available in your environment to operate the device "
         "(for example the `adb` command line)."
