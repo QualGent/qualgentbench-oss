@@ -151,6 +151,43 @@ def strip_harness_lines(payload: str, tooling: str) -> tuple[str, list[str]]:
     return (payload if payload.strip() else ""), [r for r in removed if r]
 
 
+# Device text that is only a STATUS LINE: a shell exit code, a kill notice, a dump's
+# "wrote it to this path" confirmation, a tool's own error. None of it is the screen.
+# `adb shell uiautomator dump` answers with the confirmation line alone even when it
+# succeeds (the content arrives from a separate `cat`), and with `exit=137` or `Killed`
+# when the platform kills it (run 20260917-004716-9e69: 8 of 8 dumps killed).
+_STATUS_ONLY_RE = re.compile(
+    r"""^(?:
+          UI \s+ hierarchy \s+ dumped \s+ to: .*
+        | exit (?:\s+ code)? [=:\s]+ \d+
+        | Killed (?: \s+ by \s+ signal .*)?
+        | ERROR: .*
+        | \S+ : \s+ .*? : \s+ (?: no \s+ such \s+ file .* | permission \s+ denied
+                                | not \s+ found | is \s+ a \s+ directory )
+        | \S+ : \s+ (?: no \s+ such \s+ file .* | permission \s+ denied | not \s+ found )
+        )$""",
+    re.IGNORECASE | re.VERBOSE,
+)
+# On the raw arm a screen only ever comes back as a uiautomator hierarchy, which is XML:
+# every string the app drew travels in a `text=` or `content-desc=` attribute. A chained
+# read (`uiautomator dump && dumpsys window`, run 20260917-021029-67f4) can answer with
+# a status line, a focus line and a separator and no screen at all.
+_HIERARCHY_ATTR_RE = re.compile(r'(?:text|content-desc)\s*=\s*"', re.IGNORECASE)
+
+
+def carries_screen(text: str, tooling: str) -> bool:
+    """Did this answer to a screen read return the screen? Raw arm: a hierarchy dump's
+    attribute a drawn string travels in. MCP arm: any line that is not a bare status
+    line. A screen read that did not is recorded as a `query` observation (QUA-3826):
+    still device text, still read by the screen witness, but not a read that could have
+    carried the witness, so it does not cost an agent the screenshot-only exemption.
+    This is `journey._witness_capable` as the scorer applied it before QUA-3826."""
+    if tooling == "raw":
+        return bool(_HIERARCHY_ATTR_RE.search(text))
+    return any(line.strip() and not _STATUS_ONLY_RE.match(line.strip())
+               for line in text.splitlines())
+
+
 def read_truncated(payload: str) -> bool:
     """A screen read the device tool cut short: DevLoop's element list says so at the top
     level of its JSON answer (`"truncated": true` and more `total_elements` than it
@@ -203,11 +240,12 @@ def raw_action_kinds(command: str) -> list[str]:
     return kinds
 
 
-def raw_source(command: str, has_action: bool) -> str:
-    """The observation source of a raw-arm command's output."""
+def raw_source(command: str, has_action: bool, output: str = "") -> str:
+    """The observation source of a raw-arm command's output. A screen read whose output
+    carries no hierarchy (`carries_screen`) is a `query`."""
     low = command.lower()
     if _RAW_SCREEN_READ_RE.search(low):
-        return "screen"
+        return "screen" if carries_screen(output, "raw") else "query"
     if _RAW_OBSERVE_RE.search(low):
         return "query"
     if _LOGCAT_RE.search(low):
@@ -381,10 +419,10 @@ class _Events:
             self.add("note", origin=origin, text=text, **extra)
 
     def screenshot(self, img: _Image, action_id: str | None) -> None:
-        """A `screenshot` observation, the image written under files/. Skipped when no
-        folder is given or the payload does not decode."""
-        if self.folder is None:
-            return
+        """A `screenshot` observation, the image written under files/. Skipped when the
+        payload does not decode. With no folder (a record built in memory to be scored,
+        QUA-3826) the event is kept and the image is not written, so a record in memory
+        holds the same events as the one on disk."""
         try:
             raw = base64.b64decode(img.data, validate=False)
         except (binascii.Error, ValueError):
@@ -393,9 +431,10 @@ class _Events:
                "image/gif": "gif"}.get(img.media_type.lower(), "png")
         self._images += 1
         rel = f"files/image-{self._images:04d}.{ext}"
-        path = self.folder / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(raw)
+        if self.folder is not None:
+            path = self.folder / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
         extra = {"action_id": action_id} if action_id else {}
         self.add("observation", source="screenshot", text="", truncated=False, file=rel, **extra)
 
@@ -465,8 +504,10 @@ def _mcp_events(ev: _Events, call: _Call) -> None:
     if rule.echo:
         ev.note(shown, "device_echo", extensions=ext)
         return
-    if rule.reads == SCREEN:
+    if rule.reads == SCREEN and carries_screen(shown, "mcp"):
         source, truncated = "screen", read_truncated(shown)
+    elif rule.reads == SCREEN:
+        source, truncated = "query", False
     elif rule.reads == QUERY:
         source, truncated = "query", False
     elif action_id is not None:
@@ -495,7 +536,7 @@ def _raw_events(ev: _Events, call: _Call, command: str) -> None:
     if not call.answered or refused or not shown:
         return
     extra = {"action_id": action_id} if action_id else {}
-    ev.add("observation", source=raw_source(command, bool(kinds)), text=shown,
+    ev.add("observation", source=raw_source(command, bool(kinds), shown), text=shown,
            truncated=False, **extra, extensions=ext)
 
 
@@ -528,21 +569,22 @@ def journey_report(transcript: str, findings_text: str, tooling: str) -> dict:
     (`journey.journey_verdict`)."""
     from .. import journey
     from ..transcript import TranscriptParser
+    from .transcript_reads import _RESULT_RE, _last_findings_write, _report_tool_call
 
     text = findings_text or ""
     source = "findings_file" if text.strip() else ""
     if not text.strip():
-        text = journey._last_findings_write(transcript, tooling)
+        text = _last_findings_write(transcript, tooling)
         source = "transcript_write" if text.strip() else ""
     report = (journey.parse_report(text) if text.strip()
               else journey.Report(errors=["no report written"]))
     report.source = source
     if report.verdict is None:
-        hits = journey._RESULT_RE.findall(transcript)
+        hits = _RESULT_RE.findall(transcript)
         if hits:
             report.verdict = hits[-1].lower()
             report.source = report.source or "result_line"
-    tool_args, report_tool = journey._report_tool_call(TranscriptParser(transcript))
+    tool_args, report_tool = _report_tool_call(TranscriptParser(transcript))
     if tool_args is not None and (report.verdict is None or not text.strip()):
         via_tool = journey.report_from_tool(tool_args)
         if not text.strip() and via_tool.bugs:
@@ -635,6 +677,18 @@ class Translator:
     def events(self, transcript: str, tooling: str, folder: Path | None = None) -> list[dict]:
         return calls_to_events(self.read(transcript), tooling, folder)
 
+    def build(self, transcript: str, *, tooling: str, findings_text: str, model: str,
+              provider: str | None, wall_time_s: float, steps: int | None,
+              launched: bool = True, folder: Path | None = None
+              ) -> tuple[list[dict], dict, dict]:
+        """(events, report, usage): the adapter's half of a record, in memory. Images
+        are written under `folder/files/` only when a folder is given."""
+        events = self.events(transcript, tooling, folder) if launched else []
+        report = journey_report(transcript, findings_text, tooling)
+        usage = usage_record(transcript, model, provider=provider, wall_time_s=wall_time_s,
+                             steps=steps, launched=launched)
+        return events, report, usage
+
     def write(self, folder: Path, transcript: str, *, tooling: str, findings_text: str,
               model: str, provider: str | None, wall_time_s: float, steps: int | None,
               launched: bool = True) -> None:
@@ -642,14 +696,15 @@ class Translator:
         `folder`. `capabilities.json` comes from the adapter's manifest."""
         folder = Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
-        events = self.events(transcript, tooling, folder) if launched else []
+        events, report, usage = self.build(
+            transcript, tooling=tooling, findings_text=findings_text, model=model,
+            provider=provider, wall_time_s=wall_time_s, steps=steps, launched=launched,
+            folder=folder)
         with (folder / "events.jsonl").open("w") as fh:
             for e in events:
                 fh.write(json.dumps(e, ensure_ascii=False) + "\n")
-        _write_json(folder / "report.json", journey_report(transcript, findings_text, tooling))
-        _write_json(folder / "usage.json", usage_record(
-            transcript, model, provider=provider, wall_time_s=wall_time_s, steps=steps,
-            launched=launched))
+        _write_json(folder / "report.json", report)
+        _write_json(folder / "usage.json", usage)
 
 
 class ClaudeStreamTranslator(Translator):
@@ -679,6 +734,20 @@ def translator_for(manifest: HarnessManifest) -> Translator:
     if cls is None:
         raise ValueError(f"no translator for record format {manifest.record_format!r}")
     return cls()
+
+
+_CODEX_EVENT_TYPES = frozenset({"thread.started", "turn.started", "turn.completed",
+                                "item.started", "item.completed", "item.updated"})
+
+
+def sniff_record_format(transcript: str) -> str:
+    """The transcript format of an agent transcript whose adapter is not named: codex's
+    `exec --json` when any line is one of its event types, else Claude stream-json (an
+    empty or unparsable transcript reads the same either way)."""
+    for ev in _json_lines(transcript):
+        if ev.get("type") in _CODEX_EVENT_TYPES:
+            return CODEX_JSONL
+    return CLAUDE_STREAM
 
 
 def _write_json(path: Path, doc: dict) -> None:

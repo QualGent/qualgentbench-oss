@@ -78,6 +78,7 @@ from . import corpus, failures, journey, pricing, reference_reports
 from . import report_quality as rq
 from .result import VerifierResult
 from .task import BenchmarkTask
+from .adapters import transcript_reads
 from .transcript import TranscriptParser
 
 #: Bump when a change can alter a saved replay verdict or what the replayer is given:
@@ -398,7 +399,7 @@ def decide(*, defect_id: str, truth_kind: str, truth_texts: list[str],
            unfinished_why: str = "") -> dict[str, Any]:
     """The replay verdict. Pure: what the harness read off the device after the replayer
     exited (`fired`, `app_crashes`) and what the device answered it (`device_results`,
-    as `journey._device_texts(..., results_only=True)` gives them).
+    as `transcript_reads._device_texts(..., results_only=True)` gives them).
 
     `finished`: the replayer ended on its own (no budget or call-cap stop) and its last
     device action was accepted (`unfinished_why` says otherwise why not). It matters
@@ -496,7 +497,7 @@ def replay_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifier
                     truth_kind=str(block.get("truth_kind") or ""),
                     truth_texts=list(block.get("truth_texts") or []),
                     fired=list(fired) if isinstance(fired, list) else None,
-                    device_results=journey._device_texts(transcript, tooling,
+                    device_results=transcript_reads._device_texts(transcript, tooling,
                                                          results_only=True),
                     app_crashes=int(spec.get("app_crash_count") or 0),
                     textless=str((block.get("replayer") or {}).get("textless") or CANARY_ONLY),

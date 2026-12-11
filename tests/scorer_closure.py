@@ -11,6 +11,9 @@ hashed is everything a journey verdict can depend on inside the scoring modules:
   `qualgentbench` module, so a rule table defined elsewhere (`submission.LIVENESS_MODES`
   under `journey.DEVICE_ORACLE_MODES`) still counts.
 
+Since QUA-3826 the translators and the record builder are scoring modules too: they decide
+what the record holds, and the record is all `journey.score_record` reads.
+
 Not followed: functions and classes outside the scoring modules (the transcript parser,
 pricing, the corpus loader, the result dataclasses) and method calls on an object whose
 class is not named in a reached body. A change there that can move a verdict still
@@ -42,7 +45,14 @@ SRC = Path(__file__).resolve().parent.parent / "src" / PACKAGE
 #: Where a verdict is decided. Functions/classes are followed only inside these modules.
 #: `gates` is the adapter-side gates (QUA-3827): the verdict reads their results, and runs
 #: them itself for a caller that did not, so the contamination scan stays pinned through it.
-SCORING_MODULES = ("journey", "bugs", "contamination", "interactions", "gates")
+#: Since QUA-3826 the verdict is the record scored (`journey.score_record`), and which
+#: reply is an observation, an echo, a refusal or a truncated read is decided where the
+#: record is built: the translators (`adapters.translate`, with the findings readers in
+#: `adapters.transcript_reads`) and the bench files (`episode_record_writer`). They move
+#: verdicts, so they are pinned too; `tests/test_scorer_boundary.py` checks that the
+#: scorer itself reaches none of them.
+SCORING_MODULES = ("journey", "bugs", "contamination", "interactions", "gates",
+                   "adapters.translate", "adapters.transcript_reads", "episode_record_writer")
 #: The scoring entry points, as (module, name).
 ENTRY_POINTS = (("journey", "journey_verdict"),)
 #: Read by the scorer but not part of the rules: the version label itself, so a bump

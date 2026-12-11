@@ -57,7 +57,7 @@ _ADB_RULES: tuple[tuple[re.Pattern, str], ...] = (
 #           grounds a report's quote (QUA-2805). Without it an agent could type a string
 #           and quote the acknowledgement as a sighting; the bare arm's `input text`
 #           answers nothing, so the arms differed. Journey grounding
-#           (`journey._device_texts(results_only=True)`) drops these replies.
+#           (the translators, `adapters.translate`) drops these replies.
 #           QUA-2817 widened it from text entry to EVERY non-read tool whose normal
 #           reply repeats a caller-chosen string (`Opened URL: <url>`, `Launched <pkg>`,
 #           `<pkg> is not running` in a log read's note…) or computes a caller-chosen

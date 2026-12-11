@@ -56,9 +56,15 @@ antigravity-cli and native; `codex exec --json` for codex-cli), each adapter's `
 for `capabilities.json`, `episode_record_writer.py` for the bench files.
 `scripts/translate_episodes.py` translates saved episodes (all 2,811 of the 2026-12-10
 regression set validate, and their grounding, witness, screen-read and final-truncation
-texts equal what `journey` reads off the transcripts). The scorer does not read the record
-yet (QUA-3826); until then the reply-shape and harness-line regexes exist in both
-`journey.py` and `translate.py`, held equal by `tests/test_adapter_translators.py`.
+texts equal what `journey` reads off the transcripts). The scorer reads only the record
+(QUA-3826): `journey.score_record(record, task)` over the record and the case's corpus keys;
+`journey.journey_verdict` builds the record in memory with the translator and adds the
+non-scoring extras (contamination hits, transcript tool-call counts, token usage).
+`tests/test_scorer_boundary.py` fails the build if the scorer's closure reaches a transcript
+parser, an adapter, the tool table, or spells a tool/CLI name. Reply-shape and harness-line
+rules live only in `translate.py`; the old transcript readers are `adapters/transcript_reads.py`
+(non-scoring callers and parity tests). Plan V1 result and the 18 diagnostic-only
+`oracle.ok` differences: docs/scoring.md.
 Contamination and the step budget are adapter-side gates (QUA-3827, `gates.py`): run once
 after the agent exits (`run_episode`; `rescore.saved_spec` for a saved episode), stored in
 `bug_spec["gates"]` and `episode.json` `gates`, and the verdict reads only their results

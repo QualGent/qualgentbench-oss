@@ -46,7 +46,7 @@ def read_pin(path: Path = PIN) -> dict[int, str]:
 
 
 def _source(module: str) -> str:
-    return (SRC / f"{module}.py").read_text(encoding="utf-8")
+    return SRC.joinpath(*module.split(".")).with_suffix(".py").read_text(encoding="utf-8")
 
 
 def _edited(module: str, old: str, new: str) -> str:
@@ -74,15 +74,23 @@ def test_the_closure_reaches_the_helpers_and_the_other_scoring_modules():
     """The rules the v1 history names live outside journey.py; they must be hashed."""
     items = set(Closure().items())
     for want in [("journey", n) for n in (
-                     "journey_verdict", "match_report", "_witness", "_refused_reply",
-                     "_harness_free", "_IMAGE_SOURCE_LINE_RE",
-                     "_quote_rules_out", "_witness_capable", "_final_reads_truncated",
-                     "_read_truncated", "_evidence", "parse_report",
-                     "_device_text", "_device_texts", "_observation_texts", "defect_stamp",
-                     "report_from_tool", "Report", "BugReport", "_MIN_EVIDENCE_CHARS",
-                     "_SPACE_RUN_RE", "_REFUSED_REPLY_RE", "DEVICE_ORACLE_MODES")] + [
-                 ("interactions", "mcp_echoes_argument"), ("interactions", "mcp_reads"),
-                 ("interactions", "SCREEN"), ("interactions", "MCP_TOOL_RULES"),
+                     "journey_verdict", "score_record", "match_report", "_witness",
+                     "_quote_rules_out", "record_texts", "record_screen_texts",
+                     "record_has_screen_text", "record_final_reads_truncated",
+                     "record_evidence", "record_report", "_evidence", "parse_report",
+                     "_device_text", "defect_stamp", "report_from_tool", "Report",
+                     "BugReport", "_MIN_EVIDENCE_CHARS", "_SPACE_RUN_RE",
+                     "DEVICE_ORACLE_MODES")] + [
+                 # The record is built by the translators, which decide what an
+                 # observation is (QUA-3826).
+                 ("adapters.translate", "refused_reply"), ("adapters.translate", "_REFUSED_REPLY_RE"),
+                 ("adapters.translate", "strip_harness_lines"),
+                 ("adapters.translate", "_IMAGE_SOURCE_LINE_RE"),
+                 ("adapters.translate", "carries_screen"), ("adapters.translate", "read_truncated"),
+                 ("adapters.translate", "_mcp_events"), ("adapters.translate", "journey_report"),
+                 ("episode_record_writer", "build_record"),
+                 ("interactions", "mcp_effective_rule"), ("interactions", "SCREEN"),
+                 ("interactions", "MCP_TOOL_RULES"),
                  ("bugs", "_ordered_stream"), ("bugs", "_device_actions"),
                  ("bugs", "_count_tool_calls"), ("contamination", "scan"),
                  ("contamination", "_misfiled_self_path"),
@@ -103,9 +111,14 @@ def test_a_helper_edit_in_another_scoring_module_trips_the_pin():
                    "prev[j - 1] + 2 * (ca != cb)") != before
     assert _edited("contamination", "MISFILED_MAX_EDITS = 3",
                    "MISFILED_MAX_EDITS = 4") != before
-    # interactions.py: the echo rule.
-    assert _edited("interactions", "    return bool(rule and rule.echo)\n",
-                   "    return bool(rule)\n") != before
+    # The translator (QUA-3826): which reply is an echo, a refused envelope, a screen.
+    assert _edited("adapters.translate", "    if rule.echo:\n",
+                   "    if False:\n") != before
+    assert _edited("adapters.translate", "def refused_reply(reply: str) -> bool:\n",
+                   "def refused_reply(reply: str, _x=1) -> bool:\n") != before
+    # interactions.py: the tool table the translator reads.
+    assert _edited("interactions", "    return _UNKNOWN_MOBILE if",
+                   "    return None if") != before
     # A rule table defined in a non-scoring module but read by the scorer.
     assert _edited("submission", 'LIVENESS_MODES = ("crash", "anr", "stuck")',
                    'LIVENESS_MODES = ("crash", "anr")') != before

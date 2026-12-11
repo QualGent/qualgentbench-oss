@@ -322,6 +322,11 @@ def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
     # spec written back onto it carried one episode's restored oracle outcome into the next
     # (`_restore_oracle` keeps an `oracle_result` already set).
     task = dataclasses.replace(task, bug_spec=spec)
+    # The record is rebuilt from the saved transcript by the translator for the
+    # transcript's own format (QUA-3826: `journey_verdict` → `build_record`), so a run
+    # saved before the record existed rescores the same way. The format is read off the
+    # transcript rather than the recorded adapter name: every adapter writes one of the
+    # two formats, and a fixture or a converted transcript need not match the name.
     v = journey.journey_verdict(transcript, result.get("model") or "", task)
     if lost:
         # The completion stands as recorded; the bug side is rescored like any episode's.

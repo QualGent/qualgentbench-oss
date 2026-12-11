@@ -7,12 +7,30 @@ import pytest
 
 import json
 
+from qualgentbench.adapters import transcript_reads
 from qualgentbench import bugs, journey
 from pathlib import Path
 
 from qualgentbench.task import BenchmarkTask
 
 from test_bugs import _call, _obs, _transcript
+
+
+_shot_ids = iter(range(10_000))
+
+
+def _shot() -> str:
+    """A screen read that came back as an image and no text: the screenshot-only agent.
+    In the record it is a `screenshot` observation (device evidence, no screen text)."""
+    cid = f"shot{next(_shot_ids)}"
+    return "\n".join([
+        json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": cid, "name": "mcp__device__mobile_observe_screen",
+             "input": {"device": "d"}}]}}),
+        json.dumps({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": cid, "content": [
+                {"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                             "data": "iVBORw0KGgo="}}]}]}})])
 
 
 def _app(app_id: str):
@@ -649,7 +667,7 @@ def test_type_then_quote_never_grounds(tool, extra):
     report = _write("fail", _bug(4, "Alice", "it is still there after the delete"))
     guess = journey.journey_verdict(_transcript(typed, _obs("Contacts  Favorites"), report), "m", task)
     assert guess.metrics["grounded_reports"] == 0
-    assert journey._device_texts(_transcript(typed), "mcp", results_only=True) == []
+    assert transcript_reads._device_texts(_transcript(typed), "mcp", results_only=True) == []
     honest = journey.journey_verdict(_transcript(typed, _obs("Alice  Contacts"), report), "m", task)
     assert honest.metrics["grounded_reports"] == 1
     assert honest.metrics["bugs_found"] == ["contact-delete-broken"]
@@ -666,10 +684,10 @@ def test_an_echo_reply_is_paired_with_its_own_call_in_a_parallel_batch():
           Batch([Call("mobile_observe_screen", {}, "Alice  Contacts"),
                  Call("mobile_edit_field", *devloop_text_entry("mobile_edit_field", "Bob"))])]
     for t in (_claude(ep), _codex(ep)):
-        assert journey._device_texts(t, "mcp", results_only=True) == \
+        assert transcript_reads._device_texts(t, "mcp", results_only=True) == \
             ["contacts favorites", "alice contacts"]
         # Calls-and-results (unchanged): the typed arguments were always in there.
-        assert any("alice" in x for x in journey._device_texts(t, "mcp")[:2])
+        assert any("alice" in x for x in transcript_reads._device_texts(t, "mcp")[:2])
 
 
 # The three `cal-open-task-from-list~seeded` reports QUA-2796 found uncredited (run
@@ -1228,7 +1246,7 @@ def test_no_device_text_at_all_leaves_a_witnessed_case_unscored():
     """The screenshot-only agent: device calls were made, nothing came back as text.
     None, never False — the stopgap's fairness argument, kept exactly."""
     t = _task(_spec("clean", oracle=WITNESSED))
-    v = journey.journey_verdict(_transcript(_obs(""), _obs("   "), _write("pass")), "m", t)
+    v = journey.journey_verdict(_transcript(_shot(), _obs("   "), _write("pass")), "m", t)
     assert v.criteria["evidence"] is True                    # the device WAS driven
     assert v.metrics["completed"] is None and v.metrics["completion_scored"] is False
     assert "no device text to witness" in v.failure_reason
@@ -1358,14 +1376,14 @@ def test_a_db_oracle_that_holds_still_needs_its_declared_witness():
     assert missing.metrics["completed"] is False and missing.metrics["completion_scored"] is True
     assert "db oracle holds, but the outcome was not witnessed" in missing.failure_reason
     # No device text: the witness half cannot be judged — None, as in present mode.
-    blind = journey.journey_verdict(_transcript(_obs(""), _write("pass")), "m",
+    blind = journey.journey_verdict(_transcript(_shot(), _write("pass")), "m",
                                     _task(_spec("clean", oracle=DB_WITNESSED, oracle_result="holds")))
     assert blind.metrics["completed"] is None and blind.metrics["completion_scored"] is False
     # The oracle dominates: violated is not completed whatever the screen showed.
     broken = journey.journey_verdict(_transcript(_obs("Checking  140.00"), _write("pass")), "m",
                                      _task(_spec("clean", oracle=DB_WITNESSED, oracle_result="violated")))
     assert broken.metrics["completed"] is False and broken.metrics["witness"]["scored"] is False
-    blind_broken = journey.journey_verdict(_transcript(_obs(""), _write("pass")), "m",
+    blind_broken = journey.journey_verdict(_transcript(_shot(), _write("pass")), "m",
                                            _task(_spec("clean", oracle=DB_WITNESSED, oracle_result="violated")))
     assert blind_broken.metrics["completed"] is False
     # An unevaluated oracle stays unscored, witness or not.
@@ -1431,7 +1449,7 @@ def test_only_screen_reads_can_witness_a_case():
 def test_raw_arm_witness_needs_a_hierarchy_dump():
     """Raw adb: the screen read is `uiautomator dump` + reading the XML back; a
     `shell input tap` result is an ack."""
-    from qualgentbench.journey import _observation_texts
+    from qualgentbench.adapters.transcript_reads import _observation_texts
     raw = _transcript(
         _call("Bash", {"command": "adb shell input tap 100 200"}, ""),
         _call("Bash", {"command": "adb shell uiautomator dump /sdcard/v.xml && adb shell cat /sdcard/v.xml"},
@@ -1446,7 +1464,7 @@ def test_devloop_reads_are_observations():
     hierarchy read and a satisfied wait both answer with what the app drew, so both
     ground and witness; only the whole-screen read revokes the screenshot-only
     exemption (`screen_only`), as only a hierarchy dump does on the raw arm."""
-    from qualgentbench.journey import _observation_texts
+    from qualgentbench.adapters.transcript_reads import _observation_texts
     t = _transcript(
         _call("mcp__device__mobile_native_hierarchy", {"device": "d"},
               '{"nodes": [{"class": "TextView", "text": "Max: 85 kg"}]}'),
@@ -1468,7 +1486,7 @@ def test_devloop_reads_are_observations():
 def test_a_read_is_decided_by_the_tool_name_not_its_arguments():
     """The call payload is `<name> <json args>`; an argument that mentions an observe
     tool must not make a tap's acknowledgement a screen read."""
-    from qualgentbench.journey import _observation_texts
+    from qualgentbench.adapters.transcript_reads import _observation_texts
     t = _transcript(_call("mobile_tap", {"element": "mobile_observe_screen"}, "Max: 85 kg"))
     assert _observation_texts(t, "mcp") == []
 
@@ -1477,7 +1495,7 @@ def test_bookkeeping_replies_are_not_device_text():
     """DevLoop's bookkeeping tools echo the agent's own words back (a note, a step
     mark, the report). None of it came from the device, so none of it may ground a
     quote or witness a case — only the device's own answers are device text."""
-    from qualgentbench.journey import _device_texts
+    from qualgentbench.adapters.transcript_reads import _device_texts
     t = _transcript(
         _call("mcp__device__mobile_note_anomaly", {"observation": "85 kg still listed"},
               '{"noted": "85 kg still listed"}'),

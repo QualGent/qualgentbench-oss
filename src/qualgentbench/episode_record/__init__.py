@@ -86,6 +86,31 @@ def row_identity(folder: Path) -> RowIdentity:
     return RowIdentity(caps["harness"]["name"], usage["model"], episode["condition"])
 
 
+class EpisodeRecord(NamedTuple):
+    """One episode record, read into memory: what the scorer is given (QUA-3826). The
+    fields are the record's files, parsed; `events` is `events.jsonl` in order."""
+    episode: dict
+    device_facts: dict
+    report: dict
+    events: list
+    usage: dict
+    capabilities: dict
+    tests: dict | None = None
+
+
+def load_record(folder: str | Path) -> EpisodeRecord:
+    """Read a record folder (assumes it validates; `validate_record` says whether)."""
+    folder = Path(folder)
+
+    def doc(name: str) -> dict:
+        return json.loads((folder / name).read_text())
+    events = [json.loads(line) for line in (folder / "events.jsonl").read_text().splitlines()
+              if line.strip()]
+    tests = doc("tests.json") if (folder / "tests.json").is_file() else None
+    return EpisodeRecord(doc("episode.json"), doc("device_facts.json"), doc("report.json"),
+                         events, doc("usage.json"), doc("capabilities.json"), tests)
+
+
 def _load_json(path: Path, errors: list[str]) -> Any:
     try:
         return json.loads(path.read_text())

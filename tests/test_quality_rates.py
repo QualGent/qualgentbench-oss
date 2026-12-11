@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from click.testing import CliRunner
-from scorer_closure import SCORING_MODULES, SRC, Closure, closure_sha256
+from scorer_closure import SCORING_MODULES, SRC, Closure, _module_path, closure_sha256
 from test_known_behaviour import FOUND
 from test_report_quality import (
     FALSE_REPORT,
@@ -294,7 +294,7 @@ def test_rows_are_in_name_order_and_never_by_a_quality_number():
     assert qr.block(reversed(records)) == block
     # No ranking code reads the block or the module.
     for module in (*SCORING_MODULES, "rescore", "rates", "result", "leaderboard"):
-        imports = _package_imports(SRC / f"{module}.py")
+        imports = _package_imports(_module_path(module, SRC))
         assert "quality_rates" not in imports and "report_quality" not in imports, module
 
 

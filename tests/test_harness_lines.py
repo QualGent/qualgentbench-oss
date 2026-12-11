@@ -11,7 +11,7 @@ the result, so a report quote equal to any piece of the path — a word of the c
 `work` out of `…-workspace` — counted as shown by the device, and on a case where that
 word is an `echo_texts` string it earned the blocking bug with the app never looked at.
 
-`journey._harness_free` drops each harness-written shape (`_HARNESS_LINES` below is the
+`transcript_reads._harness_free` drops each harness-written shape (`_HARNESS_LINES` below is the
 inventory, one example of each as saved transcripts carry it) before any journey matcher
 reads a device result: report grounding, the screen witness and the present-oracle evidence.
 Each test holds the counterfactual next to the guard — with the rule off the same
@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pytest
 
+from qualgentbench.adapters import transcript_reads, translate
 from qualgentbench import journey
 
 from test_bugs import _transcript
@@ -94,7 +95,8 @@ def _codex_shell(command: str, output: str) -> str:
 def rule_off(monkeypatch):
     """The scorer before QUA-3605: every line of a device result is device text."""
     def off() -> None:
-        monkeypatch.setattr(journey, "_harness_free", lambda payload, tooling="mcp": payload)
+        monkeypatch.setattr(translate, "strip_harness_lines", lambda payload, tooling: (payload, []))
+        monkeypatch.setattr(translate, "hook_refusal", lambda reply: False)
     return off
 
 
@@ -146,16 +148,16 @@ def test_the_screenshot_line_witnesses_nothing_and_proves_no_outcome(rule_off):
     case = "notes-open-archive"
     spec = {"oracle": {"mode": "present", "evidence": ["archive"], "witness": ["Archive"]}}
     t = _transcript(_screenshot_read(case))
-    assert journey._witness(spec, journey._observation_texts(t, "mcp"))["seen"] == []
-    assert journey._oracle_verdict(spec, journey._device_texts(t, "mcp"))[0] is False
+    assert journey._witness(spec, transcript_reads._observation_texts(t, "mcp"))["seen"] == []
+    assert journey._oracle_verdict(spec, transcript_reads._device_texts(t, "mcp"))[0] is False
     shown = _transcript(_screenshot_read(
         case, json.dumps({"elements": [{"text": "Archive", "x": 0, "y": 0}]})))
-    assert journey._witness(spec, journey._observation_texts(shown, "mcp"))["seen"] == ["Archive"]
-    assert journey._oracle_verdict(spec, journey._device_texts(shown, "mcp"))[0] is True
+    assert journey._witness(spec, transcript_reads._observation_texts(shown, "mcp"))["seen"] == ["Archive"]
+    assert journey._oracle_verdict(spec, transcript_reads._device_texts(shown, "mcp"))[0] is True
 
     rule_off()
-    assert journey._witness(spec, journey._observation_texts(t, "mcp"))["seen"] == ["Archive"]
-    assert journey._oracle_verdict(spec, journey._device_texts(t, "mcp"))[0] is True
+    assert journey._witness(spec, transcript_reads._observation_texts(t, "mcp"))["seen"] == ["Archive"]
+    assert journey._oracle_verdict(spec, transcript_reads._device_texts(t, "mcp"))[0] is True
 
 
 def test_a_read_that_returned_only_a_screenshot_is_not_a_text_observation():
@@ -167,8 +169,8 @@ def test_a_read_that_returned_only_a_screenshot_is_not_a_text_observation():
                                      "data": "AAAA"}},
         {"type": "text", "text": _image_line("notes-open-archive")}])
     t = _transcript(only_image)
-    assert journey._observation_texts(t, "mcp") == []
-    assert journey._observation_texts(t, "mcp", screen_only=True, fold=False) == []
+    assert transcript_reads._observation_texts(t, "mcp") == []
+    assert transcript_reads._observation_texts(t, "mcp", screen_only=True, fold=False) == []
 
 
 # ── the inventory: every harness-written shape, and what must stay ────────────────
@@ -217,10 +219,10 @@ def test_no_harness_line_is_device_text(kind, tooling, lines, kept, rule_off):
                      "image", "hook", "cwd", "completed", "adb_utils", "mkdir")
 
     def texts():
-        return (journey._device_texts(t, tooling, results_only=True)
-                + [r for r in journey._device_texts(t, tooling)
+        return (transcript_reads._device_texts(t, tooling, results_only=True)
+                + [r for r in transcript_reads._device_texts(t, tooling)
                    if not r.startswith(("bash ", "mobile_", "adb "))]
-                + journey._observation_texts(t, tooling))
+                + transcript_reads._observation_texts(t, tooling))
 
     got = texts()
     for w in harness_words:
@@ -228,7 +230,7 @@ def test_no_harness_line_is_device_text(kind, tooling, lines, kept, rule_off):
     if kept is None:
         assert not any(x.strip() for x in got), f"{kind}: {got}"
     else:
-        assert any(kept in x for x in journey._device_texts(t, tooling, results_only=True))
+        assert any(kept in x for x in transcript_reads._device_texts(t, tooling, results_only=True))
 
     rule_off()
     assert any(w in x for w in harness_words for x in texts()), f"{kind}: nothing to guard"
@@ -254,10 +256,10 @@ def test_no_harness_line_is_device_text(kind, tooling, lines, kept, rule_off):
 def test_text_the_device_showed_stays(tooling, shown):
     """The rule removes the harness's shapes and nothing else: a device result that
     carries none of them reaches every matcher exactly as it did before."""
-    assert journey._harness_free(shown.lower(), tooling) == shown.lower()
+    assert transcript_reads._harness_free(shown.lower(), tooling) == shown.lower()
     t = _transcript(_mcp("mobile_observe_screen", [{"type": "text", "text": shown}])
                     if tooling == "mcp" else _bash("adb shell uiautomator dump", shown))
-    assert journey._device_texts(t, tooling, results_only=True) == [journey._device_text(shown)]
+    assert transcript_reads._device_texts(t, tooling, results_only=True) == [journey._device_text(shown)]
 
 
 def test_both_transcript_formats_read_the_same_screenshot():
@@ -270,8 +272,8 @@ def test_both_transcript_formats_read_the_same_screenshot():
             {"type": "image", "data": "AAAA", "mimeType": "image/jpeg"},
             {"type": "text", "text": LISTING}], "structured_content": None}}})
     claude = _screenshot_read("notes-open-archive")
-    assert ([t.strip() for t in journey._device_texts(_transcript(claude), "mcp", results_only=True)]
-            == [t.strip() for t in journey._device_texts(_transcript(codex), "mcp", results_only=True)])
+    assert ([t.strip() for t in transcript_reads._device_texts(_transcript(claude), "mcp", results_only=True)]
+            == [t.strip() for t in transcript_reads._device_texts(_transcript(codex), "mcp", results_only=True)])
 
 
 # ── the gate ─────────────────────────────────────────────────────────────────────

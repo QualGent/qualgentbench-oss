@@ -119,7 +119,7 @@ note.**
 
 | Field | Meaning |
 |---|---|
-| `source` | `screen`: a read of what the device shows now (UI hierarchy, view list, accessibility text). `query`: a narrower read of what the screen shows (find or wait for an element, a hit test, the window in focus). `device_state`: an answer about the device or the app that is not a read of the screen (the app list, orientation, screen size, permissions, a file, database or settings read, profiler or debugger output). `log`: device or app logs. `crash_dialog`: the device tool reported a crash or ANR dialog as such. `action_reply`: the device's own reply to an action, when it is not an echo. `screenshot`: an image only. |
+| `source` | `screen`: a read of what the device shows now (UI hierarchy, view list, accessibility text). A screen read whose answer did not carry the screen (only a status line such as a dump's `UI hierarchy dumped to:`, or a chained read's focus line) is a `query`. `query`: a narrower read of what the screen shows (find or wait for an element, a hit test, the window in focus). `device_state`: an answer about the device or the app that is not a read of the screen (the app list, orientation, screen size, permissions, a file, database or settings read, profiler or debugger output). `log`: device or app logs. `crash_dialog`: the device tool reported a crash or ANR dialog as such. `action_reply`: the device's own reply to an action, when it is not an echo. `screenshot`: an image only. |
 | `text` | The device's text exactly as returned, with transport escapes (JSON `\uXXXX`) decoded once. Not empty, except for a `screenshot`, where it is empty. |
 | `truncated` | true when the device tool or the translator cut the text, so a string missing from it may still have been on the device. The translator decides this; the scorer never inspects a reply's shape. |
 | `action_id` | Optional: the earlier action event this answers (a tool that acts and then reads; an `action_reply`). |
@@ -278,7 +278,7 @@ Allowed:
 - The corpus (test cases, truth, known behaviours) and the brief.
 - The declared capability levels.
 
-Not allowed (QUA-3826 adds a test that fails the build on these):
+Not allowed (`tests/test_scorer_boundary.py` fails the build on these, QUA-3826):
 
 - Importing any adapter or transcript parser.
 - Any tool name, CLI name, model name, server name or reply shape. A tool name may sit
@@ -290,15 +290,22 @@ Not allowed (QUA-3826 adds a test that fails the build on these):
 
 ## Mapping from today's scorer inputs
 
-For the translators (QUA-3825) and the zero-difference check (plan V1):
+For the translators (QUA-3825) and the zero-difference check (plan V1). Since QUA-3826
+the journey verdict is `journey.score_record(record, task)`: it reads the record through
+the fields on this page and the case's corpus keys, nothing else
+(`tests/test_scorer_boundary.py`). `journey.journey_verdict` builds the record in memory
+from the transcript with the adapter's translator and adds what is not scoring: the
+contamination scan's hits behind the gate, the transcript's own tool-call counts and
+token usage.
 
 | Today | In the record |
 |---|---|
 | `findings.yaml`, parsed by `journey.parse_report` | `report.json` `verdict`, `bugs`, `parse_errors`; `source` from `report_source` |
-| Device evidence: one read and one action, by DevLoop tool name or `adb` shell | Any `observation` and any `action` with status `ok` |
+| Device evidence: one read and one action, by DevLoop tool name or `adb` shell | Any `observation` (any source, `screenshot` included). Over the 2,811-episode regression set this agrees with the old per-arm rules on every episode (QUA-3826) |
 | Grounding: the quote appears in device results, echoes and refusals dropped | `observation` `text`, every source but `screenshot` |
 | Screen witness | `observation` with source `screen` or `query` (today's `_observation_texts`: MCP tools whose rule `reads` is set; raw `uiautomator dump`, `cat *.xml`, `dumpsys window`/`activity`) |
-| The screenshot-only exemption, final-read truncation | `observation` with source `screen` (MCP whole-screen reads; raw `uiautomator dump`, `cat *.xml`), and its `truncated`; the final state starts after the last `action` of any status |
+| The screenshot-only exemption, final-read truncation | `observation` with source `screen` (MCP whole-screen reads; raw `uiautomator dump`, `cat *.xml`), and its `truncated`; the final state starts after the last `action` of any status. A screen read whose answer carried no screen (`journey._witness_capable` before QUA-3826: a raw answer with no `text=`/`content-desc=` attribute, an MCP answer of status lines only) is recorded as `query` (`translate.carries_screen`) |
+| Present-oracle evidence (`metrics.oracle.ok`/`why` on `present:`/`absent:` cases; a diagnostic, since their completion is the witness) | `observation` `text`, every source but `screenshot`. Before QUA-3826 it also read the agent's call arguments and echoed replies, which the record holds only as notes or `extensions`; this moves the diagnostic on 18 regression-set episodes and no verdict (docs/scoring.md) |
 | `interactions.json`, `hook_steps` | `usage.json` `steps` with `steps_source` `bench_meter` |
 | `truncated`, `timed_out`, `call_capped`, `exit_code` sentinels | `episode.json` `stop` |
 | `step_cap` | `episode.json` `limits.step_cap` |

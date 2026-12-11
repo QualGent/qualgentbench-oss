@@ -140,6 +140,9 @@ def test_the_journey_scorer_passes_the_episodes_roots(monkeypatch):
         return real(parser, workspace, **kw)
 
     monkeypatch.setattr(contamination, "scan", spy)
+    # The adapter-side gate (QUA-3827) holds its own reference once `gates` is imported.
+    from qualgentbench import gates
+    monkeypatch.setattr(gates, "scan", spy)
     t = _task(_spec("clean"))
     t.bug_spec["devloop_roots"] = [ROOT]
     journey.journey_verdict(_transcript(_obs("Total: 4 items"), _write("pass")), "m", t)
