@@ -2050,6 +2050,10 @@ async def run_episode(
             "ANDROID_ADB_SERVER_PORT": str(meter_port),
             "ANDROID_ADB_SERVER_ADDRESS": "127.0.0.1",
             "ANDROID_ADB_SERVER_HOST": "127.0.0.1",
+            # The agent's own workspace under a short name (brief v7, QUA-3891): the
+            # journey brief tells the agent to use it instead of the long path, and the
+            # contamination scan resolves it to this path.
+            _brief.WORKSPACE_ENV: str(workspace_dir),
         },
         # The creator template (private, read at run time) for a creation episode.
         developer_instructions=_developer_instructions(creation, opts.system_addendum),

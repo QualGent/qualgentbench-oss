@@ -135,8 +135,9 @@ def test_the_version_tracks_the_text_exactly():
     (QUA-3725) changes the journey brief's shared report section, not the notes, which
     stay v3's byte-for-byte. v5 (QUA-3833) does the same: an optional symptom and
     location per bug, in the shared report section. v6 (QUA-3888) names the absolute
-    working directory and the findings file's full path, again in the shared section."""
-    assert brief.BRIEF_VERSION == 6
+    working directory and the findings file's full path, again in the shared section. v7
+    (QUA-3891) names it through `$QGB_WORKSPACE` as well."""
+    assert brief.BRIEF_VERSION == 7
     assert brief.tooling_note("raw", DEVICE) == (
         "Use the tools available in your environment to operate the device "
         "(for example the `adb` command line)."

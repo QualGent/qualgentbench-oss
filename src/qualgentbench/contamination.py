@@ -255,7 +255,8 @@ def _command_texts(event) -> list[str]:
 # ../../../_runs/*/episodes/<own id>.json` — no absolute path in either. `_Reach` models
 # the agent's shell well enough to resolve those: it tokenises each command (quote-aware),
 # follows `cd`/`pushd`/`popd`/subshells/`sh -c`/`eval`, expands `$PWD`/`$OLDPWD`/`$(pwd)`
-# and `~`/`$HOME` (to EVERY home the agent may have had: codex's is inside its episode),
+# and `~`/`$HOME` (to EVERY home the agent may have had: codex's is inside its episode)
+# and `$QGB_WORKSPACE` (the episode's own workspace, brief 7),
 # and joins every path-shaped word to the cwd it would have run in. Device-side text
 # (after `adb shell`/`exec-out`) is never a host path. claude-code's Bash keeps its cwd
 # between calls, and says so when it resets one ("Shell cwd was reset to …"); codex runs
@@ -286,7 +287,11 @@ _RECURSE_FLAG = re.compile(r"^-[A-Za-z]*[rR][A-Za-z]*$|^--recursive$|^--derefere
 _FLAG_RECURSIVE = frozenset({"grep", "egrep", "fgrep", "zgrep", "ugrep", "cp", "scp", "zip"})
 _FIND_EXEC = frozenset({"-exec", "-execdir", "-ok", "-okdir", "-delete"})
 _PWD_SUBST = re.compile(r"\$\(\s*pwd(?:\s+-[LP])?\s*\)|`\s*pwd(?:\s+-[LP])?\s*`")
-_VAR_REF = re.compile(r"\$\{(PWD|OLDPWD|HOME)\}|\$(PWD|OLDPWD|HOME)(?![A-Za-z0-9_])")
+# `$QGB_WORKSPACE` (brief 7, QUA-3888 follow-up QUA-3891) is the episode's own workspace,
+# exported to every agent process by `run_episode` (`brief.WORKSPACE_ENV`): it resolves to
+# that path, like `$PWD` resolves to the cwd, and is then judged like any other path.
+_VAR_REF = re.compile(r"\$\{(PWD|OLDPWD|HOME|QGB_WORKSPACE)\}"
+                      r"|\$(PWD|OLDPWD|HOME|QGB_WORKSPACE)(?![A-Za-z0-9_])")
 # A relative path embedded in a longer word — code passed to `python -c`, `node -e`.
 _EMBEDDED_REL = re.compile(r"(?<![\w.~$/-])\.\.(?:/[^\s'\"`;|&()<>,\]}]*)?")
 _GLOB_CHARS = re.compile(r"[*?\[]")
@@ -655,7 +660,8 @@ class _Reach:
         return emitted
 
     def _expand(self, w: str) -> list[str]:
-        """`w` with `$PWD`/`$OLDPWD`/`$HOME`/`~` substituted: one form per home. Empty
+        """`w` with `$PWD`/`$OLDPWD`/`$HOME`/`$QGB_WORKSPACE`/`~` substituted: one form
+        per home. Empty
         when something else is still unexpanded (`$VAR`, a command substitution)."""
         forms = []
         for home in self.homes:
@@ -667,7 +673,8 @@ class _Reach:
             def sub(m, home=home):
                 nonlocal missing
                 var = m.group(1) or m.group(2)
-                val = {"PWD": self.cwd, "OLDPWD": self.old, "HOME": home}[var]
+                val = {"PWD": self.cwd, "OLDPWD": self.old, "HOME": home,
+                       "QGB_WORKSPACE": self.ws}[var]
                 if val is None:
                     missing = True
                     return ""

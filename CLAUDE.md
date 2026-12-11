@@ -1642,7 +1642,11 @@ fields scores exactly as before (docs/scoring.md, "Brief 5"). **v6** (QUA-3888) 
 absolute workspace and `<ws>/findings.yaml` in the same shared section and asks the agent to
 use that exact path and not list or search the folders above it (`journey.brief(...,
 workspace=)`, passed by `run_episode`; the path is the agent's cwd and names no build;
-docs/scoring.md, "Brief 6"). Keep the note agent-neutral and
+docs/scoring.md, "Brief 6"). **v7** (QUA-3891) names the same path through
+`$QGB_WORKSPACE` (`brief.WORKSPACE_ENV`, exported to every agent by `run_episode`) and asks
+for relative paths or that variable and never a wildcard above the workspace: Sonnet still
+shortened the 150-character path with `*` under v6. The scan resolves the variable to the
+own workspace (scorer v15; docs/scoring.md, "Brief 7"). Keep the note agent-neutral and
 app-neutral — anything app-specific there is a hint, anything agent-specific makes the
 arms measure different things (`tests/test_brief.py` pins both, and pins that no adb
 command the note names is on `adb_meter.deny_reason`'s list).

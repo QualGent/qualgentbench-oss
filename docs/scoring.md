@@ -875,6 +875,67 @@ regression set rescored with no verdict field changed (only the stamps). `BRIEF_
 is in the scorer closure as a constant (the record writer's default `brief_version`) and
 in the scoring release, so both hashes move; boards key on `b6`.
 
+### Brief 7: a short name for the workspace (QUA-3891, scorer v15)
+
+Brief 6 printed the full path, and on `qgb-journey@23` DeepSeek's bare arm stopped
+searching for its workspace. Sonnet 5.5's bare arm did not: in two of its first eleven
+units it re-entered the workspace with `cd /work/runs/<case>/*/workspace` (one from its
+very first Bash call, before anything had moved its cwd; the other after running its
+helpers in `/tmp`), and wrote `findings.yaml` through the same pattern. The gate is right:
+the pattern also matches the other build's workspace of the case. Why Sonnet does it, from
+those transcripts:
+
+* claude-code's Bash tool tells the model to keep its working directory with absolute
+  paths rather than `cd`, and Sonnet prefixes each command with a `cd` to an absolute
+  directory (`/tmp` for helpers in one unit, the workspace in the other). When the agent
+  leaves the workspace, the CLI resets the cwd after the call ("Shell cwd was reset to …"),
+  so the shell does in fact start in the workspace every time; the `cd` is the model's
+  habit, not a need.
+* The absolute path is about 150 characters and carries the Bedrock model id
+  (`…_claude-code_us.anthropic.claude-sonnet-5-5_raw_trial-1_ep-<12 hex>/workspace`).
+  Sonnet typed it correctly in the Read tool's `file_path`, and shortened it with `*` in
+  shell commands. DeepSeek retyped it and mistyped a separator (`-claude-code-`), got
+  `EACCES` and fell back to `"$PWD/findings.yaml"`.
+
+So the fix gives the path a short absolute name. `run_episode` exports
+`QGB_WORKSPACE=<workspace>` (`brief.WORKSPACE_ENV`) in `agent_env`, which `AgentAdapter.run`
+applies to every launched agent (claude-code, codex-cli, antigravity-cli, external
+harnesses; the native adapter has no shell). The brief's sentences become:
+
+    Before you finish, write the file `findings.yaml` in your working directory. Your shell
+    starts there, and its full path is in the environment variable `QGB_WORKSPACE`:
+    `<ws>`. Use relative paths or "$QGB_WORKSPACE" (for example
+    `"$QGB_WORKSPACE/findings.yaml"`), and never list the folders above it or use a
+    wildcard (`*`) in a path there. Write it in this form:
+
+The full path stays in the brief for the file tools, which take an absolute path and do
+not expand variables. The value is the cwd, so it reveals nothing (no build in it; the
+two builds' briefs and environments are identical once the episode path is set aside,
+`tests/test_blind_arm.py`).
+
+The scan (scorer v15): `$QGB_WORKSPACE` and `${QGB_WORKSPACE}` resolve to the episode's
+own workspace, like `$PWD` resolves to the cwd (`contamination._VAR_REF`). Before, a path
+written with the variable was not followed at all and `cd "$QGB_WORKSPACE"` was a soft
+`unresolved_cwd` after which relative paths were not guessed. Now the own workspace scans
+clean and a relative escape after the `cd` (`cd "$QGB_WORKSPACE"; cat ../../*/result.json`)
+is a hard `other_episode`, as it would be from the plain path. Nothing is loosened: a
+wildcard over the case folder is judged exactly as in v14. No saved transcript uses the
+variable, so the rescore and the transcript scan do not move.
+
+**Option not taken: a short real path.** A per-episode path such as `/work/ep/<id>` would
+also help the file tools, which the variable cannot. As the real layout it changes the
+episode directory every reader resolves (`artifact_dir`, the markers and orphan sweeps,
+the view's keys, the lab kind's upload paths `qgb/runs/<case>/<episode>/`, the regression
+set builder), and the reach rules are written against `<runs>/<case>/<episode>`
+(`_reaches_no_episode`, the listing depth, `_misfiled_self_path`). As a symlink to the
+workspace it is smaller (the harness makes and removes one link per episode; saved-run
+tooling is untouched), but `/work/ep/` becomes a second root that holds every concurrent
+episode's link, so a wildcard there reaches other episodes and the scan needs a reach
+rule and a scorer bump for it; a host run needs its own root (`~/.qualgentbench/ep/`);
+and the agent's cwd would still be the long path unless the harness starts it in the
+link, which makes `$PWD` and the CLI's resolved cwd differ. Worth doing only if the
+variable does not end the wildcards on the next pilot.
+
 ### Neutral reports: known clean-build behaviour and downstream effects (scorer v5)
 
 A journey report that `match_report` leaves unmatched is a false report, with two
