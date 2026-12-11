@@ -600,6 +600,19 @@ BESIDE the rules verdict, in `metrics["adjudicated"]`.
   actual and expected, its measured texts (side marker and texts, `blocking_texts`,
   `crash_texts`) and the clean texts it loses (`absence_texts`); a known behaviour's
   description and texts. Never the model, the harness or the episode.
+- **Brief 5 fields (prompt version 2, QUA-3862).** When a report gives a `symptom` (one
+  of `journey.SYMPTOM_CLASSES`, read by `journey.symptom_class`) the question also shows
+  it, and the report's `location` with it; a `location` without a valid symptom is not
+  shown, which is how `journey` reads a report. A report without the fields gets the same
+  user prompt, word for word, as under version 1; only the pin hash differs. The system
+  prompt says a symptom that fits a problem is not enough on its own. The exploration
+  track's `undecided_question` passes the same two fields. **A candidate's
+  `symptom_class` is never shown.** It is the corpus's label for the defect, not a thing
+  the build shows: the reference report already describes the visible effect in words,
+  so the class adds no evidence, and showing it beside the report's own class would let
+  the model answer by matching two labels. That is the `class-spray` attack the rules
+  refuse (a class alone credits nothing, "Brief 5" above). The question stays blind to
+  the model, the harness and the defect id.
 - **One direction.** A chosen defect is added to `bugs_found` and the report stops being
   false; a chosen known behaviour makes the report neutral. Nothing the rules credited is
   ever removed. The only completion it can change is a FAIL-expected case whose fail was
@@ -611,7 +624,10 @@ BESIDE the rules verdict, in `metrics["adjudicated"]`.
   `invalid` run.
 - **The pin.** `adjudicator.PIN`: provider, model, temperature, max tokens, runs and
   prompt version; `pin_sha256()` hashes it with the system prompt and is part of the
-  scoring release (QUA-3834). `tests/test_adjudicator.py` pins the hash. The model is
+  scoring release (QUA-3834). `tests/test_adjudicator.py` pins the hash of every prompt
+  version (current: 2). Bumping the version changes the hash, so cache entries written
+  under version 1 are not read under version 2 (a rescore that re-applies an episode's own
+  version-1 file still uses that file's pin, and the block names it). The model is
   PROVISIONAL (`openai.gpt-oss-120b-1:0` on Bedrock, open weights, not a model under
   test) until the accuracy check of QUA-3832 picks it.
 - **The cache is the record.** `adjudicator.json` beside `result.json` holds, per
@@ -646,7 +662,10 @@ counts only after it agrees with a labelled set.
   `question`) and asked whether or not today's rules match the report. A change to the
   rule matcher therefore changes neither the label set nor the numbers. A label whose
   answer is no longer a candidate (the corpus changed) is listed as a label problem and
-  the check is incomplete.
+  the check is incomplete. The 2026-12 label set comes from brief-4 episodes, so no
+  label carries `symptom` or `location`; under prompt version 2 each of its 320 asked
+  questions has the same user prompt as the label's stored `prompt` (checked, QUA-3862).
+  The stored `prompt` is for the labeller only; the check never reads it.
 - **What is labelled.** `extract` selects, from a regression set and a file of
   regression records: every report those records count false, and every report the
   episode's recorded verdict counted false that those records credit (the reports the
