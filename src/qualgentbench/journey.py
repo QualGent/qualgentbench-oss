@@ -2295,7 +2295,14 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   `score_record` over the episode record; the translators that build the record joined
 #:   the closure). QUA-3826 moves one diagnostic, `oracle.ok`/`why` on 18 screen-text
 #:   episodes, never a verdict (docs/scoring.md).
-SCORER_VERSION = 9
+#: 10 (QUA-3833, brief version 5): a report's optional `symptom` and `location` are read
+#:   by one structured route in `match_report`, after the quote routes and before the
+#:   symptom vocabulary: the symptom must be one of the defect's `symptom_classes` and
+#:   the location must quote a string the corpus measured for it. A report without a
+#:   symptom never enters the route, so it can move a v9 verdict only on a report that
+#:   carries one; over the 2,811-episode regression set (all brief 4) no verdict field
+#:   moved.
+SCORER_VERSION = 10
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:
