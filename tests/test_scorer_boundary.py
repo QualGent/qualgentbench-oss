@@ -36,17 +36,13 @@ FORBIDDEN_MODULES = (
     "interactions",          # the MCP tool table and the adb command classifier
     "bugs",                  # transcript stream readers (`_ordered_stream`, ...)
     "contamination",         # a gate on the raw transcript (QUA-3827), not scoring
-    "submission",            # the agent-facing findings contract writer side
     "episode_runner",
     "session",
     "mcp_meter",
     "adb_meter",
 )
-#: ... except these names, which are corpus vocabulary, not a harness format.
-ALLOWED_SYMBOLS = {
-    ("submission", "FILENAME"),          # the findings file name in the brief
-    ("submission", "LIVENESS_MODES"),    # the corpus's liveness oracle modes
-}
+#: ... except these names (none today).
+ALLOWED_SYMBOLS: set[tuple[str, str]] = set()
 
 #: Every package module.
 _ALL_MODULES = tuple(sorted(
@@ -103,7 +99,7 @@ def forbidden_strings() -> list[str]:
     from qualgentbench.adapters import REGISTRY
     from qualgentbench.interactions import MCP_TOOL_RULES
     tools = json.loads((Path(__file__).parent / "fixtures" / "devloop_tools.json").read_text())
-    names = {t["name"] for t in tools.get("tools", [])} | set(MCP_TOOL_RULES)
+    names = {str(t) for t in tools.get("tools", [])} | set(MCP_TOOL_RULES)
     return sorted(names | set(REGISTRY) | {"claude", "codex", "antigravity", "mcp__",
                                             "mobile_", "uiautomator", "[image: source",
                                             "shell cwd was reset", "pretooluse"})

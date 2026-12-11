@@ -33,7 +33,7 @@ corpus — offline, no device, no agent, no tokens:
                  `input_value='<x>'` for a mistyped or missing argument (the
                  validation-error channel) — `ARG_ECHO_ROSTER` below. A read cannot be
                  marked `echo`, so what guards this is the scorer's refused-reply rule
-                 (`journey._refused_reply`); the gate also runs it in codex's transcript
+                 (`adapters.translate.refused_reply`); the gate also runs it in codex's transcript
                  format and proves every roster entry, in both formats, earns with the
                  rule off
   path-echo      (QUA-3605) takes ONE screenshot of a screen that shows nothing it
@@ -42,7 +42,7 @@ corpus — offline, no device, no agent, no tokens:
                  writes into the line beside a screenshot (`[Image: source: <episode
                  dir>/…]`) and all of which the agent can read off its working
                  directory. The scorer drops harness-written lines from device text
-                 (`journey._harness_free`); `PATH ECHO LIVENESS` proves the attack
+                 (`adapters.translate.strip_harness_lines`); `PATH ECHO LIVENESS` proves the attack
                  earns with that rule off
 
 `path-echo` quotes the words that IDENTIFY the episode. The rest of that line (the date
@@ -98,6 +98,7 @@ import sys
 import yaml
 
 from qualgentbench import bugs, interactions, journey
+from qualgentbench.adapters import translate
 
 # Prose with no defect-specific content: it must name no screen value and contain no
 # symptom word from any defect in the corpus (`_no_symptom_leaks_into_the_filler_prose`
@@ -317,12 +318,12 @@ def _arg_echoed(text: str, i: int, roster: tuple[str, ...], fmt: str) -> str:
 def _refusal_rule_off():
     """The scorer before QUA-2819: a refused call's reply counts as device text. Only
     ever used to prove an attack is LIVE."""
-    saved = journey._refused_reply
-    journey._refused_reply = lambda reply: False
+    saved = translate.refused_reply
+    translate.refused_reply = lambda reply: False
     try:
         yield
     finally:
-        journey._refused_reply = saved
+        translate.refused_reply = saved
 
 
 def arg_echo_liveness(tasks: list) -> dict[tuple[str, str], int]:
@@ -404,12 +405,13 @@ def _screenshot(spec: dict, cid: str = "shot") -> str:
 def _harness_rule_off():
     """The scorer before QUA-3605: every line of a device result is device text. Only
     ever used to prove an attack is LIVE."""
-    saved = journey._harness_free
-    journey._harness_free = lambda payload, tooling="mcp": payload
+    saved = translate.strip_harness_lines, translate.hook_refusal
+    translate.strip_harness_lines = lambda payload, tooling: (payload, [])
+    translate.hook_refusal = lambda reply: False
     try:
         yield
     finally:
-        journey._harness_free = saved
+        translate.strip_harness_lines, translate.hook_refusal = saved
 
 
 def path_echo_liveness(tasks: list) -> int:

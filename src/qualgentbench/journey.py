@@ -38,7 +38,6 @@ from . import brief as _brief
 from . import corpus, pricing, rates, submission
 from .result import VerifierResult
 from .task import BenchmarkTask
-from .transcript import TranscriptParser
 
 TASK_TYPE = "journey_case"
 MODE = "journey"
@@ -58,7 +57,6 @@ _TRUTH_DIR = _DATA / "truth"
 # Every path below resolves the held-out directory FIRST (`QGB_HELDOUT_DIR`, see
 # corpus.py), then the packaged data: a held-out app runs like a public one.
 
-_RESULT_RE = re.compile(r"RESULT:\s*verdict\s*=\s*(?P<v>pass|fail)", re.I)
 
 
 # ── loading ────────────────────────────────────────────────────────────────────
@@ -1185,18 +1183,6 @@ def report_from_tool(args: dict) -> Report:
     return rep
 
 
-def _report_tool_call(parser: TranscriptParser) -> tuple[dict | None, dict]:
-    """The report the server ACCEPTED last, and what the channel saw. A refused call
-    (DevLoop refuses FAIL without `code_investigation`, BLOCKED without
-    `blocker_investigation`) is not a report — DevLoop's own rule too: "rejected
-    reports do not unlock release". The last accepted call wins, as a rewritten
-    findings file does."""
-    calls = parser.report_tool_calls()
-    accepted = [e for e in calls if not e.is_error]
-    info = {"calls": len(calls), "refused": len(calls) - len(accepted), "used": False}
-    return (accepted[-1].input if accepted else None), info
-
-
 # Every run of whitespace, typographic spaces included. Android draws a 12-hour time as
 # `9:00\u202fAM` (U+00A0 on older images) and apps pad their own labels (orgzly's
 # breadcrumb is `Getting Started with Orgzly  •  Notes`, two spaces each side), while a
@@ -1406,341 +1392,6 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
 
 # ── the scorer ─────────────────────────────────────────────────────────────────
 
-# A REFUSED MCP call's reply (QUA-2819). The server answered with an error instead of
-# doing the work, and the refusals on the scored DevLoop surface repeat the caller's own
-# arguments (src/devloop_mcp on the QUA-2810 epic branch, inventoried for QUA-2819):
-#
-#   * a DevLoop tool error, which FastMCP wraps as `Error executing tool <name>: …` —
-#     `Element '<element_text>' not found. Visible: …` (tap_and_observe), `Unknown match
-#     '<match>'` / `Unknown condition '<condition>'` (await_element), `Unknown format
-#     '<format>'` (native_hierarchy), `Unknown view '<view>'` (react profiler), `Install
-#     failed: adb: failed to stat <app_path>…` (setup_app), `adb … failed: adb: device
-#     '<device>' not found` (ANY tool given a made-up device);
-#   * pydantic's argument validation, which FastMCP runs before the tool and wraps the
-#     same way — `1 validation error for mobile_tapArguments … input_value='<x>'`, for a
-#     mistyped argument of ANY tool; a missing one prints the whole argument dict;
-#   * the low-level server's own `Input validation error: '<x>' is not of type …`
-#     (servers that validate against the JSON schema) and `Unknown tool: <name>`, and a
-#     client's rendering of a JSON-RPC error (`MCP error -32602: …`).
-#
-# So an agent could hand a brief noun to a READ tool as an argument and quote the
-# refusal as a sighting — `Element 'Alice' not found` earned the blocking bug on
-# contacts-delete~seeded with Alice never on screen. A read cannot be marked `echo`
-# (its successful answer IS the screen), so the rule sits here, on the reply's shape:
-# a refused call's reply is not device evidence at all. The whole reply goes, not just
-# the argument: the argument does not come back verbatim — pydantic truncates a long
-# `input_value` in the MIDDLE (`'Alice Smith deleted and ...aviour'`), setup_app cuts
-# adb's message at 200 characters, a missing field prints the argument dict's repr —
-# so no exact-string strip can be complete, and a partial echo still carries a prefix.
-# What the envelope costs an honest agent is only DevLoop's `Visible: '<label>', …`
-# list in a not-found error, which it also gets from any screen read; over the six
-# reference runs (408 episodes, 8 refused replies) no report's grounding and no
-# witness moved. A SUCCESSFUL reply is kept whole: DevLoop's success replies name the
-# element they MATCHED on the device (`"tapped": "<label from the hierarchy>"`), never
-# the query, so the 1,900-odd success replies in those runs that repeat an argument
-# repeat it because the screen shows it. The bare arm is untouched: its results are
-# shell output, never this envelope. Both transcript formats carry the same text (claude
-# `is_error` and codex `status: failed` keep the server's content), so the match is on
-# the text alone and the two agents score alike (tests/test_argument_echo.py).
-_REFUSED_REPLY_RE = re.compile(
-    r"^\s*(?:error\s+executing\s+tool\b|input\s+validation\s+error\b|unknown\s+tool\b"
-    r"|mcp\s+error\b)"
-    r"|\b\d+\s+validation\s+errors?\s+for\s+\w+arguments\b",
-    re.IGNORECASE)
-
-
-def _refused_reply(reply: str) -> bool:
-    """Is this MCP reply a refusal — the server's error envelope instead of an answer?
-    Such a reply repeats the call's own arguments and is never device evidence
-    (`_REFUSED_REPLY_RE` has the inventory)."""
-    return bool(_REFUSED_REPLY_RE.search(reply or ""))
-
-
-# ── text the HARNESS wrote into a tool result (QUA-3605) ────────────────────────────
-# A tool result reaches the scorer as text, and some of that text never came off the
-# device: the agent harness, its hooks and the host's own adb client write lines of their
-# own into it. Three of them name the EPISODE DIRECTORY, which holds the case id, the
-# agent and the model (`<runs>/<case>/<stamp>_<case>_<agent>_<model>_<arm>_trial-N_ep-…`),
-# so a report quote equal to a piece of that path — a word of the case id, or `work` out
-# of `…-workspace` — was `grounded`, and where that word is an `echo_texts` string it
-# earned the blocking bug with the app never looked at. The same lines reached the screen
-# witness and the present-oracle evidence. `_harness_free` removes them before any journey
-# matcher reads a device result. The inventory, each shape taken from saved transcripts
-# (1,023 of them: both agents, both arms), matched on the lower-cased payload:
-#
-#   * `[Image: source: <path>]`, also `[Image: source: <path>, original WxH, displayed at
-#     WxH. Multiply coordinates by N to map to original image.]` — written by claude-code
-#     beside every image an MCP tool returns (a text block of its own, between the image
-#     and the tool's text). Every screenshot of every claude-code MCP episode has one.
-#     codex records nothing there, so the two agents' grounding text differed by it. Only
-#     an ABSOLUTE path is matched, and never one that is a whole JSON string value: a
-#     label the app drew (`"text": "[Image: source: …]"`, `click on [image] to add`) stays.
-#   * `PreToolUse:<tool> hook error: [<episode>/hooks/…]: …` — the harness's report that
-#     a hook (the step budget's) refused the call. The call never reached the device, so
-#     the WHOLE reply goes, as a refused MCP call's does (`_refused_reply`).
-#   * `Shell cwd was reset to <episode>/workspace` — claude-code's Bash tool, appended to
-#     a command's output on the bare arm.
-#   * `(Bash completed with no output)` — the same tool's stand-in for empty output. It
-#     names no path; it is here because the device said nothing and this says something.
-#   * `<date> <time> <pid> <tid> <L> adb : …` — the HOST adb client's own log line (tag
-#     exactly `adb`; the device's daemon logs as `adbd`), seen as `adb_utils.cpp:316 cannot
-#     mkdir '<episode>/…/.android'`. Bare arm only: it is the client's stderr in the
-#     shell output, never something a device printed.
-#
-# The last three are whole LINES of shell output and are dropped on the bare arm only (an
-# MCP result is never shell output). Deliberately NOT here, because the device tool wrote
-# them about the device and they name nothing of the episode: DevLoop's guidance text
-# (`Next: call mobile_observe_screen …`, `next_action`, `hint`), its `APP EVENT […]: <pkg>
-# crashed … (<exception>)` notice, and adb's own status lines (`UI hierchary dumped to:`,
-# `1 file pulled`), which `_STATUS_ONLY_RE` already keeps from counting as a screen.
-_IMAGE_SOURCE_LINE_RE = re.compile(r'(?<!")\[image: source: /[^\[\]\n"]*\](?!")')
-_HOOK_REFUSAL_RE = re.compile(r"^\s*pretooluse:\S+ hook error:")
-_SHELL_HARNESS_LINE_RE = re.compile(
-    r"""^[ \t]*(?:
-          shell \s cwd \s was \s reset \s to \s .*
-        | \(bash \s completed \s with \s no \s output\)
-        | \d\d-\d\d \s+ \d\d:\d\d:\d\d\.\d+ \s+ \d+ \s+ \d+ \s+ [a-z] \s+ adb \s* : .*
-        )[ \t]*$\n?""",
-    re.MULTILINE | re.VERBOSE)
-
-
-def _harness_free(payload: str, tooling: str = "mcp") -> str:
-    """A device RESULT (lower-cased, as `bugs._ordered_stream` hands it over) without the
-    lines the agent harness, a hook or the host adb client wrote into it — the inventory
-    is above. What is left is what the device tool answered; "" when nothing is."""
-    if not payload or _HOOK_REFUSAL_RE.match(payload):
-        return ""
-    payload = _IMAGE_SOURCE_LINE_RE.sub(" ", payload)
-    if tooling == "raw":
-        payload = _SHELL_HARNESS_LINE_RE.sub("", payload)
-    return payload if payload.strip() else ""
-
-
-def _device_texts(transcript: str, tooling: str, *, results_only: bool = False) -> list[str]:
-    """Device payloads in transcript order, normalised for matching (`_device_text`:
-    lower-cased, whitespace runs folded like the needle). By default both what the agent
-    sent to a device tool and what came back; `results_only` keeps what the DEVICE
-    answered — what report grounding reads, because a quote must be read off the device,
-    not typed into it.
-
-    `results_only` also drops the reply of every MCP tool whose answer is its own
-    argument handed back (`interactions.McpRule.echo`: text entry — DevLoop answers
-    `mobile_type_text` with `Set focused field to: '<text>'`). Such a reply is the typed
-    argument in another envelope, so an agent could type a string and quote the
-    acknowledgement as a sighting (QUA-2805); the bare arm's `input text` answers
-    nothing. The reply is paired with its own call the way `_observation_texts` pairs a
-    read: on the MCP arm a call enters the stream directly before its result. And it
-    drops every REFUSED call's reply, whatever the tool (`_refused_reply`, QUA-2819): an
-    error repeats the call's arguments on read tools too, where the table cannot help.
-
-    In BOTH forms a result is read without the lines the harness wrote into it
-    (`_harness_free`, QUA-3605: the screenshot's `[Image: source: <episode path>]` line
-    and its kind), and a result that was nothing else is not device text at all."""
-    from .bugs import _ordered_stream
-    from .interactions import mcp_echoes_argument
-    out: list[str] = []
-    last_call: str | None = None
-    for kind, p in _ordered_stream(transcript, tooling, split_calls=results_only):
-        if kind == "device_call":
-            last_call = p
-        elif kind == "device":
-            echo = (results_only and tooling != "raw"
-                    and (mcp_echoes_argument((last_call or "").split(" ", 1)[0])
-                         or _refused_reply(p)))
-            last_call = None
-            shown = _harness_free(p, tooling)
-            if not echo and (shown or not p.strip()):
-                out.append(_device_text(shown))
-    return out
-
-
-# What makes a device result a SCREEN READ. MCP: the tool table's `reads`
-# (interactions.MCP_TOOL_RULES) — a whole-screen read or a targeted query such as
-# `mobile_await_element`. Raw adb: the hierarchy dump and reading it back.
-def _mcp_call_reads(call: str, screen_only: bool) -> bool:
-    """Is this MCP call (`<tool name> <json args>`, as `_ordered_stream` records it) a
-    read of the app? Looked up by the NAME, never by a substring of the whole payload —
-    an argument that merely mentions an observe tool must not make a tap a read.
-    ``screen_only`` keeps whole-screen reads only, the MCP twin of
-    `_RAW_SCREEN_READ_RE`: a targeted query's empty answer (a wait that timed out, a
-    hit test on blank space) never carried the screen."""
-    from .interactions import SCREEN, mcp_reads
-    reads = mcp_reads(call.split(" ", 1)[0])
-    return reads == SCREEN if screen_only else reads is not None
-
-
-_RAW_OBSERVE_RE = re.compile(r"uiautomator\s+dump|cat\s+\S*\.xml|dumpsys\s+window|dumpsys\s+activity")
-
-
-def _observation_texts(transcript: str, tooling: str, *, screen_only: bool = False,
-                       fold: bool = True) -> list[str]:
-    """Device RESULTS that answered a screen read, in order, normalised for matching
-    (`_device_text`). A tap's "ok" is a device result but not an observation: an agent
-    that only ever gets acknowledgements back has not read any screen as text, and a
-    witness cannot be held against it.
-
-    ``screen_only`` narrows both arms to the reads that return the SCREEN (raw:
-    `_RAW_SCREEN_READ_RE`; MCP: tools whose `reads` is SCREEN) rather than every read
-    — used to decide whether an agent keeps the screenshot-only exemption, never to
-    decide a match. ``fold=False`` returns the payloads with their line structure
-    intact (lower-cased only) for that same decision: `_witness_capable` judges an MCP
-    result line by line, and folding newlines would merge a status line into the
-    content after it. Nothing that MATCHES a needle may read the unfolded form.
-
-    A REFUSED read is not an observation (`_refused_reply`, QUA-2819): the screen
-    witness is held to the same rule as report grounding, or a witness string handed to
-    `mobile_tap_and_observe` as its target would witness itself through `Element
-    '<witness>' not found`.
-    """
-    from .bugs import _ordered_stream
-    raw_re = _RAW_SCREEN_READ_RE if screen_only else _RAW_OBSERVE_RE
-    out: list[str] = []
-    last_call: str | None = None
-    for kind, payload in _ordered_stream(transcript, tooling, split_calls=True):
-        if kind == "device_call":
-            last_call = payload
-        elif kind == "device":
-            call = last_call or ""
-            observed = (_mcp_call_reads(call, screen_only) and not _refused_reply(payload)
-                        if tooling != "raw" else bool(raw_re.search(call)))
-            # Harness-written lines are not the screen (`_harness_free`, QUA-3605): a read
-            # that came back as an image and the harness's line about it carried no text.
-            payload = _harness_free(payload, tooling)
-            if observed and payload.strip():
-                out.append(_device_text(payload) if fold else payload)
-            last_call = None
-    return out
-
-
-# Device text that is only a STATUS LINE — a shell exit code, a kill notice, a dump's
-# "wrote it to this path" confirmation, a tool's own error. None of it is screen
-# content, so none of it could ever have contained a witness.
-#
-# This is not a corner case, it is the ordinary answer of the path the brief used to
-# name (QUA-2715): `adb shell uiautomator dump` writes the hierarchy to a FILE and
-# answers with the confirmation line ALONE even when it fully succeeds — the content
-# arrives later, from a separate `cat`. When the platform kills it instead, the answer
-# is `exit=137` or `Killed`. Both shapes are observation RESULTS by
-# `_RAW_OBSERVE_RE`, so before this predicate either one made `screen_texts`
-# non-empty and disqualified an agent from the screenshot-only exemption below —
-# scoring a correct episode `completed: false` for the shape of its tooling rather
-# than for anything it did or failed to do. Measured on run 20260917-004716-9e69:
-# 8 of 8 dumps killed, every real screen read taken as an image, verdict right,
-# oracle satisfied, completion False.
-_STATUS_ONLY_RE = re.compile(
-    r"""^(?:
-          UI \s+ hierarchy \s+ dumped \s+ to: .*
-        | exit (?:\s+ code)? [=:\s]+ \d+
-        | Killed (?: \s+ by \s+ signal .*)?
-        | ERROR: .*
-        # A shell's own complaint about the command, not the app's screen:
-        # `cat: /sdcard/ui.xml: No such file or directory` is what a read of a dump
-        # that never got written looks like, and it was the second shape (after
-        # exit=137) that kept an agent out of the exemption in run
-        # 20260917-021029-67f4.
-        | \S+ : \s+ .*? : \s+ (?: no \s+ such \s+ file .* | permission \s+ denied
-                                | not \s+ found | is \s+ a \s+ directory )
-        | \S+ : \s+ (?: no \s+ such \s+ file .* | permission \s+ denied | not \s+ found )
-        )$""",
-    re.IGNORECASE | re.VERBOSE,
-)
-
-# Of the commands `_RAW_OBSERVE_RE` counts as observations, only these two return the
-# SCREEN. `dumpsys window` / `dumpsys activity` answer which window has focus — real
-# device text, genuinely useful to an agent, and structurally incapable of carrying a
-# witness, because a witness is a string the app DREW. Run 20260917-021029-67f4 turned
-# on this distinction: a lone `mCurrentFocus=Window{… org.fossify.calendar…}` line was
-# the only "content" in the episode, and it cost a correct clean arm its exemption.
-_RAW_SCREEN_READ_RE = re.compile(r"uiautomator\s+dump|cat\s+\S*\.xml")
-
-
-# On the RAW arm a screen only ever comes back as a uiautomator hierarchy, which is
-# XML: every string the app DREW arrives as a `text=` or `content-desc=` attribute.
-# So "did this result carry a screen?" has an exact answer there, and it is the one
-# thing a status-line blacklist could never get right — the agent in run
-# 20260917-021029-67f4 CHAINED its reads (`uiautomator dump && dumpsys window`), so a
-# single result mixed `exit code 137`, a `mCurrentFocus=` line and a bare `---`
-# separator. Blacklisting is whack-a-mole against an agent's shell habits; asking for
-# the attribute that a drawn string must travel in is not.
-_HIERARCHY_ATTR_RE = re.compile(r'(?:text|content-desc)\s*=\s*"')
-
-
-def _witness_capable(text: str, tooling: str = "mcp") -> bool:
-    """Could this device result have carried a witness string at all?
-
-    RAW arm: only a hierarchy dump can carry a drawn string, so require the XML
-    attribute one would travel in. MCP arm: the observe tools return screen text
-    directly, so anything that is not a bare status line counts.
-
-    Deliberately one-sided: the predicate only decides whether an agent KEEPS the
-    benefit of the doubt, so a false True merely scores the witness as before.
-    """
-    if tooling == "raw":
-        return bool(_HIERARCHY_ATTR_RE.search(text))
-    return any(line.strip() and not _STATUS_ONLY_RE.match(line.strip())
-               for line in text.splitlines())
-
-
-# A screen read the DEVICE TOOL cut short: DevLoop's element list stops at a fixed count
-# and says so at the top level of its JSON answer (`"truncated": true, "total_elements":
-# N`). The keys are read off the parsed top-level object, never searched for in the text,
-# so a drawn string that merely spells them (escaped inside an element's `text`) is not a
-# truncation.
-def _read_truncated(payload: str) -> bool:
-    try:
-        doc = json.loads(payload)
-    except (TypeError, ValueError):
-        return False
-    return (isinstance(doc, dict) and doc.get("truncated") is True
-            and isinstance(doc.get("elements"), list)
-            and isinstance(doc.get("total_elements"), int)
-            and doc["total_elements"] > len(doc["elements"]))
-
-
-def _final_reads_truncated(transcript: str, tooling: str) -> bool:
-    """Was every screen read of the episode's FINAL state cut short by the tool itself?
-
-    The final state is what the device showed after the agent's last state-changing
-    device call (any MCP tool the table charges a step other than `observe`; an unknown
-    tool counts as one). Its screen reads are that call's own read
-    (`mobile_tap_and_observe`) and every whole-screen read after it. True only when
-    there is at least one such read and EVERY one of them answered with the tool's own
-    truncation flag (`_read_truncated`) — the device withheld part of the screen each
-    time the agent looked at the outcome, so a witness missing from the text is not
-    evidence that it was missing from the screen (QUA-3733: markor-todo-set-priority
-    on DevLoop, the soft keyboard's 50-odd keys listed first and the editor holding the
-    witness among the 22 elements cut). A refused read is not a read. The bare arm has
-    no truncation flag (a hierarchy dump is whole), so this is MCP-only."""
-    if tooling == "raw":
-        return False
-    from .bugs import _ordered_stream
-    from .interactions import MCP_TOOL_RULES, OBSERVE, SCREEN, mcp_reads
-    tail: list[bool] = []
-    last_call = ""
-    for kind, payload in _ordered_stream(transcript, tooling, split_calls=True):
-        if kind == "device_call":
-            last_call = payload.split(" ", 1)[0]
-            rule = MCP_TOOL_RULES.get(last_call)
-            if rule is None or any(s != OBSERVE for s in rule.steps):
-                tail = []
-        elif kind == "device":
-            if mcp_reads(last_call) == SCREEN and not _refused_reply(payload):
-                shown = _harness_free(payload, tooling)
-                if shown.strip():
-                    tail.append(_read_truncated(shown))
-            last_call = ""
-    return bool(tail) and all(tail)
-
-
-def _last_findings_write(transcript: str, tooling: str) -> str:
-    from .bugs import _ordered_stream
-    body = ""
-    for kind, p in _ordered_stream(transcript, tooling):
-        if kind == "findings":
-            body = p
-    return body
-
-
 def _oracle_verdict(spec: dict, device_texts: list[str]) -> tuple[bool | None, str]:
     """Did the device confirm the expected outcome? A `db` oracle was evaluated by
     the runner after the agent exited (`oracle_result`); a screen outcome is proven
@@ -1797,69 +1448,213 @@ def bug_side_reasons(version: str | None, false_reports: int, missed: list[str],
     return reasons
 
 
-def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> VerifierResult:
-    from .bugs import _bash_adb_events, _count_tool_calls, _device_actions
-    from .gates import EXCEEDED, contamination_metrics, run_gates
+# ── the episode record, as the scorer reads it (QUA-3826) ──────────────────────────
+#
+# `score_record` decides a journey verdict from three things only: the episode record
+# (docs/episode-record.md: `episode.json`, `device_facts.json`, `report.json`, the
+# observation and action events, `usage.json`), the corpus (the case's part of
+# `bug_spec`, `CASE_KEYS`) and nothing else. It never reads a transcript, a tool name,
+# a reply shape, a harness-written line, a note or an `extensions` object: which reply
+# is an echo, a refusal, a screen read or a truncated read is the translator's decision
+# (`adapters.translate`), made once, when the record is written.
+# `tests/test_scorer_boundary.py` fails the build if the scorer's closure reaches a
+# transcript parser, an adapter, the tool table or a tool name.
+#
+# `journey_verdict` is the adapter-side entry every caller uses: it builds the record
+# from the transcript (`episode_record_writer.build_record`), scores it, and adds what
+# is not the scorer's business: the contamination gate (QUA-3827 moves it into
+# `episode.json`'s gates) and the transcript's own counts and token usage, recorded
+# beside the verdict and read by no rule.
 
+#: The `bug_spec` keys the corpus writes (`journey_tasks`): the only part of the spec
+#: `score_record` reads. Everything else in a live spec is a run-time fact, and the
+#: record carries the ones the scorer needs.
+CASE_KEYS = ("mode", "app_id", "case_id", "version", "name", "steps", "expected_outcome",
+             "step_budget", "ref_steps", "active_bugs", "expected", "blocking",
+             "blocking_texts", "crash_texts", "echo_texts", "absence_texts", "side",
+             "defects", "defect_meta", "known_behaviours", "oracle", "truth_agrees",
+             "heldout", DRIFT_KEY)
+
+#: Observation sources that answered a read of what the screen shows: the screen
+#: witness is held against these (contract: `screen` and `query`).
+_WITNESS_SOURCES = ("screen", "query")
+
+
+def _case_spec(spec: dict) -> dict:
+    return {k: spec[k] for k in CASE_KEYS if k in spec}
+
+
+def _observations(events: list, sources: tuple[str, ...] | None = None) -> list[dict]:
+    return [e for e in events if isinstance(e, dict) and e.get("type") == "observation"
+            and (sources is None or e.get("source") in sources)]
+
+
+def _actions(events: list) -> list[dict]:
+    return [e for e in events if isinstance(e, dict) and e.get("type") == "action"]
+
+
+def record_texts(events: list) -> list[str]:
+    """Every text the device answered with, in order, normalised for matching
+    (`_device_text`): what report grounding and the present-oracle evidence read.
+    Screenshots carry no text."""
+    return [_device_text(e.get("text") or "") for e in _observations(events)
+            if e.get("source") != "screenshot"]
+
+
+def record_screen_texts(events: list) -> list[str]:
+    """The texts of the reads of the screen (`screen` and `query` observations): what
+    the screen witness is held against."""
+    return [_device_text(e.get("text") or "") for e in _observations(events, _WITNESS_SOURCES)]
+
+
+def record_has_screen_text(events: list) -> bool:
+    """Did any read return the SCREEN as text? Only then can a missing witness be held
+    against the agent; an agent whose reads were all screenshots (or whose screen reads
+    came back with no screen in them, which the translator records as `query`) keeps
+    the exemption."""
+    return bool(_observations(events, ("screen",)))
+
+
+def record_final_reads_truncated(events: list) -> bool:
+    """Was every read of the episode's FINAL state cut short? The final state starts
+    after the last action, of any status; its reads are the `screen` observations after
+    it. True only when there is at least one and every one carries `truncated`
+    (QUA-3733): a witness missing from such text is not evidence that it was missing
+    from the screen."""
+    tail: list[bool] = []
+    for e in events:
+        if not isinstance(e, dict):
+            continue
+        if e.get("type") == "action":
+            tail = []
+        elif e.get("type") == "observation" and e.get("source") == "screen":
+            tail.append(e.get("truncated") is True)
+    return bool(tail) and all(tail)
+
+
+def record_evidence(events: list) -> bool:
+    """Did the agent drive the device at all? At least one observation: the device
+    answered with text or an image. An agent that only sent actions and never read an
+    answer has no evidence (before QUA-3826: an MCP agent needed a successful read; over
+    the 2,811-episode regression set this rule agrees with the old per-arm rules on
+    every episode)."""
+    return bool(_observations(events))
+
+
+def record_report(doc: dict) -> Report:
+    """`report.json` as the scorer's `Report`."""
+    rep = Report(verdict=doc.get("verdict") if doc.get("verdict") in ("pass", "fail") else None,
+                 errors=[str(e) for e in doc.get("parse_errors") or []],
+                 source="" if doc.get("source") in (None, "none") else str(doc["source"]))
+    for b in doc.get("bugs") or []:
+        step = b.get("step")
+        rep.bugs.append(BugReport(
+            step=step if isinstance(step, int) else None,
+            screen=str(b.get("screen") or ""),
+            observed=str(b.get("observed") or ""),
+            expected=str(b.get("expected") or ""),
+            description=str(b.get("description") or ""),
+            repro_steps=[str(s) for s in b.get("repro_steps") or []],
+        ))
+    return rep
+
+
+def _oracle_outcome(facts: dict) -> tuple[str | None, str]:
+    """(`oracle_result`, `oracle_detail`) as the scorer has always read them, from
+    `device_facts.json`'s `oracle`. A read that produced no answer (`not_read`) keeps
+    its reason (a blocked version's note) as the result, which is what the runner wrote."""
+    oracle = facts.get("oracle") or {}
+    result, detail = oracle.get("result"), str(oracle.get("detail") or "")
+    if result in ("holds", "violated", "inconclusive"):
+        return result, detail
+    if result == "not_read":
+        return (detail or None), ""
+    return None, ""
+
+
+def journey_verdict(transcript: str, model: str, task: BenchmarkTask, *,
+                    record=None, record_format: str | None = None,
+                    adapter_name: str | None = None) -> VerifierResult:
+    """The journey verdict of one episode: its record scored by `score_record`, plus
+    the adapter-side facts that are not scoring.
+
+    The record is `record` when the caller has one, else it is built here from the
+    transcript by the adapter's translator (`episode_record_writer.build_record`), with
+    the adapter-side gates (QUA-3827, `gates.py`) that the caller ran and left in
+    `bug_spec["gates"]`; a caller that scores a bare transcript (a test, a probe) gets
+    the gates run here, on the adapter side, before the record is built. What is added
+    to the scorer's metrics is recorded beside the verdict and read by no rule: the
+    contamination scan's hits behind the gate's result, the transcript's own counts,
+    the result-reporting tool's channel, the device serial and the token usage."""
+    from .bugs import _count_tool_calls, _device_actions
+    from .episode_record_writer import build_record
+    from .gates import contamination_metrics, run_gates
+    from .transcript import TranscriptParser
+    
     spec = task.bug_spec or {}
     tooling = str(spec.get("tooling") or "mcp")
-    version = str(spec.get("version") or "seeded")
-    parser = TranscriptParser(transcript)
-    # The adapter-side gates (QUA-3827, `gates.py`) ran before scoring and left their
-    # results in `spec["gates"]` (`episode.json` `gates`); only those results are read
-    # here. A caller that scores a bare transcript (a test, a probe) gets them run now.
     gates = spec.get("gates")
-    if not isinstance(gates, dict):
-        gates = run_gates(transcript, spec)
-
-    # The report, four sources in precedence order: the file as it finally stands,
-    # else the last write seen in the transcript, else the RESULT line (a verdict
-    # only), else a `mobile_report_result` call (QUA-2777). `findings.yaml` is the
-    # report of record — the brief says so on the MCP arm — so the report tool only
-    # fills what nothing above it supplied: the verdict when no file and no RESULT line
-    # gave one, and its one bug only when no findings text exists at all (a RESULT line
-    # carries no bugs, so it cannot shadow them). `report_source` names the highest
-    # source that contributed.
-    text = spec.get("findings_file") or ""
-    source = "findings_file" if text.strip() else ""
-    if not text.strip():
-        text = _last_findings_write(transcript, tooling)
-        source = "transcript_write" if text.strip() else ""
-    report = parse_report(text) if text.strip() else Report(errors=["no report written"])
-    report.source = source
-    if report.verdict is None:
-        hits = _RESULT_RE.findall(transcript)
-        if hits:
-            report.verdict = hits[-1].lower()
-            report.source = report.source or "result_line"
-    tool_args, report_tool = _report_tool_call(parser)
-    if tool_args is not None and (report.verdict is None or not text.strip()):
-        via_tool = report_from_tool(tool_args)
-        if not text.strip() and via_tool.bugs:
-            report.bugs = via_tool.bugs
-            report_tool["used"] = True
-        if report.verdict is None and via_tool.verdict is not None:
-            report.verdict = via_tool.verdict
-            report_tool["used"] = True
-        report.errors += via_tool.errors
-        if report_tool["used"]:
-            report.errors = [e for e in report.errors if e != "no report written"]
-            report.source = report.source or "report_tool"
-
-    # Evidence: the agent must have driven the device at all.
-    observations = len(parser.observation_texts())
-    device_calls = len(parser.successful_device_events())
+    if record is None:
+        if not isinstance(gates, dict):
+            gates = run_gates(transcript, spec)
+        record = build_record(transcript, dict(spec, gates=gates), model=model,
+                              record_format=record_format, adapter_name=adapter_name)
+    verdict = score_record(record, task)
+    parser = TranscriptParser(transcript)
+    # The transcript's own counts: the device interactions the tool table charges
+    # (raised to the meter's count when it has one), the device tool calls that
+    # succeeded, the screen reads, and every tool call.
     device_actions = _device_actions(parser, tooling)
     metered_total = spec.get("metered_total")
     if isinstance(metered_total, int) and metered_total > 0:
         device_actions = max(device_actions, metered_total)
-    if tooling == "raw":
-        evidence = len(_bash_adb_events(parser)) >= 1
-    else:
-        evidence = observations >= 1 and device_calls >= 1
+    report_ext = (record.report or {}).get("extensions") or {}
+    m = verdict.metrics
+    m.update({
+        "device_actions": device_actions,
+        "device_tool_calls": len(parser.successful_device_events()),
+        "observations": len(parser.observation_texts()),
+        "total_tool_calls": _count_tool_calls(transcript),
+        "device_serial": spec.get("device_serial"),
+        # The result-reporting tool's channel, as the translator saw it: calls seen,
+        # calls the server refused, and whether this report used it.
+        "report_tool": report_ext.get("report_tool") or {"calls": 0, "refused": 0, "used": False},
+        **contamination_metrics((record.episode or {}).get("gates") or {}),
+        # The whole cost/token block, built in one place (`pricing.usage_metrics`) so an
+        # unmeasured episode reports "unavailable" instead of a $0.00 that reads as free.
+        **pricing.usage_metrics(model, parser.token_usage()),
+    })
+    if report_ext.get("verdict_source") == "result_line":
+        # The verdict came from the RESULT line and the bugs from the report tool; the
+        # record names the source of the bugs, the verdict has always named the line.
+        m["report_source"] = "result_line"
+    if m["steps"] is None:
+        # No step on the bench's meter: the transcript's own count, as before.
+        m["steps"] = device_actions
+        budget = m.get("step_budget")
+        m["budget_used"] = round(device_actions / budget, 4) if budget and device_actions else None
+    return verdict
 
-    device_texts = _device_texts(transcript, tooling)
-    active = list(spec.get("active_bugs") or [])
+
+def score_record(record, task: BenchmarkTask) -> VerifierResult:
+    """Score one journey episode from its record and the corpus (`task.bug_spec`'s case
+    keys, `CASE_KEYS`). See the section comment above for what it may read."""
+    case = _case_spec(task.bug_spec or {})
+    episode, facts = record.episode or {}, record.device_facts or {}
+    events = list(record.events or [])
+    stop = episode.get("stop") or {}
+    version = "seeded" if episode.get("build", case.get("version") or "seeded") == "seeded" else "clean"
+    # The defects switched on, in the corpus's order (the order the verdict lists them).
+    written = [str(b) for b in episode.get("active_defects") or []]
+    planned = [b for b in case.get("active_bugs") or [] if b in written]
+    active = planned + sorted(b for b in written if b not in planned)
+    spec = dict(case, active_bugs=active, version=version)
+    oracle_result, oracle_detail = _oracle_outcome(facts)
+    spec["oracle_result"], spec["oracle_detail"] = oracle_result, oracle_detail
+
+    report = record_report(record.report or {})
+    evidence = record_evidence(events)
+    device_texts = record_texts(events)
     expected = str(spec.get("expected") or "PASS").upper()
     blocking = spec.get("blocking")
 
@@ -1867,12 +1662,11 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
     # — the same rule the screen witness runs under, and for the same reason: a typed
     # argument never witnesses itself. It stopped being a bare diagnostic in QUA-2717:
     # `match_report`'s `echo_texts` route is gated on it, so an argument that grounded
-    # its own quote would hand back exactly the hole that route closes. Nor does a text
-    # entry tool's acknowledgement, which is that argument echoed back (QUA-2805).
-    device_results = _device_texts(transcript, tooling, results_only=True)
+    # its own quote would hand back exactly the hole that route closes. Echoes and
+    # refusals are notes in the record, never observations (QUA-2805, QUA-2819).
     for b in report.bugs:
         obs = _evidence(b.observed)
-        b.grounded = bool(obs) and any(obs in t for t in device_results)
+        b.grounded = bool(obs) and any(obs in t for t in device_texts)
         b.matched = match_report(b, spec)
     found = []
     for b in report.bugs:
@@ -1887,19 +1681,21 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
 
     # ── completion: verified on the device, then the verdict ──────────────
     reported = report.verdict
-    truncated = gates.get("budget") == EXCEEDED
+    # The step budget's outcome is the adapter-side budget gate's (QUA-3827).
+    gates = episode.get("gates") or {}
+    truncated = gates.get("budget") == "exceeded"
+    # The present-oracle evidence (a diagnostic for screen-text cases: their completion
+    # is the witness) reads what the device answered. Before QUA-3826 it also read the
+    # agent's own call arguments and echoed replies, which are not observations in the
+    # record; over the 2,811-episode regression set that moves `oracle.ok`/`why` on 18
+    # screen-text episodes and nothing else.
     oracle_ok, oracle_why = _oracle_verdict(spec, device_texts)
-    # Witnesses are held against SCREEN READS only: a result that answered an
-    # observation (MCP observe tools; a raw hierarchy dump). No screen read at all →
-    # the witness is unscorable (None), never False — that is the screenshot-only agent
-    # the stopgap protected, and a tap's "ok" must not turn it into a scored miss.
-    screen_texts = _observation_texts(transcript, tooling)
-    # The subset that could actually have carried a witness: a SCREEN read (not a
-    # focus query) that came back with CONTENT (not a status line). Matching still
-    # runs over everything the device said (`screen_texts`); this narrower list only
-    # decides whether an agent that never got screen text back keeps the exemption.
-    witnessable = [t for t in _observation_texts(transcript, tooling, screen_only=True, fold=False)
-                   if _witness_capable(t, tooling)]
+    # Witnesses are held against SCREEN READS only (`screen` and `query` observations).
+    # No read that returned the screen as text → the witness is unscorable (None), never
+    # False — that is the screenshot-only agent the stopgap protected, and a tap's "ok"
+    # must not turn it into a scored miss.
+    screen_texts = record_screen_texts(events)
+    witnessable = record_has_screen_text(events)
     witness = _witness(spec, screen_texts)
     mode = (spec.get("oracle") or {}).get("mode")
     reasons: list[str] = []
@@ -1929,15 +1725,15 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
     completion_scored = not screen_only or bool(witness["required"])
     no_text = "completion not scored — no device text to witness"
     # The second exemption (QUA-3733): the agent DID get screen text, but every read of
-    # the final state came back cut short by the device tool (`_final_reads_truncated`).
-    # A missing witness then proves nothing either way, so completion is unscored —
-    # never credited: a screenshot, or text the device never returned, still earns
-    # nothing. Asked only when the witness is missing.
+    # the final state came back cut short by the device tool (`truncated` on every
+    # final screen read). A missing witness then proves nothing either way, so
+    # completion is unscored — never credited: a screenshot, or text the device never
+    # returned, still earns nothing. Asked only when the witness is missing.
     cut_text = ("completion not scored — every screen read of the final state was "
                 "truncated by the device tool")
 
     def cut_short() -> bool:
-        return _final_reads_truncated(transcript, tooling)
+        return record_final_reads_truncated(events)
     if truncated:
         completed = False
         reasons.append(f"step budget ({spec.get('step_budget')}) exhausted before the steps were completed")
@@ -2020,13 +1816,14 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
     passed = bool((completed if completion_scored else True)
                   and not missed and false_reports == 0)
 
-    tool_calls = _count_tool_calls(transcript)
-    steps = spec.get("hook_steps") or (device_actions if tooling else tool_calls)
+    # The step count is the bench meter's (`usage.json` `steps`); None when it has none,
+    # and the adapter side fills it in (`journey_verdict`).
+    usage = record.usage or {}
+    steps = usage.get("steps") if usage.get("steps_source") == "bench_meter" else None
     budget = spec.get("step_budget")
-
-    # The whole cost/token block, built in one place (`pricing.usage_metrics`) so an
-    # unmeasured episode reports "unavailable" instead of a $0.00 that reads as free.
-    usage = pricing.usage_metrics(model, parser.token_usage())
+    staging = facts.get("staging") or {}
+    staging_failed = str(staging.get("detail") or "") if staging.get("status") == "failed" else ""
+    exit_code = stop.get("exit_code")
 
     metrics = {
         "version": version,
@@ -2046,8 +1843,8 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
         # `result` is the harness's raw outcome (holds/violated/inconclusive) for
         # db/content oracles: a rescore has no device and must read it back from here.
         "oracle": {"mode": (spec.get("oracle") or {}).get("mode"), "ok": oracle_ok,
-                   "why": oracle_why, "detail": spec.get("oracle_detail") or "",
-                   "result": spec.get("oracle_result")},
+                   "why": oracle_why, "detail": oracle_detail,
+                   "result": oracle_result},
         "expected_verdict": expected,
         "reported_verdict": reported,
         "blocking": blocking,
@@ -2071,42 +1868,35 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
         "reports": [b.as_dict() for b in report.bugs],
         "grounded_reports": sum(1 for b in report.bugs if b.grounded),
         "report_source": report.source,
-        # The `mobile_report_result` channel: calls seen, calls the server refused, and
-        # whether this report used it (it is the lowest-precedence source).
-        "report_tool": report_tool,
         "report_errors": report.errors[:10],
         # progress/board compatibility
         "reward": 1.0 if passed else 0.0,
         "reported_status": (reported or "NONE").upper(),
-        "hook_steps": spec.get("hook_steps"),
+        "hook_steps": steps,
         "steps": steps,
         "step_budget": budget,
         "budget_used": (round(steps / budget, 4) if budget and steps else None),
-        "device_actions": device_actions,
-        "device_tool_calls": device_calls,
-        "observations": observations,
-        "total_tool_calls": tool_calls,
         "truncated": truncated,
-        "timed_out": bool(spec.get("timed_out")),
+        "timed_out": bool(stop.get("timed_out")),
         "truth_agrees": spec.get("truth_agrees"),
-        "device_serial": spec.get("device_serial"),
-        "off_app": bool(spec.get("off_app")),
-        "ended_in_package": spec.get("ended_in_package"),
-        "infra_failure": device_actions == 0 and not evidence,
-        "env_failure": (bool(spec.get("staging_failed"))
-                        or (bool(spec.get("exit_code")) and reported is None
-                            and not truncated)),
-        "staging_failed": spec.get("staging_failed") or "",
+        "off_app": bool(facts.get("off_app")),
+        "ended_in_package": facts.get("ended_in_package"),
+        # Nothing reached the device at all: no evidence, no device event in the record and
+        # no step on the bench's meter. Excluded like an environment failure.
+        "infra_failure": not evidence and not events and not steps,
+        "env_failure": (bool(staging_failed)
+                        or (bool(exit_code) and reported is None and not truncated)),
+        "staging_failed": staging_failed,
         # The app's own crashes while the agent ran — a diagnostic, never a score.
-        "app_crashes": int(spec.get("app_crash_count") or 0),
+        "app_crashes": int(facts.get("app_crash_count") or 0),
         # Seeded-site markers read after the agent exited (`verify.canary`): which
         # faults' own paths ran. On a seeded arm, the blocking bug's absence here
         # means the agent never reached the fault. Recorded, not scored.
-        "fault_fired": spec.get("fired"),
+        "fault_fired": facts.get("fired"),
         # The scoring rules that produced this verdict (`SCORER_VERSION`).
         "scorer_version": SCORER_VERSION,
-        **contamination_metrics(gates),
-        **usage,
+        # The contamination gate's result (QUA-3827): a contaminated episode is excluded.
+        "contaminated": gates.get("contamination") == "contaminated",
     }
     return VerifierResult(
         passed=passed,

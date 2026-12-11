@@ -15,6 +15,7 @@ import re
 
 import pytest
 
+from qualgentbench.adapters import transcript_reads
 from qualgentbench import journey
 from qualgentbench.adapters import REGISTRY
 from qualgentbench.adapters import translate as tr
@@ -234,14 +235,16 @@ def test_the_record_holds_what_the_scorer_reads_today(tmp_path, tooling, transcr
     obs = [e for e in events if e["type"] == "observation" and e["source"] != "screenshot"]
     # Report grounding: every device result but echoes, refusals and harness lines.
     assert [journey._device_text(e["text"]) for e in obs] == [
-        t for t in journey._device_texts(transcript, tooling, results_only=True) if t.strip()]
+        t for t in transcript_reads._device_texts(transcript, tooling, results_only=True) if t.strip()]
     # The screen witness: screen and query reads.
     assert [journey._device_text(e["text"]) for e in obs if e["source"] in ("screen", "query")] \
-        == journey._observation_texts(transcript, tooling)
-    # The screenshot-only exemption: whole-screen reads.
-    assert [journey._harness_free(e["text"].lower(), tooling) for e in obs
-            if e["source"] == "screen"] == journey._observation_texts(
-                transcript, tooling, screen_only=True, fold=False)
+        == transcript_reads._observation_texts(transcript, tooling)
+    # The screenshot-only exemption: whole-screen reads that carried the screen.
+    assert [transcript_reads._harness_free(e["text"].lower(), tooling) for e in obs
+            if e["source"] == "screen"] == [
+                t for t in transcript_reads._observation_texts(
+                    transcript, tooling, screen_only=True, fold=False)
+                if transcript_reads._witness_capable(t, tooling)]
     # Final-read truncation: every screen read after the last action of any status.
     tail: list[bool] = []
     for e in events:
@@ -249,7 +252,7 @@ def test_the_record_holds_what_the_scorer_reads_today(tmp_path, tooling, transcr
             tail = []
         elif e["type"] == "observation" and e["source"] == "screen":
             tail.append(e["truncated"])
-    assert (bool(tail) and all(tail)) == journey._final_reads_truncated(transcript, tooling)
+    assert (bool(tail) and all(tail)) == transcript_reads._final_reads_truncated(transcript, tooling)
 
 
 def test_the_report_follows_the_scorers_source_precedence():
@@ -299,15 +302,40 @@ def test_the_record_of_a_live_layout_validates_with_its_files(tmp_path):
     assert problems == [] and validate_record(folder) == []
 
 
-# ── the scorer's copies, until QUA-3826 removes them ────────────────────────────────
+# ── one definition of each rule (QUA-3826) ──────────────────────────────────────────
 
 @pytest.mark.parametrize("name", ["_REFUSED_REPLY_RE", "_IMAGE_SOURCE_LINE_RE",
-                                  "_HOOK_REFUSAL_RE", "_SHELL_HARNESS_LINE_RE"])
-def test_the_translator_and_the_scorer_share_one_rule(name):
-    ours, theirs = getattr(tr, name), getattr(journey, name)
-    assert ours.pattern == theirs.pattern
-    # The translator reads the payload in its own case; the scorer lower-cases it first.
-    assert (ours.flags | re.IGNORECASE) == (theirs.flags | re.IGNORECASE)
+                                  "_HOOK_REFUSAL_RE", "_SHELL_HARNESS_LINE_RE",
+                                  "_STATUS_ONLY_RE", "_HIERARCHY_ATTR_RE"])
+def test_each_reply_rule_has_one_definition(name):
+    """The scorer reads the record and keeps no copy; the transcript readers use the
+    translator's own object."""
+    assert not hasattr(journey, name)
+    assert getattr(transcript_reads, name) is getattr(tr, name)
+
+
+def test_a_screen_read_with_no_screen_in_it_is_a_query(tmp_path):
+    """A dump that answered only its status line, or a chained read that answered the
+    focus line, is device text (the witness still reads it) but not a read that could
+    carry the screen: `query`, so it does not cost the screenshot-only exemption."""
+    lines = []
+    for n, (cmd, out) in enumerate([
+            ("adb shell uiautomator dump /sdcard/u.xml", "UI hierarchy dumped to: /sdcard/u.xml"),
+            ("adb shell uiautomator dump && adb shell dumpsys window | grep mCurrentFocus",
+             "exit code 137\nmCurrentFocus=Window{1 u0 com.x/.Main}"),
+            ("adb shell cat /sdcard/u.xml", '<node text="Weight" />')]):
+        lines.append({"type": "assistant", "message": {"id": f"m{n}", "content": [
+            {"type": "tool_use", "id": f"t{n}", "name": "Bash", "input": {"command": cmd}}]}})
+        lines.append({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": f"t{n}", "content": out}]}})
+    raw = "\n".join(json.dumps(x) for x in lines) + "\n"
+    obs = [e for e in tr.ClaudeStreamTranslator().events(raw, "raw", tmp_path)
+           if e["type"] == "observation"]
+    assert [e["source"] for e in obs] == ["query", "query", "screen"]
+    mcp = _claude([Call("mobile_observe_screen", {"device": "d"}, "ERROR: device offline")])
+    obs = [e for e in tr.ClaudeStreamTranslator().events(mcp, "mcp", tmp_path)
+           if e["type"] == "observation"]
+    assert [e["source"] for e in obs] == ["query"]
 
 
 @pytest.mark.parametrize("payload", [
@@ -315,4 +343,4 @@ def test_the_translator_and_the_scorer_share_one_rule(name):
     json.dumps({"elements": [], "truncated": True, "total_elements": 0}),
 ])
 def test_read_truncated_matches_the_scorer(payload):
-    assert tr.read_truncated(payload) == journey._read_truncated(payload)
+    assert tr.read_truncated(payload) == transcript_reads._read_truncated(payload)

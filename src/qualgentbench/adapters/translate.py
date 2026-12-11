@@ -569,21 +569,22 @@ def journey_report(transcript: str, findings_text: str, tooling: str) -> dict:
     (`journey.journey_verdict`)."""
     from .. import journey
     from ..transcript import TranscriptParser
+    from .transcript_reads import _RESULT_RE, _last_findings_write, _report_tool_call
 
     text = findings_text or ""
     source = "findings_file" if text.strip() else ""
     if not text.strip():
-        text = journey._last_findings_write(transcript, tooling)
+        text = _last_findings_write(transcript, tooling)
         source = "transcript_write" if text.strip() else ""
     report = (journey.parse_report(text) if text.strip()
               else journey.Report(errors=["no report written"]))
     report.source = source
     if report.verdict is None:
-        hits = journey._RESULT_RE.findall(transcript)
+        hits = _RESULT_RE.findall(transcript)
         if hits:
             report.verdict = hits[-1].lower()
             report.source = report.source or "result_line"
-    tool_args, report_tool = journey._report_tool_call(TranscriptParser(transcript))
+    tool_args, report_tool = _report_tool_call(TranscriptParser(transcript))
     if tool_args is not None and (report.verdict is None or not text.strip()):
         via_tool = journey.report_from_tool(tool_args)
         if not text.strip() and via_tool.bugs:

@@ -17,6 +17,7 @@ import yaml
 from test_mcp_scoring_parity import Call, Say, _claude, _codex, _pair
 from test_report_quality import _episode
 
+from qualgentbench.adapters import transcript_reads
 from qualgentbench import interactions, journey, transcript
 from qualgentbench import report_quality as rq
 
@@ -626,7 +627,7 @@ def test_grounding_text_is_the_scorers(version):
     """The same device results, in both transcript formats, as the scorer grounds on."""
     for text in _pair(version):
         mine = rq.grounding_texts(rq.agent_events(text, raw=False))
-        assert sorted(mine) == sorted(journey._device_texts(text, "mcp", results_only=True))
+        assert sorted(mine) == sorted(transcript_reads._device_texts(text, "mcp", results_only=True))
         assert mine
 
 
@@ -648,7 +649,7 @@ def test_grounding_text_on_the_raw_arm_is_the_scorers():
          "aggregated_output": "verdict: fail"}))
     for text in (claude, codex):
         events = rq.agent_events(text, raw=True)
-        assert rq.grounding_texts(events) == journey._device_texts(text, "raw",
+        assert rq.grounding_texts(events) == transcript_reads._device_texts(text, "raw",
                                                                    results_only=True)
     typed, read, _ = rq.agent_events(codex, raw=True)
     assert typed.acts and typed.targets == ("milk",) and not read.acts
@@ -840,8 +841,8 @@ def test_the_tool_lists_are_the_scorers_table():
 def test_the_text_rules_are_the_scorers():
     assert rq._ROUTE_TEXT_KEYS == journey.ECHO_ROUTE_KEYS
     assert rq.MIN_EVIDENCE_CHARS == journey._MIN_EVIDENCE_CHARS
-    assert rq._REFUSED_REPLY_RE.pattern == journey._REFUSED_REPLY_RE.pattern
-    assert rq._REFUSED_REPLY_RE.flags == journey._REFUSED_REPLY_RE.flags
+    assert rq._REFUSED_REPLY_RE.pattern == transcript_reads._REFUSED_REPLY_RE.pattern
+    assert rq._REFUSED_REPLY_RE.flags == transcript_reads._REFUSED_REPLY_RE.flags
     for text in ('  "Getting  Started with Orgzly"  ', "A", "#B", "", "9:00 AM"):
         assert rq._norm_text(text) == journey._norm(text)
         assert rq._needle(text) == journey._evidence(text)
