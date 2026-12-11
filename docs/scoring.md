@@ -394,6 +394,17 @@ verdicts one scorer gave them (the baseline):
   left out (a version bump, or any change to a release input, would move every episode;
   the header prints both sides' scorer version and scoring release); `--ignore FIELD`
   leaves out more.
+- `movement <set> --step NAME=RECORDS ...` (QUA-3835, `scripts/movement_report.py`)
+  rescores nothing. From the manifest and records files (`baseline.jsonl`, then one
+  `diff --out` file per scorer step, oldest first) it builds the journey board
+  (`journey.summary`) on the first and the last file and prints each row's false-alarm
+  rate, catch rate and rank on both sides with their Wilson intervals, marks a new rate
+  outside the old interval, lists every episode whose board fields (`BOARD_FIELDS`) moved
+  at the step that moved them and every diagnostic-only field apart, and explains each
+  rank change by the moved episodes of the rows involved. `--adjudicator-cache FILE`
+  adds the rules-plus-adjudicator rates and order from saved answers only (no model
+  call); rules only stays the ranking key. Held-out cases and values are printed only
+  with `--show-heldout`.
 
 The episodes are never put in this repository: they carry full transcripts and the
 held-out episodes. Set `QGB_HELDOUT_DIR` for both runs, or the held-out episodes record
