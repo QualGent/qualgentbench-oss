@@ -408,3 +408,87 @@ def test_run_reads_dotenv_and_refuses_a_missing_provider_key_before_any_device(
     assert tq.main(argv) == 1
     err = capsys.readouterr().err
     assert "stopped after the provider gate" in err and "AWS_BEARER" not in err
+
+
+# ── setup steps (QUA-3881, test replay version 2) ──────────────────────────────
+
+SETUP_TEST = _t("T1", [{"text": "Alice Example is a contact", "role": "setup"},
+                       {"text": 'Tap "Alice Example"', "role": "act"},
+                       {"text": 'Tap "Edit"', "role": "act"},
+                       {"text": 'Type "555 0199"', "role": "act"},
+                       {"text": 'Tap "Save"', "role": "act"},
+                       {"text": "555 0199 is under Phone", "role": "verify"}],
+                check='the contact shows "555 0199"')
+
+
+def test_setup_lines_are_given_apart_and_only_the_other_steps_are_numbered():
+    w = tq.written_test(SETUP_TEST)
+    assert w["setup"] == ["Alice Example is a contact"]
+    assert w["steps"][0] == 'Tap "Alice Example"' and len(w["steps"]) == 5
+    assert "setup" not in tq.written_test(_t("T2", ACT2))        # no setup line, no key
+    assert tq.needs_setup(SETUP_TEST) and not tq.needs_setup(_t("T2", ACT2))
+    # An untagged "Launch the app" is a step, not a setup line.
+    assert not tq.needs_setup(_t("T3", ["Launch the app", *ACT2]))
+    assert tq.TEST_REPLAY_VERSION == 2
+
+
+def test_the_brief_asks_for_setup_first_and_spells_setup_failed_only_when_needed():
+    unit = _unit()
+    unit = tq.TestUnit(**{**unit.__dict__, "test": tq.written_test(SETUP_TEST)})
+    task = tq.build_task(unit, _suite_doc(), CONFIG)
+    text = tq.brief(task, "emulator-5554", "mcp")
+    assert "Setup (make each line true before step 1):\n  S1. Alice Example is a contact" in text
+    assert '  1. Tap "Alice Example"\n' in text and "  5. 555 0199 is under Phone" in text
+    assert "make each Setup line true" in text and "RESULT: setup_failed step=<n>" in text
+    for hidden in ("clean", "seeded", "T7", "qa-agent", "explorer"):
+        assert hidden not in text
+    # Budget: 5 steps + 3 per setup line = 8 -> 24 actions, call cap 96.
+    assert task.bug_spec["step_budget"] == 24 and task.bug_spec["call_cap"] == 96
+    plain = tq.brief(tq.build_task(_unit(), _suite_doc(), CONFIG), "emulator-5554", "mcp")
+    assert "Setup" not in plain and "setup_failed" not in plain
+
+
+def test_setup_failed_is_read_and_never_a_pass():
+    assert tq.parse_result("RESULT: setup_failed step=1") == ("setup_failed", 1)
+    assert tq.parse_result("RESULT: setup_failed step=S2") == ("setup_failed", 2)
+    out = tq.decide(("setup_failed", 1))
+    assert out["verdict"] == tq.SETUP_FAILED and "setup line S1" in out["reason"]
+    v = _ran(_unit(), "Could not add the contact. RESULT: setup_failed step=1")
+    assert not v.passed and v.metrics[tq.KEY]["verdict"] == tq.SETUP_FAILED
+
+
+def test_fake_replayer_setup_established_setup_failed_and_no_setup(tmp_path):
+    """T1: setup established then steps followed (3/3, usable). T2: setup cannot be
+    established (0/3, does not work). T3: no setup line (3/3). On the seeded
+    configuration T1's setup fails (neither a pass nor a kill) and T3 is killed."""
+    t2 = _t("T2", [{"text": "Bob has a photo", "role": "setup"}, *ACT2], check="photo shown")
+    suite = tq.Suite(record="/r", harness="h", model="none", condition="raw", app_id=APP,
+                     episode_id="e1", build="clean", configuration=None,
+                     tests=(SETUP_TEST, t2, _t("T3", [*ACT2, "Tap Bob"])))
+    confs = {APP: {"s1": {"defects": ["phone-number-dropped"], "death": None}}}
+    state = tq.TestQualityState(CONFIG, [suite], [], configurations=confs)
+
+    def answer(unit: tq.TestUnit):
+        if unit.configuration == tq.CLEAN:
+            assert ("setup" in unit.test) == (unit.test_id in ("T1", "T2"))
+            return ("RESULT: setup_failed step=1" if unit.test_id == "T2"
+                    else "RESULT: passed", [], 0)
+        if unit.test_id == "T1":
+            return ("RESULT: setup_failed step=1", [], 0)
+        return ("RESULT: failed step=4", ["phone-number-dropped"], 0)
+
+    fake = FakeReplayer(tmp_path / "replays", answer)
+    assert asyncio.run(tq.run(state, fake)) == 9 + 2
+    doc = tq.score(state)
+    m = doc["rows"]["h · none · raw"]
+    assert m["counts"][tq.USABLE] == 2 and m["counts"][tq.DOES_NOT_WORK] == 1
+    assert (m["needs_setup"]["k"], m["needs_setup"]["n"]) == (2, 3)
+    assert m["setup_failed_tests"] == 1 and m["seeded_setup_failed"] == 1
+    assert m["complete"]
+    tests = {t["test_id"]: t for t in doc["suites"][0]["tests"]}
+    assert tests["T2"]["clean_setup_failed"] == 3 and tests["T1"]["clean_setup_failed"] == 0
+    assert tests["T1"]["seeded"]["s1"]["status"] == tq.SEEDED_SETUP_FAILED
+    assert tests["T3"]["seeded"]["s1"]["status"] == "killed"
+    reg = doc["suites"][0]["regression"]
+    assert reg["attributed"] == ["phone-number-dropped"] and reg["configurations_killed"] == ["s1"]
+    assert "needs setup        2/3" in tq.score_text(doc)

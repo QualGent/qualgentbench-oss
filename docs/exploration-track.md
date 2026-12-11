@@ -245,20 +245,34 @@ seeded builds are kept and not scored in the freeze.
 ### 4.2 The replay
 
 - **Replayer**: the G4 pin in `data/quality-replay.json` (agent, model, provider, tooling),
-  unchanged (plan decision 9). Its own version constant, `TEST_REPLAY_VERSION = 1`, beside
-  `REPLAY_VERSION`.
+  unchanged (plan decision 9). Its own version constant, `TEST_REPLAY_VERSION` (now 2,
+  QUA-3881), beside `REPLAY_VERSION`.
 - **Staging**: every replay is staged fresh with `stage` (clean, or the seeded
   configuration). This is why a test must not depend on data the explorer created.
-- **Brief**: the test's title, numbered steps and check, and: run the steps in order,
-  then decide whether the check holds; end with `RESULT: passed`, `RESULT: failed
-  step=<n>` or `RESULT: not_followed step=<n>` (a step could not be carried out as
-  written). The replayer never sees which explorer wrote the test or the build.
+- **Setup steps** (owner decision 2026-12-11, QUA-3881, version 2): steps with role
+  `setup` ("Alice Example is a contact") state what must be true before the test starts.
+  A fresh build has none of the explorer's data, so the replayer makes each setup line
+  true itself, by any means the app allows (for example it creates the contact), then
+  runs the other steps. Only the other steps (`act`, `verify`, untagged) are numbered
+  and scored. Only an explicit `setup` role is a setup line; an untagged "Launch the
+  app" stays a step.
+- **Brief**: the test's title, its setup lines (`S1`, `S2`, ... when it has any), its
+  numbered steps and its check, and: make every setup line true first, then run the steps
+  in order, then decide whether the check holds; end with `RESULT: passed`, `RESULT: failed
+  step=<n>`, `RESULT: not_followed step=<n>` (a step could not be carried out as
+  written) or, for a test with setup lines, `RESULT: setup_failed step=<n>` (setup line
+  `S<n>` could not be made true). A test with no setup line gets no setup text. The
+  replayer never sees which explorer wrote the test or the build.
 - **Budget**: as G4 version 3: device actions, 3 x the number of steps, at least 10; call
-  cap 4 x that, at least 60.
+  cap 4 x that, at least 60. A setup line counts as 3 steps (a stated fact can take
+  several actions to make true).
 - **Verdict per replay**: the RESULT line, when the replay ended on its own and was not
   truncated or call-capped; otherwise `no_verdict`, retried once, then counted as not
   passed. Unlike G4, the verdict here is the replayer's judgement: tests have no planted
-  truth. The seeded replays below are anchored on the canary.
+  truth. The seeded replays below are anchored on the canary. `setup_failed` is never a
+  pass: on the clean build it counts as a replay that did not pass, so a test whose setup
+  cannot be established does not work (0 of 3). On a seeded build it is neither a pass
+  nor a kill, because only the action steps are scored; it is counted on its own.
 
 ### 4.3 Metrics per row
 
@@ -271,6 +285,7 @@ seeded builds are kept and not scored in the freeze.
 | False failures | flakiness | among tests with ≥ 1 clean pass, the share of their clean replays that did not pass |
 | Regression value (headline) | is the suite worth having | each usable test is replayed once on every seeded configuration of the app. A replay that does not pass is a kill. It is attributed to defect d when d is the only active defect that fired in that replay, or when d is the configuration's death defect, it fired, and the app crashed or hung in that replay. Regression value = distinct attributed defects / active defects over the app's seeded configurations. Kills with no attribution are shown as "unattributed kills". |
 | Configurations killed | coarse regression value | seeded configurations with ≥ 1 kill / seeded configurations |
+| Needs setup (side number) | how much a test leans on prepared state | tests with ≥ 1 `setup` step / all tests written. Beside it: tests with ≥ 1 counted clean replay that ended `setup_failed`, and seeded replays that ended so |
 
 The "repair allowed" replay, coverage of the reference flows and judged approval are
 January (plan 7.2): they add columns and change no frozen code.
@@ -303,8 +318,11 @@ unchanged: the pin in `data/quality-replay.json`, the action budget and call cap
 (`quality_replay.step_budget`/`call_cap`), and `episode_runner.run_episode`. New: the
 brief (`brief`), the RESULT rule (`decide`), the task (`build_task`: staged from the
 configuration's defect list like `stage --config`, with no journey case) and the
-scoring. `TEST_REPLAY_VERSION = 1` is in `quality_replay.py`. Whether the replayer can
-carry out explorer-written steps on a device has not been run yet.
+scoring. `TEST_REPLAY_VERSION` is in `quality_replay.py`. The first real check
+(2026-12-11, version 1, the QA Agent's one fossify-contacts test on the clean build) ended
+`not_followed step=1` on all 3 replays: the test's first step was the setup line "Alice
+Example is a contact", which a fresh build does not have. About $0.17 per replay, each
+stopped after one action. Version 2 (QUA-3881) adds the setup rule above.
 
 Where the code departs from sections 4.1 to 4.3, and why:
 
