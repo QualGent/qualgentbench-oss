@@ -44,7 +44,10 @@ from .. import adjudicator, bugs, corpus, journey, rates, scoring_release
 from ..episode_record import row_identity, validate_record
 
 #: Bump on any change that can move a number this module prints.
-BUG_SCORER_VERSION = 1
+#: 2 (2026-12-10): a report's brief-5 `symptom` and `location` reach the journey matcher
+#:   (`_bug_report`), so the structured route can match an explorer report; under 1 they
+#:   were dropped and only the text routes ran. It can only add a match.
+BUG_SCORER_VERSION = 2
 
 #: Beside the record, written by the bench (`adapters.crawler.write_bench_files`): the
 #: `stage-check` result after the run. Contract v1 has no field for it, so this is the one
@@ -222,13 +225,20 @@ def load_episode(folder: str | Path) -> Episode:
 
 
 def _bug_report(bug: dict[str, Any]) -> journey.BugReport:
+    """A record bug as the journey matcher's report, read as `journey.record_report`
+    reads one: brief 5's `symptom` (one of `journey.SYMPTOM_CLASSES`, else None) and
+    `location` (kept only with a symptom), so an explorer's structured report reaches
+    the structured route of `match_report` too."""
     step = bug.get("step")
+    symptom = journey.symptom_class(bug.get("symptom"))
     return journey.BugReport(step=step if isinstance(step, int) else None,
                              screen=str(bug.get("screen") or ""),
                              observed=str(bug.get("observed") or ""),
                              expected=str(bug.get("expected") or ""),
                              description=str(bug.get("description") or ""),
-                             repro_steps=[str(s) for s in bug.get("repro_steps") or []])
+                             repro_steps=[str(s) for s in bug.get("repro_steps") or []],
+                             symptom=symptom,
+                             location=str(bug.get("location") or "").strip() if symptom else "")
 
 
 def _grounded(report: journey.BugReport, texts: list[str]) -> bool:
