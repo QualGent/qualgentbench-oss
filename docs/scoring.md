@@ -922,6 +922,25 @@ is a hard `other_episode`, as it would be from the plain path. Nothing is loosen
 wildcard over the case folder is judged exactly as in v14. No saved transcript uses the
 variable, so the rescore and the transcript scan do not move.
 
+**The own episode id, on every tool (same scorer v15).** Scorer 13 excused a runs-tree
+path whose episode folder carries the episode's own random id, but `_misfiled_self_path`
+still also required the name to be within 3 edits of the own name. DeepSeek retypes
+whole components: on `qgb-journey@23` unit bba59218 (markor seeded) was voided
+`other_episode` for one Read of `…_raw_iter-1_ep-3863bf24bc15/workspace/s17.png` (its own
+id; `trial-1` typed as `iter-1`, 4 edits), a call the budget hook refused before it ran.
+Now a name that carries the own id and no other `ep-<hex>` is the own episode, a soft
+`misfiled_write`, on every tool (Read, Write, Edit, Bash and the rest go through the same
+classification). Still hard: a folder that carries an episode marker, a name that spells a
+different episode id (alone or beside the own one), a name with no id that is not a near
+copy of the own, and every wildcard rule above. On that kind 9 of 17 DeepSeek bare units
+mistyped their own path at least once (27 failed calls: `_claude-code_` as
+`-claude-code-`, `Z_` as `Z-`, `_raw_` as `-raw-`, `trial-1` as `iter-1`); brief 7's
+variable and relative paths are meant to make the retyping unnecessary.
+
+The brief does not say that file tools take relative paths: claude-code's Read and Write
+take an absolute `file_path`, so it is not true on every adapter. It prints the full path
+once for them.
+
 **Option not taken: a short real path.** A per-episode path such as `/work/ep/<id>` would
 also help the file tools, which the variable cannot. As the real layout it changes the
 episode directory every reader resolves (`artifact_dir`, the markers and orphan sweeps,

@@ -2773,6 +2773,13 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   a relative path after the `cd` that leaves the episode is caught. Nothing is loosened
 #:   (a wildcard is judged as before). No saved transcript uses the variable, so no saved
 #:   verdict moves; the bump keeps v14 and v15 scans of a brief-7 transcript apart.
+#:   Same version: a runs-tree path whose episode folder carries this episode's own random
+#:   id and no other episode id is the own episode on every tool (soft `misfiled_write`),
+#:   however the rest of the name was retyped (`_misfiled_self_path` no longer also asks
+#:   for an edit distance of 3 when the id is there). On qgb-journey@23 a DeepSeek unit
+#:   was voided for one Read of its own screenshot with `trial-1` typed as `iter-1` (4
+#:   edits), refused by the budget hook before it ran. A folder with an episode marker, a
+#:   name with another episode id, and a wildcard stay hits.
 SCORER_VERSION = 15
 
 

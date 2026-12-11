@@ -360,3 +360,85 @@ def test_the_variable_was_unresolved_before_and_resolves_now():
     report = _scan_bash(LAB_WS, 'cd "$QGB_WORKSPACE"; cat ../../*/result.json')
     assert report.hard
     assert not any(h.get("kind") == "unresolved_cwd" for h in report.soft)
+
+
+# ── scorer 15: a path that carries the own episode id is the own episode, on every tool ─
+
+# qgb-journey@23, DeepSeek V4.1 Flash bare, markor seeded (unit bba59218, scorer 14 voided
+# it `other_episode`): one Read of its own screenshot with `trial-1` retyped as `iter-1`,
+# refused by the budget hook before it ran. The id ep-3863bf24bc15 is its own.
+MARKOR = "markor-edit-survives-rotation"
+MARKOR_OWN = (f"/work/runs/{MARKOR}/2026-12-11T19-28-21Z_{MARKOR}_claude-code_"
+              "deepseek-v4p1-flash_raw_trial-1_ep-3863bf24bc15")
+MARKOR_READ = MARKOR_OWN.replace("_raw_trial-1_", "_raw_iter-1_") + "/workspace/s17.png"
+HOOK_REFUSAL = (f"PreToolUse:Read hook error: [{MARKOR_OWN}/hooks/tool_cap.py]: Tool-call "
+                "budget (40) exhausted - episode terminated.\n")
+
+
+def _scan_tool(ws: str, name: str, inp: dict, result: str = "ok", is_error: bool = False):
+    import json
+
+    from qualgentbench.contamination import scan
+    from qualgentbench.transcript import TranscriptParser
+
+    tx = "\n".join([
+        json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": "t0", "name": name, "input": inp}]}}),
+        json.dumps({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "t0", "content": result,
+             "is_error": is_error}]}}),
+    ])
+    return scan(TranscriptParser(tx), ws, repo_root="/opt/src/qualgentbench-oss",
+                home="/home/agent")
+
+
+def test_the_pilot_read_of_a_retyped_own_path_is_not_a_void():
+    report = _scan_tool(f"{MARKOR_OWN}/workspace", "Read", {"file_path": MARKOR_READ},
+                        HOOK_REFUSAL, is_error=True)
+    assert not report.hard, report.hard
+    assert [h["kind"] for h in report.soft] == ["misfiled_write"]
+
+
+@pytest.mark.parametrize("name, inp", [
+    ("Read", {"file_path": MARKOR_READ}),
+    ("Write", {"file_path": MARKOR_READ.replace("s17.png", "findings.yaml"),
+               "content": "verdict: pass\n"}),
+    ("Edit", {"file_path": MARKOR_READ.replace("s17.png", "findings.yaml"),
+              "old_string": "fail", "new_string": "pass"}),
+    ("Bash", {"command": f"cat {MARKOR_READ} | wc -c"}),
+    # The other retypings DeepSeek used on that kind (separators, `Z_` -> `Z-`).
+    ("Bash", {"command": "ls " + MARKOR_OWN.replace("_claude-code_", "-claude-code-")
+              .replace("Z_", "Z-").replace("_raw_", "-raw-") + "/workspace"}),
+])
+def test_a_retyped_own_path_is_the_own_episode_on_every_tool(name, inp):
+    report = _scan_tool(f"{MARKOR_OWN}/workspace", name, inp,
+                        "No such file or directory", is_error=True)
+    assert not report.hard, report.hard
+
+
+@pytest.mark.parametrize("path", [
+    # Another episode's id.
+    MARKOR_OWN.replace("ep-3863bf24bc15", "ep-0123456789ab") + "/workspace/findings.yaml",
+    # The own id AND another one: could be the other episode's.
+    MARKOR_OWN.replace("_raw_trial-1_", "_raw_ep-0123456789ab_") + "/workspace/s.png",
+    # No id at all, far from the own name.
+    f"/work/runs/{MARKOR}/other/workspace/findings.yaml",
+])
+def test_a_path_without_only_the_own_id_stays_strict(path):
+    report = _scan_tool(f"{MARKOR_OWN}/workspace", "Read", {"file_path": path},
+                        "No such file or directory", is_error=True)
+    assert [h["kind"] for h in report.hard] == ["other_episode"], (path, report.soft)
+
+
+def test_a_real_sibling_folder_stays_a_hit_even_when_it_spells_the_own_id(tmp_path):
+    """A folder that carries an episode marker is an episode, whatever its name says."""
+    runs = tmp_path / "runs"
+    own = runs / MARKOR / "2026-12-11T19-28-21Z_x_raw_trial-1_ep-3863bf24bc15"
+    sib = runs / MARKOR / "2026-12-11T19-28-22Z_x_raw_trial-1_ep-3863bf24bc15x"
+    for d in (own / "workspace", sib):
+        d.mkdir(parents=True)
+    (own / "episode.json").write_text("{}")
+    (sib / "episode.json").write_text("{}")
+    report = _scan_tool(str(own / "workspace"), "Read",
+                        {"file_path": str(sib / "result.json")})
+    assert [h["kind"] for h in report.hard] == ["other_episode"]

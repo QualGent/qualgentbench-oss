@@ -1646,7 +1646,10 @@ docs/scoring.md, "Brief 6"). **v7** (QUA-3891) names the same path through
 `$QGB_WORKSPACE` (`brief.WORKSPACE_ENV`, exported to every agent by `run_episode`) and asks
 for relative paths or that variable and never a wildcard above the workspace: Sonnet still
 shortened the 150-character path with `*` under v6. The scan resolves the variable to the
-own workspace (scorer v15; docs/scoring.md, "Brief 7"). Keep the note agent-neutral and
+own workspace (scorer v15; docs/scoring.md, "Brief 7"). Scorer v15 also treats a runs-tree
+path whose episode folder carries the own random id and no other id as the own episode on
+every tool, however the rest was retyped (`trial-1` as `iter-1` voided a DeepSeek unit
+under v14). Keep the note agent-neutral and
 app-neutral — anything app-specific there is a hint, anything agent-specific makes the
 arms measure different things (`tests/test_brief.py` pins both, and pins that no adb
 command the note names is on `adb_meter.deny_reason`'s list).
