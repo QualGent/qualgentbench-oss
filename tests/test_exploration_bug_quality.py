@@ -243,3 +243,37 @@ def test_the_scorer_imports_no_adapter_or_transcript_parser():
     src = Path(bq.__file__).read_text()
     for banned in ("adapters", "transcript", "extensions\"]"):
         assert f"from ..{banned}" not in src and f"import {banned}" not in src
+
+
+def test_undecided_reports_carry_the_adjudicator_verdict_from_a_cache(tmp_path):
+    """QUA-3831: an undecided report gets the same question the journey second pass asks;
+    its saved verdict is read from a cache file, and the rules-only row is unchanged."""
+    from qualgentbench import adjudicator as adj
+    rec = _with_bugs(_record(tmp_path / "r", crawler, "seeded", fired=S2), [
+        {"description": "the deleted contact is still listed and its phone number is missing"}])
+    [ep] = bq.score([rec])["episodes"]
+    [res] = ep["reports"]
+    assert res["outcome"] == bq.UNDECIDED and "adjudicated" not in res
+    bug = json.loads((rec / "report.json").read_text())["bugs"][0]
+    q = bq.undecided_question(bug, res)
+    assert [c.id for c in q.candidates] == res["matched_by"]
+    assert all(c.kind == adj.DEFECT for c in q.candidates)
+
+    pin = {**adj.PIN, "provider": "fake", "model": adj.FakeClient.model}
+    cache = adj.Cache(path=tmp_path / "adj.json", pin=pin)
+    entry = adj.decide(q, cache, adj.FakeClient())
+    assert entry is not None and len(entry["runs"]) == adj.RUNS
+    cache.save()
+
+    rules = bq.score([rec])
+    with_adj = bq.score([rec], adj.Cache.load(tmp_path / "adj.json"))
+    [r] = with_adj["episodes"][0]["reports"]
+    assert r["adjudicated"]["decided"] and r["adjudicated"]["key"] == q.key(pin)
+    [row] = with_adj["rows"]
+    a = row["adjudicated"]
+    assert a["questions"] == 1 and a["decided"] == 1
+    assert rules["rows"][0]["adjudicated"] is None
+    assert row["seeded_caught"] == rules["rows"][0]["seeded_caught"]
+    assert a["seeded_caught"]["k"] == row["seeded_caught"]["k"] + (
+        1 if r["adjudicated"]["kind"] == adj.DEFECT else 0)
+    assert "with adjudicator" in "\n".join(bq.lines(with_adj))

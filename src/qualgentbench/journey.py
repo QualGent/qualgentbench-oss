@@ -1991,7 +1991,42 @@ def _row(key: tuple, rs: list, excluded: int = 0) -> dict[str, Any]:
         "avg_tokens": round(sum(x.get("total_tokens") or 0 for x in m) / len(m)) if m else None,
         **_cost_and_time(rs),
         **_rates(m),
+        # Only when some episode was adjudicated: a board without the second pass keeps
+        # exactly the shape it had.
+        **({"adjudicated": a} if (a := _adjudicated_row(m)) is not None else {}),
     }
+
+
+def _adjudicated_row(m: list[dict]) -> dict[str, Any] | None:
+    """The row's numbers with the adjudicator's second pass (QUA-3831), beside the
+    rules-only ones above, which stay the ranking key: None when no episode of the row
+    carries an adjudicated block. `episodes_without` counts episodes scored on their
+    rules numbers alone (never adjudicated), `undecided` the questions no saved answer
+    covers, `models` the adjudicator pins the row's blocks name."""
+    from . import adjudicator
+    adj = adjudicator.row_metrics(m)
+    if adj is None:
+        return None
+    blocks = [x["adjudicated"] for x in m if isinstance(x.get("adjudicated"), dict)]
+    seeded = [x for x in adj if x.get("version") == "seeded"]
+    found = sum(len(x.get("bugs_found") or []) for x in seeded)
+    fp = sum(x.get("false_reports") or 0 for x in adj)
+    out: dict[str, Any] = {
+        "episodes_without": len(m) - len(blocks),
+        "questions": sum(b.get("questions") or 0 for b in blocks),
+        "undecided": sum(b.get("not_decided") or 0 for b in blocks),
+        "split": sum(b.get("split") or 0 for b in blocks),
+        "models": sorted({str(b.get("model")) for b in blocks}),
+        "bugs_found": found,
+        "false_reports": fp,
+    }
+    fa, catch = rates.false_alarm_rate(adj), rates.catch_rate(adj)
+    out.update(fa.as_fields("false_alarm") if fa else rates.empty_fields("false_alarm"))
+    out.update(catch.as_fields("catch") if catch else rates.empty_fields("catch"))
+    scored = [x for x in adj if x.get("completed") is not None]
+    out["completion"] = (round(sum(1 for x in scored if x.get("completed")) / len(scored), 4)
+                         if scored else None)
+    return out
 
 
 def _cost_and_time(rs: list) -> dict[str, Any]:
@@ -2226,6 +2261,30 @@ def rates_cells(row: dict[str, Any]) -> dict[str, str]:
     }
 
 
+def adjudicated_cells(row: dict[str, Any]) -> dict[str, str] | None:
+    """The row's false alarm and catch with the adjudicator's second pass, as display
+    strings, plus a note of what is not covered; None when the row has none. Shown
+    BESIDE the rules-only cells (`rates_cells`), never instead of them."""
+    a = row.get("adjudicated")
+    if not isinstance(a, dict):
+        return None
+    note = []
+    if a.get("undecided"):
+        note.append(f"{a['undecided']} undecided")
+    if a.get("split"):
+        note.append(f"{a['split']} split")
+    if a.get("episodes_without"):
+        note.append(f"{a['episodes_without']} episodes not adjudicated")
+    return {
+        "false_alarm": rates.fmt_pct_ci(a.get("false_alarm_rate"), a.get("false_alarm_ci"),
+                                        a.get("false_alarm_k"), a.get("false_alarm_n")),
+        "catch": rates.fmt_pct_ci(a.get("catch_rate"), a.get("catch_ci"),
+                                  a.get("catch_k"), a.get("catch_n")),
+        "models": ", ".join(a.get("models") or []),
+        "note": ", ".join(note),
+    }
+
+
 def integrity_cell(row: dict[str, Any]) -> str:
     """The ranking key as the ranking table shows it: the integrity point and the
     false-alarm count it comes from (`0% (3/12)`). The count is what tells two rows
@@ -2258,6 +2317,10 @@ def rates_lines(rows: list[dict[str, Any]]) -> list[str]:
                      f"catch / seeded defect {c['catch']} · "
                      f"clean-run integrity @{INTEGRITY_N} {c['integrity']}")
         lines.append(f"     blocker recall (functional L4+L3): {c['blocker']}")
+        if (a := adjudicated_cells(row)) is not None:
+            lines.append(f"     rules + adjudicator ({a['models']}): false alarm {a['false_alarm']}"
+                         f" · catch {a['catch']}" + (f" ({a['note']})" if a["note"] else "")
+                         + " — the numbers above are rules only")
     lines.append("  " + RATES_LEGEND)
     return lines
 
