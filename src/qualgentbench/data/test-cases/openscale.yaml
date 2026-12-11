@@ -37,6 +37,12 @@ defects:
     # which both builds draw, so the measured texts carried the clean "Avg: 79 kg" and a
     # report quoting the clean value (computable from the brief's 74/78/85) was credited.
     marker: "Avg: 76 kg"
+    # QUA-3887: the patch is in the Statistics screen's shared average, so every card's
+    # Avg drops the newest entry, not only Weight's. The truth row's own clean/seeded
+    # diff shows all four (seeded BMI 26.3 / BMR 1764 kcal / TDEE 2116 kcal against clean
+    # 27.3 / 1768 / 2122). A pilot report quoting the BMI card's "Avg: 26.3" was counted
+    # as a false report because only the Weight string was claimed.
+    also_markers: ["Avg: 26.3", "Avg: 1764 kcal", "Avg: 2116 kcal"]
     symptoms: ["average", "avg"]
   - id: user-age-off-by-one
     kind: display

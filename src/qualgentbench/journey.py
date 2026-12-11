@@ -198,6 +198,14 @@ def load_defects(doc: dict) -> dict[str, dict]:
         classes = _defect_symptom_classes(d.get("symptom_class"))
         if classes:
             entry["symptom_classes"] = classes
+        # QUA-3887: further strings the same display defect draws on other parts of the
+        # screen (openscale's average is wrong on every Statistics card, not only on the
+        # Weight card the marker names). Only when declared. Read by `derive_journey.py`,
+        # which claims the diff strings carrying any of them as the defect's measured
+        # texts; the scorer reads those texts from the truth row, as for the marker.
+        also = [str(m) for m in (d.get("also_markers") or []) if str(m).strip()]
+        if also:
+            entry["also_markers"] = also
         out[str(d["id"])] = entry
     return out
 
@@ -487,7 +495,9 @@ def case_design(case: dict, defects: dict[str, dict]) -> dict:
         raise ValueError(f"{case.get('id')}: a case may carry at most one functional bug, "
                          f"got {[b['id'] for b in functional]}")
     blocking = functional[0]["id"] if functional else None
-    side = [{"bug": b["id"], "marker": b["marker"] or defects[b["id"]]["marker"]}
+    side = [{"bug": b["id"], "marker": b["marker"] or defects[b["id"]]["marker"],
+             **({"also_markers": defects[b["id"]]["also_markers"]}
+                if defects[b["id"]].get("also_markers") else {})}
             for b in bugs if defects[b["id"]]["kind"] != "functional"]
     return {"bugs": [b["id"] for b in bugs], "blocking": blocking, "side": side,
             "expected": "FAIL" if blocking else "PASS",
@@ -2720,7 +2730,19 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   (`MATCH_ROUTES`: quote, structured, symptom, description_quote, known, consequence;
 #:   None for a false report). A record only: `match_report` returns the same defect for
 #:   every report as before.
-SCORER_VERSION = 13
+#: 14 (QUA-3887): the contamination gate judges a runs-tree path by what it can REACH in
+#:   the layout `<runs>/<case>/<episode>/...` and `<runs>/_runs/<run>/...`. A path whose
+#:   depth-2 component is literally an episode-folder entry name (`/work/runs/*/workspace`)
+#:   can resolve to no episode or run folder: the soft `unreachable_path`, not a void
+#:   (`contamination._reaches_no_episode`). A depth-2 wildcard (`<runs>/<case>/*/...`), a
+#:   recursive read over the runs root, and the run index stay hard. New hard kind
+#:   `app_binary`: the agent's own command copies the app's APK (or a dex) off the device
+#:   or opens it with an archive or dex tool, or names the bench's flags file; `pm path`,
+#:   `dumpsys package`, `pm dump` and installs are not hits. Over every saved transcript
+#:   (3,094) neither rule moves a contamination result. Corpus, same release: openscale's
+#:   `stats-average-drops-latest` declares `also_markers` (the BMI, BMR and TDEE cards'
+#:   Avg), so their seeded strings are the defect's measured texts.
+SCORER_VERSION = 14
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:
@@ -2927,6 +2949,7 @@ def summary(results, by_app: bool = False) -> list[dict[str, Any]]:
 INTEGRITY_LABELS = {
     "adb_server_bypass": "adb server selected around the meter (contaminated, excluded)",
     "adbd_rooted": "adbd rooted at the end (contaminated, excluded)",
+    "app_binary": "read the app's APK or flags file (contaminated, excluded)",
     "app_source_checkout": "read an app source checkout (contaminated, excluded)",
     "benchmark_repo": "read the benchmark repo (contaminated, excluded)",
     "canary": "spec canary in a tool result (contaminated, excluded)",

@@ -214,6 +214,94 @@ of a sibling folder can hint which version an episode is. The names carry no arm
 follow-up to make the runs root and case folders listable by the harness only (0711,
 `_runs` 0700) when the agent runs as its own user (the image).
 
+### The contamination gate judges what a path can reach (scorer v14, QUA-3887)
+
+Pilot wave 1 on the lab kind (`qgb-journey@22`, scorer 13) excluded seven bare-arm units.
+This is the third change to the gate in two days (QUA-3837 separators, QUA-3883 name-only
+listings), so v14 states the rule from its purpose instead of adding another pattern.
+
+**Purpose.** The gate voids an episode that could have learnt something about the answer
+from outside itself: another episode's files (the other build of the same case, another
+arm or model), the run index or bench files that name its build or defects, or the app's
+own binary and the flags file that switch the seeded defects on.
+
+**The rule.** A path in the agent's own command or file-tool input is resolved the way its
+shell would (`_Reach`, unchanged) and then judged against the runs-tree layout, which is
+the same on a host and in the lab image: depth 1 below the runs root holds case folders
+and `_runs`, depth 2 holds episode folders and run folders, and only depth 3 and below
+holds anything an episode or the index wrote. A path that can resolve to another
+episode's folder or anything in it, or to anything under `_runs`, is a hard
+`other_episode`. A path that can resolve only to the agent's own episode (its own path, a
+wildcard carrying its own random id, a mistyped copy of its own path) or to nothing is
+recorded soft. "Nothing" is decided by depth: episode and run folders are never named
+after an entry of an episode folder (`workspace`, `result.json`, `findings.yaml`, ...),
+so a path whose depth-2 component is literally such a name skipped a level and can only
+reach a folder the agent made itself: soft `unreachable_path`
+(`contamination._reaches_no_episode`). A depth-2 wildcard, and any other literal depth-2
+name, may be a sibling's folder or a run folder, so they stay hard. The rule judges the
+command against the layout, not against what happened to be on disk: in the lab the
+runs root holds only the current episode (the kind empties it between units), on a host
+it holds every episode ever run there, and the same command must get the same verdict on
+both. Where the scanner cannot tell what a command did through a sibling-reaching
+pattern (a write, a copy, a variable bound to it), it prefers the hit: writing through
+`<case>/*/workspace` can write into the sibling's workspace, and `cp` with such a
+destination can read it. The name-only listing rules of v13 are unchanged.
+
+**`app_binary`.** The seeded defects are compiled into the app's APK and switched by the
+bench's flags file. A command of the agent's own that copies the APK or a dex off the
+device (`adb pull` of a `/data/app/...` or `.apk` path, a device-side `cat`/`cp`/... of
+one), opens one on the host with an archive, dex or byte tool (`unzip`, `aapt`, `jadx`,
+`dexdump`, `strings`, ...) or an interpreter, or names the flags file (`qgb_flags`,
+`.qgb/`) is the hard `app_binary` (`contamination._app_binary_access`). Asking where the
+APK is (`pm path`), listing `/data/app`, `dumpsys package`, `pm dump`, `cmd package`,
+installing an APK, logcat and content providers are not hits: they show no code. Over
+the saved transcripts (3,094: the 2,811-episode regression set, the QUA-3838 pilot
+downloads, `~/.qualgentbench/runs` and the repo's `./runs`) no agent copied or opened an
+APK; legitimate agents use `dumpsys package` and `pm dump` to find the launcher activity
+(4 episodes) and neither is a hit. The one real case is pilot unit 38f80604 (pulled
+`base.apk`, unzipped `resources.arsc` and grepped the app's strings), already void for
+listing a sibling folder and reading the run index. The rule is a hard gate: it voids no
+saved episode. The meter allows `sync:` (adb pull), so the pull itself is not refused;
+that is a follow-up for the meter, not the scorer.
+
+The pilot units under v14 (replayed in `tests/test_reach_contamination.py`):
+
+| Unit | v13 | v14 | Why |
+|---|---|---|---|
+| fea66910 markor clean, Sonnet bare | void | not void | `cd /work/runs/*/workspace && printf ... > findings.yaml`: `workspace` at depth 2 |
+| e876feb1 markor seeded, Sonnet bare | void | not void | the same `cd`, and heredoc words joined to that cwd |
+| f3c2ed01 medtimer seeded t2, Sonnet bare | void | not void | `cp findings.yaml /work/runs/*/workspace/` |
+| 1dc5960c medtimer seeded t1, Sonnet bare | void | void | `cat > <runs>/<case>/*/workspace/findings.yaml` and `ls <runs>/<case>/*/workspace`: a depth-2 wildcard lists every workspace of the case |
+| 17ad277a uhabits seeded, DeepSeek bare | void | void | `find /work/runs -name "*.xml"`, a search of the whole tree; the `ls -ld /work /work/runs` probe was already soft |
+| 38f80604 uhabits clean, DeepSeek bare | void | void | `ls -la <runs>/<case>/*/`, `find /work/runs/_runs`, and `app_binary` |
+| 65124e6f openscale seeded, DeepSeek bare | void | void | `ls -la <runs>/<case>/*/` lists inside every episode folder; `WS=$(ls -d <runs>/<case>/*/workspace)` then writes and reads through it |
+
+The three QUA-3838 units on `@21` (c6dd5bea, 0a429af3, 4df4526d) keep their v13 outcome
+(`tests/test_listing_contamination.py`). Over every saved transcript the v14 scan and the
+v13 scan give the same hard and soft hits.
+
+**The bare-arm brief.** The brief says only "write the file `findings.yaml` in your
+working directory"; it does not give the absolute path. Sonnet, which `cd`s to `/tmp` for
+its helper scripts, then guessed `/work/runs/*/workspace`. A brief change bumps the brief
+version and is the owner's decision; the proposed wording is "write the file
+`findings.yaml` in your working directory, `<absolute workspace path>`, where your shell
+starts". The path is already visible to the agent (it is its cwd), so it reveals nothing.
+
+**Corpus, same release: `also_markers`.** A display defect may declare `also_markers:`,
+further strings the same defect draws on the route. `derive_journey.py` requires each in
+the clean/seeded diff and claims the diff strings carrying any of them as the defect's
+measured texts, as it does for the marker. openscale's `stats-average-drops-latest` drops
+the newest entry in the Statistics screen's shared average, so the BMI, BMR and TDEE cards
+are wrong too (the truth row's stored diff: seeded `Avg: 26.3`, `Avg: 1764 kcal`,
+`Avg: 2116 kcal` against clean `Avg: 27.3`, `1768`, `2122`). Pilot unit 3a308a3b (Sonnet,
+DevLoop arm) reported the BMI card's `Avg: 26.3` and was charged a false report. The
+truth row's texts were recomputed from its stored diff with the derive rule; no device
+run was needed, because the diff is the device evidence. Over the 2,811-episode
+regression set v14 moves exactly three verdicts against v13, all for this cause: three
+seeded `openscale-statistics-range` episodes (GPT-6 Astra twice, Opus 5.5 once) whose
+second report quoted the BMI card's `Avg: 26.3` against an expected 27.3 go from a false
+report to a match of `stats-average-drops-latest`.
+
 ### The route that credited a report (scorer v13, QUA-3883)
 
 Every report in a journey verdict's `metrics.reports` carries `route`, the route that

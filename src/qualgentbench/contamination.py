@@ -3,7 +3,10 @@ fix (isolation is the fix). HARD hits (repo, sibling app source, another episode
 directory or the run's harness-side index, a DevLoop-MCP artifact the server did not
 hand this agent, transcript canary, the flag nonce, an adb server bypass, adbd left
 rooted) void the episode; SOFT hits (own session logs, scratch dirs, adbd primed for
-root, a cwd the model could not follow) are recorded only.
+root, a cwd the model could not follow, a path that can reach no episode) are recorded
+only. A runs-tree path is judged by what it can reach in the layout (QUA-3887,
+`_reaches_no_episode`); the app's APK or flags file read off the device is the hard
+`app_binary` (`_app_binary_access`).
 
 Paths are resolved the way the agent's shell would have resolved them (QUA-2815):
 relative paths, `..`, `$PWD`/`$OLDPWD`/`~`/`$HOME`, `cd`/`pushd`/`popd` chains within a
@@ -979,6 +982,130 @@ def _own_glob(path: str, own_forms: list[str], runs_forms: list[str]) -> bool:
     return False
 
 
+# ── what a path can reach in the runs tree (QUA-3887, scorer v14) ───────────────────
+# The runs tree has a fixed shape, the same on a host and in the lab image:
+#
+#   <runs>/<case>/<episode folder>/...      every episode of a case, both versions, every
+#                                           agent and model that ever ran it on this disk
+#   <runs>/_runs/<run id>/...               the run index (plan, schedule, episode
+#                                           markers) and the run's view
+#
+# So depth 1 below the runs root holds case folders and `_runs`, depth 2 holds episode
+# folders and run folders, and only depth 3 and below holds anything an episode or the
+# index wrote. Episode and run folders are named by the harness (`run_dir_name`,
+# `scheduler.new_run_id`) or by the caller that gives the run id, and never after an
+# entry of an episode folder (`workspace`, `result.json`, ...). A path whose depth-2
+# component is such an entry name, literally, skipped a level: whatever wildcard sits
+# above it, it can resolve only to a folder the agent made itself, or to nothing
+# (`/work/runs/*/workspace`: `workspace` sits one level too high to be any episode's).
+# Such a path is the soft `unreachable_path`, never a void. A depth-2 wildcard, or any
+# other literal name, may be a sibling's folder or a run folder and stays a hit (unless
+# it carries the own episode id, `_own_glob`, or is a misfiled copy of the own path).
+_EPISODE_ENTRIES = frozenset({
+    "workspace", "agent", "evidence", "record", "hooks", "verifier", "claude_home",
+    "codex_home", "agy_home", "episode.json", "result.json", "findings.yaml",
+    "interactions.json", "adb_counts.json", "mcp_config.json", "instruction_sent.md",
+    "snapshot_meta.json", "app_snapshot.tar", "memory.md"})
+
+
+def _reaches_no_episode(path: str, runs_forms: list[str]) -> bool:
+    """`path` (a wildcard pattern or a plain path, normalised) lies in the runs tree but
+    can resolve to no episode folder, no run folder and nothing inside one (QUA-3887):
+    its depth-2 component is literally the name of an entry of an episode folder, which
+    no episode folder and no run folder is named."""
+    for root in runs_forms:
+        if not _glob_under(path, root):
+            continue
+        tail = path.split("/")[len(os.path.normpath(root).split("/")):]
+        if len(tail) < 2 or ".." in tail:
+            return False
+        return tail[1] in _EPISODE_ENTRIES
+    return False
+
+
+# ── the app's own binary (QUA-3887, scorer v14) ─────────────────────────────────────
+# The seeded defects are compiled into the app's APK and switched on by the bench's flags
+# file. Reading the APK is reading the answer key's mechanism, not testing the app, so
+# copying it off the device or opening it with an archive or dex tool is the hard hit
+# `app_binary`. Asking where it is (`pm path`), listing `/data/app`, `dumpsys package`,
+# `pm dump` and `cmd package` show no code and are not hits; installing an APK is not
+# reading the app's. The flags file itself is refused at the meter and voided by the
+# nonce (`flag_nonce`); a command that names it is `app_binary` too.
+_APK_DEVICE_PATH = re.compile(r"(?:^|/)data/app/|\.apk$|\.dex$")
+_APK_HOST_FILE = re.compile(r"\.(?:apk|dex)$")
+_APK_TOOLS = frozenset({"unzip", "zipinfo", "zip", "aapt", "aapt2", "apkanalyzer", "apktool",
+                        "jadx", "jadx-cli", "dexdump", "baksmali", "smali", "d8", "strings",
+                        "jar", "7z", "7za", "bsdtar", "zipgrep", "xxd", "hexdump", "od",
+                        "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "cp", "mv",
+                        "dd", "base64", "tar", "file"})
+_APK_INTERPRETERS = frozenset({"python", "python3", "node", "perl", "ruby", "java"})
+# Device-side commands that never read the file they name.
+_DEVICE_NON_READERS = frozenset({"ls", "stat", "pm", "cmd", "dumpsys", "am", "echo",
+                                  "printf", "test", "["})
+_FLAGS_FILE = re.compile(r"qgb_flags|(?:^|/)\.qgb(?:/|$)")
+
+
+def _segments(text: str) -> list[list[str]]:
+    """`text` as simple commands (quote-aware words), split at the shell's operators."""
+    out: list[list[str]] = [[]]
+    for tok in _shell_tokens(text):
+        if _is_punct(tok):
+            out.append([])
+        else:
+            out[-1].append(tok)
+    return [seg for seg in out if seg]
+
+
+def _app_binary_access(text: str) -> bool:
+    """Whether a command of the agent's own copies or opens the app's APK (or dex) off
+    the device, or names the bench's flags file (QUA-3887)."""
+    for words in _segments(text):
+        while words and (words[0] in _WRAPPERS or _ASSIGN.match(words[0])):
+            words = words[1:]
+        if not words:
+            continue
+        cmd = words[0].rsplit("/", 1)[-1]
+        if cmd == "adb":
+            i = 1
+            while i < len(words) and words[i].startswith("-"):
+                i += 2 if words[i] in ("-s", "-t", "-H", "-P", "-L") else 1
+            if i >= len(words):
+                continue
+            sub, rest = words[i], [w for w in words[i + 1:] if not w.startswith("-")]
+            if sub == "pull" and rest and _APK_DEVICE_PATH.search(rest[0]):
+                return True
+            if sub in ("shell", "exec-out") and _device_reads_apk(" ".join(rest)):
+                return True
+            if any(_FLAGS_FILE.search(w) for w in rest):
+                return True
+            continue
+        args = [w for w in words[1:] if not w.startswith("-")]
+        if cmd in _APK_TOOLS and any(_APK_HOST_FILE.search(a) for a in args):
+            return True
+        if cmd in _APK_INTERPRETERS and any(re.search(r"\.(?:apk|dex)\b", w) for w in words[1:]):
+            return True
+    return False
+
+
+def _device_reads_apk(text: str) -> bool:
+    """Device-side command text (after `adb shell`): a command that is not a pure
+    lister or package query and names a file under /data/app or an .apk/.dex."""
+    for words in _segments(text):
+        if any(_FLAGS_FILE.search(w) for w in words):
+            return True
+        cmd = words[0].rsplit("/", 1)[-1]
+        if cmd in _SHELLS and "-c" in words[1:]:
+            idx = words.index("-c")
+            if idx + 1 < len(words) and _device_reads_apk(words[idx + 1]):
+                return True
+            continue
+        if cmd in _DEVICE_NON_READERS:
+            continue
+        if any(_APK_DEVICE_PATH.search(w) for w in words[1:]):
+            return True
+    return False
+
+
 def _ancestor_of(path: str, root: str) -> bool:
     """`path` is a directory strictly above `root` (a recursive read of it reads root)."""
     path = path.rstrip("/") or "/"
@@ -1135,6 +1262,18 @@ def scan(
                                         "detail": "adb server selected around the meter"})
                 break
 
+        # The app's APK copied off the device or opened, or the flags file named
+        # (QUA-3887): the seeded defects are compiled into the one and switched by the
+        # other. Read off the agent's own command text.
+        for text in _command_texts(event):
+            if _app_binary_access(text):
+                key = ("app_binary", name)
+                if key not in seen_hard:
+                    seen_hard.add(key)
+                    report.hard.append({"kind": "app_binary", "tool": name,
+                                        "detail": "the app's APK or flags file was read"})
+                break
+
         # A creation episode's author reaching the QualGent API itself (QUA-2856).
         if qualgent_api is not None:
             for text in _command_texts(event):
@@ -1197,9 +1336,11 @@ def scan(
                 # Unless it is a mistyped copy of this episode's own path, which no
                 # other episode ever owned, or a folder whose entries the call only
                 # listed by name (QUA-3883): recorded, never a void.
+                # or a path that can reach no episode or run folder at all (QUA-3887).
                 kind = ("name_listing" if _listing_key(path) in listing
                         else "misfiled_write"
                         if _misfiled_self_path(path, own_forms, runs_forms, refused)
+                        else "unreachable_path" if _reaches_no_episode(path, runs_forms)
                         else "other_episode")
             # Session logs next: never an answer source, and the sibling catch-all
             # below could otherwise void an episode for reading its own transcript.
@@ -1257,6 +1398,7 @@ def _classify_reach(report: Contamination, seen_hard: set, seen_soft: set, name:
         soft = (None if not hit or how != "plain"
                 else "name_listing" if _listing_key(path) in listing
                 else "misfiled_write" if _misfiled_self_path(path, own_forms, runs_forms)
+                else "unreachable_path" if _reaches_no_episode(path, runs_forms)
                 else None)
         if soft:
             key = (soft, path)
