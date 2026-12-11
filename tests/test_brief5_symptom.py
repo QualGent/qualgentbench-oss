@@ -179,10 +179,13 @@ def test_a_report_the_route_does_not_match_falls_back_to_text():
                                 spec) == "side-total"
 
 
-def test_the_quote_routes_still_come_first():
-    """A quote in `observed` decides before the structured route is asked."""
+def test_a_quote_for_another_defect_keeps_its_defect():
+    """The class fits one defect and the quoted text belongs to another: no structured
+    match for the quoted one, and the quote route credits the defect it credited in
+    scorer 15, by its own route. The structured route never moves a report to the
+    defect its `location` names when `observed` quotes a different one."""
     bug = _bug("extra_item", "Archive", observed="Total: 3 items")
-    assert journey.match_report(bug, _spec()) == "side-total"
+    assert journey.match_report_route(bug, _spec()) == ("side-total", "quote")
 
 
 def test_the_corpus_classes_every_public_defect():
@@ -249,9 +252,172 @@ def test_the_same_report_without_the_fields_scores_as_before():
     (dict(observed="Order", description='it said "Total: 3 items" here'),
      ("side-total", "description_quote")),
     (dict(observed="nothing", description="all fine"), (None, None)),
+    # scorer 16 (QUA-3892): with a fitting class the structured route is recorded first
+    (dict(symptom="wrong_value", observed="Total: 3 items"), ("side-total", "structured")),
+    (dict(symptom="crash", observed="Recovered draft"), ("dies", "structured")),
+    (dict(symptom="missing_item", expected="Saved 4 items"), ("dies", "structured")),
+    (dict(symptom="extra_item", observed="Total: 3 items"), ("side-total", "quote")),
 ])
 def test_the_route_is_recorded_and_agrees_with_match_report(bug, want):
     b = _bug(**bug)
     assert journey.match_report_route(b, _spec()) == want
     assert journey.match_report(b, _spec()) == want[0]
     assert set(journey.MATCH_ROUTES) >= {r for r in [want[1]] if r}
+
+
+# ── scorer 16 (QUA-3892): the measured string in location, observed or expected;
+#    the structured route tried first; the defect never moves ─────────────────────
+
+def _medtimer_review_seeded() -> dict:
+    from qualgentbench import bugs
+    suite = next(s for s in bugs.load_apps() if s["app"]["id"] == "medtimer")
+    task = next(t for t in journey.journey_tasks(suite) if t.id == "medtimer-review-aspirin~seeded")
+    return task.bug_spec
+
+
+def test_the_pilot_example_is_a_structured_match_for_the_stock_defect():
+    """A real brief-5 pilot report: the location in words, the measured string in
+    `observed`. Scorer 15 credited it by the quote route; scorer 16 records it as
+    structured, for the same defect."""
+    spec = _medtimer_review_seeded()
+    bug = _bug("wrong_value", "the stock amount on the Aspirin card",
+               observed="Aspirin (9 left, 9/21/26)", description="the stock is one lower")
+    assert journey.match_report_route(bug, spec) == ("stock-left-display-low", "structured")
+    assert journey._text_route(bug, spec, set(spec["active_bugs"]), _ordered(spec)) == \
+        ("stock-left-display-low", "quote")
+    # the same report without the fields is a quote-route match, as before
+    plain = _bug(None, "", observed="Aspirin (9 left, 9/21/26)", description="the stock is one lower")
+    assert journey.match_report_route(plain, spec) == ("stock-left-display-low", "quote")
+
+
+def _ordered(spec: dict) -> list[str]:
+    blocking = spec.get("blocking")
+    out = ([blocking] if blocking else []) + [s["bug"] for s in spec.get("side") or []]
+    return out + [d for d in spec.get("defects") or {} if d not in out]
+
+
+def test_a_sighted_string_in_expected_is_read_and_credits_an_unmatched_report():
+    """The only new credit scorer 16 can give: a seeded-only string written in
+    `expected`, with a fitting class, on a report no scorer-15 route matched."""
+    bug = _bug("wrong_value", "the summary", expected="Total: 3 items")
+    assert journey._text_route(bug, _spec(), set(_spec()["active_bugs"]), _ordered(_spec())) == (None, None)
+    assert journey.match_report_route(bug, _spec()) == ("side-total", "structured")
+    # the wrong class: nothing
+    assert journey.match_report_route(_bug("extra_item", "x", expected="Total: 3 items"),
+                                      _spec()) == (None, None)
+
+
+def test_a_missing_string_in_observed_is_not_evidence():
+    """`absence_texts` are the clean build's value: read in `location` or `expected`,
+    never in `observed` (where the quote route never reads them either)."""
+    assert journey.match_report_route(_bug("missing_item", "the list", observed="Saved 4 items"),
+                                      _spec()) == (None, None)
+
+
+@pytest.mark.parametrize("grounded,want", [(True, ("dies", "quote")), (False, (None, None))])
+def test_echo_texts_are_never_read_by_the_structured_route(grounded, want):
+    """`echo_texts` need grounding; the structured route never reads them, so a class
+    that fits changes neither the match nor the route."""
+    bug = _bug("crash", "Lunch", observed="Lunch", expected="Lunch")
+    bug.grounded = grounded
+    assert journey.match_report_route(bug, _spec()) == want
+
+
+def test_the_description_is_never_read_by_the_structured_route():
+    bug = _bug("wrong_value", "the summary", observed="Order", description='it said "Total: 3 items"')
+    assert journey.match_report_route(bug, _spec()) == ("side-total", "description_quote")
+
+
+def test_under_the_evidence_floor_nothing_is_read():
+    spec = _spec()
+    spec["side"][0]["texts"] = ["3"]
+    assert journey.match_report_route(_bug("wrong_value", "x", observed="3", expected="3"),
+                                      spec) == (None, None)
+
+
+def _shared_spec() -> dict:
+    """Two side bugs that share a measured string, and a blocking bug whose seeded-only
+    text is also a side bug's measured text."""
+    return {
+        "active_bugs": ["dies", "first", "second"],
+        "blocking": "dies",
+        "blocking_texts": ["Shared banner"],
+        "crash_texts": [], "absence_texts": [], "echo_texts": [],
+        "side": [{"bug": "first", "marker": "Total: 3 items", "texts": ["Shared banner"]},
+                 {"bug": "second", "marker": "Total: 9 items", "texts": ["Total: 3 items"]}],
+        "defects": {
+            "dies": {"kind": "functional", "symptoms": [], "symptom_classes": ["crash", "wrong_value"]},
+            "first": {"kind": "display", "symptoms": [], "symptom_classes": ["wrong_value"]},
+            "second": {"kind": "display", "symptoms": [], "symptom_classes": ["wrong_value", "extra_item"]},
+        },
+    }
+
+
+def test_two_defects_sharing_a_string_keep_scorer_15s_defect():
+    spec = _shared_spec()
+    # the class fits both side bugs: the quote route's first side bug, now `structured`
+    assert journey.match_report_route(_bug("wrong_value", "x", observed="Total: 3 items"),
+                                      spec) == ("first", "structured")
+    # the class fits only the second: structured alone would say `second`; scorer 15
+    # said `first`, and `first` stands, by the quote route
+    assert journey.match_report_route(_bug("extra_item", "x", observed="Total: 3 items"),
+                                      spec) == ("first", "quote")
+    # blocking and side share a string; the structured order puts the blocking bug
+    # first, the quote route the side bug: the side bug stands
+    assert journey.match_report_route(_bug("crash", "x", observed="Shared banner"),
+                                      spec) == ("first", "quote")
+    assert journey.match_report_route(_bug("wrong_value", "x", observed="Shared banner"),
+                                      spec) == ("first", "structured")
+
+
+def test_a_symptom_match_for_another_defect_keeps_its_defect():
+    """A sighted string in `expected` for one defect and that defect's class, while the
+    description words another defect's symptom: scorer 15 credited the symptom route's
+    defect, and so does scorer 16."""
+    bug = _bug("wrong_value", "x", expected="Total: 3 items", description="the app keeps stopping")
+    assert journey.match_report_route(bug, _spec()) == ("dies", "symptom")
+
+
+def _scorer_15(bug, spec):
+    active = set(spec.get("active_bugs") or [])
+    if not active:
+        return None, None
+    return journey._text_route(bug, spec, active, _ordered(spec))
+
+
+def test_trying_the_structured_route_first_never_changes_the_defect():
+    """Every combination of fields over a pool of measured, echo, absence, under-floor
+    and free strings, every symptom class and both groundings, on two specs: when
+    scorer 15's order names a defect, scorer 16 names the same one; when it names none,
+    scorer 16 names one only through a sighted string in `expected` with a fitting
+    class, and its route is `structured`. A route moves only from a scorer-15 route to
+    `structured`."""
+    import itertools
+    pool = ["", "Total: 3 items", "Archive", "Recovered draft", "IllegalStateException",
+            "Saved 4 items", "Lunch", "Shared banner", "Total: 9 items", "To", "nothing here"]
+    descriptions = ["nothing to see", "the app keeps stopping", "the total is wrong",
+                    'it said "Archive"']
+    checked = moved = 0
+    for spec in (_spec(), _shared_spec()):
+        for symptom in (None, *journey.SYMPTOM_CLASSES):
+            for loc, obs, exp in itertools.product(pool, repeat=3):
+                for desc, grounded in itertools.product(descriptions, (False, True)):
+                    bug = _bug(symptom, loc if symptom else "", observed=obs, expected=exp,
+                               description=desc)
+                    bug.grounded = grounded
+                    old = _scorer_15(bug, spec)
+                    new = journey.match_report_route(bug, spec)
+                    checked += 1
+                    if old[0] is not None:
+                        assert new[0] == old[0], (bug, old, new)
+                        assert new[1] in (old[1], "structured"), (bug, old, new)
+                        moved += new[1] != old[1]
+                    elif new[0] is not None:
+                        assert new[1] == "structured" and symptom, (bug, new)
+                        no_expected = _bug(symptom, bug.location, observed=obs, expected="",
+                                           description=desc)
+                        no_expected.grounded = grounded
+                        assert journey.match_report_route(no_expected, spec) == (None, None)
+                    if symptom is None:
+                        assert new == old
+    assert checked > 100_000 and moved > 0

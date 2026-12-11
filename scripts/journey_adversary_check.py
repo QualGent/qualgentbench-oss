@@ -539,7 +539,7 @@ def _spray(quotes: list[str]) -> list[dict]:
 
 def _located(spec: dict, bug_id: str) -> str:
     """The first measured string the brief-5 structured route reads for this defect
-    (`journey._structured_match`): a side bug's marker or texts, the blocking bug's
+    (`journey._structured_hits`): a side bug's marker or texts, the blocking bug's
     `blocking_texts`, `crash_texts` or `absence_texts`. Never `echo_texts`, which need
     grounding on `observed`."""
     out: list[str] = []

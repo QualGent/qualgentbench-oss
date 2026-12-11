@@ -309,7 +309,7 @@ decided it (`journey.MATCH_ROUTES`), so an audit can count, for example, how oft
 | `route` | Meaning |
 |---|---|
 | `quote` | a side bug's marker or measured text in `observed`, or the blocking bug's evidence in `observed` (or, for a missing string, `expected`) |
-| `structured` | brief 5's `symptom` class and a measured string in `location` |
+| `structured` | brief 5's `symptom` class and a measured string in `location`, `observed` or `expected`; tried first since scorer v16, so it is recorded whenever it holds for the credited defect (scorer v13 to v15: `location` only, after the quote routes) |
 | `symptom` | the defect's symptom vocabulary in the description |
 | `description_quote` | a self-proving quote found in the description |
 | `known` | not a find: a known clean-build behaviour (neutral) |
@@ -318,7 +318,9 @@ decided it (`journey.MATCH_ROUTES`), so an audit can count, for example, how oft
 
 It is a record of the decision and no rule reads it: `match_report` returns the same defect
 for every report as before (`match_report_route` is the same function with the route).
-Over the 2,811-episode regression set the only field that moved is this new key.
+Over the 2,811-episode regression set the only field that moved is this new key. Scorer v16
+moved routes from `quote` to `structured` and no defect ("The structured route, tried
+first", below).
 
 ### The on-screen keyboard is staged with its corrections off (QUA-3883)
 
@@ -807,9 +809,11 @@ widget-inventory (all extra controls) → `extra_item`; navigation → `other` o
 persistence → `unchanged_value` or `missing_item` (a delete that does not delete:
 `unchanged_value` or `extra_item`).
 
-The order of `match_report` is: the quote routes (side markers and measured texts in
+**History: the rule of scorers v10 to v15.** Scorer v16 replaced it ("The structured
+route, tried first", below); this paragraph and the next record what it was. The order of
+`match_report` was: the quote routes (side markers and measured texts in
 `observed`, the blocking bug's four lists); then the **structured route**
-(`journey._structured_match`); then the symptom vocabulary on the description; then the
+(then `journey._structured_match`); then the symptom vocabulary on the description; then the
 description as a second sighting surface. The structured route credits a defect only
 when both hold: the report's symptom is one of the defect's classes, AND its `location`
 quotes (token boundaries, evidence floor) a string the corpus measured for that defect —
@@ -834,6 +838,103 @@ the prose route). Boards key on the brief version (`view` set key `b5`), so brie
 brief-5 results are not ranked together. Held-out defects are classed by the same
 method in the private split, each from its own seeded behaviour (QUA-3861), so both
 splits have the structured route; a defect with no class is a lint error on every app.
+
+### The structured route, tried first (scorer v16, QUA-3892)
+
+**Decision (owner, 2026-12-11).** The structured route keeps the class gate, accepts the
+measured screen string in `location`, `observed` or `expected`, and is tried first. Nothing
+else changed: the class alone still credits nothing, location words are not matched, the
+brief stays version 7, and the quote, symptom-vocabulary, known-behaviour and consequence
+routes are unchanged except for the order below.
+
+**Why.** Under the v10 rule the route matched 0 of 89 brief-5 pilot reports. The brief asks
+for the location "in your own words" (its own example is "the total on Order summary"), and
+the rule wanted a measured screen string in that field. Agents did what the brief asked and
+wrote the measured string in `observed` or `expected`. So the `structured` label meant
+nothing on a board. The analysis (candidates A to D, guesser results for each) is in the
+benchmark freeze plan's structured-route note; this records the rule that was chosen.
+
+**The rule** (`journey._structured_hits`). A defect is a structured hit for a report when:
+
+1. the report's `symptom` is one of the defect's `symptom_classes`, and
+2. one of the report's structured fields quotes a string the corpus measured for that defect:
+   - a SIGHTED string (a side bug's marker or measured texts; the blocking bug's
+     `blocking_texts` or `crash_texts`) in `location`, `observed` or `expected`;
+   - a MISSING string (the blocking bug's `absence_texts`, the clean build's value) in
+     `location` or `expected` only, never in `observed`.
+
+**Which matcher decides "quotes a measured string".** `_quoted_any`, the quote route's own
+matcher: token boundaries (`_word`) and the 2-character evidence floor (`_evidence`).
+`observed` and `expected` are normalised exactly as the quote route normalises them
+(`_norm`); `location` as scorer v10 read it (`_norm`, and `_norm` after
+`_fold_prose_quotes`). `echo_texts` are never read: they count only when the report is
+grounded, which the quote route checks on `observed`. So a string this route accepts in
+`observed` is always one the quote route accepts there too, and the route can never match
+where the quote route refuses for lack of grounding or of evidence. The free `description`
+is never read, and neither is `screen`.
+
+**The defect never moves.** The route is tried first, but it does not choose the defect
+on its own. `match_report_route` first asks scorer v15's order, kept intact as
+`journey._text_route` (the quote routes; the structured route on `location` alone; the
+symptom vocabulary; the description). Then:
+
+| Scorer v15's order names | Structured hits | Result |
+|---|---|---|
+| defect D | D is among them | D, route `structured` |
+| defect D | none, or only other defects | D, by v15's route |
+| nothing | one or more | the first hit in the defect order (blocking bug, side bugs in order, the rest), route `structured` |
+| nothing | none | no match |
+
+So a report is never credited for a different defect than scorer v15 gave it, and a route
+can only move to `structured`. The third row is reachable only through a sighted string
+written in `expected`: every other piece of structured evidence (a sighted string in
+`observed`, a missing string in `expected`, anything in `location`) is read by one of
+v15's routes too. That is the one direction a v15 verdict can move: such a report, on a
+seeded build, gains a match. On a clean build nothing is active, so nothing changes there.
+
+Cases this settles:
+
+- **Two defects share a measured string.** If v15's order names one of them and the class
+  fits it, that one is recorded as `structured`. If the class fits only the other, v15's
+  defect stands, by its own route. If v15's order names neither (a shared string in
+  `expected`), the first in the defect order whose class fits is credited.
+- **The class fits one defect and the quoted text belongs to another.** No structured match
+  for the quoted defect (its class does not fit), so the report falls through to the other
+  routes exactly as in v15: a quote in `observed` is still credited to the quoted defect by
+  the quote route.
+- **A blocking bug and a side bug share a string.** The structured order puts the blocking
+  bug first and the quote route the side bug; the side bug stands, because v15 credited it.
+
+`tests/test_brief5_symptom.py` pins each case, the real pilot example (`wrong_value`,
+location "the stock amount on the Aspirin card", observed "Aspirin (9 left, 9/21/26)" →
+structured match for the stock defect), and a sweep over every combination of measured,
+echo, absence, under-floor and free strings in the three fields, every class and both
+groundings, which asserts that no report changes its defect and that routes move only to
+`structured`.
+
+**The adjudicator and the exploration track.** The adjudicator is asked only about reports
+the rules left undecided (`rules_outcome`). Its question is unchanged; the set of reports it
+is asked about can only shrink, by the reports of the third row. Bug quality
+(`exploration/bug_quality.py`) calls `journey.match_report` per candidate defect and passes
+`symptom` and `location` through since QUA-3834 (`_bug_report`); it reads no route, so it
+sees the same defects as before plus the third row's new credits. Its `quote_route` flag
+(a match with the defect's symptom words emptied) is unchanged for every report v15
+matched. `BUG_SCORER_VERSION` does not move: the journey matcher is covered by the scoring
+release, which every bug-quality result names, and bug quality's own rules did not change.
+
+**Evidence.**
+
+- 2,811-episode regression set (briefs 3/4, no symptom fields), against the scorer-v15
+  records of QUA-3891: no verdict field and no `route` moved; only `scorer_version`,
+  `scoring_release` and `rules_release`.
+- Saved brief-5/6/7 pilot episodes on seeded builds (107 episodes, 132 reports, every one
+  with a symptom), scorer v15's order against v16, each report also under the opposite
+  grounding: 66 reports move from `quote` to `structured`; no report changes its defect and
+  no episode its set of credited defects. The 50 local pilot episodes were also rescored
+  whole at v15 and v16: only `metrics.reports[].route` moved (11 reports).
+- `journey_adversary_check.py`, public corpus and with the held-out split: output identical
+  to scorer v15's. Every guesser, `class-spray` included, still earns 0; the honest
+  controls are unchanged.
 
 ### Brief 6: the full path of the findings file (QUA-3888)
 

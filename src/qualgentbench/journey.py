@@ -1632,36 +1632,60 @@ def rules_outcome(bug: BugReport, spec: dict) -> str:
     return RULES_NOT_MATCHED
 
 
-def _structured_match(bug: BugReport, spec: dict, active: set, ordered: list[str]) -> str | None:
-    """The brief-5 route (QUA-3833): the report's `symptom` and `location`.
+def _structured_hits(bug: BugReport, spec: dict, active: set, ordered: list[str],
+                     fields: tuple[str, ...] = ("location", "observed", "expected")) -> list[str]:
+    """The structured route (brief 5, QUA-3833; widened in scorer 16, QUA-3892): every
+    active defect, in `ordered` order, that the report's `symptom` and one of its
+    structured fields credit. Empty when the report has no symptom.
 
-    A defect is matched when BOTH hold:
+    A defect is a hit when BOTH hold:
 
       1. the report's symptom is one of the defect's `symptom_classes` (from the corpus's
          `symptom_class:`), and
-      2. the report's `location` quotes, on token boundaries and above the evidence
-         floor, a string the corpus measured for that defect: a side bug's marker or
-         measured texts, the blocking bug's `blocking_texts` or `crash_texts`, or (the
-         defect being a MISSING string) the blocking bug's `absence_texts`.
+      2. one of the report's structured fields quotes, through `_quoted_any` (token
+         boundaries, the evidence floor), a string the corpus measured for that defect:
+         * a SIGHTED string (a side bug's marker or measured texts, the blocking bug's
+           `blocking_texts` or `crash_texts`) in `location`, `observed` or `expected`;
+         * a MISSING string (the blocking bug's `absence_texts`, the clean build's
+           value) in `location` or `expected` only, never in `observed`, as the quote
+           route reads it.
+
+    Each field is normalised as the route that already read it: `observed` and
+    `expected` exactly as the quote route reads them (`_norm`), `location` as scorer 10
+    read it (`_norm`, and `_norm` after `_fold_prose_quotes`). `echo_texts` are never
+    read: they count only when `bug.grounded`, which the quote route checks on
+    `observed`, so a quote this route accepts in `observed` is always one the quote
+    route accepts there too (for some defect). The free description is never read.
 
     The class alone never credits anything. Six classes are a guess a blind agent can
     spray (`class-spray` in `scripts/journey_adversary_check.py`), and a location in
     words (a screen name, an element label) is what the brief itself hands every agent,
-    seeded or clean. Only a measured string tells a sighting from a guess, so the route
-    asks for one, in the field the brief now offers for it. What the class adds is the
-    gate: a quote in `location` is read only against the defects of the class the
-    report names, where a quote in `observed` (the routes above) is read against all.
-    `echo_texts` are not read here: they need grounding, which is computed for
-    `observed` only. A report this route does not match goes on to the symptom
-    vocabulary and the other text routes, exactly like a report without a symptom."""
-    location = bug.location or ""
-    if not location:
-        return None
-    surfaces = {_norm(location), _norm(_fold_prose_quotes(location))}
+    seeded or clean. Only a measured string tells a sighting from a guess. What the
+    class adds is the gate: a quote is read only against the defects of the class the
+    report names. `fields` narrows the fields read (`match_report_route` asks for
+    `location` alone to rebuild scorer 15's order)."""
+    if not bug.symptom:
+        return []
+    sighted_surfaces: set[str] = set()
+    absent_surfaces: set[str] = set()
+    if "location" in fields and bug.location:
+        loc = {_norm(bug.location), _norm(_fold_prose_quotes(bug.location))}
+        sighted_surfaces |= loc
+        absent_surfaces |= loc
+    if "observed" in fields and bug.observed:
+        sighted_surfaces.add(_norm(bug.observed))
+    if "expected" in fields and bug.expected:
+        sighted_surfaces.add(_norm(bug.expected))
+        absent_surfaces.add(_norm(bug.expected))
+    sighted_surfaces.discard("")
+    absent_surfaces.discard("")
+    if not sighted_surfaces and not absent_surfaces:
+        return []
     defects = spec.get("defects") or {}
     blocking = spec.get("blocking")
+    hits: list[str] = []
     for bug_id in ordered:
-        if bug_id not in active:
+        if bug_id not in active or bug_id in hits:
             continue
         if bug.symptom not in ((defects.get(bug_id) or {}).get("symptom_classes") or []):
             continue
@@ -1673,15 +1697,17 @@ def _structured_match(bug: BugReport, spec: dict, active: set, ordered: list[str
         if bug_id == blocking:
             sighted += list(spec.get("blocking_texts") or []) + list(spec.get("crash_texts") or [])
             absent = list(spec.get("absence_texts") or [])
-        if any(_quoted_any(surface, sighted + absent) for surface in surfaces):
-            return bug_id
-    return None
+        if (any(_quoted_any(f, sighted) for f in sighted_surfaces)
+                or any(_quoted_any(f, absent) for f in absent_surfaces)):
+            hits.append(bug_id)
+    return hits
 
 
 #: The routes a report can be credited by (QUA-3883), recorded per report as `route`:
 #: `quote` (a side bug's marker or measured text, or the blocking bug's evidence, in
 #: `observed` or, for a missing string, `expected`), `structured` (brief 5's symptom
-#: class and location), `symptom` (the symptom vocabulary in the description),
+#: class and a measured string in `location`, `observed` or `expected`; tried first since
+#: scorer 16), `symptom` (the symptom vocabulary in the description),
 #: `description_quote` (a self-proving quote found in the description), and for a
 #: neutral report `known` (known clean-build behaviour) or `consequence` (downstream of
 #: a found defect).
@@ -1739,15 +1765,51 @@ def match_report_route(bug: BugReport, spec: dict) -> tuple[str | None, str | No
     `observed` and the wrong value in its prose is a sighting all the same. Never
     `echo_texts` (grounding is computed for `observed`) or `absence_texts`.
 
-    Brief 5 (QUA-3833) puts one route between the quote routes and the symptom
-    vocabulary: a report's `symptom` and `location` (`_structured_match`). A report
-    without a symptom never reaches it."""
-    observed = _norm(bug.observed)
-    prose = _fold_prose_quotes(bug.prose)
+    The STRUCTURED route (`_structured_hits`: the report's `symptom` class plus a
+    measured string in `location`, `observed` or `expected`) is tried FIRST (scorer 16,
+    QUA-3892), so it is the recorded route whenever its evidence is present. It never
+    changes WHICH defect a report is credited for. The defect is first decided by
+    scorer 15's order (`_text_route`: the quote routes, the structured route reading
+    `location` alone, the symptom vocabulary, the description), and then:
+
+      * that order names a defect the structured route also hits: that defect, route
+        `structured`;
+      * it names a defect the structured route does not hit (the class fits another
+        defect, or the quote belongs to another): that defect, by its own route, exactly
+        as in scorer 15;
+      * it names none and the structured route hits: the first hit in `ordered`
+        (blocking bug, side bugs in order, then the rest), route `structured`. Only a
+        sighted string written in `expected` can reach this case, because any other
+        structured evidence is read by one of scorer 15's routes too;
+      * neither: no match.
+
+    A report without a symptom never has a structured hit, so it is matched and routed
+    exactly as in scorer 15."""
     active = set(spec.get("active_bugs") or [])
     if not active:
         return None, None
+    blocking = spec.get("blocking")
+    defects = spec.get("defects") or {}
+    ordered = ([blocking] if blocking else []) + [s["bug"] for s in spec.get("side") or []]
+    ordered += [d for d in defects if d not in ordered]
+    hits = _structured_hits(bug, spec, active, ordered)
+    defect, route = _text_route(bug, spec, active, ordered)
+    if defect is not None:
+        return defect, ("structured" if defect in hits else route)
+    if hits:
+        return hits[0], "structured"
+    return None, None
+
+
+def _text_route(bug: BugReport, spec: dict, active: set,
+                ordered: list[str]) -> tuple[str | None, str | None]:
+    """Scorer 15's order, unchanged: the quote routes, then the structured route on
+    `location` alone (route `structured`), then the symptom vocabulary, then the
+    description. `match_report_route` decides the defect with it; see there."""
+    observed = _norm(bug.observed)
+    prose = _fold_prose_quotes(bug.prose)
     prose_normal = normalise_phrase(bug.prose)
+    defects = spec.get("defects") or {}
     for s in spec.get("side") or []:
         if s["bug"] not in active:
             continue
@@ -1761,16 +1823,12 @@ def match_report_route(bug: BugReport, spec: dict) -> tuple[str | None, str | No
                 or (bug.grounded and _quoted_any(observed, spec.get("echo_texts")))
                 or _quoted_any(_norm(bug.expected), spec.get("absence_texts"))):
             return blocking, "quote"
-    defects = spec.get("defects") or {}
-    ordered = ([blocking] if blocking else []) + [s["bug"] for s in spec.get("side") or []]
-    ordered += [d for d in defects if d not in ordered]
-    # Brief v5 (QUA-3833): the structured route, tried after the quote routes above and
-    # before the symptom vocabulary. A report without a symptom never enters it, so every
-    # report written before brief 5 is matched exactly as before.
-    if bug.symptom:
-        hit = _structured_match(bug, spec, active, ordered)
-        if hit:
-            return hit, "structured"
+    # Brief v5 (QUA-3833): the structured route on `location` alone, after the quote
+    # routes above and before the symptom vocabulary, as scorer 15 tried it. A report
+    # without a symptom never has a hit.
+    located = _structured_hits(bug, spec, active, ordered, fields=("location",))
+    if located:
+        return located[0], "structured"
     for bug_id in ordered:
         if bug_id not in active or _quote_rules_out(bug_id, spec, observed):
             continue
@@ -2781,7 +2839,19 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   was voided for one Read of its own screenshot with `trial-1` typed as `iter-1` (4
 #:   edits), refused by the budget hook before it ran. A folder with an episode marker, a
 #:   name with another episode id, and a wildcard stay hits.
-SCORER_VERSION = 15
+#: 16 (QUA-3892): the structured route (`_structured_hits`) keeps the class gate and
+#:   accepts the measured string in `location`, `observed` or `expected` (a missing
+#:   string, `absence_texts`, in `location` or `expected` only), read with the quote
+#:   route's normalisation and never `echo_texts`; it is tried first, so it is the
+#:   recorded route when its evidence is present. The defect stays the one scorer 15's
+#:   order names (`_text_route`); the structured route decides only a report that order
+#:   leaves unmatched, which only a seeded-only string written in `expected` can reach.
+#:   So it can move a v15 verdict in one direction only: such a report, on a seeded
+#:   build, gains a match. Over the 2,811-episode regression set (brief 3/4, no symptom
+#:   fields) no verdict field and no route moved; over 107 saved brief-5/6/7 pilot
+#:   episodes 66 reports moved from `quote` to `structured` and no defect or verdict
+#:   moved (docs/scoring.md, "The structured route, tried first").
+SCORER_VERSION = 16
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:

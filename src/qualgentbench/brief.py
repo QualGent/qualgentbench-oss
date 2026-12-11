@@ -77,7 +77,7 @@ from .submission import FILENAME as REPORT_FILE
 #      extra_item, other; `journey.SYMPTOM_CLASSES`) and an optional `location:` (where
 #      on the screen, given with a symptom). The tooling notes stay v3's and the hunt
 #      brief is unchanged. The scorer reads the pair in one route, after the quote
-#      routes and before the symptom vocabulary (`journey._structured_match`); a report
+#      routes and before the symptom vocabulary (`journey._structured_hits`); a report
 #      without them is scored on its text exactly as before, so brief-4 episodes rescore
 #      unchanged. Boards key on the version (`view` set key `b5`), so brief-4 and brief-5
 #      results are never ranked together.
