@@ -303,7 +303,10 @@ and nothing read). `contamination._refused_mkdirs` reads a result FLAGGED as an 
 `EACCES|EPERM|EROFS: …, mkdir '<dir>'`, shell `mkdir: cannot create directory '<dir>':
 Permission denied`); a recursive mkdir names the first component it could not create, so
 that directory did not exist. A path whose `<case>/<dir>` is that exact directory and
-within `MISFILED_MAX_EDITS` of the own is then a soft `misfiled_write`. Still hard: a
+within `MISFILED_MAX_EDITS` of the own is then a soft `misfiled_write`. **Scorer v12
+(QUA-3837):** the distance is counted with `-`, `_` and `.` folded to one separator, because
+Sonnet 5.5 retyped a Bedrock episode path (`…_us.anthropic.claude-sonnet-5-5_mcp_…`) as a
+slug, 7 separator swaps, and a refused Write to its own path voided the episode. Still hard: a
 directory carrying `episode.json`/`result.json` (whatever the transcript says), an access
 that did not fail, a refusal naming any OTHER path (`<dir>/workspace` says `<dir>` was
 there; `EEXIST` says it exists), and a failed read or write inside a real episode — an
