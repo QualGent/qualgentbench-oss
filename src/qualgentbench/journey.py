@@ -1992,6 +1992,13 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask, *,
     return verdict
 
 
+def _release_stamp() -> dict[str, str]:
+    """`{"scoring_release", "rules_release"}` of this checkout (`scoring_release.py`,
+    QUA-3834), computed once per process. A stamp beside the verdict: no rule reads it."""
+    from .scoring_release import current
+    return current()
+
+
 def score_record(record, task: BenchmarkTask) -> VerifierResult:
     """Score one journey episode from its record and the corpus (`task.bug_spec`'s case
     keys, `CASE_KEYS`). See the section comment above for what it may read."""
@@ -2251,6 +2258,10 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
         "fault_fired": facts.get("fired"),
         # The scoring rules that produced this verdict (`SCORER_VERSION`).
         "scorer_version": SCORER_VERSION,
+        # The scoring release (QUA-3834): one computed hash over the scorer closure,
+        # corpus, brief, contract and adjudicator pin (`scoring_release`), and the same
+        # without the adjudicator (`rules_release`). The board's set key reads it.
+        **_release_stamp(),
         # The contamination gate's result (QUA-3827): a contaminated episode is excluded.
         "contaminated": gates.get("contamination") == "contaminated",
     }
@@ -2302,6 +2313,10 @@ def _row(key: tuple, rs: list, excluded: int = 0) -> dict[str, Any]:
     brief_v, brief_vs, brief_un = corpus.distinct_versions(
         [{"brief_version": (getattr(r, "provenance", None) or {}).get("brief_version")}
          for r in rs], "brief_version")
+    # The scoring release that produced the verdicts (QUA-3834): like the corpus, a row
+    # whose episodes name more than one release (or mix stamped and unstamped ones) is
+    # not one measurement until they are rescored to one release.
+    release_v, release_vs, release_un = corpus.distinct_versions(m, "scoring_release")
     return {
         "episodes": len(m),
         # Which corpus these episodes were scored against. `corpus_version` is set only
@@ -2322,6 +2337,10 @@ def _row(key: tuple, rs: list, excluded: int = 0) -> dict[str, Any]:
         "brief_versions": brief_vs,
         "brief_unstamped": brief_un,
         "mixed_brief": corpus.is_mixed(brief_vs, brief_un),
+        "scoring_release": release_v,
+        "scoring_releases": release_vs,
+        "scoring_release_unstamped": release_un,
+        "mixed_scoring_release": corpus.is_mixed(release_vs, release_un),
         # Truncation scores as not completed AND as every seeded bug missed, so a row
         # with truncated episodes in it is reporting a step budget as much as an agent
         # (5 of 34 scored episodes in one real run). Excluded episodes never reach this
@@ -2373,6 +2392,8 @@ def _adjudicated_row(m: list[dict]) -> dict[str, Any] | None:
         "undecided": sum(b.get("not_decided") or 0 for b in blocks),
         "split": sum(b.get("split") or 0 for b in blocks),
         "models": sorted({str(b.get("model")) for b in blocks}),
+        # The adjudicator pins (`pin_sha256`, 12 hex) the blocks were answered under.
+        "pins": sorted({str(b.get("pin_sha256"))[:12] for b in blocks if b.get("pin_sha256")}),
         "bugs_found": found,
         "false_reports": fp,
     }
@@ -2559,6 +2580,9 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   it words differently. Over the 2,811-episode regression set 12 episodes moved, every
 #:   one a seeded-build report gaining a match; 3 misses became catches
 #:   (/Users/gyaan/Work/Plans/regression-set-2026-12/qua-3830-movement.md).
+#:   QUA-3834 refreshed v11's pin without a bump: every verdict also carries the scoring
+#:   release (`scoring_release`, `rules_release`; `scoring_release.py`), a stamp no rule
+#:   reads. The release, not this number, is what a board's set key names.
 SCORER_VERSION = 11
 
 
@@ -2846,6 +2870,8 @@ def split_heldout(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], lis
 
 MIXED_CORPUS_NOTE = "* mixed corpus versions — not comparable"
 MIXED_BRIEF_NOTE = "mixed brief versions — not comparable"
+#: A row whose verdicts were produced by more than one scoring release (QUA-3834).
+MIXED_RELEASE_NOTE = "mixed scoring releases — not comparable until rescored to one release"
 
 # ── the held-out block that is not there ───────────────────────────────────────
 # A journey board with no held-out split is a PUBLIC-ONLY measurement, and the one

@@ -21,7 +21,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import bugs, corpus, failures, journey
+from . import bugs, corpus, failures, journey, scoring_release
 from .contamination import devloop_default_roots
 from .result import VerifierResult
 
@@ -198,19 +198,21 @@ def merge_metrics(old: dict, fresh: dict, provenance: dict | None) -> dict:
 #: stamp is kept here (None for a verdict recorded before the stamp existed).
 RESCORED_FROM_KEYS = ("completed", "overall", "bugs_found", "bugs_present", "false_reports",
                       "false_positives", "contaminated", "contamination_reasons",
-                      "scorer_version", "defects")
+                      "scorer_version", "scoring_release", "rules_release", "defects")
 
 
 def rescore_trace(old: dict, now: datetime | None = None) -> dict:
     """The fields an in-place rescore adds to result.json (`RunResult.rescored_*`):
     `rescored_from` (the recorded values of `RESCORED_FROM_KEYS`), `rescored_with` (the
-    current `journey.SCORER_VERSION` and the corpus stamp the rescore read — always the
-    default corpus: `journey_tasks_by_id` is the only corpus a write is made against)
+    current `journey.SCORER_VERSION`, the corpus stamp the rescore read — always the
+    default corpus: `journey_tasks_by_id` is the only corpus a write is made against —
+    and the scoring release, QUA-3834)
     and `rescored_at` (UTC). Written to result.json only, never into a view summary:
     a dry run, and so the view, carries none of it."""
     now = now or datetime.now(UTC)
     return {"rescored_from": {k: old.get(k) for k in RESCORED_FROM_KEYS},
-            "rescored_with": {"scorer_version": journey.SCORER_VERSION, **corpus.stamp()},
+            "rescored_with": {"scorer_version": journey.SCORER_VERSION, **corpus.stamp(),
+                              **scoring_release.current()},
             "rescored_at": now.astimezone(UTC).isoformat(timespec="seconds")}
 
 
@@ -369,9 +371,11 @@ def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
 # the part a test can pin.
 
 #: Verdict fields the regression diff leaves out by default. The scorer stamps its own
-#: version into every verdict, so a version bump alone would otherwise "move" every
-#: episode. The diff prints the two scorer versions in its header instead.
-REGRESSION_IGNORED = ("metrics.scorer_version",)
+#: version and the scoring release (QUA-3834) into every verdict, so a version bump or
+#: any corpus, brief, contract or adjudicator change would otherwise "move" every
+#: episode. The diff prints the versions and releases in its header instead.
+REGRESSION_IGNORED = ("metrics.scorer_version", "metrics.scoring_release",
+                      "metrics.rules_release")
 
 #: What replaces the episode directory's absolute path in a regression record, so a
 #: record does not depend on where the set was synced to.

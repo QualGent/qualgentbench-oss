@@ -13,7 +13,7 @@ import pytest
 from test_bugs import _obs, _transcript
 from test_journey import _spec, _task
 
-from qualgentbench import corpus, journey, rescore
+from qualgentbench import corpus, journey, rescore, scoring_release
 from qualgentbench.result import RESCORE_TRACE_KEYS, RunResult
 
 _RECORDED = {"completed": False, "overall": 0.0, "bugs_found": [], "bugs_present": [],
@@ -63,7 +63,7 @@ def test_a_write_records_the_trace(tmp_path):
     assert written["rescored_from"]["defects"] == _RECORDED["defects"]
     assert written["metrics"]["defects"] == {}
     assert written["rescored_with"] == {"scorer_version": journey.SCORER_VERSION,
-                                        **corpus.stamp()}
+                                        **corpus.stamp(), **scoring_release.current()}
     at = datetime.fromisoformat(written["rescored_at"])
     assert at.utcoffset() == timedelta(0) and t0 <= at <= datetime.now(UTC)
     # The fresh verdict carries the scorer; the recorded corpus stamp is kept (merge).

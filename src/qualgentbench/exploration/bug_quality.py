@@ -40,7 +40,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from .. import adjudicator, bugs, corpus, journey, rates
+from .. import adjudicator, bugs, corpus, journey, rates, scoring_release
 from ..episode_record import row_identity, validate_record
 
 #: Bump on any change that can move a number this module prints.
@@ -511,7 +511,10 @@ def score(folders: Iterable[str | Path],
         rows.append({"harness": key[0], "model": key[1], "condition": key[2],
                      **row_metrics(mine, dropped, adjudications is not None)})
     unrowed = [e for e in loaded if e.row == ("", "", "")]
+    # The journey scoring release too (QUA-3834): this track matches reports with the
+    # journey matcher, which the release covers; its own rules are BUG_SCORER_VERSION.
     return {"bug_scorer_version": BUG_SCORER_VERSION, "corpus_version": corpus.corpus_version(),
+            "scoring_release": scoring_release.current()["scoring_release"],
             "rows": rows, "episodes": scored,
             "dropped": [{"folder": str(e.folder), "status": e.status, "reason": e.reason}
                         for e in loaded if e.status != "scored"],
