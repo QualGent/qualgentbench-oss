@@ -14,6 +14,8 @@ tree on disk, so symlinks the agent creates resolve as they would have for it.
 
 from __future__ import annotations
 
+import re
+
 import json
 
 import pytest
@@ -484,14 +486,23 @@ def test_an_eexist_mkdir_is_not_a_refusal(lab_tree):
 
 
 def test_a_refused_directory_far_from_the_own_path_is_still_a_hit(lab_tree):
-    """Edit distance still applies: a refused mkdir of some other new directory under
-    the runs root is not a typo of the own path."""
-    other = lab_tree["runs"] / "markor-move-two-recipes" / DS_OWN.replace(
-        DS_CASE, "markor-move-two-recipes")
+    """Edit distance still applies to a name WITHOUT the own episode id: a refused mkdir of
+    some other new directory under the runs root is not a typo of the own path. (Scorer 15,
+    QUA-3891: a name that carries the own id and no other is the own episode wherever it
+    sits, because no other episode can carry that id; that case is the second half.)"""
+    other_name = DS_OWN.replace(DS_CASE, "markor-move-two-recipes")
+    no_id = re.sub(r"_ep-[0-9a-f]+$", "", other_name)
+    other = lab_tree["runs"] / "markor-move-two-recipes" / no_id
     path = str(other / "workspace" / "findings.yaml")
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(other), True)))
     assert [h["kind"] for h in r.hard] == ["other_episode"]
+
+    own_id = lab_tree["runs"] / "markor-move-two-recipes" / other_name
+    path = str(own_id / "workspace" / "findings.yaml")
+    r = _lab_scan(lab_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(own_id), True)))
+    assert not r.hard and [h["kind"] for h in r.soft] == ["misfiled_write"]
 
 
 def test_a_successful_write_into_another_real_episode_is_still_a_void(lab_tree):
