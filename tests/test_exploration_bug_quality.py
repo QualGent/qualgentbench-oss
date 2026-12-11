@@ -291,3 +291,24 @@ def test_undecided_reports_carry_the_adjudicator_verdict_from_a_cache(tmp_path):
     assert a["seeded_caught"]["k"] == row["seeded_caught"]["k"] + (
         1 if r["adjudicated"]["kind"] == adj.DEFECT else 0)
     assert "with adjudicator" in "\n".join(bq.lines(with_adj))
+
+
+def test_a_structured_report_reaches_the_structured_route(tmp_path):
+    """Brief 5's `symptom` and `location` reach the journey matcher, as
+    `journey.record_report` passes them: the class gates, the location must quote a
+    measured string (here the crash signature). Without the pair, or with another class,
+    the same prose matches nothing."""
+    plain = {"description": "the tab misbehaved"}
+    bugs = [{**plain, "symptom": "crash", "location": "NullPointerException on Groups"},
+            plain,
+            {**plain, "symptom": "wrong_value", "location": "NullPointerException on Groups"}]
+    rec = _with_bugs(_record(tmp_path, crawler, "seeded"), bugs)
+    [ep] = bq.score([rec])["episodes"]
+    got = [(r["outcome"], r["defect"]) for r in ep["reports"]]
+    assert got == [(bq.MATCHED, CRASH), (bq.UNMATCHED, None), (bq.UNMATCHED, None)]
+    r = bq._bug_report({"symptom": "Missing item", "location": " Groups "})
+    assert (r.symptom, r.location) == ("missing_item", "Groups")
+    r = bq._bug_report({"symptom": "nonsense", "location": "Groups"})
+    assert (r.symptom, r.location) == (None, "")
+    r = bq._bug_report({"location": "Groups"})          # the contract refuses it; ignored
+    assert (r.symptom, r.location) == (None, "")

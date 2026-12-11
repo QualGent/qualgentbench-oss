@@ -145,7 +145,8 @@ class RunResult(BaseModel):
     # The in-place rescore trace (QUA-2927), set only by `rescore.rescore` when it
     # rewrites this result.json: the verdict fields it replaced (`rescored_from`), the
     # scorer and corpus that produced the current ones (`rescored_with`:
-    # {scorer_version, corpus_version, heldout_version}) and when (`rescored_at`, UTC).
+    # {scorer_version, corpus_version, heldout_version, scoring_release, rules_release};
+    # the releases since QUA-3834) and when (`rescored_at`, UTC).
     # All three None on a verdict written at run time, and then left out of the dump,
     # so a run-time result.json (and every summary that embeds one) is unchanged.
     rescored_from: dict[str, Any] | None = None
