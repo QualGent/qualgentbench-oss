@@ -866,6 +866,14 @@ counts only after it agrees with a labelled set.
   `AWS_BEARER_TOKEN_BEDROCK` or `AWS_REGION` is missing. `--model` measures another
   Bedrock model under its own pin, for choosing the pin. Exit 0 = every bar met, 1 = a
   bar missed, 2 = questions without an answer (or a label problem).
+  `check --by-lab [--manifest <set>/manifest.jsonl]` (QUA-3835) adds the same numbers per
+  lab of the model that WROTE each report (the label line's `model`, else the manifest's;
+  lab from `adjudicator_check.MODEL_LABS`), and compares the judge's own lab with the others
+  with the label held fixed: credit when the label names a candidate, credit when it is
+  "none", and accuracy, each with a Wilson interval, plus the difference (Newcombe
+  interval), a two-sided Fisher exact p-value and the difference the sample could detect
+  with 80% power. A judge whose lab wrote none of the labelled reports is reported as not
+  measurable.
 - **Result, 2026-12-10/11 (prompt version 3, all 320 asked questions, labels not yet
   checked by a person).**
 
