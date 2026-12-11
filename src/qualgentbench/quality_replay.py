@@ -111,7 +111,12 @@ REPLAY_VERSION = 3
 #:      true first, by any means the app allows; only the other steps are numbered and
 #:      scored. New RESULT form `setup_failed step=<n>` (setup line n could not be made
 #:      true), never a pass. Budget: a setup line counts as 3 steps.
-TEST_REPLAY_VERSION = 2
+#:   3  (QUA-3889) new RESULT form `passed wording_differs step=<n>`, with one
+#:      `WORDING: expected "<x>" seen "<y>"` line per difference: the intended outcome
+#:      holds but the screen words it differently (formatting, label or casing of the
+#:      same value; a different value is a fail). It counts as a pass; the scorer also
+#:      reports it apart and gives a strict pass rate without it.
+TEST_REPLAY_VERSION = 3
 
 #: `result.json`'s `task_type` for a replay episode. Not `journey.TASK_TYPE`, which is
 #: the one value every board, rescore and rate filters on.
