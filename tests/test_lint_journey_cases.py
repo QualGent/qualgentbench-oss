@@ -495,6 +495,21 @@ def test_a_held_out_app_defers_its_reference_to_the_corpus_owner():
     assert [f.level for f in found] == ["warning"] and "held-out" in found[0].detail
 
 
+def test_a_defect_with_no_symptom_class_is_an_error_on_every_app():
+    """Brief 5 (QUA-3833): a defect with no `symptom_class:` has no structured route.
+    Since QUA-3861 classed the held-out split, that is an error there too, so the two
+    splits cannot be scored differently on brief-5 runs."""
+    for heldout in (False, True):
+        found = _levels(lint.lint_doc(_doc(), heldout=heldout), "symptom")
+        assert sorted(f.case for f in found) == ["avg-bug", "count-bug", "delete-bug"]
+        assert {f.level for f in found} == {"error"}
+    classed = [dict(d, symptom_class=["unchanged_value", "missing_item"]) for d in DEFECTS]
+    doc = dict(_doc(), defects=classed)
+    assert _levels(lint.lint_doc(doc, heldout=True), "symptom") == []
+    doc = dict(_doc(), defects=[dict(classed[0], symptom_class="wrong")])
+    assert [f.level for f in _levels(lint.lint_doc(doc, heldout=True), "symptom")] == ["error"]
+
+
 def test_reference_is_invisible_to_scoring():
     """Like `class:`, `reference:` is corpus metadata: `case_bugs` is the door from a
     `bugs:` entry into the scorer and copies only id and marker."""
