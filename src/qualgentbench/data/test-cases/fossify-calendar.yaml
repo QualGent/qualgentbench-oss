@@ -84,17 +84,20 @@ defects:
   - id: edit-event-not-saved
     kind: functional
     class: persistence
+    symptom_class: [unchanged_value, missing_item]
     tier: L3
     symptoms: [edit, rename, renamed, "still draft", "did not save", "not saved", reverted]
   - id: event-editor-title-typo
     kind: display
     class: content-format
+    symptom_class: wrong_value
     tier: L1
     marker: "New Evnet"
     symptoms: [typo, misspelled, misspelt, evnet, spelled, spelling, title]
   - id: task-editor-title-typo
     kind: display
     class: content-format
+    symptom_class: wrong_value
     tier: L1
     marker: "New Tsak"
     symptoms: [typo, misspelled, misspelt, tsak, spelled, spelling, title]
@@ -119,6 +122,7 @@ defects:
     # the benchmark spec's comment on the patch has the mechanism. Same site, same
     # statements, same operator, same signature, same marker, same case.
     class: ordering
+    symptom_class: crash
     tier: L4
     symptoms: [crash, crashed, crashes, crashing, closed, closes, quit, disappeared, exited,
                "force close", "shut down", "stopped working", "kicked out",
@@ -137,6 +141,7 @@ defects:
     # navigation, not `stuck`: nothing freezes. The oracle reads the destination screen
     # (`present: Standup`) and the live app is on the wrong one.
     class: navigation
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: [stuck, trapped, unchanged, "wrong screen", "same screen", "wrong view",
                "did not change", "does not change", "did not switch", "does not switch",
@@ -157,6 +162,7 @@ defects:
     # would say persistence: the value is lost only across the route's `rotate`, and that
     # trigger is what the class records. docs/defect-classes.md has the rule.
     class: lifecycle
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["does not repeat", "doesn't repeat", "no repetition", "not repeating",
                "only once", "once only", "appears once", "occurs once",
@@ -188,6 +194,7 @@ defects:
     # screen's own button) and the live app is on the list instead. Not the plan's dead
     # control: the tap is answered, it navigates — to an editor that bounces it back.
     class: navigation
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["does not open", "doesn't open", "did not open", "didn't open",
                "won't open", "will not open", "would not open", "wouldn't open",
@@ -225,6 +232,7 @@ defects:
   - id: task-complete-crash
     kind: functional
     class: crash
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
@@ -246,6 +254,7 @@ defects:
   - id: all-day-save-crash
     kind: functional
     class: crash
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalfieldvalueexception",

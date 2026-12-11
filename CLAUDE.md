@@ -1612,7 +1612,12 @@ entry opening with its verb — the QUA-3609 step guidance in the brief's own wo
 a findings entry had no step list, so report-quality G3 failed every findings-sourced
 report. The scorer keeps the list (`BugReport.repro_steps`, in `metrics.reports` only when
 non-empty; scorer v7, no rule reads it) and `report_quality.customer_report_from_finding`
-stores it as the bug's `repro_steps`. Keep the note agent-neutral and
+stores it as the bug's `repro_steps`. **v5** (QUA-3833) adds an optional `symptom:` (six
+classes, `journey.SYMPTOM_CLASSES`) and `location:` per bug in the same shared section; every
+corpus defect carries `symptom_class:` and `match_report` reads the pair in one structured
+route after the quote routes (class must match AND `location` must quote a measured string;
+the class alone credits nothing, `class-spray` in the adversary check). A report without the
+fields scores exactly as before (docs/scoring.md, "Brief 5"). Keep the note agent-neutral and
 app-neutral — anything app-specific there is a hint, anything agent-specific makes the
 arms measure different things (`tests/test_brief.py` pins both, and pins that no adb
 command the note names is on `adb_meter.deny_reason`'s list).

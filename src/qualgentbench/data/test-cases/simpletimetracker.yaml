@@ -70,6 +70,7 @@ defects:
   - id: category-save-crash
     kind: functional
     class: crash    # the process dies on SAVE of a new category; gated with crash: IllegalArgumentException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
@@ -78,6 +79,7 @@ defects:
   - id: tag-save-crash
     kind: functional
     class: crash    # the process dies on SAVE of a new record tag; gated with crash: IndexOutOfBoundsException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
@@ -86,6 +88,7 @@ defects:
   - id: record-comment-save-crash
     kind: functional
     class: crash    # the process dies on SAVE of a record with a comment; gated with crash: NumberFormatException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
@@ -96,6 +99,7 @@ defects:
   - id: statistics-share-halved
     kind: display
     class: content-format    # the lone tracked activity is 100% of the total; the list draws "50%"
+    symptom_class: wrong_value
     tier: L2
     marker: "50%"
     symptoms: ["50%", "50 percent", "half", "only half", "wrong percentage",
@@ -103,6 +107,7 @@ defects:
   - id: goal-duration-label-doubled
     kind: display
     class: content-format    # a stored 1 h session goal (3600 s) is right; the goal field draws "2h"
+    symptom_class: wrong_value
     tier: L2
     marker: "2h"
     symptoms: ["2h", "2 hours", "two hours", "doubled", "double", "twice", "wrong goal",
@@ -110,6 +115,7 @@ defects:
   - id: new-activity-offers-archive
     kind: display
     class: widget-inventory    # an EXTRA control: Archive on the screen of an activity that is not saved yet
+    symptom_class: extra_item
     tier: L2
     marker: "Archive"
     symptoms: ["archive", "archive button", "should not be there", "out of place",
@@ -119,6 +125,7 @@ defects:
   - id: activity-rename-not-saved
     kind: functional
     class: persistence    # the edit screen saves and closes, but the existing activity's row is never rewritten; db oracle reads the name
+    symptom_class: [unchanged_value, missing_item]
     tier: L3
     symptoms: ["old name", "not renamed", "not saved", "did not save", "unchanged",
                "still shows", "still called", "name did not change", "kept its name",
@@ -128,6 +135,7 @@ defects:
   - id: category-card-opens-first
     kind: functional
     class: navigation    # tapping the second category opens the FIRST one; the oracle reads which category the route then deleted
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong category", "opened home", "opens home", "opened the other",
                "opens the other", "first category", "different category", "wrong screen",
@@ -140,6 +148,7 @@ defects:
   - id: default-duration-lost-on-rotation
     kind: functional
     class: lifecycle    # the picked default duration holds until the route's `rotate`; the recreated screen resets it
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["disabled", "reset", "reverted", "lost", "forgot", "changed back",
                "not 15m", "no default duration", "default duration was lost",
@@ -147,6 +156,7 @@ defects:
   - id: running-timer-lost-on-restart
     kind: functional
     class: lifecycle    # the timer runs until the route's `relaunch`; the restarted app has dropped it
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["timer is gone", "timer disappeared", "timer stopped", "no longer running",
                "not running", "stopped running", "lost the timer", "timer was lost",
@@ -160,6 +170,7 @@ defects:
   - id: name-error-off-main-thread
     kind: functional
     class: ordering
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
@@ -170,6 +181,7 @@ defects:
   - id: record-delete-blocks-main-thread
     kind: functional
     class: anr    # the main thread parks inside Delete's click handler; Android raises the ANR itself
+    symptom_class: [crash, other]
     tier: L4
     symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
                "freezes", "hangs", "hung", "unresponsive", "anr", "stopped responding"]

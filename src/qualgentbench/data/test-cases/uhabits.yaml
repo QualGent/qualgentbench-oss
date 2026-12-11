@@ -68,6 +68,7 @@ defects:
   - id: measurable-target-decimal-crash
     kind: functional
     class: crash    # the process dies on Save of a measurable habit with a decimal target; gated with crash: NumberFormatException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
@@ -79,6 +80,7 @@ defects:
   - id: unarchive-crash
     kind: functional
     class: crash    # the process dies on Unarchive in the selection menu; gated with crash: NoSuchElementException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "nosuchelementexception",
@@ -87,6 +89,7 @@ defects:
   - id: color-pick-crash
     kind: functional
     class: crash    # the process dies as a swatch is picked from the list's Change color; gated with crash: ArrayIndexOutOfBoundsException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "arrayindexoutofboundsexception",
@@ -97,6 +100,7 @@ defects:
   - id: frequency-label-off-by-one
     kind: display
     class: content-format    # stored 3/7 is right; the habit screen draws "2 times per week"
+    symptom_class: wrong_value
     tier: L2
     marker: "2 times per week"
     symptoms: ["2 times per week", "two times", "twice a week", "one fewer", "off by one",
@@ -104,6 +108,7 @@ defects:
   - id: reminder-label-hour-late
     kind: display
     class: content-format    # stored 8:00 is right; the habit screen draws "9:00 AM"
+    symptom_class: wrong_value
     tier: L2
     marker: "9:00 AM"
     symptoms: ["9:00", "9 am", "an hour late", "one hour", "hour later", "wrong time",
@@ -111,6 +116,7 @@ defects:
   - id: unarchive-offered-for-active
     kind: display
     class: widget-inventory    # an EXTRA control: Unarchive in the menu of a habit that is not archived
+    symptom_class: extra_item
     tier: L2
     marker: "Unarchive"
     symptoms: ["unarchive", "should not be there", "out of place", "not archived",
@@ -118,6 +124,7 @@ defects:
   - id: target-decimal-dropped
     kind: display
     class: content-format    # stored 7.5 mi is right; the habit screen draws "75 mi"
+    symptom_class: wrong_value
     tier: L2
     marker: "75 mi"
     symptoms: ["75 mi", "75", "decimal", "decimal point", "ten times", "wrong target",
@@ -127,6 +134,7 @@ defects:
   - id: rename-not-saved
     kind: functional
     class: persistence    # the edit screen saves and closes, but the EditHabitCommand never runs; db oracle reads the name
+    symptom_class: [unchanged_value, missing_item]
     tier: L3
     symptoms: ["old name", "not renamed", "not saved", "did not save", "unchanged",
                "still shows", "still called", "name did not change", "kept its name",
@@ -136,6 +144,7 @@ defects:
   - id: card-opens-first-habit
     kind: functional
     class: navigation    # tapping a later row opens the FIRST habit's screen; the oracle reads which habit the route then deleted
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong habit", "opened the other", "opens the other", "opened read",
                "first habit", "different habit", "wrong screen", "wrong one",
@@ -146,6 +155,7 @@ defects:
   - id: detail-edit-opens-create
     kind: functional
     class: navigation    # Edit on the habit screen starts "Create habit"; the oracle reads both names
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["create habit", "blank", "empty form", "empty", "new habit", "wrong screen",
                "not the edit", "duplicate", "two habits", "second habit", "still called tea",
@@ -157,6 +167,7 @@ defects:
   - id: frequency-lost-on-rotation
     kind: functional
     class: lifecycle    # the picked frequency holds until the route's `rotate`; the recreated screen drops it
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["every day", "reset", "reverted", "lost", "forgot", "changed back",
                "not 4 times", "wrong frequency", "frequency was lost", "after rotating",
@@ -170,6 +181,7 @@ defects:
   - id: delete-confirm-off-main-thread
     kind: functional
     class: ordering
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
