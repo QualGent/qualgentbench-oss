@@ -107,7 +107,11 @@ REPLAY_VERSION = 3
 #:   1  title, numbered steps and check; RESULT: passed | failed step=<n> |
 #:      not_followed step=<n>; action budget 3 x the steps (floor 10), call cap 4 x that
 #:      (floor 60); no verdict when truncated, call-capped or no RESULT line.
-TEST_REPLAY_VERSION = 1
+#:   2  (QUA-3881) steps with role `setup` are a separate "Setup" list the replayer makes
+#:      true first, by any means the app allows; only the other steps are numbered and
+#:      scored. New RESULT form `setup_failed step=<n>` (setup line n could not be made
+#:      true), never a pass. Budget: a setup line counts as 3 steps.
+TEST_REPLAY_VERSION = 2
 
 #: `result.json`'s `task_type` for a replay episode. Not `journey.TASK_TYPE`, which is
 #: the one value every board, rescore and rate filters on.

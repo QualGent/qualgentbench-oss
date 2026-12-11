@@ -16,8 +16,16 @@ What happens to one clean-build suite
        replay that does not pass there is a kill; the canary (`fired`) and the app's
        crash record attribute it to a defect.
 
+Setup steps (QUA-3881, test replay version 2): steps with role `setup` state what must
+be true before the test starts ("Alice Example is a contact"). A fresh build has none of
+the explorer's data, so the replayer makes each setup line true itself, by any means the
+app allows, then runs the other steps. Only those other steps are numbered and scored;
+a replay whose setup could not be made true ends `setup_failed step=<n>` and counts as
+not passed (on a seeded build it is neither a pass nor a kill). Each row also reports
+the share of its tests that need setup.
+
 The replay verdict is the replayer's own RESULT line (`passed`, `failed step=<n>`,
-`not_followed step=<n>`), taken only when the replay ended on its own: a truncated,
+`not_followed step=<n>`, `setup_failed step=<n>`), taken only when the replay ended on its own: a truncated,
 call-capped or timed-out replay, or one with no RESULT line, is `no_verdict`, retried
 once, then counted as not passed. Unlike G4 this verdict is a model's judgement: a test
 has no planted truth. The seeded replays are anchored on the canary.
@@ -32,8 +40,9 @@ What the G4 replayer is, and is not, reused for (plan section 12's open item)
     call cap 4 x, floor 60), `episode_runner.run_episode` with its staging, budget hook,
     meter, contamination scan and cost accounting, and the executor shape. New here: the
     brief, the RESULT parsing, the task (staged from a configuration, not a case), and
-    the scoring. Whether the replayer can carry out explorer-written steps on a device
-    is still unverified: no real replay was run for this ticket.
+    the scoring. The first real check (2026-12-11, version 1) ended `not_followed step=1`
+    on all 3 replays: the test's first step was a setup line naming data the explorer
+    had made. Version 2 is the owner's answer to that (QUA-3881).
 
 Saved state
     `<replay dir>/<opaque id>/<episode>/result.json`, task type `test_replay`; the saved
@@ -95,10 +104,24 @@ STATUSES = (USABLE, NEEDS_REPAIR, DOES_NOT_WORK, NO_CHECK, TRIVIAL, DUPLICATE, O
 
 # Replay verdicts.
 PASSED, FAILED, NOT_FOLLOWED, NO_VERDICT = "passed", "failed", "not_followed", "no_verdict"
+#: Version 2: a setup line could not be made true. Never a pass; on a seeded build
+#: neither a pass nor a kill (only the action steps are scored).
+SETUP_FAILED = "setup_failed"
+#: A seeded replay's status when its setup could not be established.
+SEEDED_SETUP_FAILED = "setup_failed"
 
-#: The replayer's last RESULT line. The brief spells all three forms.
-_RESULT_RE = re.compile(r"RESULT:\s*(passed|failed|not_followed)(?:\s+step\s*=\s*(\d+))?",
-                        re.IGNORECASE)
+#: The setup role in tests.json (contract v1). Only an explicit role makes a setup line:
+#: an untagged "Launch the app" stays a step (the brief says it is already done).
+SETUP_ROLE = "setup"
+#: Budget weight of one setup line: a stated fact ("X is a contact") can take several
+#: actions to make true, where a written step is about one.
+SETUP_BUDGET_WEIGHT = 3
+
+#: The replayer's last RESULT line. The brief spells every form; a setup line's number
+#: may be written `S<n>`, as the brief labels it.
+_RESULT_RE = re.compile(
+    r"RESULT:\s*(passed|failed|not_followed|setup_failed)(?:\s+step\s*=\s*S?(\d+))?",
+    re.IGNORECASE)
 #: An untagged step that only gets the app to where the test starts: launch, open or
 #: start the app, sign or log in (the doc's "launch, open, sign in"). "Open the Groups
 #: tab" acts on the app and counts.
@@ -245,12 +268,18 @@ def acting_steps(test: dict[str, Any]) -> int:
     return n
 
 
+def needs_setup(test: dict[str, Any]) -> bool:
+    """The test has at least one step with role `setup` (the side number per row)."""
+    return any(s.get("role") == SETUP_ROLE for s in test.get("steps") or [])
+
+
 @dataclass(frozen=True)
 class Triage:
     test_id: str
     bucket: str                     # NO_CHECK | TRIVIAL | DUPLICATE | OVER_CAP | REPLAY
     acting_steps: int
     duplicate_of: str | None = None
+    needs_setup: bool = False
 
 
 def triage(tests: Iterable[dict[str, Any]], *, cap: int = CAP) -> list[Triage]:
@@ -262,30 +291,38 @@ def triage(tests: Iterable[dict[str, Any]], *, cap: int = CAP) -> list[Triage]:
     for t in tests:
         tid = str(t.get("id"))
         acts = acting_steps(t)
+        setup = needs_setup(t)
         sig = (tuple(_norm(s.get("text")) for s in t.get("steps") or []), _norm(t.get("check")))
         first = seen.setdefault(sig, tid)
         if not str(t.get("check") or "").strip():
-            out.append(Triage(tid, NO_CHECK, acts))
+            out.append(Triage(tid, NO_CHECK, acts, needs_setup=setup))
         elif acts < MIN_ACTS:
-            out.append(Triage(tid, TRIVIAL, acts))
+            out.append(Triage(tid, TRIVIAL, acts, needs_setup=setup))
         elif first != tid:
-            out.append(Triage(tid, DUPLICATE, acts, duplicate_of=first))
+            out.append(Triage(tid, DUPLICATE, acts, duplicate_of=first, needs_setup=setup))
         elif kept >= cap:
-            out.append(Triage(tid, OVER_CAP, acts))
+            out.append(Triage(tid, OVER_CAP, acts, needs_setup=setup))
         else:
             kept += 1
-            out.append(Triage(tid, REPLAY, acts))
+            out.append(Triage(tid, REPLAY, acts, needs_setup=setup))
     return out
 
 
 # ── units, the brief and the verdict ───────────────────────────────────────────
 
 def written_test(test: dict[str, Any]) -> dict[str, Any]:
-    """What the replayer is given: the title, the step texts in order and the check.
-    Never the id, the area, the explorer's verdict, its finding or any extension."""
-    return {"title": str(test.get("title") or ""),
-            "steps": [str(s.get("text") or "") for s in test.get("steps") or []],
-            "check": str(test.get("check") or "")}
+    """What the replayer is given: the title, the setup lines (steps with role
+    `setup`), the other step texts in order and the check. Never the id, the area, the
+    explorer's verdict, its finding or any extension. `setup` is present only when the
+    test has a setup line."""
+    steps = test.get("steps") or []
+    setup = [str(s.get("text") or "") for s in steps if s.get("role") == SETUP_ROLE]
+    out: dict[str, Any] = {"title": str(test.get("title") or "")}
+    if setup:
+        out["setup"] = setup
+    out["steps"] = [str(s.get("text") or "") for s in steps if s.get("role") != SETUP_ROLE]
+    out["check"] = str(test.get("check") or "")
+    return out
 
 
 @dataclass(frozen=True)
@@ -332,15 +369,26 @@ def fingerprint(config: qr.ReplayConfig) -> dict[str, Any]:
             "model": config.model, "provider": config.provider, "tooling": config.tooling,
             "budget_unit": "actions", "budget_factor": config.budget_factor,
             "budget_floor": config.budget_floor, "call_cap_factor": config.call_cap_factor,
-            "call_cap_floor": config.call_cap_floor, "repeats": REPEATS}
+            "call_cap_floor": config.call_cap_floor, "repeats": REPEATS,
+            "setup_budget_weight": SETUP_BUDGET_WEIGHT}
 
 
 def render_test(test: dict[str, Any]) -> str:
     steps = test.get("steps") or []
+    setup = test.get("setup") or []
     body = "\n".join(f"  {i}. {s}" for i, s in enumerate(steps, 1))
+    pre = ("Setup (make each line true before step 1):\n"
+           + "\n".join(f"  S{i}. {s}" for i, s in enumerate(setup, 1)) + "\n") if setup else ""
     return (f"Title: {test.get('title') or '(none)'}\n"
+            f"{pre}"
             f"Steps:\n{body or '  (none)'}\n"
             f"Check: {test.get('check') or '(none)'}")
+
+
+def budget_steps(test: dict[str, Any]) -> int:
+    """The step count the action budget is computed from: the steps, plus
+    `SETUP_BUDGET_WEIGHT` per setup line."""
+    return len(test.get("steps") or []) + SETUP_BUDGET_WEIGHT * len(test.get("setup") or [])
 
 
 def brief(task: BenchmarkTask, device_serial: str, tooling: str) -> str:
@@ -348,7 +396,20 @@ def brief(task: BenchmarkTask, device_serial: str, tooling: str) -> str:
     for every explorer's tests and every build; it names neither."""
     from .. import brief as _brief
     block = (task.bug_spec or {}).get(KEY) or {}
+    test = block.get("test") or {}
     note = _brief.tooling_note(tooling, device_serial)
+    if test.get("setup"):
+        setup_rule = """
+The test case starts with Setup lines. They say what must already be true when step 1
+starts; they are not what is being tested. Before step 1, make each Setup line true in
+the app, in whatever way the app itself allows (for example, create the item a line
+names). When a Setup line is already true, go on. Then carry out the steps.
+"""
+        setup_result = """  RESULT: setup_failed step=<n>       (Setup line S<n> could not be made true; the
+                                        steps were not run)
+"""
+    else:
+        setup_rule = setup_result = ""
     return f"""You are a QA engineer running a written test case on the Android app `{task.app_name}`.
 
 ## Device & App
@@ -360,9 +421,9 @@ You do NOT have the app's source code. Run the test case below ONLY by interacti
 the running app on the device. Carry out the steps in order, as written. When a step
 says to launch or open the app and it is already open, go on. Then decide whether the
 check holds on the screen. Do not fix, extend or rewrite the test.
-
+{setup_rule}
 ## Test case
-{render_test(block.get('test') or {})}
+{render_test(test)}
 
 ## When you are done
 Finish your FINAL message with exactly one of these lines:
@@ -371,7 +432,7 @@ Finish your FINAL message with exactly one of these lines:
                                         what step <n> or the check expects; n is the step,
                                         or the number after the last step for the check)
   RESULT: not_followed step=<n>        (step <n> could not be carried out as written)
-"""
+{setup_result}"""
 
 
 def parse_result(text: str) -> tuple[str, int | None] | None:
@@ -397,9 +458,10 @@ def decide(said: tuple[str, int | None] | None, *, truncated: bool = False,
     verdict, step = said
     reason = {PASSED: "the replayer ran the steps and the check held",
               FAILED: "the replayer ran the steps and the check did not hold",
-              NOT_FOLLOWED: "a step could not be carried out as written"}[verdict]
+              NOT_FOLLOWED: "a step could not be carried out as written",
+              SETUP_FAILED: "a setup line could not be made true"}[verdict]
     if step is not None:
-        reason += f" (step {step})"
+        reason += f" (setup line S{step})" if verdict == SETUP_FAILED else f" (step {step})"
     return {"verdict": verdict, "step": step, "reason": reason}
 
 
@@ -468,7 +530,7 @@ def build_task(unit: TestUnit, suite_doc: dict[str, Any], config: qr.ReplayConfi
     configuration's defects; no journey case, so no case precondition), with the
     replay brief, the G4 action budget and an opaque task id."""
     app = suite_doc.get("app") or {}
-    budget = qr.step_budget(len(unit.test.get("steps") or []), None, config)
+    budget = qr.step_budget(budget_steps(unit.test), None, config)
     spec = {"app_id": unit.app_id, "active_bugs": list(unit.active),
             "device_setup": suite_doc.get("device_setup"),
             "shared_storage": suite_doc.get("shared_storage"),
@@ -657,6 +719,8 @@ class TestQualityState:
         target = self._target(suite, tri.test_id, CLEAN)
         counted = slots(self._of(target), REPEATS)
         passes = sum(1 for a in counted if a.verdict == PASSED)
+        # A replay whose setup could not be established is a replay that did not pass:
+        # the owner's rule (2026-12-11) is that such a test does not work as written.
         if len(counted) < REPEATS:
             status = UNAVAILABLE if self._gave_up(target) else PENDING
         else:
@@ -674,6 +738,10 @@ class TestQualityState:
         a = counted[0]
         if a.verdict == PASSED:
             return {"status": "passed", "episode": a.episode}
+        if a.verdict == SETUP_FAILED:
+            # Only the action steps are scored: a setup that could not be established
+            # on this build is not a kill (and not a pass).
+            return {"status": SEEDED_SETUP_FAILED, "episode": a.episode}
         return {"status": "killed", "episode": a.episode, "verdict": a.verdict,
                 "attributed": attribute(a, conf.get("defects") or [], conf.get("death"))}
 
@@ -741,13 +809,15 @@ def suite_entry(state: TestQualityState, suite: Suite) -> dict[str, Any]:
     attributed: set[str] = set()
     configs = state.configurations.get(suite.app_id, {})
     killed_configs: set[str] = set()
-    seeded_pending = 0
+    seeded_pending = seeded_setup_failed = 0
     for tri in state.triage[suite.key]:
         res = state.clean_result(suite, tri)
         status = res["status"]
         entry: dict[str, Any] = {
             "test_id": tri.test_id, "bucket": tri.bucket, "status": status,
-            "acting_steps": tri.acting_steps, "clean_passes": res["passes"],
+            "acting_steps": tri.acting_steps, "needs_setup": tri.needs_setup,
+            "clean_passes": res["passes"],
+            "clean_setup_failed": sum(1 for a in res["replays"] if a.verdict == SETUP_FAILED),
             "clean_replays": [a.as_dict() for a in res["replays"]]}
         if tri.duplicate_of:
             entry["duplicate_of"] = tri.duplicate_of
@@ -758,6 +828,8 @@ def suite_entry(state: TestQualityState, suite: Suite) -> dict[str, Any]:
                 seeded[name] = s
                 if s["status"] in (PENDING, UNAVAILABLE):
                     seeded_pending += 1
+                elif s["status"] == SEEDED_SETUP_FAILED:
+                    seeded_setup_failed += 1
                 elif s["status"] == "killed":
                     killed_configs.add(name)
                     kills.append({"test_id": tri.test_id, "configuration": name,
@@ -774,7 +846,8 @@ def suite_entry(state: TestQualityState, suite: Suite) -> dict[str, Any]:
                            "configurations_killed": sorted(killed_configs),
                            "kills": kills,
                            "unattributed_kills": sum(1 for k in kills if not k["attributed"]),
-                           "seeded_pending": seeded_pending}}
+                           "seeded_pending": seeded_pending,
+                           "seeded_setup_failed": seeded_setup_failed}}
 
 
 def row_metrics(entries: list[dict[str, Any]]) -> dict[str, Any]:
@@ -782,9 +855,12 @@ def row_metrics(entries: list[dict[str, Any]]) -> dict[str, Any]:
     counts = dict.fromkeys(STATUSES, 0)
     ff_k = ff_n = 0
     reg_k = reg_n = conf_k = conf_n = unattributed = seeded_pending = 0
+    setup_k = setup_failed_tests = seeded_setup_failed = 0
     for e in entries:
         for t in e["tests"]:
             counts[t["status"]] += 1
+            setup_k += bool(t.get("needs_setup"))
+            setup_failed_tests += bool(t.get("clean_setup_failed"))
             replays = t["clean_replays"]
             if t["status"] in (USABLE, NEEDS_REPAIR, DOES_NOT_WORK) and t["clean_passes"]:
                 ff_n += len(replays)
@@ -796,6 +872,7 @@ def row_metrics(entries: list[dict[str, Any]]) -> dict[str, Any]:
         conf_n += reg["configurations"]
         unattributed += reg["unattributed_kills"]
         seeded_pending += reg["seeded_pending"]
+        seeded_setup_failed += reg.get("seeded_setup_failed", 0)
     written = sum(counts.values())
     clean_pending = counts[PENDING] + counts[UNAVAILABLE]
     return {
@@ -812,6 +889,12 @@ def row_metrics(entries: list[dict[str, Any]]) -> dict[str, Any]:
         "regression_value": _rate(reg_k, reg_n),
         "configurations_killed": _rate(conf_k, conf_n),
         "unattributed_kills": unattributed,
+        # Side number (QUA-3881): tests with at least one setup line, over all written.
+        "needs_setup": _rate(setup_k, written),
+        # Tests with at least one counted clean replay that ended setup_failed, and
+        # seeded replays that ended so (neither a pass nor a kill).
+        "setup_failed_tests": setup_failed_tests,
+        "seeded_setup_failed": seeded_setup_failed,
         "complete": clean_pending == 0 and seeded_pending == 0,
         "clean_not_measured": clean_pending, "seeded_not_measured": seeded_pending,
     }
@@ -866,6 +949,9 @@ def score_text(doc: dict[str, Any]) -> str:
             (f"  trivial {c[TRIVIAL]} · duplicate {c[DUPLICATE]} · not replayed (cap) "
              f"{c[OVER_CAP]} · no check {c[NO_CHECK]}"),
             f"  false failures     {_fmt(m['false_failures'])}",
+            (f"  needs setup        {_fmt(m['needs_setup'])}"
+             f" · setup not established: {m['setup_failed_tests']} test(s)"
+             f", {m['seeded_setup_failed']} seeded replay(s)"),
             (f"  regression value   {_fmt(m['regression_value'])}"
              f" · configurations killed {_fmt(m['configurations_killed'])}"
              f" · unattributed kills {m['unattributed_kills']}")]
