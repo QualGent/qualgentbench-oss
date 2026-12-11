@@ -2290,7 +2290,19 @@ def _addendum_sha256(text: str) -> str:
 def _gate_agent_arm(agent: str, mode: str, mcp_server: str | None,
                     system_addendum_file: Path | None) -> None:
     """Refuse, before any probe, an arm the agent's adapter does not run
-    (antigravity-cli: the DevLoop arm of a hunt/journey board only)."""
+    (antigravity-cli: the DevLoop arm of a hunt/journey board only; an external
+    harness, QUA-3829: journey mode only, with no system addendum)."""
+    from .adapters.external import external_manifest
+    if (external := external_manifest(ADAPTER_REGISTRY.get(agent))) is not None:
+        if mode != "journey":
+            raise click.ClickException(
+                f"--agent {agent} is an external harness ({external.path}): it leaves a "
+                f"journey episode record, so it runs --mode journey only (got {mode})")
+        if system_addendum_file is not None:
+            raise click.ClickException(
+                f"--agent {agent} is an external harness: the bench cannot hand its "
+                "command a system addendum")
+        return
     if agent != "antigravity-cli":
         return
     from .adapters.antigravity_cli import arm_refusal
@@ -2740,6 +2752,13 @@ async def _preflight(session, mcp_server: str, agent: str,
         problems.append(
             f"`{cli}` is not on PATH, but --agent {agent} needs it.\n"
             f"    Install it, or run with the other agent.")
+    from .adapters.external import external_manifest as _external_manifest
+    if (ext := _external_manifest(ADAPTER_REGISTRY.get(agent))) is not None:
+        exe = ext.command[0]
+        if not (_shutil.which(exe) or (Path(exe).is_file() and os.access(exe, os.X_OK))):
+            problems.append(
+                f"--agent {agent}'s command `{exe}` is not an executable file or on PATH\n"
+                f"    (manifest {ext.path}).")
 
     # 4. Provider credentials — otherwise the failure is a 401 inside every
     #    episode, with the cost already incurred.
@@ -2754,8 +2773,21 @@ async def _preflight(session, mcp_server: str, agent: str,
     if (agent == "claude-code" and ClaudeCodeAdapter.needs_anthropic_auth(models)
             and not ClaudeCodeAdapter.auth_source()):
         problems.append(ClaudeCodeAdapter.auth_fix())
+    from .adapters.external import external_manifest
+    external = external_manifest(ADAPTER_REGISTRY.get(agent))
+    if external is not None:
+        # An external harness owns its providers and credentials (QUA-3829); the only
+        # thing checked here is that its model column fits its manifest.
+        for m in models or []:
+            if external.model_free and not _pricing.is_model_free(m):
+                problems.append(f"--agent {agent} has no single model (manifest model: "
+                                f"none); drop --models or pass --models none, got {m}")
+            elif not external.model_free and _pricing.is_model_free(m):
+                problems.append(f"--agent {agent} takes its model from the run; "
+                                "--models none is for a harness with no single model")
+        models = []
     seen: set[str] = set()
-    for m in models or [None]:
+    for m in models or ([] if external is not None else [None]):
         route = _providers.resolve(agent, m)
         if route is None and _pricing.is_fireworks_model(m):
             problems.append(
@@ -3668,6 +3700,14 @@ def _push_leaderboard(
 
 
 def _agent_models(agent: str) -> list[str]:
+    from .adapters.external import MODEL_NONE, external_manifest
+    external = external_manifest(ADAPTER_REGISTRY.get(agent))
+    if external is not None:
+        # A harness with no single model is boarded as `none`; one whose model is the
+        # run's needs --models (QUA-3829).
+        if external.model_free:
+            return [MODEL_NONE]
+        raise click.UsageError(f"--agent {agent} takes its model from the run: pass --models")
     return AGENT_MODELS.get(agent, ["default"])
 
 

@@ -327,7 +327,13 @@ def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
     # saved before the record existed rescores the same way. The format is read off the
     # transcript rather than the recorded adapter name: every adapter writes one of the
     # two formats, and a fixture or a converted transcript need not match the name.
-    v = journey.journey_verdict(transcript, result.get("model") or "", task)
+    if old.get("harness_route") == "external":
+        # An external harness's episode (QUA-3829) has no transcript to translate: its
+        # saved record is scored again against the current corpus.
+        from .adapters.external import record_verdict
+        v = record_verdict(run_dir / "record", task)
+    else:
+        v = journey.journey_verdict(transcript, result.get("model") or "", task)
     if lost:
         # The completion stands as recorded; the bug side is rescored like any episode's.
         v = keep_recorded_completion(v, old, lost)

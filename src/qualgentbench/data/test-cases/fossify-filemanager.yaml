@@ -81,6 +81,7 @@ defects:
   - id: compress-dialog-crash
     kind: functional
     class: crash    # the process dies on OK in the Compress as dialog, before the archive is written; gated with crash: IllegalArgumentException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
@@ -90,6 +91,7 @@ defects:
   - id: decompress-name-crash
     kind: functional
     class: crash    # the process dies on Decompress, before anything is extracted; gated with crash: NumberFormatException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
@@ -99,6 +101,7 @@ defects:
   - id: search-pattern-crash
     kind: functional
     class: crash    # the search thread dies as the query is typed; gated with crash: PatternSyntaxException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "patternsyntaxexception",
@@ -107,6 +110,7 @@ defects:
   - id: grid-span-crash
     kind: functional
     class: crash    # the process dies as the folder is laid out as a grid; gated with crash: ArithmeticException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "arithmeticexception", "divide by zero",
@@ -117,6 +121,7 @@ defects:
   - id: list-size-unit-off
     kind: display
     class: content-format    # the files are right; file rows draw the byte count as kB
+    symptom_class: wrong_value
     tier: L2
     marker: "11.3 kB"
     symptoms: ["11.3 kb", "12.3 kb", "kilobytes", "kb", "wrong unit", "wrong size",
@@ -124,6 +129,7 @@ defects:
   - id: decompress-offered-for-text
     kind: display
     class: widget-inventory    # an EXTRA control: the archive action in a text-file selection menu
+    symptom_class: extra_item
     tier: L2
     marker: "Decompress"
     symptoms: ["decompress", "extract", "archive action", "should not be there",
@@ -133,6 +139,7 @@ defects:
   - id: copy-silently-skipped
     kind: functional
     class: persistence    # Copy to is accepted and nothing is copied (command ignored); the oracle reads the folder's total size
+    symptom_class: [unchanged_value, missing_item]
     tier: L2
     symptoms: ["not copied", "nothing copied", "nothing was copied", "did not copy",
                "didn't copy", "no copy", "copy is missing", "backup is empty",
@@ -142,12 +149,14 @@ defects:
   - id: go-to-favorite-opens-home
     kind: functional
     class: navigation    # the live app opens the home folder; the oracle reads the destination's menu
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong folder", "home folder", "root", "storage root", "opened the wrong",
                "opens the wrong", "not the favorite", "not qgb", "stayed at the top"]
   - id: search-folder-opens-parent
     kind: functional
     class: navigation    # the live app opens the folder ABOVE the one searched for; the oracle reads the destination's path
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["wrong folder", "parent folder", "parent", "one level up", "opened qgb",
                "opens qgb", "opened the wrong", "opens the wrong", "not the backup folder",
@@ -159,6 +168,7 @@ defects:
   - id: favorites-dropped-on-restart
     kind: functional
     class: lifecycle    # the favorite holds until the route's `relaunch`; the cold-start check drops it
+    symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["no favorites", "favorites are empty", "favorite is gone", "favorite was removed",
                "favorite missing", "favorite disappeared", "removed", "gone", "disappeared",
@@ -171,6 +181,7 @@ defects:
   - id: hide-refresh-off-main-thread
     kind: functional
     class: ordering
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
@@ -181,6 +192,7 @@ defects:
   - id: multi-delete-blocks-main-thread
     kind: functional
     class: anr    # the main thread parks inside the dialog's Yes handler; Android raises the ANR itself
+    symptom_class: [crash, other]
     tier: L4
     symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
                "freezes", "hangs", "hung", "unresponsive", "anr", "stopped responding"]

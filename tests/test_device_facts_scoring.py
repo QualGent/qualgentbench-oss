@@ -60,7 +60,7 @@ def test_full_record_needs_the_dialog_in_the_device_text_as_before():
     v = journey.score_record(_record("full", facts=MEASURED, bugs=DIALOG_REPORT),
                              _task(_death_spec()))
     assert v.metrics["bugs_found"] == [] and v.metrics["false_reports"] == 1
-    assert "observations" not in v.metrics and "device_facts_used" not in v.metrics
+    assert "observation_level" not in v.metrics and "device_facts_used" not in v.metrics
 
 
 @pytest.mark.parametrize("level", ["none", "partial"])
@@ -72,7 +72,7 @@ def test_measured_death_stands_in_for_a_grounded_dialog_quote(level):
     assert m["completed"] is True             # expected FAIL: fail + blocking bug named
     assert m["grounded_reports"] == 0         # grounding is never inferred
     assert m["device_facts_used"] == {"crash_credit": 1}
-    assert m["observations"] == level
+    assert m["observation_level"] == level
     assert m["grounding"] == {"none": "not_checkable", "partial": "partial"}[level]
 
 
@@ -174,19 +174,19 @@ def test_actions_or_bench_steps_are_evidence_without_observations():
 def test_a_record_without_a_level_is_full():
     rec = _record("full", facts=MEASURED, bugs=DIALOG_REPORT)._replace(capabilities={})
     v = journey.score_record(rec, _task(_death_spec()))
-    assert v.metrics["bugs_found"] == [] and "observations" not in v.metrics
+    assert v.metrics["bugs_found"] == [] and "observation_level" not in v.metrics
 
 
 # ── the board ──────────────────────────────────────────────────────────────────
 
 def test_a_row_without_screen_text_is_shown_after_the_ranked_rows_never_among_them(monkeypatch):
     # The vision-only harness has the better numbers; it still is not ranked.
-    vision = _board_arm("vision", 3, 0, found=("a", "b"), extra={"observations": "none"})
+    vision = _board_arm("vision", 3, 0, found=("a", "b"), extra={"observation_level": "none", "observations": 7})
     text = _board_arm("text", 1, 2)
     rows = journey.summary(vision + text)
     assert [r["agent"] for r in rows] == ["text", "vision"]
     assert rows[1]["ranked"] is False and rows[1]["grounding"] == "not_checkable"
-    assert rows[1]["observations"] == ["none"]
+    assert rows[1]["observation_levels"] == ["none"]
     assert "ranked" not in rows[0] and "grounding" not in rows[0]
     assert journey.grounding_tag(rows[1]) == "not ranked: grounding not_checkable"
 
@@ -201,13 +201,15 @@ def test_a_row_without_screen_text_is_shown_after_the_ranked_rows_never_among_th
 
 
 def test_partial_rows_are_grounding_checked_and_ranked():
-    rows = journey.summary(_board_arm("crawler", 1, 0, extra={"observations": "partial"}))
+    rows = journey.summary(_board_arm("crawler", 1, 0, extra={"observation_level": "partial"}))
     assert rows[0]["grounding"] == "checked" and "ranked" not in rows[0]
 
 
 def test_a_board_of_full_rows_is_unchanged():
-    rows = journey.summary(_board_arm("a", 1, 1) + _board_arm("b", 2, 0))
-    assert all(not ({"ranked", "grounding", "observations"} & set(r)) for r in rows)
+    # `observations` on a real verdict is the adapter side's COUNT of reads, never a level.
+    rows = journey.summary(_board_arm("a", 1, 1, extra={"observations": 12})
+                           + _board_arm("b", 2, 0, extra={"observations": 0}))
+    assert all(not ({"ranked", "grounding", "observation_levels"} & set(r)) for r in rows)
 
 
 def test_grounding_of_follows_the_exploration_rule():
@@ -216,3 +218,21 @@ def test_grounding_of_follows_the_exploration_rule():
     assert grounding_of(["full", "partial"]) == "checked"
     assert grounding_of(["none", "full"]) == "mixed"
 
+
+
+def test_the_external_adapter_keeps_the_level_beside_its_read_count(tmp_path):
+    """`observations` on a verdict is the adapter side's count of reads (`journey_verdict`,
+    `external.record_verdict`); the level rides under its own key and survives them."""
+    import json
+
+    from qualgentbench.adapters.external import record_verdict
+
+    rec = _record("none", facts=MEASURED, bugs=DIALOG_REPORT)
+    for name, doc in (("episode.json", rec.episode), ("device_facts.json", rec.device_facts),
+                      ("report.json", rec.report), ("usage.json", rec.usage),
+                      ("capabilities.json", rec.capabilities)):
+        (tmp_path / name).write_text(json.dumps(doc))
+    (tmp_path / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in rec.events))
+    m = record_verdict(tmp_path, _task(_death_spec())).metrics
+    assert m["observation_level"] == "none" and m["observations"] == 1
+    assert m["bugs_found"] == ["delete-bug"]

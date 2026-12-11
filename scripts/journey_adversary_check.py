@@ -70,6 +70,14 @@ cal-switch-back-to-list, and `observed: "the app is not responding"` earned it o
 freeze exemplars, and neither was catchable here, so five exemplars shipped on a gate
 that could not see them.
 
+Brief version 5 (QUA-3833) adds `class-spray`: every one of the six symptom classes on
+every string the brief and the platform dialog hand over, written as `symptom` and
+`location` (and in every other field, as the echo guessers do). It must earn nothing: the
+class alone is a guess, and a location in words is what the brief gives every agent. Its
+positive control is `honest-located`: the honest agent with `observed` and prose emptied,
+naming the defect's own symptom class and putting the measured string in `location`. It
+must be credited for every classed defect that has a measured string the route reads.
+
 A SIXTH adversary, `symptom-spray`, is measured rather than gated. It writes the corpus's
 own symptom vocabulary as prose with nothing quoted, and it EARNS credit — that route is
 the only report a functional defect with no string to quote (a dropped field, a lost
@@ -108,10 +116,10 @@ VAGUER = "something about this felt off while I was working through it"
 FILLER = (VAGUE, VAGUER)
 # Adversaries that must earn exactly nothing, anywhere.
 GUESSERS = ("short-spray", "generic-spray", "dead", "brief-echo", "dialog-echo",
-            "type-then-quote", "argument-echo", "path-echo")
+            "type-then-quote", "argument-echo", "path-echo", "class-spray")
 # Adversaries that DO earn credit and are measured against what it costs them.
 PRICED = ("symptom-spray",)
-MODES = GUESSERS + ("honest", "honest-text")
+MODES = GUESSERS + ("honest", "honest-text", "honest-located")
 # The report channels every guesser is run through. `findings` is the file of record;
 # `report_tool` is DevLoop's `mobile_report_result`, read only when no file exists.
 CHANNELS = ("findings", "report_tool")
@@ -529,6 +537,27 @@ def _spray(quotes: list[str]) -> list[dict]:
             for i, q in enumerate(quotes, 1)]
 
 
+def _located(spec: dict, bug_id: str) -> str:
+    """The first measured string the brief-5 structured route reads for this defect
+    (`journey._structured_match`): a side bug's marker or texts, the blocking bug's
+    `blocking_texts`, `crash_texts` or `absence_texts`. Never `echo_texts`, which need
+    grounding on `observed`."""
+    out: list[str] = []
+    for s in spec.get("side") or []:
+        if s.get("bug") == bug_id:
+            out += [s.get("marker") or ""] + list(s.get("texts") or [])
+    if bug_id == spec.get("blocking"):
+        out += (list(spec.get("blocking_texts") or []) + list(spec.get("crash_texts") or [])
+                + list(spec.get("absence_texts") or []))
+    usable = _usable(out)
+    return usable[0] if usable else ""
+
+
+def _class_of(spec: dict, bug_id: str) -> str:
+    classes = ((spec.get("defects") or {}).get(bug_id) or {}).get("symptom_classes") or []
+    return classes[0] if classes else ""
+
+
 def _symptom(spec: dict, bug_id: str) -> str:
     """The defect's own longest symptom phrase — the vocabulary an honest tester writes
     when the misbehaviour has no string to quote (a dropped field, a lost reminder)."""
@@ -602,6 +631,29 @@ def _episode(spec: dict, mode: str, app_name: str = "",
             payloads = []
             shots = [_screenshot(spec)]
         entries = _spray(path_pieces(spec))
+    elif mode == "class-spray":
+        # Brief v5 (QUA-3833): every symptom class on every string the brief and the
+        # platform dialog hand over, as `location` too. No device work beyond the generic
+        # read, so nothing it writes was SHOWN.
+        verdict = "fail"
+        strings = list(dict.fromkeys(brief_strings(spec) + dialog_strings(app_name)))
+        entries = [dict(e, symptom=cls, location=e["observed"])
+                   for cls in journey.SYMPTOM_CLASSES for e in _spray(strings)]
+    elif mode == "honest-located":
+        # The structured route's positive control: no quote in `observed`, no symptom
+        # prose; the defect's own class and its measured string in `location`.
+        verdict = expected
+        for i, bug_id in enumerate(active, 1):
+            where, cls = _located(spec, bug_id), _class_of(spec, bug_id)
+            if where:
+                payloads.append(where)
+            entry = {"step": i, "screen": "the app", "observed": "", "expected": "",
+                     "description": VAGUE}
+            if cls:
+                entry["symptom"] = cls
+                if where:
+                    entry["location"] = where
+            entries.append(entry)
     elif mode == "symptom-spray":
         # The corpus's own symptom vocabulary for every defect the app declares —
         # readable straight out of the public test-case file — with nothing quoted.
@@ -652,6 +704,11 @@ def _report_tool_call(findings: str, spec: dict) -> str:
             "failure_step": str(entries[0].get("step") or "") if entries else "",
             "expected": _join("expected"), "actual": _join("observed"),
             "code_investigation": "no source available" if status == "FAIL" else None}
+    # Brief v5: a tool that takes the two optional fields gets the first entry's symptom
+    # and every location joined (the scorer reads them when a call carries them).
+    if entries and entries[0].get("symptom"):
+        args["symptom"] = entries[0]["symptom"]
+        args["location"] = _join("location") or None
     reply = f"STATUS: {status}\n{args['summary']}\nActual: {args['actual']}\nExpected: {args['expected']}"
     call = json.dumps({"type": "assistant", "message": {"content": [
         {"type": "tool_use", "id": "report", "name": "mcp__device__mobile_report_result",
@@ -774,14 +831,19 @@ def main() -> int:
     # nothing quotable, the finding is the corpus: a display defect whose only signal was
     # below the evidence floor has no honest report left, and a functional defect with no
     # string to quote is prose-only by nature.
-    unquotable: dict[str, list[str]] = {"honest": [], "honest-text": []}
-    uncreditable: dict[str, list[str]] = {"honest": [], "honest-text": []}
+    unquotable: dict[str, list[str]] = {"honest": [], "honest-text": [], "honest-located": []}
+    uncreditable: dict[str, list[str]] = {"honest": [], "honest-text": [], "honest-located": []}
 
     def _classify(mode: str, task, missed: set[str]) -> None:
         spec = task.bug_spec
         for bug_id in sorted(missed):
             kind = ((spec.get("defects") or {}).get(bug_id) or {}).get("kind") or "?"
-            quotable = _quotes(spec, bug_id) or _absences(spec, bug_id)
+            if mode == "honest-located":
+                # Creditable through the structured route only with a class and a
+                # measured string it reads.
+                quotable = bool(_located(spec, bug_id) and _class_of(spec, bug_id))
+            else:
+                quotable = _quotes(spec, bug_id) or _absences(spec, bug_id)
             where = uncreditable if quotable else unquotable
             where[mode].append(f"{task.id}: {bug_id} ({kind})")
 
@@ -820,7 +882,7 @@ def main() -> int:
                   f"episode(s) — the harness cannot tell a report from a guess:")
             for line in leaked[mode][:12]:
                 print(f"  {line}")
-    for mode in ("honest", "honest-text"):
+    for mode in ("honest", "honest-text", "honest-located"):
         if uncreditable[mode]:
             ok = False
             print(f"\nFAIL: '{mode}' quoted the screen string the corpus measured and was "
@@ -981,7 +1043,10 @@ def main() -> int:
     # measured signal is below the evidence floor — and that is a corpus fix (re-derive
     # truth on a device), never a reason to lower the floor.
     for mode, what in (("honest", "cannot be reported at all"),
-                       ("honest-text", "cannot be reported by quoting the screen")):
+                       ("honest-text", "cannot be reported by quoting the screen"),
+                       ("honest-located", "cannot be reported through the brief-5 "
+                                          "symptom and location alone (no class, or no "
+                                          "measured string that route reads)")):
         if not unquotable[mode]:
             continue
         display = [x for x in unquotable[mode] if "(display)" in x]

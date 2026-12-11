@@ -65,6 +65,12 @@ parser, an adapter, the tool table, or spells a tool/CLI name. Reply-shape and h
 rules live only in `translate.py`; the old transcript readers are `adapters/transcript_reads.py`
 (non-scoring callers and parity tests). Plan V1 result and the 18 diagnostic-only
 `oracle.ok` differences: docs/scoring.md.
+Outside harnesses plug in through the generic external adapter (QUA-3829,
+`adapters/external.py`): a manifest named in `QGB_EXTERNAL_HARNESSES` registers `--agent
+<name>`, its command leaves the harness half of a journey record in its working folder,
+the bench adds the rest and scores it with `adapters.external.record_verdict`
+(`score_record` plus usage from `usage.json`); model `none` is a valid model of record
+(`pricing.is_model_free`). How-to: docs/adding-a-coding-agent.md.
 Contamination and the step budget are adapter-side gates (QUA-3827, `gates.py`): run once
 after the agent exits (`run_episode`; `rescore.saved_spec` for a saved episode), stored in
 `bug_spec["gates"]` and `episode.json` `gates`, and the verdict reads only their results
@@ -1606,7 +1612,12 @@ entry opening with its verb — the QUA-3609 step guidance in the brief's own wo
 a findings entry had no step list, so report-quality G3 failed every findings-sourced
 report. The scorer keeps the list (`BugReport.repro_steps`, in `metrics.reports` only when
 non-empty; scorer v7, no rule reads it) and `report_quality.customer_report_from_finding`
-stores it as the bug's `repro_steps`. Keep the note agent-neutral and
+stores it as the bug's `repro_steps`. **v5** (QUA-3833) adds an optional `symptom:` (six
+classes, `journey.SYMPTOM_CLASSES`) and `location:` per bug in the same shared section; every
+corpus defect carries `symptom_class:` and `match_report` reads the pair in one structured
+route after the quote routes (class must match AND `location` must quote a measured string;
+the class alone credits nothing, `class-spray` in the adversary check). A report without the
+fields scores exactly as before (docs/scoring.md, "Brief 5"). Keep the note agent-neutral and
 app-neutral — anything app-specific there is a hint, anything agent-specific makes the
 arms measure different things (`tests/test_brief.py` pins both, and pins that no adb
 command the note names is on `adb_meter.deny_reason`'s list).

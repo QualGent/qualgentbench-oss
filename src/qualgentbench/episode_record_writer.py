@@ -199,6 +199,17 @@ def write_record(folder: Path, *, transcript: str, spec: dict, adapter_name: str
     if manifest is None:
         raise ValueError(f"adapter {adapter_name!r} declares no harness manifest")
     folder = Path(folder)
+    from .adapters.external import external_manifest
+    if (external := external_manifest(cls)) is not None:
+        # An outside harness (QUA-3829): its command left the adapter half in its
+        # working folder; the bench adds its own half and validates.
+        from .adapters import external as _external
+        return _external.write_record(
+            folder, manifest=external, spec=spec, transcript=transcript,
+            episode_id=episode_id, condition=condition, package=package, model=model,
+            wall_time_s=wall_time_s, steps=steps, agent_launched=agent_launched,
+            time_limit_s=time_limit_s, brief_version=brief_version,
+            corpus_version=corpus_version)
     folder.mkdir(parents=True, exist_ok=True)
     version = agent_cli_version
     if not manifest.package:

@@ -130,7 +130,7 @@ def grounding_of(levels: Iterable[str]) -> str:
 
 
 def mark_grounding(rows: list[dict[str, Any]], levels: dict[int, list[str]]) -> list[dict[str, Any]]:
-    """Set `observations`, `grounding` and `ranked: False` on every board row that has an
+    """Set `observation_levels`, `grounding` and `ranked: False` on every board row that has an
     episode whose harness declared observations below `full` (`levels`: `id(row)` ->
     its episodes' levels). A row that is not grounding-checked is shown and never
     ranked against rows that are (decision 11); `journey.ranking_key` puts it after them.
@@ -140,7 +140,7 @@ def mark_grounding(rows: list[dict[str, Any]], levels: dict[int, list[str]]) -> 
         mine = levels.get(id(row)) or []
         if not mine or set(mine) == {"full"}:
             continue
-        row["observations"] = sorted(set(mine))
+        row["observation_levels"] = sorted(set(mine))
         row["grounding"] = grounding_of(mine)
         if row["grounding"] != "checked":
             row["ranked"] = False

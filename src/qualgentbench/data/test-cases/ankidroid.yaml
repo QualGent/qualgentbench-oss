@@ -82,6 +82,7 @@ defects:
   - id: browser-count-low
     kind: display
     class: content-format
+    symptom_class: wrong_value
     tier: L2
     marker: "2 cards shown"
     symptoms: ["cards shown", subtitle, count, "one short", "off by one", "shows 2"]
@@ -96,6 +97,7 @@ defects:
   - id: browser-empty-deck-crash
     kind: functional
     class: crash    # the process dies when the browser shows an empty deck; gated with crash: IndexOutOfBoundsException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
@@ -107,6 +109,7 @@ defects:
   - id: reviewer-show-answer-crash
     kind: functional
     class: crash    # the process dies at "Show answer"; gated with crash: NullPointerException
+    symptom_class: crash
     tier: L4
     symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
                "crashed", "crash", "crashes", "crashing", "force close", "nullpointerexception",
@@ -127,6 +130,7 @@ defects:
   - id: browser-card-opens-add-note
     kind: functional
     class: navigation   # the live app lands on a blank Add screen; the oracle reads the destination (present: three)
+    symptom_class: [other, wrong_value]
     tier: L3
     symptoms: ["add note screen", "add screen", "add note", "new note", "blank note",
                "empty note", "blank form", "empty form", "empty fields", "blank fields",
@@ -145,6 +149,7 @@ defects:
   - id: note-back-field-dropped
     kind: functional
     class: persistence
+    symptom_class: [unchanged_value, missing_item]
     tier: L3
     symptoms: ["second field", "only the front", "back is empty", "back was empty",
                "back is blank", "back was blank", "answer is empty", "answer was empty",
