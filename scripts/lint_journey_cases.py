@@ -300,7 +300,7 @@ def rule_symptom_class(doc: dict) -> list[Finding]:
     """Every `defects:` entry names the symptom class(es) a tester sees it as (brief 5,
     QUA-3833): one value or a list, each from `journey.SYMPTOM_CLASSES`. A missing or
     unknown value leaves the defect out of the structured route (`journey.
-    _structured_match`) while its text routes still work, so the two splits would be
+    _structured_hits`) while its text routes still work, so the two splits would be
     scored differently on brief-5 runs. An error on every app, held-out ones included
     (QUA-3861 classed the held-out split; before that it was a warning there)."""
     vocab = ", ".join(journey.SYMPTOM_CLASSES)

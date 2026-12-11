@@ -1636,8 +1636,11 @@ non-empty; scorer v7, no rule reads it) and `report_quality.customer_report_from
 stores it as the bug's `repro_steps`. **v5** (QUA-3833) adds an optional `symptom:` (six
 classes, `journey.SYMPTOM_CLASSES`) and `location:` per bug in the same shared section; every
 corpus defect carries `symptom_class:` and `match_report` reads the pair in one structured
-route after the quote routes (class must match AND `location` must quote a measured string;
-the class alone credits nothing, `class-spray` in the adversary check). A report without the
+route (class must match AND a measured string must be quoted; the class alone credits
+nothing, `class-spray` in the adversary check). Since scorer v16 (QUA-3892) the string may be in
+`location`, `observed` or `expected` and the route is tried first, but the defect is always
+the one scorer v15's order names (`journey._text_route`), so only routes move to
+`structured` (docs/scoring.md, "The structured route, tried first"). A report without the
 fields scores exactly as before (docs/scoring.md, "Brief 5"). **v6** (QUA-3888) names the
 absolute workspace and `<ws>/findings.yaml` in the same shared section and asks the agent to
 use that exact path and not list or search the folders above it (`journey.brief(...,
