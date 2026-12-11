@@ -143,3 +143,29 @@ def test_the_review_entries_do_not_neutralise_another_claim(app, observed, descr
     bug = journey.BugReport(step=2, screen="", observed=observed, expected="",
                             description=description)
     assert journey.match_known(bug, _known(app)) is None
+
+
+# QUA-3837 (validation ladder L1): the clean-build report from the first local run on
+# scorer 11 / brief 5, verbatim from findings.yaml (observed, description). The star's
+# label is static upstream (the build has no other string for it).
+L1_REPORT = ("After tapping the star, Iris Bauer's event is favorited (star renders filled "
+             "and she appears on the Favorites screen), but the star's content description "
+             "still reads 'Add to favorites' instead of updating to reflect the favorited "
+             "state")
+
+
+def test_the_l1_star_label_report_is_a_known_behaviour():
+    bug = journey.BugReport(step=3, screen="Home with Anniversary filter applied, event list",
+                            observed="Add to favorites", expected="Remove from favorites",
+                            description=L1_REPORT)
+    assert journey.match_known(bug, _known("birday")) == "favorite-star-label-never-changes"
+
+
+@pytest.mark.parametrize("description", [
+    "Tapping Add to favorites does nothing: Iris Bauer never appears on the Favorites screen.",
+    "The app crashed after tapping Add to favorites on Iris Bauer's row.",
+])
+def test_the_star_label_entry_does_not_neutralise_a_favorite_that_failed(description):
+    bug = journey.BugReport(step=3, screen="Home", observed="Add to favorites", expected="",
+                            description=description)
+    assert journey.match_known(bug, _known("birday")) is None

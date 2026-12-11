@@ -82,6 +82,21 @@ known_behaviours:
       sign, for example "-256" where Home says "256 days left" (upstream).
     patterns: ['^-\d+$']
     symptoms: ["negative", "minus"]
+  # QUA-3837 (validation ladder L1, local run 20261211-054716-eefe, GLM-5.3-Flash, bare
+  # arm): birday-favorite-anniversary~clean reported that the star button
+  # (`favoriteButton`) keeps the content description "Add to favorites" after the event
+  # is favorited. The agent saw it in four hierarchy dumps after the tap; no saved
+  # transcript ever shows another label. Upstream: the v4.7.2 journey build's string table
+  # has `add_favorite` ("Add to favorites") and no remove/unfavorite string at all, so the
+  # app has no state-dependent label to switch to, and no seeding patch in
+  # data/benchmarks/birday.yaml touches the star or any content description.
+  - id: favorite-star-label-never-changes
+    description: >-
+      The event row's star button is announced to accessibility services as "Add to
+      favorites" whether or not the event is a favorite (upstream).
+    texts: ["Add to favorites"]
+    symptoms: ["accessibility", "screen reader", "talkback", "announced", "content description",
+               "content-desc", "label"]
 
 defects:
   # ── CRASH x3 ────────────────────────────────────────────────────────────────────────
