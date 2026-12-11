@@ -61,8 +61,11 @@ from typing import Any
 #: The version of the prompt AND of the answer schema. Bump it with any change to
 #: `SYSTEM_PROMPT`, `user_prompt` or `parse_answer`; `tests/test_adjudicator.py` pins
 #: the hash of each version, so an edit without a bump fails.
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 # v2 (QUA-3862): the report's brief-5 `symptom` and `location` are shown when it has them.
+# v3 (QUA-3832): a planted problem also shows how it stops the app (crash or freeze), the
+# result its case's action should produce (a blocking defect), and the wordings testers
+# use for it; one rule says a visible consequence of the problem at its own action counts.
 #: Runs per question; the majority answer wins.
 RUNS = 3
 #: The pinned model. PROVISIONAL until the accuracy check of QUA-3832 (plan section 6,
@@ -100,7 +103,8 @@ describes, or that it describes none of them.
 Two kinds of problem can be listed:
 - PLANTED PROBLEM: a fault that is present in the build the tester used. Its summary, \
 what goes wrong, what should happen instead, and screen texts measured on that build are \
-given.
+given. When known, it also says whether the fault stops the app (a crash or a freeze), \
+which result of the tester's action it prevents, and words testers have used for it.
 - KNOWN BEHAVIOUR: something the app normally does that testers sometimes report as a \
 bug. Its description and the screen texts it involves are given.
 
@@ -110,6 +114,17 @@ same feature or screen AND the same wrong behaviour. The tester's wording may di
 from the problem's wording; judge the meaning.
 - A report that only mentions the same screen, or that describes a different \
 misbehaviour, is "none".
+- A report of a visible consequence of a planted problem also describes that problem. \
+A consequence is one of these, at the problem's own action: the app closed, froze, \
+restarted or went back to the home screen; or the result the problem prevents is missing \
+afterwards (for example not saved, not added, not deleted, or gone after the app was \
+reopened). It counts only when the problem says it stops the app or names the result it \
+prevents, and only for that action and that result. A misbehaviour of another feature or \
+screen, a later problem the fault would not cause, a visual or timing glitch, or a \
+wrong value the problem does not name is not a consequence: answer "none".
+- Words testers have used for a problem are a guide to wording only. Sharing words with \
+them is not enough: the report must describe the problem's effect or a consequence as \
+above.
 - The report's "observed" field is text the tester says the screen showed. Its \
 "expected" field is what the tester expected instead.
 - A report may also give a "symptom", the tester's own class of the misbehaviour, and a \
@@ -154,12 +169,19 @@ class Candidate:
     expected: str = ""
     texts: tuple[str, ...] = ()       # measured on the build (defect) / involved (known)
     missing: tuple[str, ...] = ()     # defect only: shown on the clean build, lost here
+    stops: str = ""                   # defect only (v3): CRASH | FREEZE | ""
+    prevents: str = ""                # defect only (v3): the case result a blocking fault stops
+    wordings: tuple[str, ...] = ()    # defect only (v3): the corpus's symptom wordings
 
     def shown(self) -> dict[str, Any]:
         """What the model sees of this candidate (the id is left out)."""
-        return {"kind": self.kind, "summary": self.summary, "actual": self.actual,
-                "expected": self.expected, "texts": list(self.texts),
-                "missing": list(self.missing)}
+        out = {"kind": self.kind, "summary": self.summary, "actual": self.actual,
+               "expected": self.expected, "texts": list(self.texts),
+               "missing": list(self.missing)}
+        if self.kind == DEFECT:
+            out.update({"stops": self.stops, "prevents": self.prevents,
+                        "wordings": list(self.wordings)})
+        return out
 
 
 @dataclass(frozen=True)
@@ -217,14 +239,51 @@ def _texts(xs: Iterable[Any]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(out))[:MAX_TEXTS]
 
 
+#: How a planted fault stops the app (prompt v3). Read from the case's oracle gate when the
+#: defect blocks the case, else from the defect's fault `class` (`journey.DEFECT_CLASSES`).
+#: Never from `symptom_class`, which the model must not see (QUA-3862).
+CRASH, FREEZE = "crash", "freeze"
+_STOPS_BY_CLASS = {"crash": CRASH, "anr": FREEZE, "stuck": FREEZE}
+#: At most this many symptom wordings per candidate.
+MAX_WORDINGS = 20
+
+
+def defect_effects(spec: dict[str, Any], d: str, *, with_outcome: bool = True
+                   ) -> dict[str, Any]:
+    """What the corpus knows about a defect's downstream effects, from a seeded task spec:
+    `stops` (CRASH, FREEZE or ""), `prevents` (the case's expected outcome, only when the
+    defect blocks the case and `with_outcome`) and `wordings` (the defect's `symptoms:`)."""
+    stops = ""
+    if spec.get("blocking") == d:
+        gate = (spec.get("oracle") or {}).get("gate") or {}
+        if gate.get("crash"):
+            stops = CRASH
+        elif gate.get("anr") or gate.get("stuck"):
+            stops = FREEZE
+    if not stops:
+        cls = ((spec.get("defect_meta") or {}).get(d) or {}).get("class")
+        stops = _STOPS_BY_CLASS.get(str(cls or ""), "")
+    prevents = ""
+    if with_outcome and spec.get("blocking") == d:
+        prevents = _clip(spec.get("expected_outcome"))
+    wordings = ((spec.get("defects") or {}).get(d) or {}).get("symptoms") or []
+    return {"stops": stops, "prevents": prevents, "wordings": wordings}
+
+
 def defect_candidate(defect_id: str, reference_report: Any, texts: Iterable[Any],
-                     missing: Iterable[Any] = ()) -> Candidate:
+                     missing: Iterable[Any] = (), *, stops: str = "", prevents: str = "",
+                     wordings: Iterable[Any] = ()) -> Candidate:
     """A planted defect as the model sees it: the `reference_report:` summary, actual and
-    expected (the corpus's own description of the visible effect) and its measured texts."""
+    expected (the corpus's own description of the visible effect), its measured texts and
+    (prompt v3, `defect_effects`) how it stops the app, the result it prevents and the
+    wordings testers use for it."""
     ref = reference_report if isinstance(reference_report, dict) else {}
+    words = tuple(dict.fromkeys(_clip(w) for w in wordings if str(w or "").strip()))
     return Candidate(DEFECT, str(defect_id), summary=_clip(ref.get("summary")),
                      actual=_clip(ref.get("actual")), expected=_clip(ref.get("expected")),
-                     texts=_texts(texts), missing=_texts(missing))
+                     texts=_texts(texts), missing=_texts(missing),
+                     stops=stops if stops in (CRASH, FREEZE) else "",
+                     prevents=_clip(prevents), wordings=words[:MAX_WORDINGS])
 
 
 def known_candidate(entry: dict[str, Any]) -> Candidate:
@@ -259,6 +318,15 @@ def user_prompt(q: Question) -> str:
             if c.missing:
                 lines.append("   texts the working app shows that this build does not: "
                              + ", ".join(json.dumps(t, ensure_ascii=False) for t in c.missing))
+            if c.stops:
+                lines.append("   stops the app: "
+                             + ("yes, it crashes (the app closes)" if c.stops == CRASH
+                                else "yes, it freezes (the app stops responding)"))
+            if c.prevents:
+                lines.append(f"   result of the tester's action it prevents: {c.prevents}")
+            if c.wordings:
+                lines.append("   words testers have used for it: "
+                             + ", ".join(json.dumps(t, ensure_ascii=False) for t in c.wordings))
         else:
             lines.append(f"{lab}. KNOWN BEHAVIOUR")
             lines.append(f"   description: {c.summary or '(not given)'}")
@@ -579,7 +647,8 @@ def journey_candidates(metrics: dict[str, Any], spec: dict[str, Any]) -> list[Ca
         app = str(metrics.get("app_id") or spec.get("app_id") or "")
         for d in metrics.get("bugs_present") or []:
             shown, missing = _measured(spec, d)
-            out.append(defect_candidate(d, reference_report(app, d), shown, missing))
+            out.append(defect_candidate(d, reference_report(app, d), shown, missing,
+                                        **defect_effects(spec, d)))
     out += [known_candidate(k) for k in spec.get("known_behaviours") or []]
     return out
 

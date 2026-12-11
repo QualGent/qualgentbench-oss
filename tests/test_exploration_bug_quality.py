@@ -260,6 +260,10 @@ def test_undecided_reports_carry_the_adjudicator_verdict_from_a_cache(tmp_path):
     q = bq.undecided_question(bug, res)
     assert [c.id for c in q.candidates] == res["matched_by"]
     assert all(c.kind == adj.DEFECT for c in q.candidates)
+    # Prompt v3 (QUA-3832): the corpus's effect facts, but never a case's outcome (an
+    # explorer follows no case).
+    assert all(c.prevents == "" for c in q.candidates)
+    assert any(c.wordings for c in q.candidates)
     # QUA-3862: brief-5 fields reach the same question the journey second pass builds.
     q5 = bq.undecided_question({**bug, "symptom": "missing item", "location": "Contacts"}, res)
     assert q5.report["symptom"] == "missing_item" and q5.report["location"] == "Contacts"

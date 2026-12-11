@@ -279,7 +279,8 @@ def undecided_question(bug: dict[str, Any], res: dict[str, Any]) -> adjudicator.
          "description": bug.get("description") or "",
          # Brief 5: `adjudicator.question` keeps them only as `journey` reads them.
          "symptom": bug.get("symptom"), "location": bug.get("location")},
-        [adjudicator.defect_candidate(c["defect"], c["reference_report"], c["measured_texts"])
+        [adjudicator.defect_candidate(c["defect"], c["reference_report"], c["measured_texts"],
+                                      **(c.get("effects") or {}))
          for c in res.get("for_adjudicator") or []])
 
 
@@ -310,7 +311,12 @@ def score_episode(ep: Episode, adjudications: adjudicator.Cache | None = None) -
         if res["outcome"] == UNDECIDED:
             res["for_adjudicator"] = [{"defect": d,
                                        "reference_report": _reference_report(ep.app_id, d),
-                                       "measured_texts": _measured_texts(specs[d])}
+                                       "measured_texts": _measured_texts(specs[d]),
+                                       # Prompt v3. No case outcome: an explorer follows no
+                                       # case, so the result a case's action should produce
+                                       # is not the result its report is about.
+                                       "effects": adjudicator.defect_effects(
+                                           specs[d], d, with_outcome=False)}
                                       for d in res["matched_by"]]
             q = undecided_question(bug, res)
             if adjudications is not None and q is not None:
