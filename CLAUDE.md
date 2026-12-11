@@ -65,6 +65,12 @@ parser, an adapter, the tool table, or spells a tool/CLI name. Reply-shape and h
 rules live only in `translate.py`; the old transcript readers are `adapters/transcript_reads.py`
 (non-scoring callers and parity tests). Plan V1 result and the 18 diagnostic-only
 `oracle.ok` differences: docs/scoring.md.
+Outside harnesses plug in through the generic external adapter (QUA-3829,
+`adapters/external.py`): a manifest named in `QGB_EXTERNAL_HARNESSES` registers `--agent
+<name>`, its command leaves the harness half of a journey record in its working folder,
+the bench adds the rest and scores it with `adapters.external.record_verdict`
+(`score_record` plus usage from `usage.json`); model `none` is a valid model of record
+(`pricing.is_model_free`). How-to: docs/adding-a-coding-agent.md.
 Contamination and the step budget are adapter-side gates (QUA-3827, `gates.py`): run once
 after the agent exits (`run_episode`; `rescore.saved_spec` for a saved episode), stored in
 `bug_spec["gates"]` and `episode.json` `gates`, and the verdict reads only their results
