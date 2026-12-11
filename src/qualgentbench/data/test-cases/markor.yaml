@@ -73,40 +73,40 @@ defects:
     class: crash    # ArrayIndexOutOfBoundsException on Toggle done in the To-Do editor
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "arrayindexoutofboundsexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "not marked done",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "arrayindexoutofboundsexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "not marked done",
                "never marked done", "not completed"]
   - id: todo-priority-crash
     kind: functional
     class: crash    # StringIndexOutOfBoundsException when a priority letter is chosen
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "stringindexoutofboundsexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "priority was not set",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "stringindexoutofboundsexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "priority was not set",
                "priority not set", "no priority"]
   - id: template-create-crash
     kind: functional
     class: crash    # IllegalArgumentException on OK in the new-file dialog with a template chosen
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "note was not created",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalargumentexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "note was not created",
                "no note was created", "not created"]
   - id: copy-into-folder-crash
     kind: functional
     class: crash    # IllegalStateException on "Select this folder" in the Copy picker
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalstateexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "not copied", "copy failed",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalstateexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "not copied", "copy failed",
                "no copy"]
 
   # ── DISPLAY x2 (side bugs; each case's own witness holds on both arms) ───────────────
@@ -146,7 +146,7 @@ defects:
     tier: L3
     symptoms: ["wrong folder", "top folder", "notebook folder", "root folder",
                "not the recipes folder", "not in recipes", "opened the wrong",
-               "opens the wrong", "soup.md was not listed", "soup.md not listed"]
+               "soup.md was not listed", "soup.md not listed"]
   - id: back-from-editor-resets-folder
     kind: functional
     class: navigation    # back from the editor lands on the top folder, not the subfolder
@@ -173,7 +173,7 @@ defects:
     symptom_class: [missing_item, unchanged_value, wrong_value]
     tier: L3
     symptoms: ["lost", "not saved", "did not save", "was not saved", "edit was lost",
-               "after restart", "after restarting", "after reopening the app",
+               "after restart", "after reopening the app",
                "old text", "original text", "unchanged", "35 bytes", "reverted"]
 
   # ── ANR x1 ──────────────────────────────────────────────────────────────────────────
@@ -182,8 +182,8 @@ defects:
     class: anr    # the main thread parks inside the FOLDER button's click handler; Android raises the ANR itself
     symptom_class: [crash, other]
     tier: L4
-    symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
-               "freezes", "hangs", "hung", "unresponsive", "anr", "stopped responding"]
+    symptoms: ["isn't responding", "not responding", "froze",
+               "hangs", "hung", "unresponsive", "anr", "stopped responding"]
 
 test_cases:
   # `brief:` (QUA-2853) is the neutral FEATURE brief a CreateBench author reads instead of

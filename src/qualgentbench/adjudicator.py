@@ -12,6 +12,8 @@ hold everywhere:
   known clean-build behaviour). It never removes credit the rules gave.
 * It sees the report and each candidate's description and measured texts. It never sees
   the model, the harness, the episode or the defect ids (candidates are letters).
+  A report's brief-5 `symptom` and `location` are shown when it has them; a candidate's
+  `symptom_class` is not (docs/scoring.md, "What it sees").
 
 Which reports are asked (`journey_questions`):
 
@@ -59,7 +61,8 @@ from typing import Any
 #: The version of the prompt AND of the answer schema. Bump it with any change to
 #: `SYSTEM_PROMPT`, `user_prompt` or `parse_answer`; `tests/test_adjudicator.py` pins
 #: the hash of each version, so an edit without a bump fails.
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
+# v2 (QUA-3862): the report's brief-5 `symptom` and `location` are shown when it has them.
 #: Runs per question; the majority answer wins.
 RUNS = 3
 #: The pinned model. PROVISIONAL until the accuracy check of QUA-3832 (plan section 6,
@@ -109,6 +112,10 @@ from the problem's wording; judge the meaning.
 misbehaviour, is "none".
 - The report's "observed" field is text the tester says the screen showed. Its \
 "expected" field is what the tester expected instead.
+- A report may also give a "symptom", the tester's own class of the misbehaviour, and a \
+"location", where in the app the tester saw it. Use them as more of the tester's \
+description. A symptom that fits a problem is not enough on its own: the report must \
+still describe that problem's visible effect.
 - If you are unsure, answer "none".
 
 Answer with one JSON object and nothing else:
@@ -132,6 +139,10 @@ def pin_sha256(p: dict[str, Any] | None = None) -> str:
 # ── a question ──────────────────────────────────────────────────────────────────
 
 REPORT_FIELDS = ("screen", "observed", "expected", "description")
+#: Brief 5 (QUA-3833, QUA-3862): shown only when the report gives them, so a report
+#: without them is the same question as under prompt version 1 (only the pin differs).
+#: `location` counts only together with a valid `symptom`, as in `journey`'s reader.
+OPTIONAL_FIELDS = ("symptom", "location")
 
 
 @dataclass(frozen=True)
@@ -163,7 +174,9 @@ class Question:
     def inputs(self) -> dict[str, Any]:
         """Exactly what the model is shown: the report fields and the candidates by
         letter. The key and the audit record are made of this."""
-        return {"report": {k: self.report.get(k, "") for k in REPORT_FIELDS},
+        report = {k: self.report.get(k, "") for k in REPORT_FIELDS}
+        report.update({k: self.report[k] for k in OPTIONAL_FIELDS if self.report.get(k)})
+        return {"report": report,
                 "candidates": [dict(c.shown(), label=lab)
                                for lab, c in zip(self.labels, self.candidates, strict=True)]}
 
@@ -182,11 +195,21 @@ def _clip(s: Any) -> str:
 
 
 def question(report: dict[str, Any], candidates: Iterable[Candidate]) -> Question | None:
-    """One question, or None when there is nothing to choose from."""
+    """One question, or None when there is nothing to choose from. The report's brief-5
+    `symptom` (one of `journey.SYMPTOM_CLASSES`, any spelling the reader accepts) and its
+    `location` (only with a valid symptom) are kept when given; anything else is not."""
+    from .journey import symptom_class
     cands = tuple(candidates)
     if not cands:
         return None
-    return Question({k: _clip(report.get(k)) for k in REPORT_FIELDS}, cands)
+    fields = {k: _clip(report.get(k)) for k in REPORT_FIELDS}
+    symptom = symptom_class(report.get("symptom"))
+    if symptom:
+        fields["symptom"] = symptom
+        location = _clip(report.get("location"))
+        if location:
+            fields["location"] = location
+    return Question(fields, cands)
 
 
 def _texts(xs: Iterable[Any]) -> tuple[str, ...]:
@@ -216,8 +239,12 @@ def user_prompt(q: Question) -> str:
              f"screen: {r.get('screen') or '(none)'}",
              f"observed: {r.get('observed') or '(none)'}",
              f"expected: {r.get('expected') or '(none)'}",
-             f"description: {r.get('description') or '(none)'}",
-             "", "PROBLEMS"]
+             f"description: {r.get('description') or '(none)'}"]
+    if r.get("symptom"):
+        lines.append(f"symptom: {r['symptom'].replace('_', ' ')}")
+        if r.get("location"):
+            lines.append(f"location: {r['location']}")
+    lines += ["", "PROBLEMS"]
     for lab, c in zip(q.labels, q.candidates, strict=True):
         if c.kind == DEFECT:
             lines.append(f"{lab}. PLANTED PROBLEM")

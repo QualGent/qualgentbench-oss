@@ -70,10 +70,10 @@ defects:
     class: crash    # the process dies on Save of a measurable habit with a decimal target; gated with crash: NumberFormatException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "numberformatexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared",
                # QUA-3698: the restarted app's empty list, as stage-1 testers wrote it
                "returned to an empty", "returned to the habit list",
                "no active habits"]
@@ -82,19 +82,19 @@ defects:
     class: crash    # the process dies on Unarchive in the selection menu; gated with crash: NoSuchElementException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "nosuchelementexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "still archived"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "nosuchelementexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "still archived"]
   - id: color-pick-crash
     kind: functional
     class: crash    # the process dies as a swatch is picked from the list's Change color; gated with crash: ArrayIndexOutOfBoundsException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "arrayindexoutofboundsexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "arrayindexoutofboundsexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # ── DISPLAY x4 (side bugs; each case's own oracle holds on both arms) ────────────────
   - id: frequency-label-off-by-one
@@ -146,11 +146,11 @@ defects:
     class: navigation    # tapping a later row opens the FIRST habit's screen; the oracle reads which habit the route then deleted
     symptom_class: [other, wrong_value]
     tier: L3
-    symptoms: ["wrong habit", "opened the other", "opens the other", "opened read",
+    symptoms: ["wrong habit", "opened the other", "opened read",
                "first habit", "different habit", "wrong screen", "wrong one",
                "deleted the wrong", "deleted read", "write is still",
                # QUA-3698: wordings from prompt-shaming stage 1
-               "opened the read", "opens the read", "read was removed", "read was deleted",
+               "opened the read", "read was removed", "read was deleted",
                "removed instead", "deleted instead", "instead of write"]
   - id: detail-edit-opens-create
     kind: functional
@@ -183,10 +183,10 @@ defects:
     class: ordering
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "calledfromwrongthreadexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
 test_cases:
   # `brief:` (QUA-2853) is the neutral FEATURE brief a CreateBench author reads instead of

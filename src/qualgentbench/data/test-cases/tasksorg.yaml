@@ -86,7 +86,7 @@ defects:
     class: persistence
     symptom_class: [unchanged_value, missing_item]
     tier: L3
-    symptoms: ["subtask", "subtasks", "passport", "chargers", "still open", "not completed"]
+    symptoms: ["subtask", "passport", "chargers", "still open", "not completed"]
   - id: due-section-shifted
     kind: display
     class: content-format
@@ -109,12 +109,12 @@ defects:
     class: crash    # the process dies when the circle is tapped; the case gates it with crash: DateTimeParseException
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "datetimeparseexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "datetimeparseexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # FORCED ORDERING, the corpus's second after fossify-calendar's
   # `search-results-off-main-thread`. L4 like it: the app dies and the journey cannot
@@ -132,12 +132,12 @@ defects:
     class: ordering
     symptom_class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "foreign key", "sqlexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "foreign key", "sqlexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.

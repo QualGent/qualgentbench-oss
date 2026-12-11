@@ -469,9 +469,11 @@ row of its block with a "not ranked" tag, and the board prints `journey.NOT_RANK
 under it. A board of `full` rows is unchanged.
 
 No saved episode is below `full` (the four journey adapters all declare it), so no
-verdict can move and the scorer version is unchanged (v10 after QUA-3833; its pin was refreshed). Checked on the
-2,811-episode regression set against records written on the starting commit (epic branch
-ecc076e): see the ticket's resolution comment for the counts.
+verdict can move and the scorer version is unchanged (its pin was refreshed, on v11 after
+QUA-3830). Checked on the 2,811-episode regression set at each epic merge: the branch's
+records against the epic branch's own, rescored on the same machine with the same
+held-out split, gave zero differing verdict fields every time (records beside the set,
+`qua-3828-*.jsonl`).
 
 ### Harness-written lines are not device text (scorer v6)
 
@@ -568,8 +570,9 @@ the defect's class and measured string in `location`) as the route's positive co
 must be credited for every classed defect with a string the route reads (127 of 150
 public seeded defects; the rest are functional defects with nothing measured, which keep
 the prose route). Boards key on the brief version (`view` set key `b5`), so brief-4 and
-brief-5 results are not ranked together. Held-out defects are classed by the corpus
-owner, outside the repo; until then they have no structured route (a lint warning).
+brief-5 results are not ranked together. Held-out defects are classed by the same
+method in the private split, each from its own seeded behaviour (QUA-3861), so both
+splits have the structured route; a defect with no class is a lint error on every app.
 
 ### Neutral reports: known clean-build behaviour and downstream effects (scorer v5)
 
@@ -617,6 +620,47 @@ found defect), and the verdict counts them (`known_behaviour_reports`,
 behaviour: <id>" and "consequence of <id>". `scripts/lint_journey_cases.py` refuses a
 malformed list (rule `known`), and so does the task builder.
 
+### Symptom phrases are matched on normal forms (scorer v11, QUA-3830)
+
+Through scorer 10 a symptom phrase matched only as written: `crash` did not match
+"crashes", and "still shows" did not match "still displayed". Every tense and verb
+variant had to be listed (QUA-3733 added two forms to 48 lists; QUA-3799 proposed 158
+"still shows" variants). Since v10 `journey.normalise_phrase` reduces the report's
+description and every corpus phrase the same way, and `journey.phrase_in` matches a
+phrase when its normal form is a run of whole tokens in the description's. It is used
+for defect `symptoms` (`match_report`), known-behaviour `symptoms` and `symptoms_all`
+(`match_known`), and the shared terms of `is_consequence`. `EFFECT_WORDS` stay literal:
+normalised, they excused two unrelated seeded-build remarks on the regression set ("the
+hint still says Add" read as "still shows"), because an effect word is not tied to one
+defect the way a symptom phrase is.
+
+The steps: lower-case; expand contractions (`won't` → `will not`, `can't`/`cannot` →
+`can not`, `n't` → ` not`; other clitics dropped); split on anything that is not a letter
+or digit; then per token: auxiliaries and a few irregular forms by table
+(`_IRREGULAR`: be, do, have, will, can, lost, kept, ...), two verb classes
+(`_VERB_CLASS`), else Porter's step 1 and step 5 (`_stem`). The verb classes are:
+
+| Class | Words (every form) |
+|---|---|
+| display `<show>` | show, display, say; list only as a verb (`lists`, `listed`, `listing`) |
+| death `<die>` | crash, close, stop, exit |
+
+Negation is not merged (`not saved` and `never saved` are two phrases) and word order is
+kept (`closed unexpectedly` and `unexpectedly closed` are two phrases). Screen quotes
+(markers, measured texts, blocking, crash, echo and absence texts, known-behaviour
+`texts`/`patterns`) are still matched literally: they are evidence of an exact string.
+
+The corpus lists were reduced to one phrase per normal form (447 phrases removed from the
+public test cases; `tests/test_normaliser.py` fails if a list repeats a normal form). The
+held-out split's lists are matched the same way; their spelled-out variants are now
+redundant but are not removed here.
+
+**Rules outcome for the adjudicator.** `journey.rules_outcome(bug, spec)` says what the
+rules decided about one report after `match_report` and `mark_neutral`: `matched` (a
+defect, a known behaviour or a consequence), `undecided` (no label, and one is still
+possible: a defect is active, or the app lists known behaviours) or `not_matched` (no
+label is possible). Only `undecided` reports go to the adjudicator (plan section 4.2).
+
 ### The adjudicator: a second pass on reports the rules did not credit (QUA-3831)
 
 Plan F11 (benchmark-freeze-plan section 4.2, option D). `src/qualgentbench/adjudicator.py`.
@@ -634,6 +678,19 @@ BESIDE the rules verdict, in `metrics["adjudicated"]`.
   actual and expected, its measured texts (side marker and texts, `blocking_texts`,
   `crash_texts`) and the clean texts it loses (`absence_texts`); a known behaviour's
   description and texts. Never the model, the harness or the episode.
+- **Brief 5 fields (prompt version 2, QUA-3862).** When a report gives a `symptom` (one
+  of `journey.SYMPTOM_CLASSES`, read by `journey.symptom_class`) the question also shows
+  it, and the report's `location` with it; a `location` without a valid symptom is not
+  shown, which is how `journey` reads a report. A report without the fields gets the same
+  user prompt, word for word, as under version 1; only the pin hash differs. The system
+  prompt says a symptom that fits a problem is not enough on its own. The exploration
+  track's `undecided_question` passes the same two fields. **A candidate's
+  `symptom_class` is never shown.** It is the corpus's label for the defect, not a thing
+  the build shows: the reference report already describes the visible effect in words,
+  so the class adds no evidence, and showing it beside the report's own class would let
+  the model answer by matching two labels. That is the `class-spray` attack the rules
+  refuse (a class alone credits nothing, "Brief 5" above). The question stays blind to
+  the model, the harness and the defect id.
 - **One direction.** A chosen defect is added to `bugs_found` and the report stops being
   false; a chosen known behaviour makes the report neutral. Nothing the rules credited is
   ever removed. The only completion it can change is a FAIL-expected case whose fail was
@@ -645,7 +702,10 @@ BESIDE the rules verdict, in `metrics["adjudicated"]`.
   `invalid` run.
 - **The pin.** `adjudicator.PIN`: provider, model, temperature, max tokens, runs and
   prompt version; `pin_sha256()` hashes it with the system prompt and is part of the
-  scoring release (QUA-3834). `tests/test_adjudicator.py` pins the hash. The model is
+  scoring release (QUA-3834). `tests/test_adjudicator.py` pins the hash of every prompt
+  version (current: 2). Bumping the version changes the hash, so cache entries written
+  under version 1 are not read under version 2 (a rescore that re-applies an episode's own
+  version-1 file still uses that file's pin, and the block names it). The model is
   PROVISIONAL (`openai.gpt-oss-120b-1:0` on Bedrock, open weights, not a model under
   test) until the accuracy check of QUA-3832 picks it.
 - **The cache is the record.** `adjudicator.json` beside `result.json` holds, per
@@ -680,7 +740,10 @@ counts only after it agrees with a labelled set.
   `question`) and asked whether or not today's rules match the report. A change to the
   rule matcher therefore changes neither the label set nor the numbers. A label whose
   answer is no longer a candidate (the corpus changed) is listed as a label problem and
-  the check is incomplete.
+  the check is incomplete. The 2026-12 label set comes from brief-4 episodes, so no
+  label carries `symptom` or `location`; under prompt version 2 each of its 320 asked
+  questions has the same user prompt as the label's stored `prompt` (checked, QUA-3862).
+  The stored `prompt` is for the labeller only; the check never reads it.
 - **What is labelled.** `extract` selects, from a regression set and a file of
   regression records: every report those records count false, and every report the
   episode's recorded verdict counted false that those records credit (the reports the
