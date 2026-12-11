@@ -258,6 +258,14 @@ def test_undecided_reports_carry_the_adjudicator_verdict_from_a_cache(tmp_path):
     q = bq.undecided_question(bug, res)
     assert [c.id for c in q.candidates] == res["matched_by"]
     assert all(c.kind == adj.DEFECT for c in q.candidates)
+    # QUA-3862: brief-5 fields reach the same question the journey second pass builds.
+    q5 = bq.undecided_question({**bug, "symptom": "missing item", "location": "Contacts"}, res)
+    assert q5.report["symptom"] == "missing_item" and q5.report["location"] == "Contacts"
+    assert q5.inputs() == adj.question(
+        {"screen": "Contacts", "observed": "", "expected": "",
+         "description": bug["description"],
+         "symptom": "missing_item", "location": "Contacts"}, q5.candidates).inputs()
+    assert "symptom" not in q.report
 
     pin = {**adj.PIN, "provider": "fake", "model": adj.FakeClient.model}
     cache = adj.Cache(path=tmp_path / "adj.json", pin=pin)
