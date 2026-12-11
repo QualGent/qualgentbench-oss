@@ -390,15 +390,28 @@ class Reply:
     usage: dict[str, int] = field(default_factory=dict)
 
 
+#: A call that fails with a transient error (a timeout or other transport error, HTTP 408,
+#: 429 or 5xx) is tried again, at most this many attempts in all, with exponential
+#: backoff from `RETRY_BASE_S` (QUA-3880). After the last attempt the run counts as failed
+#: (`decide`), and the run of questions goes on.
+MAX_ATTEMPTS = 4
+RETRY_BASE_S = 2.0
+_TRANSIENT_HTTP = re.compile(r"\bHTTP (408|429|5\d\d)\b")
+
+
 class BedrockClient:
     """The pinned model through Bedrock Converse, authenticated with the same two
     variables every Bedrock call of the benchmark uses (`AWS_BEARER_TOKEN_BEDROCK`,
     `AWS_REGION`; `providers.bedrock_env`). The request is `quality_judge`'s; this client
     differs only in accepting a base model id (`openai.gpt-oss-120b-1:0`), which open-
-    weights models on Bedrock use, as well as an inference-profile id."""
+    weights models on Bedrock use, as well as an inference-profile id. Transient errors
+    are retried (`MAX_ATTEMPTS`); every error that is left is an `AdjudicatorError`, so
+    no transport exception escapes a run."""
 
     def __init__(self, model: str, *, max_tokens: int, temperature: float | None,
-                 transport: Any = None, timeout_s: float = 120.0) -> None:
+                 transport: Any = None, timeout_s: float = 120.0,
+                 max_attempts: int = MAX_ATTEMPTS, retry_base_s: float = RETRY_BASE_S,
+                 sleep: Callable[[float], None] | None = None) -> None:
         from .quality_judge import BedrockJudgeClient
         self.model = model
         # Built without its __post_init__ id check (inference profiles only there).
@@ -406,14 +419,42 @@ class BedrockClient:
         c.model, c.max_tokens, c.timeout_s, c.transport = model, max_tokens, timeout_s, transport
         c.no_temperature = temperature is None
         self._c = c
+        self.max_attempts = max(1, int(max_attempts))
+        self.retry_base_s = retry_base_s
+        if sleep is None:
+            import time
+            sleep = time.sleep
+        self._sleep = sleep
+        self.retries = 0
 
-    def complete(self, system: str, user: str) -> Reply:
+    def _once(self, system: str, user: str) -> tuple[Reply | None, str, bool]:
+        """(reply, error, transient) of one attempt."""
+        import httpx
+
         from .quality_judge import JudgeError
         try:
             r = self._c.complete(system, user)
         except JudgeError as exc:
-            raise AdjudicatorError(str(exc).replace("judge model", "adjudicator model")) from None
-        return Reply(r.text, dict(r.usage))
+            msg = str(exc).replace("judge model", "adjudicator model")
+            return None, msg, bool(_TRANSIENT_HTTP.search(msg))
+        except httpx.TransportError as exc:      # timeouts, connection and protocol errors
+            return None, f"adjudicator model call failed: {type(exc).__name__}", True
+        except httpx.HTTPError as exc:
+            return None, f"adjudicator model call failed: {type(exc).__name__}", False
+        return Reply(r.text, dict(r.usage)), "", False
+
+    def complete(self, system: str, user: str) -> Reply:
+        err = ""
+        for attempt in range(1, self.max_attempts + 1):
+            reply, err, transient = self._once(system, user)
+            if reply is not None:
+                return reply
+            if not transient:
+                raise AdjudicatorError(err)
+            if attempt < self.max_attempts:
+                self.retries += 1
+                self._sleep(self.retry_base_s * 2 ** (attempt - 1))
+        raise AdjudicatorError(f"{err} (gave up after {self.max_attempts} attempts)")
 
 
 _WORD = re.compile(r"[a-z0-9]{3,}")
@@ -446,12 +487,14 @@ class FakeClient:
         return Reply(json.dumps({"answer": ans, "reason": f"word overlap {score:.2f}"}))
 
 
-def client_for(p: dict[str, Any] | None = None, transport: Any = None):
+def client_for(p: dict[str, Any] | None = None, transport: Any = None, **retry: Any):
+    """The client of pin `p`. `retry` passes `max_attempts`, `retry_base_s` and `sleep`
+    through to `BedrockClient` (tests)."""
     p = p or PIN
     if p["provider"] != "bedrock":
         raise AdjudicatorError(f"provider {p['provider']!r} has no client")
     return BedrockClient(p["model"], max_tokens=int(p["max_tokens"]),
-                         temperature=p.get("temperature"), transport=transport)
+                         temperature=p.get("temperature"), transport=transport, **retry)
 
 
 # ── the cache ───────────────────────────────────────────────────────────────────
@@ -550,10 +593,15 @@ class Stats:
 
 def decide(q: Question, cache: Cache, client=None, *, stats: Stats | None = None,
            budget: list[int] | None = None,
-           log: Callable[[str], None] | None = None) -> dict[str, Any] | None:
+           log: Callable[[str], None] | None = None,
+           on_answer: Callable[[str, dict[str, Any]], None] | None = None
+           ) -> dict[str, Any] | None:
     """The saved entry for `q`: from the cache, or, when `client` is given, by asking it
     `RUNS` times and saving the entry. None when there is no answer (cache only, or the
-    call budget is spent). `budget` is a one-item list of calls still allowed."""
+    call budget is spent). `budget` is a one-item list of calls still allowed.
+    `on_answer(key, entry)` is called right after a NEW answer enters the cache, so a
+    caller can write it to disk at once (QUA-3880): a crash later in a run then loses at
+    most the question being asked."""
     stats = stats if stats is not None else Stats()
     stats.questions += 1
     key = q.key(cache.pin)
@@ -597,6 +645,8 @@ def decide(q: Question, cache: Cache, client=None, *, stats: Stats | None = None
              "runs": runs, "answer": winner, "split": split}
     cache.entries[key] = entry
     stats.asked += 1
+    if on_answer is not None:
+        on_answer(key, entry)
     return entry
 
 
@@ -817,6 +867,9 @@ def run(paths: Iterable[str | Path], *, client=None, shared: Cache | None = None
     looked up in the episode's own `adjudicator.json`, then in `shared`. With `write`,
     each episode's cache file holds exactly its own questions' entries and its
     result.json gets `metrics["adjudicated"]`; `shared` (when given) gets every entry.
+    Every new answer is written to disk as soon as it is given (`decide`'s `on_answer`;
+    atomic, `Cache.save`): to `shared` when given, and with `write` to the episode's own
+    cache file, so a crash mid-run keeps every answer paid for before it.
     Returns totals: episodes, questions, answers, false reports and finds rules → adjudicated."""
     from . import journey
     p = p or pin()
@@ -841,11 +894,23 @@ def run(paths: Iterable[str | Path], *, client=None, shared: Cache | None = None
             tot["skipped"] += 1
             continue
         own = Cache.load(d / CACHE_FILE, p)
+        on_disk = Cache(path=d / CACHE_FILE, pin=p, entries=dict(own.entries))
         if shared is not None:
             for k, v in shared.entries.items():
                 own.entries.setdefault(k, v)
+
+        def saved(key: str, entry: dict[str, Any], on_disk: Cache = on_disk) -> None:
+            if write:
+                on_disk.entries[key] = entry
+                on_disk.save()
+            if shared is not None:
+                shared.entries[key] = entry
+                if shared.path is not None:
+                    shared.save()
+
         qs = journey_questions(metrics, spec)
-        decisions = [(i, q, decide(q, own, client, stats=stats, budget=budget, log=log))
+        decisions = [(i, q, decide(q, own, client, stats=stats, budget=budget, log=log,
+                                   on_answer=saved))
                      for i, q in qs]
         block = adjudicated_block(metrics, decisions, own.pin)
         used = {q.key(own.pin) for _, q, e in decisions if e is not None}

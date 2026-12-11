@@ -191,6 +191,26 @@ def test_the_fake_client_runs_end_to_end_and_a_second_pass_calls_nothing(tasks, 
     assert rc2 == rc and s2["latency_s"]["calls"] == 0 and s2["accuracy"] == s["accuracy"]
 
 
+def test_a_check_stopped_midway_keeps_every_answer_given_before_the_stop(
+        tasks, tmp_path, monkeypatch):
+    labels = tmp_path / "labels.jsonl"
+    labels.write_text("".join(json.dumps(x) + "\n" for x in _labels()))
+    cache = tmp_path / "cache.json"
+    real = adj.FakeClient
+
+    class Dies(real):
+        def complete(self, system, user):
+            if self.calls >= 7:                     # the third question's second run
+                raise KeyboardInterrupt
+            return super().complete(system, user)
+
+    monkeypatch.setattr(adj, "FakeClient", Dies)
+    with pytest.raises(KeyboardInterrupt):
+        chk.main(["check", str(labels), "--cache", str(cache), "--ask", "--fake"])
+    assert len(adj.Cache.load(cache, FAKE_PIN).entries) == 2
+    assert not list(tmp_path.glob(".*.tmp"))
+
+
 def test_asking_without_bedrock_keys_asks_nothing(tasks, tmp_path, monkeypatch):
     for k in chk.BEDROCK_ENV:
         monkeypatch.delenv(k, raising=False)

@@ -812,7 +812,12 @@ BESIDE the rules verdict, in `metrics["adjudicated"]`.
   question (keyed by SHA-256 of the question and the pin), the exact inputs, the user
   prompt's hash, every run's raw answer, parsed answer and token usage, and the majority.
   An entry whose inputs do not hash to its key, or whose verdict is not its runs'
-  majority, is not read. A file of another pin is not read.
+  majority, is not read. A file of another pin is not read. The cache is written
+  (temp file + rename) after EVERY new answer, by `ask` and by `adjudicator_check check
+  --ask`, so a crash loses at most the question being asked (QUA-3880). A model call that
+  times out or meets HTTP 408/429/5xx is tried up to 4 times with exponential backoff;
+  after that the run counts as failed, the question stays unanswered, and the run of
+  questions goes on.
 - **Commands.** `python -m qualgentbench.adjudicator ask <dirs>` asks the questions no
   cache holds (`--max-calls N`; `--fake` for the word-overlap stand-in, stored under its
   own pin) and then applies; `apply <dirs>` uses cached answers only. `--cache FILE` is a
@@ -868,7 +873,9 @@ counts only after it agrees with a labelled set.
   bar missed, 2 = questions without an answer (or a label problem).
   `check --by-lab [--manifest <set>/manifest.jsonl]` (QUA-3835) adds the same numbers per
   lab of the model that WROTE each report (the label line's `model`, else the manifest's;
-  lab from `adjudicator_check.MODEL_LABS`), and compares the judge's own lab with the others
+  lab from `adjudicator_check.MODEL_LABS` by model family, else `MODEL_VENDORS` by Bedrock
+  provider prefix; an unmapped id or a report with no model is an error that names it,
+  never an "unknown" lab), and compares the judge's own lab with the others
   with the label held fixed: credit when the label names a candidate, credit when it is
   "none", and accuracy, each with a Wilson interval, plus the difference (Newcombe
   interval), a two-sided Fisher exact p-value and the difference the sample could detect

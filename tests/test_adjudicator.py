@@ -431,6 +431,98 @@ def test_a_failed_call_saves_nothing(monkeypatch, tmp_path):
     assert not (d / adj.CACHE_FILE).exists()
 
 
+_OK = {"output": {"message": {"content": [{"text": '{"answer": "none", "reason": "x"}'}]}},
+       "usage": {"inputTokens": 10, "outputTokens": 2}}
+
+
+def _bedrock(monkeypatch, handler, **retry):
+    monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "t")
+    monkeypatch.setenv("AWS_REGION", "us-east-2")
+    slept: list[float] = []
+    client = adj.client_for(transport=httpx.MockTransport(handler), sleep=slept.append,
+                            **retry)
+    return client, slept
+
+
+def test_a_read_timeout_is_retried_with_backoff(monkeypatch):
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) < 3:
+            raise httpx.ReadTimeout("timed out", request=request)
+        return httpx.Response(200, json=_OK)
+
+    client, slept = _bedrock(monkeypatch, handler)
+    assert adj.parse_answer(client.complete("s", "u").text, ["A"])["answer"] == "none"
+    assert len(calls) == 3 and client.retries == 2
+    assert slept == [adj.RETRY_BASE_S, adj.RETRY_BASE_S * 2]
+
+
+def test_retries_stop_at_the_limit_and_raise_an_adjudicator_error(monkeypatch):
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        raise httpx.ReadTimeout("timed out", request=request)
+
+    client, slept = _bedrock(monkeypatch, handler)
+    with pytest.raises(adj.AdjudicatorError, match="ReadTimeout.*after 4 attempts"):
+        client.complete("s", "u")
+    assert len(calls) == adj.MAX_ATTEMPTS == 4 and len(slept) == 3
+
+
+@pytest.mark.parametrize(("status", "attempts"), [(429, 4), (503, 4), (403, 1), (400, 1)])
+def test_only_transient_http_errors_are_retried(monkeypatch, status, attempts):
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(status, json={"message": "no"})
+
+    client, _ = _bedrock(monkeypatch, handler)
+    with pytest.raises(adj.AdjudicatorError, match=f"HTTP {status}"):
+        client.complete("s", "u")
+    assert len(calls) == attempts
+
+
+def test_a_run_that_keeps_timing_out_is_recorded_failed_and_the_run_goes_on(
+        monkeypatch, tmp_path):
+    client, _ = _bedrock(monkeypatch, lambda r: (_ for _ in ()).throw(
+        httpx.ReadTimeout("timed out", request=r)), max_attempts=2)
+    _episode(tmp_path, "ep1", SEEDED, _metrics("seeded", [CRASH_REPORT, UNRELATED]))
+    tot = adj.run([tmp_path], client=client)
+    assert tot["questions"] == 2 and tot["failed_runs"] == 2 and tot["missing"] == 2
+
+
+class _DiesAfter:
+    """The stand-in until its Nth call, which raises what a crash would."""
+    model = adj.FakeClient.model
+
+    def __init__(self, n: int) -> None:
+        self.inner, self.n, self.calls = adj.FakeClient(), n, 0
+
+    def complete(self, system, user):
+        self.calls += 1
+        if self.calls > self.n:
+            raise KeyboardInterrupt
+        return self.inner.complete(system, user)
+
+
+def test_a_run_stopped_midway_keeps_every_answer_given_before_the_stop(tmp_path):
+    d = _episode(tmp_path, "ep1", SEEDED, _metrics("seeded", [CRASH_REPORT, UNRELATED]))
+    shared = adj.Cache(path=tmp_path / "shared.json", pin=FAKE_PIN)
+    with pytest.raises(KeyboardInterrupt):           # dies on the second question's 2nd run
+        adj.run([tmp_path], client=_DiesAfter(4), shared=shared, p=FAKE_PIN)
+    for path in (d / adj.CACHE_FILE, tmp_path / "shared.json"):
+        assert len(adj.Cache.load(path, FAKE_PIN).entries) == 1, path
+    assert not list(tmp_path.rglob("*.tmp"))
+    # The resumed run asks only the question that was cut off.
+    client = adj.FakeClient()
+    tot = adj.run([tmp_path], client=client, p=FAKE_PIN)
+    assert tot["cached"] == 1 and tot["asked"] == 1 and client.calls == 3
+
+
 # ── the board ────────────────────────────────────────────────────────────────────
 
 class _R:
