@@ -154,10 +154,19 @@ L1_REPORT = ("After tapping the star, Iris Bauer's event is favorited (star rend
              "state")
 
 
-def test_the_l1_star_label_report_is_a_known_behaviour():
+# The same report from the L2 lab smoke (qgb-journey@20, glm-bare arm).
+L2_REPORT = ("After tapping the star on Iris Bauer's row, the star renders as filled and the "
+             "event is favorited (it appears on the Favorites screen), but the star's content "
+             "description still reads 'Add to favorites' as if it were not favorited. The label "
+             "does not reflect the favorited state, which misleads screen-reader users and "
+             "automation.")
+
+
+@pytest.mark.parametrize("description", [L1_REPORT, L2_REPORT])
+def test_the_ladder_star_label_reports_are_a_known_behaviour(description):
     bug = journey.BugReport(step=3, screen="Home with Anniversary filter applied, event list",
                             observed="Add to favorites", expected="Remove from favorites",
-                            description=L1_REPORT)
+                            description=description)
     assert journey.match_known(bug, _known("birday")) == "favorite-star-label-never-changes"
 
 
