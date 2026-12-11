@@ -5,30 +5,84 @@ and the `check --by-lab` output end to end with the word-overlap stand-in (no mo
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 from test_adjudicator_check import _labels, tasks  # noqa: F401  (fixture)
 
 from qualgentbench import adjudicator_check as chk
 
+#: Every model id of the 2026-12-10 regression set (its manifest's distinct `model`s).
+SAVED_SET = {
+    "us.anthropic.claude-opus-5-5": "Anthropic",
+    "gpt-6-astra": "OpenAI",
+    "us.openai.gpt-6-astra": "OpenAI",
+    "accounts/fireworks/models/glm-5p3-flash": "Zhipu AI",
+    "us.moonshotai.kimi-k3": "Moonshot AI",
+    "gemini-4-hydrogen-medium": "Google",
+    "us.moonshotai.kimi-k3.1": "Moonshot AI",
+    "accounts/fireworks/models/deepseek-v4p1-flash": "DeepSeek",
+    "us.anthropic.claude-fable-5-2": "Anthropic",
+    "us.anthropic.claude-sonnet-5-5": "Anthropic",
+}
+#: The contender pool, in the spellings the providers use.
+CONTENDERS = {
+    "claude-opus-5-5": "Anthropic",
+    "claude-sonnet-5-5": "Anthropic",
+    "claude-fable-5-2": "Anthropic",
+    "us.openai.gpt-6-astra": "OpenAI",
+    "accounts/fireworks/models/kimi-k3": "Moonshot AI",
+    "moonshotai.kimi-k3.1": "Moonshot AI",
+    "accounts/fireworks/models/deepseek-v4p1-flash": "DeepSeek",
+    "accounts/fireworks/models/glm-5p3-flash": "Zhipu AI",
+    "gemini-4-hydrogen-medium": "Google",
+    "accounts/fireworks/models/qwen3p8-2p4t-a95b": "Alibaba",
+    "accounts/fireworks/models/qwen4-max": "Alibaba",
+    "us.qwen.qwen4-v1:0": "Alibaba",
+}
+#: The judge candidates measured (QUA-3832 and after), and families seen on Bedrock.
+JUDGES = {
+    "qwen.qwen3-235b-a22b-2507-v1:0": "Alibaba",
+    "openai.gpt-oss-120b-1:0": "OpenAI",
+    "zai.glm-5": "Zhipu AI",
+    "zai.glm-4.7": "Zhipu AI",
+    "deepseek.v3.2": "DeepSeek",
+    "deepseek.v3-v1:0": "DeepSeek",
+    "mistral.mistral-large-3-675b-instruct": "Mistral AI",
+    "mistral.magistral-small-2509": "Mistral AI",
+    "mistral.voxtral-mini-3b-2507": "Mistral AI",
+    "nvidia.nemotron-nano-12b-v2": "NVIDIA",
+    "nvidia.nemotron-nano-9b-v2": "NVIDIA",
+    "minimax.minimax-m2": "MiniMax",
+    "minimax.minimax-m2.1": "MiniMax",
+    "moonshotai.kimi-k2.5": "Moonshot AI",
+    "moonshot.kimi-k2-thinking": "Moonshot AI",
+    "meta.llama4-maverick-17b-instruct-v1:0": "Meta",
+    "us.meta.llama3-3-70b-instruct-v1:0": "Meta",
+}
 
-@pytest.mark.parametrize(("model", "lab"), [
-    ("us.anthropic.claude-opus-5-5", "Anthropic"),
-    ("claude-fable-5-2", "Anthropic"),
-    ("gpt-6-astra", "OpenAI"),
-    ("us.openai.gpt-6-astra", "OpenAI"),
-    ("openai.gpt-oss-120b-1:0", "OpenAI"),
-    ("us.moonshotai.kimi-k3.1", "Moonshot AI"),
-    ("accounts/fireworks/models/glm-5p3-flash", "Zhipu AI"),
-    ("accounts/fireworks/models/deepseek-v4p1-flash", "DeepSeek"),
-    ("gemini-4-hydrogen-medium", "Google"),
-    ("qwen.qwen3-235b-a22b-2507-v1:0", "Alibaba"),
-    ("accounts/fireworks/models/qwen3p8-2p4t-a95b", "Alibaba"),
-    ("some-new-model", chk.UNKNOWN_LAB),
-    (None, chk.UNKNOWN_LAB),
-])
+
+@pytest.mark.parametrize(("model", "lab"), [*SAVED_SET.items(), *CONTENDERS.items(),
+                                            *JUDGES.items()])
 def test_model_lab(model, lab):
     assert chk.model_lab(model) == lab
+
+
+@pytest.mark.parametrize("model", ["some-new-model", "us.acme.widget-1", "v3.2"])
+def test_an_unmapped_model_raises_naming_the_id(model):
+    with pytest.raises(chk.UnknownModelLab, match=re.escape(repr(model))):
+        chk.model_lab(model)
+
+
+@pytest.mark.parametrize("model", [None, "", "  "])
+def test_no_model_raises(model):
+    with pytest.raises(chk.UnknownModelLab, match="no model id"):
+        chk.model_lab(model)
+
+
+def test_by_lab_raises_for_a_report_with_no_model():
+    with pytest.raises(chk.UnknownModelLab, match="'a#0'"):
+        chk.by_lab([_o("a#0", "d", "d")], {}, "qwen.qwen3-235b-a22b-2507-v1:0")
 
 
 def test_fisher_exact_matches_known_values():
@@ -96,4 +150,16 @@ def test_check_by_lab_end_to_end_with_the_fake_client(tasks, tmp_path):  # noqa:
     b = json.loads(out.read_text())["by_lab"]
     assert set(b["labs"]) == {"OpenAI", "Anthropic"}         # the aegis clean label is not asked
     assert b["labs"]["OpenAI"]["questions"] == 2 and b["labs"]["Anthropic"]["questions"] == 2
-    assert b["judge_lab"] == chk.UNKNOWN_LAB                  # the stand-in has no lab
+    assert b["judge_lab"] == "none (word-overlap stand-in)"
+    assert "unknown" not in json.dumps(b)
+
+
+def test_check_by_lab_with_an_unmapped_model_exits_with_the_id(tasks, tmp_path, capsys):  # noqa: F811
+    labels = _labels()
+    for x in labels:
+        x["model"] = "acme-1"
+    path = tmp_path / "labels.jsonl"
+    path.write_text("".join(json.dumps(x) + "\n" for x in labels))
+    rc = chk.main(["check", str(path), "--cache", str(tmp_path / "c.json"), "--ask", "--fake",
+                   "--by-lab"])
+    assert rc == 2 and "'acme-1'" in capsys.readouterr().err

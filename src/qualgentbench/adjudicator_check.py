@@ -37,7 +37,9 @@ the label is "none", and accuracy, each with a Wilson 95% interval, the differen
 Newcombe interval, a two-sided Fisher exact p-value, and the smallest difference the
 sample could detect with 80% power. A report's model comes from its label line (`model`)
 or from a regression set manifest (`--manifest`, episode id to model); its lab from
-`model_lab` (`MODEL_LABS`). The judge's own reports are only measurable when its lab
+`model_lab` (`MODEL_LABS`, then `MODEL_VENDORS`). A model id no entry maps, or a report
+with no model, is an error that names it (`UnknownModelLab`); there is no "unknown" lab.
+The judge's own reports are only measurable when its lab
 wrote some of the labelled reports; the output says so when it did not.
 
 The labels and the cache hold held-out content: keep them outside the public repository.
@@ -247,8 +249,10 @@ def _kind_of(cid: str, cands: Iterable[adj.Candidate]) -> str:
 
 def check(labels: list[dict[str, Any]], cache: adj.Cache, tasks_by_id: dict,
           client=None, *, max_calls: int | None = None,
-          log=None) -> tuple[list[Outcome], adj.Stats]:
-    """One outcome per labelled question. Unlabelled lines (`answer` empty) are skipped."""
+          log=None, on_answer=None) -> tuple[list[Outcome], adj.Stats]:
+    """One outcome per labelled question. Unlabelled lines (`answer` empty) are skipped.
+    `on_answer` is `adjudicator.decide`'s: called after each new answer (the CLI saves
+    the cache there, so a crash keeps every answer given before it)."""
     stats = adj.Stats()
     budget = [max_calls] if max_calls is not None else None
     out = []
@@ -267,7 +271,8 @@ def check(labels: list[dict[str, Any]], cache: adj.Cache, tasks_by_id: dict,
             o.asked, o.decided, o.got, o.got_kind = False, True, NONE, NONE
             out.append(o)
             continue
-        entry = adj.decide(q, cache, client, stats=stats, budget=budget, log=log)
+        entry = adj.decide(q, cache, client, stats=stats, budget=budget, log=log,
+                           on_answer=on_answer)
         v = adj.verdict_of(q, entry)
         o.decided = v["decided"]
         if v["decided"]:
@@ -430,11 +435,12 @@ def projected_calls(labels: list[dict[str, Any]], cache: adj.Cache, tasks_by_id:
 
 # ── by the lab of the reporting model (QUA-3835) ───────────────────────────────
 
-#: The lab that makes a model, by the first word of its name once provider and region
-#: prefixes are removed (`model_lab`). Model ids only; nothing here is private.
+#: The lab that makes a model, by the family that starts its bare name once region,
+#: provider and path prefixes are removed (`model_name`). Model ids only; nothing here is
+#: private. Version and size suffixes do not matter (`qwen3p8-2p4t-a95b`, `glm-4.7`).
 MODEL_LABS: tuple[tuple[str, str], ...] = (
-    ("claude", "Anthropic"),
-    ("gpt", "OpenAI"),
+    ("claude", "Anthropic"),            # Opus, Sonnet, Fable, Haiku
+    ("gpt", "OpenAI"),                  # gpt-6-astra, gpt-oss-120b
     ("kimi", "Moonshot AI"),
     ("gemini", "Google"),
     ("deepseek", "DeepSeek"),
@@ -443,25 +449,70 @@ MODEL_LABS: tuple[tuple[str, str], ...] = (
     ("llama", "Meta"),
     ("mistral", "Mistral AI"),
     ("ministral", "Mistral AI"),
+    ("magistral", "Mistral AI"),
+    ("devstral", "Mistral AI"),
+    ("pixtral", "Mistral AI"),
+    ("voxtral", "Mistral AI"),
+    ("nemotron", "NVIDIA"),
+    ("minimax", "MiniMax"),
     ("nova", "Amazon"),
+    (adj.FakeClient.model, "none (word-overlap stand-in)"),
 )
-UNKNOWN_LAB = "unknown"
-_PREFIX = re.compile(r"^(?:(?:us|eu|apac|global)\.)?(?:[a-z]+\.(?=[a-z]))?")
+#: The lab by a Bedrock provider prefix (`deepseek.v3.2`, `nvidia.*`, `minimax.*`), for a
+#: model whose bare name does not start with a family above.
+MODEL_VENDORS: dict[str, str] = {
+    "anthropic": "Anthropic",
+    "openai": "OpenAI",
+    "moonshotai": "Moonshot AI",
+    "moonshot": "Moonshot AI",
+    "google": "Google",
+    "deepseek": "DeepSeek",
+    "zai": "Zhipu AI",
+    "qwen": "Alibaba",
+    "meta": "Meta",
+    "mistral": "Mistral AI",
+    "nvidia": "NVIDIA",
+    "minimax": "MiniMax",
+    "amazon": "Amazon",
+}
+_REGION = re.compile(r"^(?:us|eu|apac|global|jp|au|ca|us-gov)\.")
+_VENDOR = re.compile(r"^([a-z0-9-]+)\.(?=[a-z0-9])")
+
+
+class UnknownModelLab(ValueError):
+    """A model id (or a report with no model) that `model_lab` cannot map to a lab."""
+
+
+def _split(model: str | None) -> tuple[str, str]:
+    """(provider prefix or "", bare name) of a model id."""
+    m = str(model or "").strip().lower().rsplit("/", 1)[-1]
+    m = _REGION.sub("", m, count=1)
+    v = _VENDOR.match(m)
+    if v and v.group(1) in MODEL_VENDORS:
+        return v.group(1), m[v.end():]
+    return "", m
 
 
 def model_name(model: str | None) -> str:
     """The bare model name: `us.anthropic.claude-opus-5-5` and
     `accounts/fireworks/models/glm-5p3-flash` give `claude-opus-5-5` and `glm-5p3-flash`."""
-    m = str(model or "").strip().lower().rsplit("/", 1)[-1]
-    return _PREFIX.sub("", m, count=1)
+    return _split(model)[1]
 
 
 def model_lab(model: str | None) -> str:
-    name = model_name(model)
+    """The lab of a model id: by its family (`MODEL_LABS`), else by its Bedrock provider
+    prefix (`MODEL_VENDORS`). Raises `UnknownModelLab` naming the id when neither maps."""
+    if not str(model or "").strip():
+        raise UnknownModelLab("no model id given: the report's model is not known "
+                              "(give the label line a `model` or pass --manifest)")
+    vendor, name = _split(model)
     for prefix, lab in MODEL_LABS:
         if name.startswith(prefix):
             return lab
-    return UNKNOWN_LAB
+    if vendor:
+        return MODEL_VENDORS[vendor]
+    raise UnknownModelLab(f"no lab is known for model id {model!r}: add its family to "
+                          "adjudicator_check.MODEL_LABS")
 
 
 def report_models(labels: list[dict[str, Any]], manifests: Iterable[Path | str] = ()
@@ -585,7 +636,11 @@ def by_lab(outcomes: list[Outcome], models: dict[str, str | None], judge_model: 
     outs = [o for o in outcomes if o.asked and not o.problem and o.decided]
     labs: dict[str, list[Outcome]] = {}
     for o in outs:
-        labs.setdefault(model_lab(models.get(o.label_id)), []).append(o)
+        m = models.get(o.label_id)
+        if not m:
+            raise UnknownModelLab(f"no model is known for the report of label {o.label_id!r} "
+                                  "(give the label line a `model` or pass --manifest)")
+        labs.setdefault(model_lab(m), []).append(o)
     judge_lab = model_lab(judge_model)
     own = labs.get(judge_lab, [])
     other = [o for lab, xs in labs.items() if lab != judge_lab for o in xs]
@@ -725,7 +780,8 @@ def main(argv: list[str] | None = None) -> int:
               + (f" (capped at {args.max_calls})" if args.max_calls is not None else ""),
               file=sys.stderr)
     outcomes, _stats = check(labels, cache, tasks, client, max_calls=args.max_calls,
-                             log=lambda s: print(s, file=sys.stderr))
+                             log=lambda s: print(s, file=sys.stderr),
+                             on_answer=(lambda _k, _e: cache.save()) if args.ask else None)
     if args.ask:
         cache.save()
     keys = set()
@@ -737,7 +793,12 @@ def main(argv: list[str] | None = None) -> int:
             keys.add(q.key(cache.pin))
     s = summarise(outcomes, cache, keys, client.latencies if client is not None else None)
     if args.by_lab:
-        s["by_lab"] = by_lab(outcomes, report_models(labels, args.manifest), cache.pin["model"])
+        try:
+            s["by_lab"] = by_lab(outcomes, report_models(labels, args.manifest),
+                                 cache.pin["model"])
+        except UnknownModelLab as exc:
+            print(f"--by-lab: {exc}", file=sys.stderr)
+            return 2
     print(render(s))
     if args.by_lab:
         print(render_by_lab(s["by_lab"]))
