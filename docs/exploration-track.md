@@ -344,7 +344,9 @@ Example is a contact", which a fresh build does not have. About $0.17 per replay
 stopped after one action. Version 2 (QUA-3881) adds the setup rule above. Its first real
 check (2026-12-11, the same test) passed 3 of 3 at about $0.60 per replay, each with a
 note that the screen worded the check differently; version 3 (QUA-3889) makes that a
-result form of its own. Per test, `testcase_quality.json` carries `clean_exact_passes`,
+result form of its own. One version-3 replay of the same test (2026-12-11, $0.64) ended
+`passed wording_differs step=2` with three WORDING lines (the button, the field label and
+the hyphenated number); the step number names the first differing step. Per test, `testcase_quality.json` carries `clean_exact_passes`,
 `clean_wording_differs` and each replay's `wording_differs` and `wording` quotes; per
 row, the numbers in the "Wording differs" line of 4.3, which the printed score shows.
 
