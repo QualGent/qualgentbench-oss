@@ -18,7 +18,9 @@ from qualgentbench.rescore import journey_tasks_by_id
 #: The SHA-256 of each prompt version's fixed text (`pin_sha256` over the CURRENT pin).
 #: Editing the prompt or the pin without a bump (and a new line here) fails.
 PIN_SHA = {1: "f05c8d945f176b52ff33b40aefc213f671abd3737a86531d50bcb0ee7fe0573d",
-           2: "06593ae56dd8723c0797b030e86d8dca4d41294be6f943d9172b1e41cd94f753"}
+           2: "06593ae56dd8723c0797b030e86d8dca4d41294be6f943d9172b1e41cd94f753",
+           # v3 with the Qwen3 235B pin (QUA-3832); v3 never shipped with gpt-oss-120b.
+           3: "7286f2ccb157306b9b5f81822672b50ff25dae3d29fbc030027d46de4c4ec3a5"}
 
 SEEDED = "birday-search-full-name~seeded"
 CLEAN = "birday-search-full-name~clean"
@@ -62,7 +64,7 @@ UNRELATED = _report(screen="Settings", observed="Dark theme",
 def test_the_pin_names_an_open_weights_model_and_three_runs():
     assert adj.PIN["runs"] == adj.RUNS == 3
     assert adj.PIN["prompt_version"] == adj.PROMPT_VERSION
-    assert adj.PIN["provider"] == "bedrock" and adj.PIN["model"].startswith("openai.gpt-oss")
+    assert adj.PIN["provider"] == "bedrock" and adj.PIN["model"] == "qwen.qwen3-235b-a22b-2507-v1:0"
 
 
 def test_the_prompt_and_pin_hash_is_pinned_per_version():
@@ -129,6 +131,57 @@ def test_the_candidate_side_never_shows_the_defect_symptom_class(tasks):
     assert shown.count("symptom") == 1 and "symptom: crash" in shown
     for c in q.inputs()["candidates"]:
         assert "symptom" not in json.dumps(c) and "symptom_class" not in c
+
+
+# ── prompt v3: what the corpus knows about a defect's downstream effects ─────────
+
+def test_a_blocking_crash_shows_that_it_stops_the_app_and_what_it_prevents(tasks):
+    spec = dict(tasks[SEEDED].bug_spec)
+    eff = adj.defect_effects(spec, CRASH)
+    assert eff["stops"] == adj.CRASH
+    assert eff["prevents"] and eff["prevents"] in str(spec.get("expected_outcome"))
+    assert "home screen" in eff["wordings"]
+    [(_, q)] = adj.journey_questions(_metrics("seeded", [CRASH_REPORT]), spec)
+    text = adj.user_prompt(q)
+    assert "stops the app: yes, it crashes" in text
+    assert f"result of the tester's action it prevents: {eff['prevents']}" in text
+    assert "words testers have used for it:" in text
+    # Still blind: no defect id, and the candidate side shows no symptom class.
+    assert CRASH not in text and CRASH not in json.dumps(q.inputs())
+
+
+def test_effects_come_from_the_gate_then_the_fault_class_never_the_symptom_class():
+    spec = {"blocking": "d1", "expected_outcome": "Note saved.",
+            "oracle": {"gate": {"anr": True}},
+            "defect_meta": {"d1": {"class": "ordering"}, "d2": {"class": "crash"},
+                            "d3": {"class": "persistence"}},
+            "defects": {"d1": {"symptoms": ["froze"], "symptom_classes": ["crash"]},
+                        "d3": {"symptoms": ["not saved"], "symptom_classes": ["crash"]}}}
+    assert adj.defect_effects(spec, "d1") == {"stops": adj.FREEZE, "prevents": "Note saved.",
+                                              "wordings": ["froze"]}
+    # Not blocking: no case result; stops from the fault class only.
+    assert adj.defect_effects(spec, "d2") == {"stops": adj.CRASH, "prevents": "",
+                                              "wordings": []}
+    # A symptom class of crash does not make a persistence fault stop the app.
+    assert adj.defect_effects(spec, "d3")["stops"] == ""
+    assert adj.defect_effects(spec, "d1", with_outcome=False)["prevents"] == ""
+
+
+def test_a_side_or_known_candidate_shows_no_effect_lines():
+    c = adj.defect_candidate("d", {"summary": "Wrong age"}, ["41"])
+    q = adj.question(_BASE, [c, _KNOWN])
+    text = adj.user_prompt(q)
+    for line in ("stops the app", "prevents", "words testers"):
+        assert line not in text
+    assert "stops" not in q.inputs()["candidates"][1]
+
+
+def test_the_consequence_rule_is_bounded_in_the_system_prompt():
+    p = adj.SYSTEM_PROMPT
+    assert "visible consequence of a planted problem" in p
+    assert "only for that action and that result" in p
+    assert "a later problem the fault would not cause" in p
+    assert "guide to wording only" in p
 
 
 def test_a_version_1_cache_is_not_read_under_the_current_pin(tmp_path):
@@ -360,7 +413,7 @@ def test_bedrock_client_sends_the_pinned_request(monkeypatch):
     client = adj.client_for(transport=httpx.MockTransport(handler))
     reply = client.complete("sys", "user")
     assert seen["url"] == ("https://bedrock-runtime.us-east-2.amazonaws.com/model/"
-                           "openai.gpt-oss-120b-1%3A0/converse")
+                           "qwen.qwen3-235b-a22b-2507-v1%3A0/converse")
     assert seen["auth"] == "Bearer test-token"
     assert seen["body"]["inferenceConfig"] == {"maxTokens": adj.PIN["max_tokens"], "temperature": 0}
     assert adj.parse_answer(reply.text, ["A"])["answer"] == "A"

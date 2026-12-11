@@ -139,7 +139,8 @@ def test_all_right_passes_every_bar(tasks):
                               "none": {"none": 2}}
     # 4 questions x 3 runs x (1000 in, 500 out) at the pinned model's price.
     assert s["cost"]["runs"] == 12
-    assert s["cost"]["usd"] == pytest.approx((12000 * 0.15 + 6000 * 0.60) / 1e6)
+    pin_in, pin_out = chk.PRICES[adj.PIN["model"]]
+    assert s["cost"]["usd"] == pytest.approx((12000 * pin_in + 6000 * pin_out) / 1e6)
 
 
 def test_a_clean_report_excused_wrongly_fails_the_bar(tasks):
@@ -203,9 +204,9 @@ def test_asking_without_bedrock_keys_asks_nothing(tasks, tmp_path, monkeypatch):
 
 
 def test_a_model_override_is_stored_under_its_own_pin(tasks):
-    p = {**adj.PIN, "model": "qwen.qwen3-235b-a22b-2507-v1:0"}
+    p = {**adj.PIN, "model": "openai.gpt-oss-120b-1:0"}
     assert adj.pin_sha256(p) != adj.pin_sha256()
-    assert chk.PRICES.get(p["model"]) is None  # reported unpriced, never $0
+    assert chk.PRICES.get("some.unlisted-model") is None  # reported unpriced, never $0
 
 
 # ── extract ─────────────────────────────────────────────────────────────────────
