@@ -85,19 +85,19 @@ defects:
     kind: functional
     class: persistence
     tier: L3
-    symptoms: [edit, rename, renamed, "still draft", "did not save", "not saved", reverted]
+    symptoms: [edit, rename, "still draft", "did not save", "not saved", reverted]
   - id: event-editor-title-typo
     kind: display
     class: content-format
     tier: L1
     marker: "New Evnet"
-    symptoms: [typo, misspelled, misspelt, evnet, spelled, spelling, title]
+    symptoms: [typo, misspelled, misspelt, evnet, spelled, title]
   - id: task-editor-title-typo
     kind: display
     class: content-format
     tier: L1
     marker: "New Tsak"
-    symptoms: [typo, misspelled, misspelt, tsak, spelled, spelling, title]
+    symptoms: [typo, misspelled, misspelt, tsak, spelled, title]
   # FORCED ORDERING (QUA-2714). L4: the app dies and the journey cannot continue.
   # No `marker:` — a marker is a DISPLAY defect's screen string, and nothing here is
   # drawn; the symptoms are how a human would report a disappearing app.
@@ -120,12 +120,11 @@ defects:
     # statements, same operator, same signature, same marker, same case.
     class: ordering
     tier: L4
-    symptoms: [crash, crashed, crashes, crashing, closed, closes, quit, disappeared, exited,
+    symptoms: [crash, quit, disappeared,
                "force close", "shut down", "stopped working", "kicked out",
                # QUA-2802: the effect wordings every other crash defect now carries; the
                # list had the past tense only, and "caused the app to disappear" missed.
-               disappear, "home screen", launcher, "closed the app", "app closed",
-               "exited the app"]
+               "home screen", launcher, "closed the app", "app closed"]
 
   # WRONG NAVIGATION (QUA-2713). L3: the journey cannot be finished — the screen you
   # asked for is not the screen you get — but the app is alive and no data is lost,
@@ -139,7 +138,7 @@ defects:
     class: navigation
     tier: L3
     symptoms: [stuck, trapped, unchanged, "wrong screen", "same screen", "wrong view",
-               "did not change", "does not change", "did not switch", "does not switch",
+               "did not change", "did not switch",
                "still shows", "cannot get back", "went nowhere"]
 
   # LIFECYCLE / STATE LOSS (QUA-2712). L3: the journey runs to the end and the app is
@@ -158,10 +157,10 @@ defects:
     # trigger is what the class records. docs/defect-classes.md has the rule.
     class: lifecycle
     tier: L3
-    symptoms: ["does not repeat", "doesn't repeat", "no repetition", "not repeating",
+    symptoms: ["does not repeat", "no repetition", "not repeating",
                "only once", "once only", "appears once", "occurs once",
                "single occurrence", "one occurrence", "back to none",
-               "was lost", "were lost", "was dropped", "were dropped",
+               "was lost", "was dropped",
                "not saved", "did not save", "did not stick",
                reverted, forgot, forgotten]
 
@@ -189,14 +188,14 @@ defects:
     # control: the tap is answered, it navigates — to an editor that bounces it back.
     class: navigation
     tier: L3
-    symptoms: ["does not open", "doesn't open", "did not open", "didn't open",
-               "won't open", "will not open", "would not open", "wouldn't open",
-               "cannot open", "can't open", "nothing happens", "nothing happened",
-               "stays on the list", "stayed on the list", "still on the list",
+    symptoms: ["does not open",
+               "won't open",
+               "cannot open", "nothing happens",
+               "stays on the list", "still on the list",
                "back to the list", "went back to the list", "event editor",
-               "edit event", "not the task", "flashes", "flashed",
-               "does nothing", "did nothing", "never opens", "never opened",
-               "list stays on screen", "list stayed on screen", "eventactivity",
+               "edit event", "not the task", "flashes",
+               "does nothing", "never opens",
+               "list stays on screen", "eventactivity",
                # QUA-2802: the two GPT-6 Astra reports QUA-2786 hand-credited ("Tapping
                # Laundry leaves/left the event list on screen … left the list unchanged").
                "leaves the event list", "left the event list", "event list on screen",
@@ -226,8 +225,8 @@ defects:
     kind: functional
     class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalargumentexception",
                "not marked as completed", "not crossed out",
                # QUA-2802: the same unrecorded completion in the words an honest report used
                # (the task screen still offers the action it should have replaced).
@@ -236,19 +235,16 @@ defects:
                # still reads "Mark completed": "says", "shows", "reads", "labeled". The
                # row is not crossed out: "struck through", "strikethrough". Every phrase
                # names what the screen shows. None is the brief's outcome negated.
-               "still offered mark completed", "still says mark completed",
-               "still said mark completed", "still shows mark completed",
-               "still showed mark completed", "still reads mark completed",
-               "still read mark completed", "still labeled mark completed",
-               "still labelled mark completed", "still displays mark completed",
-               "still displayed mark completed",
+               "still says mark completed",
+               "still reads mark completed",
+               "still labeled mark completed",
                "not struck through", "no strikethrough", "not struck out"]
   - id: all-day-save-crash
     kind: functional
     class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalfieldvalueexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalfieldvalueexception",
                # QUA-2802: a background-thread death — no dialog, no leave-to-home — so the
                # only thing a UI tester sees is the event never landing, in the app's own
                # empty-state words. "not saved"/"not listed" are refused: they are the
@@ -256,7 +252,7 @@ defects:
                "no upcoming events", "no items found", "could not be found",
                # QUA-3796: the same empty event list described in words, not quoted. The
                # reference report says the list reads "No upcoming events.".
-               "event list is empty", "event list was empty"]
+               "event list is empty"]
 
 test_cases:
   # `brief:` (QUA-2853, epic QUA-2850) is the neutral FEATURE brief a CreateBench author

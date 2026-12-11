@@ -52,8 +52,7 @@ defects:
     class: persistence          # db oracle: Measurement id=3 still stored
     # QUA-2802: the list had the present tense only; an honest report wrote "remained"
     # (`_word` is token-exact), so the other tenses are listed explicitly.
-    symptoms: ["still", "not deleted", "not removed", "remains", "still listed", "still shown",
-               "remained", "remain"]
+    symptoms: ["still", "not deleted", "not removed", "remains", "still listed"]
   # Display, not functional (2026-09-14): the weight IS saved, only the derived BMI is
   # stale — as a blocking bug the brief had to spell out the BMI and hand over the
   # oracle. The marker is the stale BMI the card keeps showing (measured in the
@@ -69,7 +68,7 @@ defects:
     tier: L1
     class: content-format
     marker: "Overveiw"
-    symptoms: [typo, misspelled, misspelt, "overveiw", "spelled", "spelling", "title"]
+    symptoms: [typo, misspelled, misspelt, "overveiw", "spelled", "title"]
   - id: user-delete-wipes-all
     kind: functional
     tier: L2
@@ -95,7 +94,7 @@ known_behaviours:
       In the Edit Measurement form the BMI keeps the stored value after the weight is
       changed, until the measurement is saved (upstream).
     texts: ["29.4"]
-    symptoms: ["editor", "edit measurement", "before saving", "until saved", "until save",
+    symptoms: ["editor", "edit measurement", "before saving", "until saved",
                "in the form"]
     symptoms_all: ["bmi"]
 

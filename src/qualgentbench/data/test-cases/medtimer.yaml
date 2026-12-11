@@ -139,12 +139,12 @@ defects:
     kind: functional
     class: crash
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "nosuchelementexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "nosuchelementexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # The corpus's first two FREEZES (QUA-2711) — the "Performance, ANR, freeze" bucket.
   # `kind: functional` for both: each BLOCKS its case, and the seeded arm fails by the
@@ -162,14 +162,14 @@ defects:
     kind: functional
     class: anr      # input is PENDING when the main thread stops, so Android raises the ANR itself
     tier: L4
-    symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
-               "freezes", "hangs", "hung", "unresponsive", "anr", "stopped responding"]
+    symptoms: ["isn't responding", "not responding", "froze",
+               "hangs", "hung", "unresponsive", "anr", "stopped responding"]
   - id: analysis-table-freezes-on-open
     kind: functional
     class: stuck    # NOTHING is pending when it stops: no ANR is raised, only the stuck: probe sees it
     tier: L4
-    symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
-               "freezes", "hangs", "hung", "unresponsive", "anr", "never loads",
+    symptoms: ["isn't responding", "not responding", "froze",
+               "hangs", "hung", "unresponsive", "anr", "never loads",
                "never opened", "never drew"]
 
   # Two more CRASH defects and a NAVIGATION defect (QUA-2728, epic QUA-2723), seeded in
@@ -183,22 +183,22 @@ defects:
     kind: functional
     class: crash    # the process dies at "Create reminder"; the case gates it with crash: DateTimeException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "datetimeexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "datetimeexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
   - id: dose-edit-save-crash
     kind: functional
     class: crash    # the process dies when the dose editor closes; gated with crash: StringIndexOutOfBoundsException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "stringindexoutofboundsexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "stringindexoutofboundsexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # WRONG NAVIGATION. L3, like fossify-calendar's view switch: the journey cannot be
   # finished — the screen asked for is not the screen you get — but the app is alive and
@@ -213,8 +213,8 @@ defects:
     class: navigation   # the live app lands on Medicine settings; the oracle reads the destination (present: Amount)
     tier: L3
     symptoms: ["wrong screen", "wrong page", "medicine settings", "settings screen",
-               "settings page", "settings instead", "opened settings", "opens settings",
-               "opened the settings", "opens the settings", "notification priority",
+               "settings page", "settings instead", "opened settings",
+               "opened the settings", "notification priority",
                "cannot be skipped", "no stock", "not the stock"]
 
   # PERSISTENCE, RE-ADMITTED 2026-10-02 (QUA-2870, CreateBench v2 positive control). One
@@ -233,7 +233,7 @@ defects:
     kind: functional
     class: persistence
     tier: L2
-    symptoms: ["dosage", "reverted", "back to 2", "not saved", "did not save", "didn't save",
+    symptoms: ["dosage", "reverted", "back to 2", "not saved", "did not save",
                "old dosage", "unchanged"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).

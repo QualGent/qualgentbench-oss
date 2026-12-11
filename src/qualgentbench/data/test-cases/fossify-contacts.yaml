@@ -86,7 +86,7 @@ defects:
     kind: functional
     class: persistence
     tier: L2
-    symptoms: [delete, deleted, "still listed", "still there", remains, "not removed"]
+    symptoms: [delete, "still listed", "still there", remains, "not removed"]
   - id: phone-number-dropped
     kind: functional
     class: persistence
@@ -96,13 +96,13 @@ defects:
     kind: functional
     class: persistence
     tier: L2
-    symptoms: [favorite, favourite, favorites, star, starred, "not added"]
+    symptoms: [favorite, favourite, star, "not added"]
   - id: contacts-tab-typo
     kind: display
     class: content-format
     tier: L1
     marker: "Contatcs"
-    symptoms: [typo, misspelled, misspelt, contatcs, spelled, spelling, "tab label"]
+    symptoms: [typo, misspelled, misspelt, contatcs, spelled, "tab label"]
 
   # Two CRASH defects (QUA-2727, epic QUA-2723), seeded in place of the two pruned
   # persistence defects. `kind: functional` and L4 like medtimer's crashes — each BLOCKS
@@ -115,22 +115,22 @@ defects:
     kind: functional
     class: crash    # the process dies on tapping a contact with no number; gated with crash: IndexOutOfBoundsException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "indexoutofboundsexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
   - id: empty-group-count-crash
     kind: functional
     class: crash    # the process dies as a new, empty group reaches the Groups tab; gated with crash: NullPointerException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "nullpointerexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "nullpointerexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared",
                # QUA-3796: the app can also come straight back by itself onto the Groups
                # tab, with no dialog, and that tab then draws its own empty state. This is
                # the app's own string (the same Fossify string all-day-save-crash lists),
@@ -156,8 +156,8 @@ defects:
     tier: L3
     symptoms: [cleared, wiped, erased, emptied, blank, vanished, disappeared, forgot,
                forgotten, "went blank", "came back empty", "came back blank", "was empty",
-               "were empty", "form was empty", "fields were empty", "was lost", "were lost",
-               "got lost", "not saved", "did not save", "didn't save", "nothing was saved",
+               "form was empty", "fields were empty", "was lost",
+               "got lost", "not saved", "did not save", "nothing was saved",
                "filled out"]
 
 # Known clean-build behaviour (QUA-3541 list; added by QUA-3703 after the owner's rule on
@@ -175,7 +175,7 @@ known_behaviours:
       Rotating the new-contact editor while First name has focus moves input focus to the
       empty Address field (upstream; the typed name is kept).
     texts: ["Address"]
-    symptoms: ["focus", "focused", "cursor", "keyboard"]
+    symptoms: ["focus", "cursor", "keyboard"]
     symptoms_all: ["address"]
 
 test_cases:

@@ -62,10 +62,10 @@ defects:
     kind: functional
     class: crash    # IndexOutOfBoundsException on Next in the Transfer screen
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "back to the list",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "indexoutofboundsexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "back to the list",
                "returned to the list", "second code never", "never showed the second",
                # QUA-3698: how stage-1 testers wrote the dead Next (prompt-shaming stage 1)
                "closed the transfer screen", "transfer screen closed",
@@ -74,27 +74,27 @@ defects:
     kind: functional
     class: crash    # IllegalFormatConversionException building the multi-delete confirmation
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalformatconversionexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "no confirmation",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalformatconversionexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "no confirmation",
                "confirmation never appeared"]
   - id: group-remove-wrong-index-crash
     kind: functional
     class: crash    # IndexOutOfBoundsException confirming a group's removal
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "indexoutofboundsexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
   - id: last-used-date-format-crash
     kind: functional
     class: crash    # IllegalArgumentException (illegal pattern character) opening the editor
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalargumentexception",
                "illegal pattern character", "home screen", "launcher", "closed the app",
-               "app closed", "exited the app", "app exited", "disappeared", "disappear",
+               "app closed", "disappeared",
                "editor never opened", "edit screen never opened", "edit screen did not open"]
 
   # ── DISPLAY ×3 (2 content-format, 1 widget-inventory) ──────────────────────────────
@@ -149,7 +149,7 @@ defects:
     kind: functional
     class: lifecycle        # the typed name is lost only across the route's `rotate`
     tier: L3
-    symptoms: ["rotation", "rotate", "rotating", "landscape", "name reverted",
+    symptoms: ["rotation", "rotate", "landscape", "name reverted",
                "old name", "still alpha", "name was lost", "lost the name", "reverted"]
 
   # ── ORDERING ×1 ───────────────────────────────────────────────────────────────────
@@ -161,10 +161,10 @@ defects:
     kind: functional
     class: ordering
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "concurrentmodificationexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "transfer screen never opened",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "concurrentmodificationexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "transfer screen never opened",
                "never opened the transfer"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).

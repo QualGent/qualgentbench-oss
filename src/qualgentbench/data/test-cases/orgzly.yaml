@@ -128,12 +128,12 @@ defects:
     kind: functional
     class: crash    # the process dies as a level-6 note's row is drawn; gated with crash: NullPointerException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "nullpointerexception",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "nullpointerexception",
                # QUA-2802: the crash's visible EFFECT, as a tester who never reads logcat
                # writes it (android-35 often shows no dialog: the app just leaves).
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # WRONG NAVIGATION. L3, like medtimer's stock button and fossify-calendar's view switch:
   # the journey cannot be finished — the note asked for is not the note you get — but the
@@ -147,7 +147,7 @@ defects:
     class: navigation   # the live app opens the note below the tapped one; the oracle reads the destination (present: the tapped title)
     tier: L3
     symptoms: ["wrong note", "different note", "another note", "next note", "note below",
-               "one below", "the one below", "opened the wrong", "opens the wrong",
+               "one below", "the one below", "opened the wrong",
                "wrong one", "not the one i tapped", "not the note i tapped",
                "instead of the one", "click and hold"]
 
@@ -170,9 +170,9 @@ defects:
     tier: L3
     symptoms: [cleared, wiped, erased, emptied, blank, vanished, disappeared, forgot,
                forgotten, "went blank", "came back empty", "came back blank",
-               "title was empty", "title is empty", "empty title", "title was lost",
-               "lost the title", "lost its title", "cannot be empty", "can not be empty",
-               "not saved", "did not save", "didn't save", "nothing was saved",
+               "title was empty", "empty title", "title was lost",
+               "lost the title", "lost its title", "cannot be empty",
+               "not saved", "did not save", "nothing was saved",
                "was not saved"]
 
   # ── PERSISTENCE (QUA-2870, CreateBench v2 positive control) — two journey-only silent
@@ -189,17 +189,17 @@ defects:
     kind: functional
     class: persistence   # a command accepted and silently not applied; the oracle reads the note row
     tier: L2
-    symptoms: ["not deleted", "wasn't deleted", "was not deleted", "still listed", "still there",
-               "still shown", "still in the notebook", "not removed", "was not removed", remains,
-               remained, reappeared, "came back", undeleted]
+    symptoms: ["not deleted", "wasn't deleted", "still listed", "still there",
+               "still in the notebook", "not removed", "was not removed", remains,
+               reappeared, "came back", undeleted]
   - id: note-body-dropped
     kind: functional
     class: persistence   # field dropped on save; the oracle reads the stored content
     tier: L2
-    symptoms: ["body is empty", "body was empty", "no body", "body missing", "body is missing",
-               "content is empty", "content was empty", "no content", "content missing",
-               "not saved", "did not save", "didn't save", "was not saved", "lost the body",
-               "text was lost", "text is gone", "text was gone", blank, emptied, discarded,
+    symptoms: ["body is empty", "no body", "body missing", "body is missing",
+               "content is empty", "no content", "content missing",
+               "not saved", "did not save", "was not saved", "lost the body",
+               "text was lost", "text is gone", blank, emptied, discarded,
                # QUA-3698: the empty Content hint, as stage-1 testers wrote it
                "missing content", "empty content", "content placeholder"]
 

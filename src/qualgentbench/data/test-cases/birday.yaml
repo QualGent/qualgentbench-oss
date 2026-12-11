@@ -68,7 +68,7 @@ known_behaviours:
       accessibility services as "Cancel" (upstream).
     texts: ["Cancel"]
     symptoms: ["accessibility", "screen reader", "talkback", "announced", "content description",
-               "content-desc", "label", "labelled", "labeled"]
+               "content-desc", "label"]
   # birday-favorite-note (clean, Astra board 5e2c6d3a and prompt-shaming stage 1) and
   # birday-favorite-anniversary (clean, Astra board): the Favorites row's countdown
   # (`eventCountdown`) is drawn with a leading minus ("-256" for Elena Rossi, whose Home
@@ -92,26 +92,26 @@ defects:
     kind: functional
     class: crash    # the process dies as a two-word search is typed; gated with crash: IndexOutOfBoundsException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "indexoutofboundsexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "indexoutofboundsexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
   - id: type-filter-anniversary-crash
     kind: functional
     class: crash    # the process dies on the Anniversary chip of the type filter; gated with crash: IllegalArgumentException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalargumentexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
   - id: no-year-save-crash
     kind: functional
     class: crash    # the process dies on Insert event for a new event without a year; gated with crash: DateTimeException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "datetimeexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "not added", "not saved"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "datetimeexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "not added", "not saved"]
 
   # ── DISPLAY x3 (side bugs; each case's own oracle holds on both arms) ────────────────
   - id: zodiac-sign-shifted
@@ -142,7 +142,7 @@ defects:
     kind: functional
     class: persistence    # the edit sheet closes as if saved, but the update never runs; db oracle reads the date
     tier: L3
-    symptoms: ["old date", "not saved", "did not save", "didn't save", "unchanged",
+    symptoms: ["old date", "not saved", "did not save", "unchanged",
                "still shows", "still january 21", "date did not change", "kept its date",
                "edit was lost", "lost the edit", "reverted"]
 
@@ -152,7 +152,7 @@ defects:
     class: navigation    # a search result opens the first upcoming event's details; the oracle reads which event the route deleted
     tier: L3
     symptoms: ["wrong event", "wrong person", "wrong details", "different event",
-               "different person", "opened the wrong", "opens the wrong", "not david",
+               "different person", "opened the wrong", "not david",
                "deleted the wrong", "david is still", "still there", "still listed"]
   - id: edit-opens-new-event-form
     kind: functional
@@ -182,18 +182,18 @@ defects:
     kind: functional
     class: ordering
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "calledfromwrongthreadexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # ── ANR x1 ──────────────────────────────────────────────────────────────────────────
   - id: clear-all-blocks-main-thread
     kind: functional
     class: anr    # Delete all events' OK deadlocks the main thread; the next input raises the ANR; nothing is deleted
     tier: L4
-    symptoms: ["isn't responding", "not responding", "unresponsive", "froze", "frozen",
-               "freeze", "freezes", "hang", "hangs", "hung", "stuck", "anr",
+    symptoms: ["isn't responding", "not responding", "unresponsive", "froze",
+               "hang", "hung", "stuck", "anr",
                "close app", "wait", "nothing happens", "no response"]
 
 test_cases:

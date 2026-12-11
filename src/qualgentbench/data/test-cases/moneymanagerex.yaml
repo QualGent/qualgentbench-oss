@@ -61,7 +61,7 @@ defects:
     kind: functional
     tier: L3
     class: content-format          # stored right (status V), the balance SQL sums it anyway
-    symptoms: ["void", "voided", "still deducted", "still counted", "75.00"]
+    symptoms: ["void", "still deducted", "still counted", "75.00"]
   - id: transfer-edit-keeps-old-to-amount
     kind: functional
     tier: L4
@@ -76,13 +76,13 @@ defects:
     kind: functional
     tier: L2
     class: persistence          # db oracle: NOTES stored empty
-    symptoms: ["note", "notes", "not saved", "empty", "blank"]
+    symptoms: ["note", "not saved", "empty", "blank"]
   - id: summary-income-label-typo
     kind: display
     tier: L1
     class: content-format
     marker: "Incomme"
-    symptoms: [typo, misspelled, misspelt, "incomme", "spelled", "spelling", "label"]
+    symptoms: [typo, misspelled, misspelt, "incomme", "spelled", "label"]
   - id: difference-adds-expenses
     kind: display
     tier: L3

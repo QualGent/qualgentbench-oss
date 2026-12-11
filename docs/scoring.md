@@ -537,6 +537,47 @@ found defect), and the verdict counts them (`known_behaviour_reports`,
 behaviour: <id>" and "consequence of <id>". `scripts/lint_journey_cases.py` refuses a
 malformed list (rule `known`), and so does the task builder.
 
+### Symptom phrases are matched on normal forms (scorer v10, QUA-3830)
+
+Through scorer 9 a symptom phrase matched only as written: `crash` did not match
+"crashes", and "still shows" did not match "still displayed". Every tense and verb
+variant had to be listed (QUA-3733 added two forms to 48 lists; QUA-3799 proposed 158
+"still shows" variants). Since v10 `journey.normalise_phrase` reduces the report's
+description and every corpus phrase the same way, and `journey.phrase_in` matches a
+phrase when its normal form is a run of whole tokens in the description's. It is used
+for defect `symptoms` (`match_report`), known-behaviour `symptoms` and `symptoms_all`
+(`match_known`), and the shared terms of `is_consequence`. `EFFECT_WORDS` stay literal:
+normalised, they excused two unrelated seeded-build remarks on the regression set ("the
+hint still says Add" read as "still shows"), because an effect word is not tied to one
+defect the way a symptom phrase is.
+
+The steps: lower-case; expand contractions (`won't` → `will not`, `can't`/`cannot` →
+`can not`, `n't` → ` not`; other clitics dropped); split on anything that is not a letter
+or digit; then per token: auxiliaries and a few irregular forms by table
+(`_IRREGULAR`: be, do, have, will, can, lost, kept, ...), two verb classes
+(`_VERB_CLASS`), else Porter's step 1 and step 5 (`_stem`). The verb classes are:
+
+| Class | Words (every form) |
+|---|---|
+| display `<show>` | show, display, say; list only as a verb (`lists`, `listed`, `listing`) |
+| death `<die>` | crash, close, stop, exit |
+
+Negation is not merged (`not saved` and `never saved` are two phrases) and word order is
+kept (`closed unexpectedly` and `unexpectedly closed` are two phrases). Screen quotes
+(markers, measured texts, blocking, crash, echo and absence texts, known-behaviour
+`texts`/`patterns`) are still matched literally: they are evidence of an exact string.
+
+The corpus lists were reduced to one phrase per normal form (447 phrases removed from the
+public test cases; `tests/test_normaliser.py` fails if a list repeats a normal form). The
+held-out split's lists are matched the same way; their spelled-out variants are now
+redundant but are not removed here.
+
+**Rules outcome for the adjudicator.** `journey.rules_outcome(bug, spec)` says what the
+rules decided about one report after `match_report` and `mark_neutral`: `matched` (a
+defect, a known behaviour or a consequence), `undecided` (no label, and one is still
+possible: a defect is active, or the app lists known behaviours) or `not_matched` (no
+label is possible). Only `undecided` reports go to the adjudicator (plan section 4.2).
+
 ## Sanity gates on the whole scheme
 
 Before quoting a number: `scripts/adversary_check.py` runs synthetic spray / prior /

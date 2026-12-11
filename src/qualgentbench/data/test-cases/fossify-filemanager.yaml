@@ -71,7 +71,7 @@ known_behaviours:
       A folder's Properties dialog counts its sub-folders as well as its files in "Total
       files count" (upstream).
     texts: ["Total files count"]
-    symptoms: ["folder", "folders"]
+    symptoms: ["folder"]
 
 defects:
   # ── CRASH x4 ────────────────────────────────────────────────────────────────────────
@@ -82,36 +82,36 @@ defects:
     kind: functional
     class: crash    # the process dies on OK in the Compress as dialog, before the archive is written; gated with crash: IllegalArgumentException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "illegalargumentexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "no archive", "no zip",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "illegalargumentexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "no archive", "no zip",
                "zip was not created", "archive was not created"]
   - id: decompress-name-crash
     kind: functional
     class: crash    # the process dies on Decompress, before anything is extracted; gated with crash: NumberFormatException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "numberformatexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "not extracted",
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "numberformatexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "not extracted",
                "nothing was extracted", "no folder"]
   - id: search-pattern-crash
     kind: functional
     class: crash    # the search thread dies as the query is typed; gated with crash: PatternSyntaxException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "patternsyntaxexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear", "no results", "search results never"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "patternsyntaxexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "no results", "search results never"]
   - id: grid-span-crash
     kind: functional
     class: crash    # the process dies as the folder is laid out as a grid; gated with crash: ArithmeticException
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "arithmeticexception", "divide by zero",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "arithmeticexception", "divide by zero",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # ── DISPLAY x2 (side bugs; each case's own oracle holds on both arms) ────────────────
   - id: list-size-unit-off
@@ -135,7 +135,7 @@ defects:
     class: persistence    # Copy to is accepted and nothing is copied (command ignored); the oracle reads the folder's total size
     tier: L2
     symptoms: ["not copied", "nothing copied", "nothing was copied", "did not copy",
-               "didn't copy", "no copy", "copy is missing", "backup is empty",
+               "no copy", "copy is missing", "backup is empty",
                "folder is empty", "0 items", "23 b", "empty folder"]
 
   # ── NAVIGATION x2 ───────────────────────────────────────────────────────────────────
@@ -144,13 +144,13 @@ defects:
     class: navigation    # the live app opens the home folder; the oracle reads the destination's menu
     tier: L3
     symptoms: ["wrong folder", "home folder", "root", "storage root", "opened the wrong",
-               "opens the wrong", "not the favorite", "not qgb", "stayed at the top"]
+               "not the favorite", "not qgb", "stayed at the top"]
   - id: search-folder-opens-parent
     kind: functional
     class: navigation    # the live app opens the folder ABOVE the one searched for; the oracle reads the destination's path
     tier: L3
     symptoms: ["wrong folder", "parent folder", "parent", "one level up", "opened qgb",
-               "opens qgb", "opened the wrong", "opens the wrong", "not the backup folder",
+               "opened the wrong", "not the backup folder",
                "not the folder"]
 
   # ── LIFECYCLE x1 ────────────────────────────────────────────────────────────────────
@@ -172,18 +172,18 @@ defects:
     kind: functional
     class: ordering
     tier: L4
-    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed", "unexpectedly closes",
-               "crashed", "crash", "crashes", "crashing", "force close", "calledfromwrongthreadexception",
-               "home screen", "launcher", "closed the app", "app closed", "exited the app",
-               "app exited", "disappeared", "disappear"]
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "unexpectedly closed",
+               "crashed", "force close", "calledfromwrongthreadexception",
+               "home screen", "launcher", "closed the app", "app closed",
+               "disappeared"]
 
   # ── ANR x1 ──────────────────────────────────────────────────────────────────────────
   - id: multi-delete-blocks-main-thread
     kind: functional
     class: anr    # the main thread parks inside the dialog's Yes handler; Android raises the ANR itself
     tier: L4
-    symptoms: ["isn't responding", "is not responding", "not responding", "froze", "frozen",
-               "freezes", "hangs", "hung", "unresponsive", "anr", "stopped responding"]
+    symptoms: ["isn't responding", "not responding", "froze",
+               "hangs", "hung", "unresponsive", "anr", "stopped responding"]
 
 test_cases:
   # `brief:` (QUA-2853) is the neutral FEATURE brief a CreateBench author reads instead of

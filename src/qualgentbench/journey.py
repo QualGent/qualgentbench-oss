@@ -24,6 +24,7 @@ claims: scoring is a text comparison plus one device oracle after the agent exit
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import os
@@ -275,14 +276,14 @@ def match_known(bug: "BugReport", known: list[dict] | None) -> str | None:
     observed = _norm(bug.observed)
     if not observed or not known:
         return None
-    prose = bug.prose
+    prose = normalise_phrase(bug.prose)
     for k in known:
         if not (_quoted_any(observed, k.get("texts"))
                 or any(re.search(p, observed, re.I) for p in k.get("patterns") or [])):
             continue
-        if k.get("symptoms") and not any(_word(s, prose) for s in k["symptoms"]):
+        if k.get("symptoms") and not any(phrase_in(s, prose) for s in k["symptoms"]):
             continue
-        if any(not _word(s, prose) for s in k.get("symptoms_all") or []):
+        if any(not phrase_in(s, prose) for s in k.get("symptoms_all") or []):
             continue
         return k["id"]
     return None
@@ -291,8 +292,11 @@ def match_known(bug: "BugReport", known: list[dict] | None) -> str | None:
 # What a downstream-effect report has to say (QUA-3541, `is_consequence`). EFFECT words
 # name a result the tester saw go wrong AFTER the caught defect: something not saved, lost
 # or missing, a value that stayed old or came out wrong, a later crash. Phrases, matched on
-# token boundaries in the report's description (`_word`); each tense is listed, as the
-# symptom lists do, rather than stemmed.
+# token boundaries in the report's description (`_word`), AS WRITTEN: unlike symptom
+# phrases they are not normalised (QUA-3830). Normalised, they excused two unrelated
+# seeded-build remarks on the regression set ("the label says X, not Add" read as "still
+# shows" / "not added"; "the subtitle doesn't say so" as "not shown"), because an effect
+# word is not tied to any one defect the way a symptom phrase is.
 EFFECT_WORDS = (
     "not saved", "wasn't saved", "never saved", "not persisted", "never persisted",
     "not stored", "not kept", "not applied", "never applied", "not created", "never created",
@@ -308,7 +312,9 @@ EFFECT_WORDS = (
     "never happened", "never finished", "still lists", "still holds", "kept the original",
 )
 # Words that name no screen or element: too common in any report to tie two of them
-# together. A TERM is any other alphabetic word of at least `_MIN_TERM_CHARS` letters.
+# together. A TERM is any other alphabetic word of at least `_MIN_TERM_CHARS` letters,
+# compared by its normal form (`normalise_phrase`), so "relaunched" is the stop word
+# "relaunch" and "Notes" and "note" are one term.
 _MIN_TERM_CHARS = 4
 _TERM_RE = re.compile(r"[a-z][a-z'-]*[a-z]")
 _TERM_STOP = frozenset("""
@@ -325,11 +331,23 @@ _TERM_STOP = frozenset("""
 """.split())
 
 
+@functools.lru_cache(maxsize=1)
+def _term_stop_normal() -> frozenset[str]:
+    return frozenset(normalise_phrase(w) for w in _TERM_STOP)
+
+
 def _terms(text: str) -> set[str]:
-    """Screen and element terms of a text: lower-cased alphabetic words of at least
-    `_MIN_TERM_CHARS` letters, minus `_TERM_STOP`."""
-    return {w for w in _TERM_RE.findall(_norm(text))
-            if len(w) >= _MIN_TERM_CHARS and w not in _TERM_STOP}
+    """Screen and element terms of a text: the normal forms (`normalise_phrase`) of its
+    lower-cased alphabetic words of at least `_MIN_TERM_CHARS` letters, minus the normal
+    forms of `_TERM_STOP`."""
+    stop = _term_stop_normal()
+    out: set[str] = set()
+    for w in _TERM_RE.findall(_norm(text)):
+        if len(w) >= _MIN_TERM_CHARS:
+            t = normalise_phrase(w)
+            if t and t not in stop:
+                out.add(t)
+    return out
 
 
 def is_consequence(bug: "BugReport", caught: list["BugReport"], symptoms: list[str]) -> bool:
@@ -1300,6 +1318,198 @@ def _quoted_any(field: str, texts: list[str] | None) -> bool:
     return any(q and _word(q, field) for q in (_evidence(t) for t in texts or []))
 
 
+# ── the phrase normaliser (QUA-3830) ──────────────────────────────────────────
+# Symptom phrases, known-behaviour symptoms and the effect words are matched on NORMAL
+# FORMS, never on the spelled-out text. Before this the matcher was token-exact, so every
+# tense and verb variant had to be written into the corpus lists by hand: QUA-3733 added
+# `crashes`/`crashing` to 48 lists, QUA-3799 proposed 158 "still showed / still displays
+# / still lists" variants. `normalise_phrase` reduces the report's prose and every corpus
+# phrase the same way, and a phrase matches when its normal form is a run of whole
+# tokens in the prose's normal form (`phrase_in`). Deterministic, no model, no data
+# outside these tables; the tables are part of the scoring closure.
+#
+# The steps, in order:
+#   1. lower-case; typographic apostrophes become `'`;
+#   2. contractions expand (`won't` -> `will not`, `can't`/`cannot` -> `can not`,
+#      `n't` -> ` not`); any other clitic (`'s`, `'re`, `'ll`, `'ve`, `'d`, `'m`) is dropped;
+#   3. tokens are runs of letters and digits: punctuation and quote marks are separators;
+#   4. each token is mapped: auxiliaries and a few irregular forms by `_IRREGULAR`, then a
+#      verb class (`_VERB_CLASS`), else Porter's step 1 (plural, -ed/-ing, y -> i), with
+#      `-es` after x/z/ch/sh/ss stripped whole so `crashes` meets `crash`.
+#
+# Verb classes: DISPLAY (`<show>`): show, display, say and the verb forms of list
+# (`lists`, `listed`, `listing`; the bare noun `list` keeps its own stem, so "back to the
+# list" is not "back to the shows"). DEATH (`<die>`): crash, close, stop, exit. Words
+# that are not on these lists are never merged: negation (`not`, `never`, `no`) is kept
+# as written, so `not saved` and `never saved` stay two phrases.
+#
+# Only PROSE is normalised. A quoted screen string (markers, measured texts, blocking,
+# crash, echo, absence texts, known-behaviour `texts`/`patterns`) is evidence of an exact
+# string and is still matched literally (`_word`, `_quoted_any`).
+_APOSTROPHE_RE = re.compile(r"[’‘`´]")
+_CONTRACTIONS = ((re.compile(r"\bwon't\b"), "will not"), (re.compile(r"\bshan't\b"), "shall not"),
+                 (re.compile(r"\bcan't\b"), "can not"), (re.compile(r"\bcannot\b"), "can not"),
+                 (re.compile(r"n't\b"), " not"),
+                 (re.compile(r"'(?:s|re|ll|ve|d|m)\b"), ""))
+_TOKEN_RE = re.compile(r"[^\W_]+")
+#: Verb classes: every surface form here maps to the class token.
+_VERB_CLASS: dict[str, str] = {
+    **{w: "<show>" for w in (
+        "show shows showed shown showing display displays displayed displaying "
+        "lists listed listing say says said saying").split()},
+    **{w: "<die>" for w in (
+        "crash crashes crashed crashing close closes closed closing "
+        "stop stops stopped stopping exit exits exited exiting").split()},
+}
+#: Auxiliaries and irregular forms Porter's step 1 cannot join to their base.
+_IRREGULAR: dict[str, str] = {
+    **{w: "be" for w in "am is are was were be been being".split()},
+    **{w: "do" for w in "do does did done doing".split()},
+    **{w: "have" for w in "has have had having".split()},
+    **{w: "will" for w in "will would".split()},
+    **{w: "can" for w in "can could".split()},
+    "lost": "lose", "loses": "lose", "losing": "lose",
+    "kept": "keep", "froze": "freez", "frozen": "freez",
+    "used": "use", "using": "use", "uses": "use", "added": "add", "adding": "add",
+}
+_VOWELS = frozenset("aeiou")
+
+
+def _consonant(w: str, i: int) -> bool:
+    c = w[i]
+    if c in _VOWELS:
+        return False
+    if c == "y":
+        return i == 0 or not _consonant(w, i - 1)
+    return True
+
+
+def _measure(w: str) -> int:
+    """Porter's m: the number of vowel-consonant sequences in `w`."""
+    m, prev_vowel = 0, False
+    for i in range(len(w)):
+        cons = _consonant(w, i)
+        if cons and prev_vowel:
+            m += 1
+        prev_vowel = not cons
+    return m
+
+
+def _has_vowel(w: str) -> bool:
+    return any(not _consonant(w, i) for i in range(len(w)))
+
+
+def _cvc(w: str) -> bool:
+    return (len(w) >= 3 and _consonant(w, len(w) - 3) and not _consonant(w, len(w) - 2)
+            and _consonant(w, len(w) - 1) and w[-1] not in "wxy")
+
+
+def _stem(w: str) -> str:
+    """Porter's step 1 (1a plural, 1b -ed/-ing, 1c y -> i) and step 5 (final e, double
+    l) on one lower-case token, with one change: `-es` after x, z, ch, sh or ss is
+    removed whole (`crashes` -> `crash`). Porter's steps 2-4 (derivational suffixes:
+    -ational, -ness, -ment, ...) are left out on purpose: they merge words a tester uses
+    for different things. A token with a digit, or of three characters or fewer, is
+    returned as it is."""
+    if len(w) <= 3 or not w.isalpha():
+        return w
+    # 1a
+    if w.endswith("sses"):
+        w = w[:-2]
+    elif w.endswith("ies"):
+        w = w[:-2]
+    elif w.endswith("es") and w[:-2].endswith(("x", "z", "ch", "sh", "ss")):
+        w = w[:-2]
+    elif w.endswith("s") and not w.endswith(("ss", "us", "is")):
+        w = w[:-1]
+    # 1b
+    if w.endswith("eed"):
+        if _measure(w[:-3]) > 0:
+            w = w[:-1]
+    else:
+        for suffix in ("ed", "ing"):
+            if w.endswith(suffix) and _has_vowel(w[:-len(suffix)]):
+                w = w[:-len(suffix)]
+                if w.endswith(("at", "bl", "iz")):
+                    w += "e"
+                elif len(w) >= 2 and w[-1] == w[-2] and _consonant(w, len(w) - 1) \
+                        and w[-1] not in "lsz":
+                    w = w[:-1]
+                elif _measure(w) == 1 and _cvc(w):
+                    w += "e"
+                break
+    # 1c
+    if w.endswith("y") and _has_vowel(w[:-1]):
+        w = w[:-1] + "i"
+    # 5a: a final e goes when the stem is long enough (`rename`/`renamed` -> `renam`),
+    # and stays on a short consonant-vowel-consonant stem (`save`, `close`, `note`)
+    if w.endswith("e"):
+        m = _measure(w[:-1])
+        if m > 1 or (m == 1 and not _cvc(w[:-1])):
+            w = w[:-1]
+    # 5b: a double l goes single on a long stem (`labelled` -> `label`)
+    if w.endswith("ll") and _measure(w) > 1:
+        w = w[:-1]
+    return w
+
+
+def _normal_token(t: str) -> str:
+    if t in _IRREGULAR:
+        return _IRREGULAR[t]
+    if t in _VERB_CLASS:
+        return _VERB_CLASS[t]
+    return _stem(t)
+
+
+@functools.lru_cache(maxsize=65536)
+def normalise_phrase(text: str) -> str:
+    """The normal form of a prose phrase: its tokens, each reduced to a stem or a verb
+    class, joined by single spaces ("" when it has no token). Applied identically to a
+    report's description and to every corpus phrase, so "still displayed" and "still
+    shows" are both `still <show>`, and "crashes the app", "the app closed" and "crash"
+    all carry `<die>`. The steps and the tables are in the block comment above."""
+    s = _APOSTROPHE_RE.sub("'", (text or "").lower())
+    for pattern, repl in _CONTRACTIONS:
+        s = pattern.sub(repl, s)
+    return " ".join(_normal_token(t) for t in _TOKEN_RE.findall(s))
+
+
+def phrase_in(phrase: str, prose_normal: str) -> bool:
+    """Does the corpus `phrase` occur in a prose text, on whole tokens, after both are
+    normalised? `prose_normal` is `normalise_phrase(prose)`, computed once per report by
+    the caller. A phrase with no token never matches."""
+    needle = normalise_phrase(phrase)
+    return bool(needle) and f" {needle} " in f" {prose_normal} "
+
+
+#: What the rules decided about one report (`rules_outcome`), for the adjudicator
+#: (QUA-3831), which is asked only about UNDECIDED reports.
+RULES_MATCHED = "matched"
+RULES_NOT_MATCHED = "not_matched"
+RULES_UNDECIDED = "undecided"
+
+
+def rules_outcome(bug: BugReport, spec: dict) -> str:
+    """The deterministic rules' decision on one report, after `match_report` and
+    `mark_neutral` have run on it (`bug.matched`, `bug.known`, `bug.consequence_of` set):
+
+    * `matched`: the rules gave it a label: an active defect (`matched`), a known
+      clean-build behaviour (`known`) or a consequence of a found defect
+      (`consequence_of`). Never sent to the adjudicator: it can never remove credit the
+      rules gave.
+    * `undecided`: no label, and a label is still possible: a defect is active on this
+      build (a seeded build), or the app lists known behaviours (either build).
+    * `not_matched`: no label, and none is possible: nothing is active and the app lists
+      no known behaviour. A false report with nothing to ask about.
+
+    A pure function of the report and the task's `bug_spec`; it changes nothing."""
+    if bug.matched is not None or bug.known is not None or bug.consequence_of is not None:
+        return RULES_MATCHED
+    if spec.get("active_bugs") or spec.get("known_behaviours"):
+        return RULES_UNDECIDED
+    return RULES_NOT_MATCHED
+
+
 def match_report(bug: BugReport, spec: dict) -> str | None:
     """Which bug ON THIS BUILD does this report describe? Side markers and measured
     texts first (specific), then the blocking bug's evidence, then the symptom
@@ -1349,6 +1559,7 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
     active = set(spec.get("active_bugs") or [])
     if not active:
         return None
+    prose_normal = normalise_phrase(bug.prose)
     for s in spec.get("side") or []:
         if s["bug"] not in active:
             continue
@@ -1369,7 +1580,7 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
         if bug_id not in active or _quote_rules_out(bug_id, spec, observed):
             continue
         for sym in (defects.get(bug_id) or {}).get("symptoms") or []:
-            if sym and _word(_fold_prose_quotes(sym), prose):
+            if sym and phrase_in(sym, prose_normal):
                 return bug_id
     # The description as a second sighting surface (QUA-3698). Agents often put a screen
     # LABEL in `observed` ("Back", "12 B", "Content") and the wrong value only in the
