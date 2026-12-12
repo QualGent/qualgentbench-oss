@@ -237,7 +237,7 @@ def test_rescore_scores_an_external_episode_from_its_record(stub, tmp_path, monk
     result = asyncio.run(er.run_episode(task, opts))
     run_dir = next(opts.runs_dir.rglob("result.json")).parent
     monkeypatch.setattr(rescore, "saved_spec",
-                        lambda run_dir, result, tasks: (dict(task.bug_spec), None, task))
+                        lambda run_dir, result, tasks, **_kw: (dict(task.bug_spec), None, task))
     status, _b, _a, v = rescore.rescore(run_dir, {}, dry_run=True)
     assert status == "rescored"
     assert v.metrics["bugs_found"] == result.metrics["bugs_found"] == ["avg-bug"]
