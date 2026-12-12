@@ -147,7 +147,7 @@ def cmd_build(args) -> int:
             units = json.loads(units_file.read_text())
             groups = []
             for u in sorted(units, key=lambda u: (u.get("unit_key") or "", u["id"])):
-                if u.get("status") != "done":
+                if u.get("status") not in args.statuses:
                     skipped["not_done"] += 1
                     continue
                 eps = _episode_dirs(src / u["id"])
@@ -192,6 +192,7 @@ def cmd_build(args) -> int:
         "by_model": _count(rows.values(), "model"),
         "by_recorded_scorer": _count(rows.values(), "recorded_scorer_version"),
         "skipped_units": skipped,
+        "unit_statuses": list(args.statuses),
         "sources": sources,
     }
     (out / MANIFEST).write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
@@ -394,6 +395,12 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("build", help="gather saved episodes from lab downloads into a set")
     b.add_argument("--out", type=Path, required=True, help="the set directory to write")
     b.add_argument("--force", action="store_true")
+    b.add_argument("--statuses", type=lambda v: tuple(x for x in v.split(",") if x),
+                   default=("done",), metavar="S[,S]",
+                   help="lab unit statuses to take (default: done). The lab marks a "
+                        "contaminated unit `excluded`, so a set built from done units "
+                        "alone holds no episode the run-time gate voided and cannot show "
+                        "an un-void; add `excluded` to keep them (QUA-3893)")
     b.add_argument("sources", type=Path, nargs="+", help="lab download directories (one per experiment)")
     bl = sub.add_parser("baseline", help="rescore the set and save the verdicts as the baseline")
     bl.add_argument("set", type=Path)

@@ -134,3 +134,29 @@ def test_build_baseline_and_diff(tmp_path, monkeypatch, capsys):
     (s / "baseline.json").write_text(json.dumps(meta))
     assert mod.main(["diff", str(s), "--jobs", "1"]) == 1
     assert "STAMP corpus_version: 000000000000 ->" in capsys.readouterr().out
+
+
+def test_build_takes_excluded_units_only_when_asked_and_prints_what_offline_kept(
+        tmp_path, monkeypatch, capsys):
+    """A contaminated lab unit is `excluded`, so a done-only set can never show an un-void
+    (QUA-3893). `--statuses` takes it; `baseline` says where each workspace came from."""
+    mod = _load_script()
+    monkeypatch.setattr(mod, "_TASKS", _tasks())
+    src = _lab_download(tmp_path)
+    units = json.loads((src / "units.json").read_text())
+    units[0]["status"] = "excluded"
+    (src / "units.json").write_text(json.dumps(units))
+    (res,) = src.glob("*/qgb/runs/*/*/result.json")
+    result = json.loads(res.read_text())
+    result["artifact_dir"] = f"{res.parent.parent.name}/{res.parent.name}"
+    res.write_text(json.dumps(result))
+    assert mod.main(["build", "--out", str(tmp_path / "a"), str(src)]) == 0
+    assert json.loads((tmp_path / "a" / "manifest.json").read_text())["episodes"] == 0
+    s = tmp_path / "b"
+    assert mod.main(["build", "--out", str(s), "--statuses", "done,excluded", str(src)]) == 0
+    assert json.loads((s / "manifest.json").read_text())["episodes"] == 1
+    capsys.readouterr()
+    assert mod.main(["baseline", str(s), "--jobs", "1", "--runs-root", "/work/runs"]) == 0
+    out = capsys.readouterr().out
+    assert "workspace path from runs_root_hint 1" in out
+    assert "not faithful: disk:" in out

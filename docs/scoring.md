@@ -568,6 +568,10 @@ verdicts one scorer gave them (the baseline):
 - `build --out <set> <source>...` copies the episodes of lab downloads (or local runs
   dirs) into `<set>/episodes/` and writes `manifest.jsonl` (episode id, app, case, build,
   harness, model, experiment, unit, the recorded corpus stamp) and `manifest.json`.
+  Only lab units with status `done` are taken unless `--statuses done,excluded,...`
+  says otherwise. The lab marks a unit the run-time gate voided `excluded`, so a set of
+  `done` units holds no run-time-contaminated episode and cannot show an un-void
+  (QUA-3893: the 2026-12-10 set left out 4 contamination-excluded units this way).
 - `baseline <set>` rescores every episode as a dry run (`rescore.regression_record`: the
   rescore status and every field a writing rescore would put in result.json, with the
   episode path replaced by `<episode>`) and writes `baseline.jsonl` and `baseline.json`
@@ -642,6 +646,15 @@ does not compare) records the workspace used, its source and what was carried ov
 `regression_set.py baseline` and `diff` print the counts per source, how many episodes
 kept their path rules from the recording, which carried-over kinds were present, and the
 two not-faithful items, after every run.
+
+Checked on 2026-12-11 (QUA-3893): the standard command over the QUA-3838 pilot download
+(`build --statuses done,excluded,infra_failure`, then `baseline --runs-root /work/runs`)
+reproduces all 8 pilot voids as the pilot's wrapped rescore decided them (7 stay void, one
+is un-voided by scorer 15). Over the 2,811-episode set no contamination verdict and no
+exclusion moved against the records made with the blind spot, and no contamination verdict
+moved against the run-time results (the only exclusions that differ from run time are the
+two `flags_broken` episodes of QUA-3827); one episode regains a soft `misfiled_write` it had
+at run time.
 
 The scoring rules did not change: `contamination.scan` and `gates.py` are untouched, so the
 scorer closure and the scoring release are unchanged. What changed is the input the
