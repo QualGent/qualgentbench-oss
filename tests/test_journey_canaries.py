@@ -25,9 +25,22 @@ _FIRED = re.compile(r'([\w.]+)\.QgbFlags\.fired\("([^"]+)"\)')
 _ON = re.compile(r'QgbFlags\.on\("([^"]+)"\)')
 
 
+# Parametrization runs at collection, where QGB_HELDOUT_DIR is still the caller's; the
+# autouse `_isolate_env` fixture (conftest.py) strips it before each test runs. Remember
+# the split seen at collection so a held-out app's test can put it back (QUA-3894: without
+# this, every held-out app failed with "no test-case file").
+_HELDOUT_DIR = corpus.heldout_dir()
+
+
 def _journey_apps() -> list[str]:
     """Public journey apps, plus the held-out split when one is configured."""
     return sorted(set(corpus.public_apps()) | set(corpus.heldout_apps()))
+
+
+def _restore_heldout(monkeypatch, app_id: str) -> None:
+    """Re-point QGB_HELDOUT_DIR at the collection-time split for a held-out app."""
+    if _HELDOUT_DIR is not None and app_id not in corpus.public_apps():
+        monkeypatch.setenv(corpus.HELDOUT_ENV, str(_HELDOUT_DIR))
 
 
 def _spec(app_id: str) -> dict:
@@ -48,7 +61,8 @@ def test_there_are_journey_apps():
 
 
 @pytest.mark.parametrize("app_id", _journey_apps())
-def test_every_journey_defect_has_a_fired_canary(app_id):
+def test_every_journey_defect_has_a_fired_canary(app_id, monkeypatch):
+    _restore_heldout(monkeypatch, app_id)
     doc = journey.load_cases(app_id)
     assert doc, f"{app_id}: no test-case file"
     bugs = {str(b["id"]): b for b in _spec(app_id).get("bugs", [])}
