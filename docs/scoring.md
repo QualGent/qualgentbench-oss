@@ -726,6 +726,14 @@ history). A corpus edit, an adjudicator change or a scorer change therefore land
 one-line pin refresh and no code change. A published release gets its readable name
 (`2026.12-r1`) in `scoring_release.RELEASE_NAMES`; the stamp stays the hash.
 
+**Frozen release 2026.12-r1.** Scoring release `406536ceac43` (rules release
+`f0ca4448867e`, scorer 16, brief 7, corpus `ef1f248b6fcc`, held-out `ff5f3189d4b9`) is
+frozen for the Q1 run under the name `2026.12-r1` and the git tag `v2026.12-r1`
+(QUA-3840). No input to it changes during the run; suspected errors go on
+[errata/2026.12-r1.md](errata/2026.12-r1.md); the owner decides on one rescore of all
+results after the run. What is frozen, what may still change and the documented limits:
+[freeze.md](freeze.md).
+
 ### The scorer reads the episode record (QUA-3826, plan step V1)
 
 The journey verdict is `journey.score_record(record, task)`. It reads the episode record
