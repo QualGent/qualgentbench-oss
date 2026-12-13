@@ -80,7 +80,9 @@ RELEASE_HEX = 12
 
 #: Published releases: `scoring_release` hash -> readable name. The freeze (QUA-3840)
 #: adds the entry for the release it publishes. Not an input to any hash.
-RELEASE_NAMES: dict[str, str] = {}
+RELEASE_NAMES: dict[str, str] = {
+    "406536ceac43": "2026.12-r1",  # frozen 2026-12 (QUA-3840): scorer 16, brief 7
+}
 
 #: The metrics keys every journey verdict carries.
 STAMP_KEYS = ("scoring_release", "rules_release")
