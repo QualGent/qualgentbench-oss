@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QualGent/qualgentbench-oss/episode-record/1/report.schema.json",
+  "title": "Episode record v1: report.json",
+  "description": "The harness's findings for one episode. Written by the adapter's translator. Same fields as the journey findings file, plus an id per bug, evidence references and the optional brief-5 symptom fields. See docs/episode-record.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "verdict", "source", "bugs"],
+  "properties": {
+    "contract_version": {"const": 1},
+    "verdict": {
+      "description": "pass or fail for a journey episode, after the same normalisation the findings parser applies today (passed/ok -> pass, failed/broken -> fail). null when the harness gave no verdict or an unreadable one; the reason goes in parse_errors. not_applicable for an exploration episode.",
+      "enum": ["pass", "fail", "not_applicable", null]
+    },
+    "source": {
+      "description": "Where the translator read the findings, with the precedence journey scoring uses today (journey.py report_source). findings_file: the findings file on disk at the end. transcript_write: the findings file as the agent's own write showed it in the transcript, when the file on disk was missing. result_line: the RESULT line of the agent's last message (verdict only, no bugs). report_tool: a result-reporting tool call. harness_output: an explorer's own output files. none: nothing was found; verdict is then null and bugs is empty.",
+      "enum": ["findings_file", "transcript_write", "result_line", "report_tool", "harness_output", "none"]
+    },
+    "parse_errors": {
+      "description": "Problems the translator met while reading the findings, in the parser's words (for example 'bug 2: not a mapping'). A problem costs the affected part only, never the whole report.",
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "bugs": {
+      "description": "One entry per distinct problem, in the order the harness wrote them. For a journey episode with verdict fail, the first entry is the reason it failed.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/bug"}
+    },
+    "extensions": {"$ref": "#/$defs/extensions"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+    },
+    "extensions": {
+      "description": "Harness-private data kept for people and debugging. The scorer never reads it.",
+      "type": "object"
+    },
+    "bug": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "observed", "expected", "description"],
+      "properties": {
+        "id": {
+          "description": "Unique within this report. Translators with no id of their own use B1, B2, ... in order.",
+          "$ref": "#/$defs/id"
+        },
+        "observed": {
+          "description": "What the harness saw. The brief asks for text quoted from the screen exactly as shown. Empty string when the harness gave none.",
+          "type": "string"
+        },
+        "expected": {
+          "description": "What should have been there instead. Empty string when the harness gave none.",
+          "type": "string"
+        },
+        "description": {
+          "description": "The report's own claim in the harness's words. The only field symptom wording is read from. Empty string when the harness gave none.",
+          "type": "string"
+        },
+        "screen": {
+          "description": "Where the harness was, in its own words.",
+          "type": "string"
+        },
+        "step": {
+          "description": "Journey only: the test-case step (1-based) the harness was on. null or absent when not given or not a number.",
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "repro_steps": {
+          "description": "How another person gets to the problem, one action or check per entry, in order. Read by report quality only; no matching rule reads it.",
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "evidence_refs": {
+          "description": "Ids of events in events.jsonl that support this report (an observation it quotes, a screenshot, the action that triggered it). Every id must exist in events.jsonl.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/id"},
+          "uniqueItems": true
+        },
+        "symptom": {
+          "description": "Brief version 5, optional. The kind of misbehaviour, from a fixed list. Absent when the harness did not give one; the report is then matched on its text only.",
+          "enum": ["crash", "wrong_value", "missing_item", "unchanged_value", "extra_item", "other"]
+        },
+        "location": {
+          "description": "Brief version 5, optional, given with symptom. The screen element or region where the symptom was seen, in the harness's words (for example 'the total on Order summary').",
+          "type": "string"
+        },
+        "title": {
+          "description": "Explorers: a one-line title of the bug.",
+          "type": "string"
+        },
+        "severity": {
+          "description": "Explorers: the harness's own severity label, as written. Not scored.",
+          "type": "string"
+        },
+        "confirmed": {
+          "description": "Explorers: true when the harness's own check reproduced the bug (for example 2 of 3 tries), false when it did not, null when it has no such check. Not scored; shown beside the result.",
+          "type": ["boolean", "null"]
+        },
+        "source_test": {
+          "description": "Explorers: id of the test in tests.json that found this bug. Must exist in tests.json.",
+          "$ref": "#/$defs/id"
+        },
+        "extensions": {"$ref": "#/$defs/extensions"}
+      },
+      "dependentRequired": {"location": ["symptom"]}
+    }
+  }
+}

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .base import AgentAdapter, RunContext
+from .translate import CLAUDE_STREAM, HarnessManifest
 from ..interactions import read_total
 
 logger = logging.getLogger(__name__)
@@ -65,6 +66,9 @@ class NativeAdapter(AgentAdapter):
     """Bare-model agent: LiteLLM in a ReAct loop over the MCP tools."""
 
     name = "native"
+    # This repository's own loop: pinned by the bench commit. It has no shell, and it
+    # stops at the interaction budget itself.
+    manifest = HarnessManifest(name="native", record_format=CLAUDE_STREAM)
     DEFAULT_MODEL = "gpt-4o"
 
     # run() is fully overridden; these stubs just keep the ABC instantiable.

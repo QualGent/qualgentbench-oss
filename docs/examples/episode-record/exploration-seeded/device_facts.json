@@ -1,0 +1,16 @@
+{
+  "contract_version": 1,
+  "staging": {"status": "ok", "detail": ""},
+  "agent_launched": true,
+  "oracle": {"result": "not_applicable", "detail": ""},
+  "fired": ["cart-total-off-by-one", "search-drops-last-result"],
+  "app_crash_count": 1,
+  "app_crashes": [
+    {"process": "org.example.shop", "kind": "java", "exception": "java.lang.IndexOutOfBoundsException",
+     "message": "Index 4 out of bounds for length 4", "signature": "IndexOutOfBoundsException@SearchAdapter.bind",
+     "classification": "app", "timestamp": "2026-09-16 10:12:44.120"}
+  ],
+  "ended_in_package": "org.example.shop",
+  "off_app": false,
+  "adbd_at_end": null
+}

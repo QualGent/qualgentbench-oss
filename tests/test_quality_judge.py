@@ -16,7 +16,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from scorer_closure import SCORING_MODULES, SRC, Closure, closure_sha256
+from scorer_closure import SCORING_MODULES, SRC, Closure, _module_path, closure_sha256
 from test_mcp_scoring_parity import Call, _claude
 from test_report_quality import _package_imports
 from test_scorer_version import read_pin
@@ -653,7 +653,7 @@ def test_reference_steps_are_the_label_samples_for_every_public_defect(monkeypat
 
 def test_the_judge_is_outside_the_scorer_and_the_pin_does_not_move():
     for module in (*SCORING_MODULES, "rescore", "rates", "result"):
-        assert "quality_judge" not in _package_imports(SRC / f"{module}.py"), module
+        assert "quality_judge" not in _package_imports(_module_path(module, SRC)), module
     assert not [item for item in Closure().items() if item[0] == "quality_judge"]
     pins = read_pin()
     assert closure_sha256() == pins[journey.SCORER_VERSION]

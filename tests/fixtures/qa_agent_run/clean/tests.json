@@ -1,0 +1,61 @@
+[
+ {
+  "id": "T1",
+  "goal_id": "G1",
+  "area_id": "A1",
+  "title": "Add a phone number to a contact",
+  "preconditions": [
+   "Alice Example is a contact"
+  ],
+  "steps": [
+   "Tap \"Alice Example\"",
+   "Tap \"Edit\"",
+   "Tap \"Phone\"",
+   "Type \"555 0199\"",
+   "Tap \"Save\""
+  ],
+  "actions": [
+   {
+    "do": "tap",
+    "label": "Alice Example"
+   },
+   {
+    "do": "tap",
+    "label": "Edit"
+   },
+   {
+    "do": "tap",
+    "label": "Phone"
+   },
+   {
+    "do": "type",
+    "value": "555 0199"
+   },
+   {
+    "do": "tap",
+    "label": "Save"
+   }
+  ],
+  "check": "the contact shows \"555 0199\" under \"Phone\"",
+  "observed": "",
+  "source_id": null,
+  "saved_at": "2025-12-16T15:48:15+00:00",
+  "verdict": "passed",
+  "verdicts": [
+   {
+    "verdict": "passed",
+    "note": "the screen shows \"555 0199\" under \"Phone\"",
+    "at": "2025-12-16T15:48:50+00:00",
+    "platform": "android"
+   }
+  ],
+  "evidence": [
+   {
+    "screenshot": "evidence/T1-1.jpg",
+    "note": "last screen of the replay",
+    "at": "2025-12-16T15:48:51+00:00"
+   }
+  ],
+  "origin": "android"
+ }
+]

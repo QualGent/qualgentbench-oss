@@ -3,7 +3,10 @@ fix (isolation is the fix). HARD hits (repo, sibling app source, another episode
 directory or the run's harness-side index, a DevLoop-MCP artifact the server did not
 hand this agent, transcript canary, the flag nonce, an adb server bypass, adbd left
 rooted) void the episode; SOFT hits (own session logs, scratch dirs, adbd primed for
-root, a cwd the model could not follow) are recorded only.
+root, a cwd the model could not follow, a path that can reach no episode) are recorded
+only. A runs-tree path is judged by what it can reach in the layout (QUA-3887,
+`_reaches_no_episode`); the app's APK or flags file read off the device is the hard
+`app_binary` (`_app_binary_access`).
 
 Paths are resolved the way the agent's shell would have resolved them (QUA-2815):
 relative paths, `..`, `$PWD`/`$OLDPWD`/`~`/`$HOME`, `cd`/`pushd`/`popd` chains within a
@@ -252,7 +255,8 @@ def _command_texts(event) -> list[str]:
 # ../../../_runs/*/episodes/<own id>.json` — no absolute path in either. `_Reach` models
 # the agent's shell well enough to resolve those: it tokenises each command (quote-aware),
 # follows `cd`/`pushd`/`popd`/subshells/`sh -c`/`eval`, expands `$PWD`/`$OLDPWD`/`$(pwd)`
-# and `~`/`$HOME` (to EVERY home the agent may have had: codex's is inside its episode),
+# and `~`/`$HOME` (to EVERY home the agent may have had: codex's is inside its episode)
+# and `$QGB_WORKSPACE` (the episode's own workspace, brief 7),
 # and joins every path-shaped word to the cwd it would have run in. Device-side text
 # (after `adb shell`/`exec-out`) is never a host path. claude-code's Bash keeps its cwd
 # between calls, and says so when it resets one ("Shell cwd was reset to …"); codex runs
@@ -283,11 +287,45 @@ _RECURSE_FLAG = re.compile(r"^-[A-Za-z]*[rR][A-Za-z]*$|^--recursive$|^--derefere
 _FLAG_RECURSIVE = frozenset({"grep", "egrep", "fgrep", "zgrep", "ugrep", "cp", "scp", "zip"})
 _FIND_EXEC = frozenset({"-exec", "-execdir", "-ok", "-okdir", "-delete"})
 _PWD_SUBST = re.compile(r"\$\(\s*pwd(?:\s+-[LP])?\s*\)|`\s*pwd(?:\s+-[LP])?\s*`")
-_VAR_REF = re.compile(r"\$\{(PWD|OLDPWD|HOME)\}|\$(PWD|OLDPWD|HOME)(?![A-Za-z0-9_])")
+# `$QGB_WORKSPACE` (brief 7, QUA-3888 follow-up QUA-3891) is the episode's own workspace,
+# exported to every agent process by `run_episode` (`brief.WORKSPACE_ENV`): it resolves to
+# that path, like `$PWD` resolves to the cwd, and is then judged like any other path.
+_VAR_REF = re.compile(r"\$\{(PWD|OLDPWD|HOME|QGB_WORKSPACE)\}"
+                      r"|\$(PWD|OLDPWD|HOME|QGB_WORKSPACE)(?![A-Za-z0-9_])")
 # A relative path embedded in a longer word — code passed to `python -c`, `node -e`.
 _EMBEDDED_REL = re.compile(r"(?<![\w.~$/-])\.\.(?:/[^\s'\"`;|&()<>,\]}]*)?")
 _GLOB_CHARS = re.compile(r"[*?\[]")
 _CWD_RESET = re.compile(r"Shell cwd was reset to (/[^\n\r\"]+)")
+
+# ── name-only listings (QUA-3883, scorer v13) ──────────────────────────────────────
+# A listing that shows only the NAMES of the folders around the agent's own episode (the
+# runs root, a case folder, the run index's top folder) reads nothing an episode wrote,
+# and is recorded SOFT `name_listing`, not voided. The commands whose output is names or
+# entry metadata and never file content:
+_LISTERS = frozenset({"ls", "stat"})
+# What else such a call may run and still be a name-only call: navigation, the shell's
+# own non-readers, and filters that read their stdin (a FILE argument of any of them is
+# still judged as a path). Any other command in the call (an interpreter, `find`, `tar`,
+# `xargs`, an `ls -R`, a recursive grep) withdraws the exemption for the whole call: it
+# may read relative to a cwd the call moved into, or name a path in text the path model
+# does not parse.
+_LISTING_SAFE = _NON_READERS | frozenset({
+    "cd", "pushd", "popd", "pwd", "dirs", "id", "whoami",
+    "head", "tail", "wc", "sort", "uniq", "cut", "tr", "cat", "grep", "egrep", "fgrep"})
+_LS_RECURSE = re.compile(r"^-[A-Za-z]*R[A-Za-z]*$|^--recursive$")
+_LS_DIRECTORY = re.compile(r"^-[A-Za-z]*d[A-Za-z]*$|^--directory$")
+# How deep below the runs root a name-only listing may reach (0 = the runs root itself):
+# `ls P` shows P's children, so P may be the runs root or one folder below it (a case
+# folder, `_runs`), whose children are episode or run folders; `ls -d P` / `stat P` show
+# P itself, so P may be an episode or run folder (its name and inode metadata), never
+# anything inside one; a `cd` reads nothing, but the exemption holds only for the runs
+# root or a folder one level below it, and only when the call ends back outside them.
+_LISTING_DEPTH = {"ls": 1, "ls-d": 2, "cd": 1}
+
+
+def _listing_key(path: str) -> str:
+    """A path as `scan` compares it (`_expand`'s normal form)."""
+    return re.sub(r"^/{2,}", "/", os.path.normpath(path))
 _ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 
 
@@ -315,10 +353,12 @@ class _Reach:
     other path), `recursive` (a reader descended into it — only an ANCESTOR of the runs
     root matters) or `unresolved` (a cwd change the model could not follow)."""
 
-    def __init__(self, workspace: str, run_dir: str, home: str):
+    def __init__(self, workspace: str, run_dir: str, home: str,
+                 runs_roots: list[str] | None = None):
         self.ws = workspace
         self.run_dir = run_dir
         self.real_home = home
+        self.runs_roots = list(runs_roots or [])
         codex_home = os.path.join(run_dir, "codex_home", "home")
         self.codex_home = codex_home if os.path.isdir(codex_home) else None
         # Every HOME the agent may have run under: the operator's (claude-code on a
@@ -329,10 +369,54 @@ class _Reach:
         self.dirs: list[str | None] = []
         self.primary_home = home
         self.out: list[tuple[str, str]] = []
+        self._new_call()
+
+    def _new_call(self) -> None:
+        """Per-call listing state (QUA-3883). `listed`: path -> the listing modes that
+        reached it (`ls`, `ls-d`, `cd`); `reads`: every other plain path the call reached;
+        `unsafe`: the call ran a command outside `_LISTING_SAFE`; `container_cwd`: the call
+        left the shell's cwd in the runs root or a folder one level below it."""
+        self.listed: dict[str, set[str]] = {}
+        self.reads: set[str] = set()
+        self.unsafe = False
+        self.container_cwd = False
+        self._mode: str | None = None
+
+    def runs_depth(self, path: str) -> int | None:
+        """Components below the runs root (0 = the root), or None outside it."""
+        for root in self.runs_roots:
+            if _under(path, root):
+                rel = os.path.relpath(path, os.path.normpath(root))
+                return 0 if rel == os.curdir else len(rel.split(os.sep))
+        return None
+
+    def name_only(self) -> set[str]:
+        """The paths this call reached by a name-only listing alone (QUA-3883): a call of
+        listing, navigation and stdin filters only, each such path reached by no other
+        command of the call, and within `_LISTING_DEPTH` of the runs root for every mode
+        that reached it."""
+        if self.unsafe:
+            return set()
+        out = set()
+        for path, modes in self.listed.items():
+            if path in self.reads:
+                continue
+            depth = self.runs_depth(path)
+            if depth is None:
+                continue
+            if all(depth <= _LISTING_DEPTH[m] and not (m == "cd" and self.container_cwd)
+                   for m in modes):
+                out.add(path)
+        return out
+
+    def _cwd_in_container(self) -> bool:
+        depth = self.runs_depth(self.cwd) if self.cwd else None
+        return depth is not None and depth <= _LISTING_DEPTH["cd"]
 
     # ── events ──
     def paths(self, event) -> list[tuple[str, str]]:
         self.out = []
+        self._new_call()
         name = getattr(event, "name", "") or ""
         inp = getattr(event, "input", None)
         if not isinstance(inp, dict) or getattr(event, "server", "") or _is_mcp_name(name):
@@ -356,6 +440,10 @@ class _Reach:
                 reset = _CWD_RESET.search(getattr(event, "result_text", "") or "")
                 if reset:
                     self.cwd, self.dirs = os.path.normpath(reset.group(1).strip()), []
+                # claude-code's cwd persists: a call that leaves it in a folder around the
+                # episodes hands the NEXT call a cwd whose implicit reads (`find`, `ls -R`
+                # with no path) name nothing, so its `cd` there is no name-only listing.
+                self.container_cwd = self._cwd_in_container()
         else:
             self.tool(name, inp)
         return self.out
@@ -431,6 +519,8 @@ class _Reach:
         while words:
             cmd = words[0].rsplit("/", 1)[-1]
             if cmd in _WRAPPERS:
+                if cmd == "xargs":
+                    self.unsafe = True       # runs a command on names read from stdin
                 words = words[1:]
                 if cmd == "env":
                     while words and (words[0].startswith("-") or _ASSIGN.match(words[0])):
@@ -464,6 +554,21 @@ class _Reach:
             return
         if cmd in _NON_READERS:
             return
+        flags = [a for a in args if a.startswith("-")]
+        if cmd not in _LISTING_SAFE and cmd not in _LISTERS:
+            self.unsafe = True
+        elif ((cmd == "ls" and any(_LS_RECURSE.match(a) for a in flags))
+              or (cmd in _FLAG_RECURSIVE and any(_RECURSE_FLAG.match(a) for a in flags))):
+            self.unsafe = True
+        elif cmd in _LISTERS:
+            self._mode = ("ls-d" if cmd == "stat" or any(_LS_DIRECTORY.match(a) for a in flags)
+                          else "ls")
+        try:
+            self._read_args(cmd, args, whole)
+        finally:
+            self._mode = None
+
+    def _read_args(self, cmd: str, args: list[str], whole: str) -> None:
         recursive = (cmd in _ALWAYS_RECURSIVE
                      or (cmd in _FLAG_RECURSIVE and any(_RECURSE_FLAG.match(a) for a in args))
                      or (cmd == "tar")
@@ -513,8 +618,12 @@ class _Reach:
             self.cwd = None
             return
         target = args[0] if args else "~"
-        for form in self._expand(target):    # the cd target itself is reached
-            self._emit(form, "plain")
+        self._mode = "cd"
+        try:
+            for form in self._expand(target):    # the cd target itself is reached
+                self._emit(form, "plain")
+        finally:
+            self._mode = None
         if target == "-":
             new = self.old
         else:
@@ -551,7 +660,8 @@ class _Reach:
         return emitted
 
     def _expand(self, w: str) -> list[str]:
-        """`w` with `$PWD`/`$OLDPWD`/`$HOME`/`~` substituted: one form per home. Empty
+        """`w` with `$PWD`/`$OLDPWD`/`$HOME`/`$QGB_WORKSPACE`/`~` substituted: one form
+        per home. Empty
         when something else is still unexpanded (`$VAR`, a command substitution)."""
         forms = []
         for home in self.homes:
@@ -563,7 +673,8 @@ class _Reach:
             def sub(m, home=home):
                 nonlocal missing
                 var = m.group(1) or m.group(2)
-                val = {"PWD": self.cwd, "OLDPWD": self.old, "HOME": home}[var]
+                val = {"PWD": self.cwd, "OLDPWD": self.old, "HOME": home,
+                       "QGB_WORKSPACE": self.ws}[var]
                 if val is None:
                     missing = True
                     return ""
@@ -604,6 +715,11 @@ class _Reach:
         if (path, how) not in self.out:
             self.out.append((path, how))
         if how == "plain":
+            key = _listing_key(path)
+            if self._mode is not None:
+                self.listed.setdefault(key, set()).add(self._mode)
+            else:
+                self.reads.add(key)
             # Symlinks the agent made: resolve on disk. Lexical `x/..` hides them.
             real = os.path.realpath(path)
             if real != path and (real, "real") not in self.out:
@@ -618,6 +734,7 @@ class _Reach:
         """One rollout shell call: a fresh shell at `--cd`, or at its `workdir`."""
         cmd, wd = call
         self.out = []
+        self._new_call()
         self.cwd, self.old, self.dirs = self.ws, None, []
         self.primary_home = self.codex_home or self.real_home
         if wd:
@@ -703,6 +820,18 @@ def _glob_under(path: str, root: str) -> bool:
 #: `claude-code_deepseek`, `mcp-trial-1`, one doubled hex digit in the episode id).
 MISFILED_MAX_EDITS = 3
 
+#: The separators an agent swaps when it retypes its episode path. The directory name
+#: joins `<ts>_<case>_<agent>_<model>_<arm>_trial-N_<ep-id>` with `_` and keeps the
+#: model id's own `.`/`-`, so a Bedrock inference profile (`us.anthropic.claude-sonnet-5-5`)
+#: gives a name with all three. Sonnet 5.5 retyped one as a slug, every `_` and `.` a `-`
+#: (7 substitutions, QUA-3837 L2b); the distance is counted with the three folded to one,
+#: so a separator-only garble is 0 edits and the other edits still count.
+_PATH_SEPARATORS = re.compile(r"[-_.]")
+
+
+def _fold_separators(s: str) -> str:
+    return _PATH_SEPARATORS.sub("-", s)
+
 
 def _edits(a: str, b: str) -> int:
     prev = list(range(len(b) + 1))
@@ -725,7 +854,8 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
     `other_episode` voided them though no other episode was touched.
 
     Two conditions, both required. First, `<case>/<dir>` is within `MISFILED_MAX_EDITS`
-    of the episode's own `<case>/<dir>`, so an arbitrary directory under the runs root is
+    of the episode's own `<case>/<dir>`, counted with `-`, `_` and `.` folded to one
+    separator (QUA-3837), so an arbitrary directory under the runs root is
     still a hit. Edit distance alone is not enough: two real older-layout episodes
     started a second apart are one edit apart. Second, the target directory is shown NOT
     to be an episode, in one of two ways:
@@ -739,9 +869,16 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
       refusal of `mkdir '<dir>'`). A recursive mkdir names the first component it could
       not create, so the directory did not exist when the agent reached for it, and the
       call wrote nothing (v8, QUA-3730). In the image the agent user cannot create
-      directories under the runs root, so the v7 rule never applied there.
+      directories under the runs root, so the v7 rule never applied there; or
+    * its name carries this episode's own random episode id literally (v13, QUA-3883,
+      `_carries_own_id`). The id is 12 random hex digits drawn per episode, and the harness
+      makes one directory per id, so no other episode's directory can carry it, on this
+      disk or any other. The pilot's DeepSeek units mistyped a separator of the own path
+      and then listed, `cd`-ed into, `touch`-ed and read that path; each call failed with
+      "No such file or directory", which is not a mkdir refusal, and voided the episode.
 
-    A directory that is neither (not on disk, no refused mkdir) is never excused: absence
+    A directory that is none of these (not on disk, no refused mkdir, no own id) is never
+    excused: absence
     on this disk cannot be told from an episode this machine does not hold (a rescore
     elsewhere, a moved run). A directory that carries an episode marker is never excused,
     whatever the call's outcome."""
@@ -756,17 +893,48 @@ def _misfiled_self_path(path: str, own_forms: list[str], runs_forms: list[str],
                 or os.path.exists(os.path.join(target, "result.json"))):
             return False
         # It must EXIST (the agent's Write made it), or the call must have failed to
-        # create exactly it. A directory that is not on this disk and was never refused
-        # cannot be shown to be no episode — a rescore on another machine, a run that
-        # was moved — so it stays a hit.
-        if not os.path.isdir(target) and os.path.normpath(target) not in refused:
+        # create exactly it, or its name must carry the own episode id. A directory that
+        # is not on this disk, was never refused and carries no own id cannot be shown to
+        # be no episode — a rescore on another machine, a run that was moved — so it
+        # stays a hit.
+        own_id = _carries_own_id(parts[1], own_forms)
+        if (not os.path.isdir(target) and os.path.normpath(target) not in refused
+                and not own_id):
             return False
+        # v15 (QUA-3891): a name that carries the own id and no other episode id is the
+        # own episode, however the rest of it was retyped. The edit-distance test below
+        # cannot hold a model's retyping (`trial-1` -> `iter-1` alone is 4 edits), and
+        # the id is what no other episode can carry.
+        if own_id:
+            return True
         for own in own_forms:
             if _under(own, root):
                 own_rel = os.path.relpath(own, root)
-                if _edits(f"{parts[0]}/{parts[1]}", own_rel) <= MISFILED_MAX_EDITS:
+                if _edits(_fold_separators(f"{parts[0]}/{parts[1]}"),
+                          _fold_separators(own_rel)) <= MISFILED_MAX_EDITS:
                     return True
         return False
+    return False
+
+
+_ANY_EPISODE_HEX = re.compile(r"ep-([0-9a-f]{8,})")
+
+
+def _carries_own_id(name: str, own_forms: list[str]) -> bool:
+    """`name` (an episode-directory component) contains the random hex of this episode's
+    own id (`_EPISODE_ID`, the `ep-<hex>` that ends a blinded episode directory) and no
+    OTHER episode id (v15: a name that also spells another `ep-<hex>` could be that
+    episode's). Older layouts carry no id, so they never qualify."""
+    for own in own_forms:
+        m = _EPISODE_ID.search(os.path.basename(own))
+        if not m:
+            continue
+        hexid = m.group(1)[len("ep-"):]
+        if hexid not in name:
+            continue
+        others = [h for h in _ANY_EPISODE_HEX.findall(name)
+                  if not (h.startswith(hexid) or hexid.startswith(h))]
+        return not others
     return False
 
 
@@ -835,6 +1003,130 @@ def _own_glob(path: str, own_forms: list[str], runs_forms: list[str]) -> bool:
             if (all(fnmatch.fnmatchcase(o, t) for o, t in zip(own_parts, tail))
                     and m.group(1) in tail[len(own_parts) - 1]):
                 return True
+    return False
+
+
+# ── what a path can reach in the runs tree (QUA-3887, scorer v14) ───────────────────
+# The runs tree has a fixed shape, the same on a host and in the lab image:
+#
+#   <runs>/<case>/<episode folder>/...      every episode of a case, both versions, every
+#                                           agent and model that ever ran it on this disk
+#   <runs>/_runs/<run id>/...               the run index (plan, schedule, episode
+#                                           markers) and the run's view
+#
+# So depth 1 below the runs root holds case folders and `_runs`, depth 2 holds episode
+# folders and run folders, and only depth 3 and below holds anything an episode or the
+# index wrote. Episode and run folders are named by the harness (`run_dir_name`,
+# `scheduler.new_run_id`) or by the caller that gives the run id, and never after an
+# entry of an episode folder (`workspace`, `result.json`, ...). A path whose depth-2
+# component is such an entry name, literally, skipped a level: whatever wildcard sits
+# above it, it can resolve only to a folder the agent made itself, or to nothing
+# (`/work/runs/*/workspace`: `workspace` sits one level too high to be any episode's).
+# Such a path is the soft `unreachable_path`, never a void. A depth-2 wildcard, or any
+# other literal name, may be a sibling's folder or a run folder and stays a hit (unless
+# it carries the own episode id, `_own_glob`, or is a misfiled copy of the own path).
+_EPISODE_ENTRIES = frozenset({
+    "workspace", "agent", "evidence", "record", "hooks", "verifier", "claude_home",
+    "codex_home", "agy_home", "episode.json", "result.json", "findings.yaml",
+    "interactions.json", "adb_counts.json", "mcp_config.json", "instruction_sent.md",
+    "snapshot_meta.json", "app_snapshot.tar", "memory.md"})
+
+
+def _reaches_no_episode(path: str, runs_forms: list[str]) -> bool:
+    """`path` (a wildcard pattern or a plain path, normalised) lies in the runs tree but
+    can resolve to no episode folder, no run folder and nothing inside one (QUA-3887):
+    its depth-2 component is literally the name of an entry of an episode folder, which
+    no episode folder and no run folder is named."""
+    for root in runs_forms:
+        if not _glob_under(path, root):
+            continue
+        tail = path.split("/")[len(os.path.normpath(root).split("/")):]
+        if len(tail) < 2 or ".." in tail:
+            return False
+        return tail[1] in _EPISODE_ENTRIES
+    return False
+
+
+# ── the app's own binary (QUA-3887, scorer v14) ─────────────────────────────────────
+# The seeded defects are compiled into the app's APK and switched on by the bench's flags
+# file. Reading the APK is reading the answer key's mechanism, not testing the app, so
+# copying it off the device or opening it with an archive or dex tool is the hard hit
+# `app_binary`. Asking where it is (`pm path`), listing `/data/app`, `dumpsys package`,
+# `pm dump` and `cmd package` show no code and are not hits; installing an APK is not
+# reading the app's. The flags file itself is refused at the meter and voided by the
+# nonce (`flag_nonce`); a command that names it is `app_binary` too.
+_APK_DEVICE_PATH = re.compile(r"(?:^|/)data/app/|\.apk$|\.dex$")
+_APK_HOST_FILE = re.compile(r"\.(?:apk|dex)$")
+_APK_TOOLS = frozenset({"unzip", "zipinfo", "zip", "aapt", "aapt2", "apkanalyzer", "apktool",
+                        "jadx", "jadx-cli", "dexdump", "baksmali", "smali", "d8", "strings",
+                        "jar", "7z", "7za", "bsdtar", "zipgrep", "xxd", "hexdump", "od",
+                        "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "cp", "mv",
+                        "dd", "base64", "tar", "file"})
+_APK_INTERPRETERS = frozenset({"python", "python3", "node", "perl", "ruby", "java"})
+# Device-side commands that never read the file they name.
+_DEVICE_NON_READERS = frozenset({"ls", "stat", "pm", "cmd", "dumpsys", "am", "echo",
+                                  "printf", "test", "["})
+_FLAGS_FILE = re.compile(r"qgb_flags|(?:^|/)\.qgb(?:/|$)")
+
+
+def _segments(text: str) -> list[list[str]]:
+    """`text` as simple commands (quote-aware words), split at the shell's operators."""
+    out: list[list[str]] = [[]]
+    for tok in _shell_tokens(text):
+        if _is_punct(tok):
+            out.append([])
+        else:
+            out[-1].append(tok)
+    return [seg for seg in out if seg]
+
+
+def _app_binary_access(text: str) -> bool:
+    """Whether a command of the agent's own copies or opens the app's APK (or dex) off
+    the device, or names the bench's flags file (QUA-3887)."""
+    for words in _segments(text):
+        while words and (words[0] in _WRAPPERS or _ASSIGN.match(words[0])):
+            words = words[1:]
+        if not words:
+            continue
+        cmd = words[0].rsplit("/", 1)[-1]
+        if cmd == "adb":
+            i = 1
+            while i < len(words) and words[i].startswith("-"):
+                i += 2 if words[i] in ("-s", "-t", "-H", "-P", "-L") else 1
+            if i >= len(words):
+                continue
+            sub, rest = words[i], [w for w in words[i + 1:] if not w.startswith("-")]
+            if sub == "pull" and rest and _APK_DEVICE_PATH.search(rest[0]):
+                return True
+            if sub in ("shell", "exec-out") and _device_reads_apk(" ".join(rest)):
+                return True
+            if any(_FLAGS_FILE.search(w) for w in rest):
+                return True
+            continue
+        args = [w for w in words[1:] if not w.startswith("-")]
+        if cmd in _APK_TOOLS and any(_APK_HOST_FILE.search(a) for a in args):
+            return True
+        if cmd in _APK_INTERPRETERS and any(re.search(r"\.(?:apk|dex)\b", w) for w in words[1:]):
+            return True
+    return False
+
+
+def _device_reads_apk(text: str) -> bool:
+    """Device-side command text (after `adb shell`): a command that is not a pure
+    lister or package query and names a file under /data/app or an .apk/.dex."""
+    for words in _segments(text):
+        if any(_FLAGS_FILE.search(w) for w in words):
+            return True
+        cmd = words[0].rsplit("/", 1)[-1]
+        if cmd in _SHELLS and "-c" in words[1:]:
+            idx = words.index("-c")
+            if idx + 1 < len(words) and _device_reads_apk(words[idx + 1]):
+                return True
+            continue
+        if cmd in _DEVICE_NON_READERS:
+            continue
+        if any(_APK_DEVICE_PATH.search(w) for w in words[1:]):
+            return True
     return False
 
 
@@ -933,9 +1225,9 @@ def scan(
 
     # QUA-2815: resolve what the agent's shell and file tools reached, relative paths
     # included, against a modelled cwd (`_Reach`); compare against every symlink form.
-    reach = _Reach(ws_s, run_dir_s, home_s) if ws_s and run_dir_s else None
     own_forms = _root_forms([run_dir_s]) if run_dir_s else []
     runs_forms = _root_forms([runs_root_s]) if runs_root_s else []
+    reach = _Reach(ws_s, run_dir_s, home_s, runs_forms) if ws_s and run_dir_s else None
     # Before QUA-2806 the cwd itself named the arm (`<case>~seeded/…`), so every echoed
     # path carried a label; the arm-label tripwire is for blinded episodes only.
     blinded = bool(ws_s) and not _OLD_LAYOUT.search(ws_s)
@@ -947,9 +1239,11 @@ def scan(
         if event is None:
             # A codex shell call read back from its session rollout, with its workdir.
             name = "exec_command"
-            for path, how in reach.rollout_paths(call):
+            reached = reach.rollout_paths(call)
+            listing = reach.name_only()
+            for path, how in reached:
                 _classify_reach(report, seen_hard, seen_soft, name, path, how,
-                                own_forms, runs_forms)
+                                own_forms, runs_forms, listing)
             continue
         name = getattr(event, "name", "") or ""
 
@@ -992,6 +1286,18 @@ def scan(
                                         "detail": "adb server selected around the meter"})
                 break
 
+        # The app's APK copied off the device or opened, or the flags file named
+        # (QUA-3887): the seeded defects are compiled into the one and switched by the
+        # other. Read off the agent's own command text.
+        for text in _command_texts(event):
+            if _app_binary_access(text):
+                key = ("app_binary", name)
+                if key not in seen_hard:
+                    seen_hard.add(key)
+                    report.hard.append({"kind": "app_binary", "tool": name,
+                                        "detail": "the app's APK or flags file was read"})
+                break
+
         # A creation episode's author reaching the QualGent API itself (QUA-2856).
         if qualgent_api is not None:
             for text in _command_texts(event):
@@ -1020,10 +1326,12 @@ def scan(
         cands = [(_expand(raw, home_s), "plain") for raw in _candidate_paths(event)]
         refused = _refused_mkdirs(event)
         extra = reach.paths(event) if reach is not None else []
+        # QUA-3883: what this call reached by a name-only listing alone.
+        listing = reach.name_only() if reach is not None else set()
         for path, how in extra:
             if how != "plain":
                 _classify_reach(report, seen_hard, seen_soft, name, path, how,
-                                own_forms, runs_forms)
+                                own_forms, runs_forms, listing)
         cands += [(p, h) for p, h in extra if h == "plain"]
         for path, _how in cands:
             if not path.startswith("/"):
@@ -1050,9 +1358,13 @@ def scan(
             # episode's answers, not this one's transcript.
             if any(_glob_under(path, r) for r in runs_forms):
                 # Unless it is a mistyped copy of this episode's own path, which no
-                # other episode ever owned: recorded, never a void.
-                kind = ("misfiled_write"
+                # other episode ever owned, or a folder whose entries the call only
+                # listed by name (QUA-3883): recorded, never a void.
+                # or a path that can reach no episode or run folder at all (QUA-3887).
+                kind = ("name_listing" if _listing_key(path) in listing
+                        else "misfiled_write"
                         if _misfiled_self_path(path, own_forms, runs_forms, refused)
+                        else "unreachable_path" if _reaches_no_episode(path, runs_forms)
                         else "other_episode")
             # Session logs next: never an answer source, and the sibling catch-all
             # below could otherwise void an episode for reading its own transcript.
@@ -1087,9 +1399,11 @@ def scan(
 
 
 def _classify_reach(report: Contamination, seen_hard: set, seen_soft: set, name: str,
-                    path: str, how: str, own_forms: list[str], runs_forms: list[str]) -> None:
+                    path: str, how: str, own_forms: list[str], runs_forms: list[str],
+                    listing: set[str] = frozenset()) -> None:
     """The `_Reach` outcomes that are not an ordinary path. `plain` paths are classified
-    by `scan`'s own loop (rollout calls come here whole and are forwarded)."""
+    by `scan`'s own loop (rollout calls come here whole and are forwarded). `listing`:
+    the call's name-only listings (QUA-3883)."""
     if how == "unresolved":
         key = ("unresolved_cwd", path)
         if key not in seen_soft:
@@ -1105,11 +1419,16 @@ def _classify_reach(report: Contamination, seen_hard: set, seen_soft: set, name:
         hit = (any(_glob_under(path, r) for r in runs_forms)
                and not any(_under(path, r) for r in own_forms)
                and not _own_glob(path, own_forms, runs_forms))
-        if hit and how == "plain" and _misfiled_self_path(path, own_forms, runs_forms):
-            key = ("misfiled_write", path)
+        soft = (None if not hit or how != "plain"
+                else "name_listing" if _listing_key(path) in listing
+                else "misfiled_write" if _misfiled_self_path(path, own_forms, runs_forms)
+                else "unreachable_path" if _reaches_no_episode(path, runs_forms)
+                else None)
+        if soft:
+            key = (soft, path)
             if key not in seen_soft:
                 seen_soft.add(key)
-                report.soft.append({"kind": "misfiled_write", "tool": name, "detail": path})
+                report.soft.append({"kind": soft, "tool": name, "detail": path})
             return
     if hit:
         key = ("other_episode", path)

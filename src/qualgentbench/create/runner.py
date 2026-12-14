@@ -70,6 +70,7 @@ from ..interactions import QG_OFF_SURFACE, QG_UNKNOWN, read_creation_ledger
 from ..mcp_meter import STDIO_LEDGER_FILE
 from ..result import RunResult, VerifierResult
 from ..task import BenchmarkTask
+from ..adapters import transcript_reads
 from ..transcript import TranscriptParser
 from .arm import QUALGENT_SERVER_NAME, ResolvedArm, creation_prompt, episode_api_key
 from .brief import CREATE_BRIEF_VERSION, case_brief, render_brief, text_sha256
@@ -359,10 +360,10 @@ def grounding(case: dict[str, Any] | None, transcript: str) -> dict[str, Any]:
     its quoted UI strings against every device result (folded, refused replies and
     argument echoes dropped — journey report grounding's own reader), and whether any
     screen read came back with content at all."""
-    screen_reads = [t for t in journey._observation_texts(transcript, "mcp", screen_only=True,
+    screen_reads = [t for t in transcript_reads._observation_texts(transcript, "mcp", screen_only=True,
                                                           fold=False)
-                    if journey._witness_capable(t, "mcp")]
-    results = journey._device_texts(transcript, "mcp", results_only=True)
+                    if transcript_reads._witness_capable(t, "mcp")]
+    results = transcript_reads._device_texts(transcript, "mcp", results_only=True)
     quotes = _authored_quotes(case or {})
     grounded, ungrounded = [], []
     for q in quotes:

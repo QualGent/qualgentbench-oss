@@ -32,15 +32,23 @@ defects:
     kind: display
     tier: L2
     class: content-format          # StatisticsScreen averages the stored values wrong
+    symptom_class: wrong_value
     # Marker = the seeded Weight-card string (QUA-2789). It was the bare label "Avg:",
     # which both builds draw, so the measured texts carried the clean "Avg: 79 kg" and a
     # report quoting the clean value (computable from the brief's 74/78/85) was credited.
     marker: "Avg: 76 kg"
+    # QUA-3887: the patch is in the Statistics screen's shared average, so every card's
+    # Avg drops the newest entry, not only Weight's. The truth row's own clean/seeded
+    # diff shows all four (seeded BMI 26.3 / BMR 1764 kcal / TDEE 2116 kcal against clean
+    # 27.3 / 1768 / 2122). A pilot report quoting the BMI card's "Avg: 26.3" was counted
+    # as a false report because only the Weight string was claimed.
+    also_markers: ["Avg: 26.3", "Avg: 1764 kcal", "Avg: 2116 kcal"]
     symptoms: ["average", "avg"]
   - id: user-age-off-by-one
     kind: display
     tier: L3
     class: content-format          # birth date stored right; the Users list draws age + 1
+    symptom_class: wrong_value
     # Marker = Alice's seeded Users-list string (QUA-2789). It was the bare label "Age:",
     # which both builds draw, so the clean "Age: 36, …" (computable from the brief's birth
     # date) was a measured text and credited.
@@ -50,10 +58,10 @@ defects:
     kind: functional
     tier: L1
     class: persistence          # db oracle: Measurement id=3 still stored
+    symptom_class: [unchanged_value, extra_item]
     # QUA-2802: the list had the present tense only; an honest report wrote "remained"
     # (`_word` is token-exact), so the other tenses are listed explicitly.
-    symptoms: ["still", "not deleted", "not removed", "remains", "still listed", "still shown",
-               "remained", "remain"]
+    symptoms: ["still", "not deleted", "not removed", "remains", "still listed"]
   # Display, not functional (2026-09-14): the weight IS saved, only the derived BMI is
   # stale — as a blocking bug the brief had to spell out the BMI and hand over the
   # oracle. The marker is the stale BMI the card keeps showing (measured in the
@@ -62,18 +70,21 @@ defects:
     kind: display
     tier: L3
     class: persistence          # pass 2: the derived BMI row is STORED stale (recalc skipped), the card draws it faithfully
+    symptom_class: [wrong_value, unchanged_value]
     marker: "29.4"
     symptoms: ["bmi", "computed", "derived", "stale", "not updated", "29.4"]
   - id: overview-title-typo
     kind: display
     tier: L1
     class: content-format
+    symptom_class: wrong_value
     marker: "Overveiw"
-    symptoms: [typo, misspelled, misspelt, "overveiw", "spelled", "spelling", "title"]
+    symptoms: [typo, misspelled, misspelt, "overveiw", "spelled", "title"]
   - id: user-delete-wipes-all
     kind: functional
     tier: L2
     class: persistence          # on no case; hunt delete_user reads Measurement rows: another user's are deleted
+    symptom_class: [missing_item]
     symptoms: ["alice", "all measurements", "other user", "everything"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
@@ -95,7 +106,7 @@ known_behaviours:
       In the Edit Measurement form the BMI keeps the stored value after the weight is
       changed, until the measurement is saved (upstream).
     texts: ["29.4"]
-    symptoms: ["editor", "edit measurement", "before saving", "until saved", "until save",
+    symptoms: ["editor", "edit measurement", "before saving", "until saved",
                "in the form"]
     symptoms_all: ["bmi"]
 

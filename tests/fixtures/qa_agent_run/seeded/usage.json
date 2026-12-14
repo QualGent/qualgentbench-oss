@@ -1,0 +1,18 @@
+{
+ "agent_sessions": 4,
+ "models": {
+  "fireworks/accounts/fireworks/models/deepseek-v4p1-flash": {
+   "sessions": 1,
+   "input_tokens": 120000,
+   "cache_read_tokens": 80000,
+   "output_tokens": 9000
+  },
+  "fireworks/accounts/fireworks/models/glm-5p3-flash": {
+   "sessions": 3,
+   "input_tokens": 300000,
+   "cache_read_tokens": 200000,
+   "output_tokens": 21000
+  }
+ },
+ "minutes": 31.7
+}

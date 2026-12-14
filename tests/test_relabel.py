@@ -14,7 +14,7 @@ import yaml
 from test_bugs import _obs, _transcript
 from test_journey import _spec, _task
 
-from qualgentbench import corpus, journey, relabel, view
+from qualgentbench import corpus, journey, relabel, scoring_release, view
 from qualgentbench.result import RunResult
 
 CASE_DOC = {
@@ -130,7 +130,9 @@ def test_the_view_files_the_copy_under_the_new_set_and_says_it_was_relabelled(wo
     res = view.build_view(out, ["r1-relabelled"], tasks_by_id=tasks)
     manifest = json.loads((res.out_dir / "manifest.json").read_text())
     run = manifest["runs"][0]
-    assert run["set_key"] == f"j-{corpus.version_of(world['new'])}-none-b3"
+    # The rescored verdicts carry this checkout's scoring release (QUA-3834).
+    rel = scoring_release.current()["scoring_release"]
+    assert run["set_key"] == f"j-{corpus.version_of(world['new'])}-none-b3-s{rel}"
     assert run["versions"]["restamped_from"] == {
         "episodes": 1, "run_ids": ["r1"], "corpus_versions": [corpus.version_of(world["old"])],
         "heldout_versions": []}

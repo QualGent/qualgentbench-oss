@@ -18,6 +18,7 @@ import json
 
 import pytest
 
+from qualgentbench.adapters import transcript_reads
 from qualgentbench import bugs, journey
 from qualgentbench.transcript import TranscriptParser, clean_result_text, decode_unicode_escapes
 
@@ -94,12 +95,12 @@ def _assert_inputs_identical(claude: str, codex: str) -> None:
         assert bugs._ordered_stream(claude, "mcp", split_calls=split) \
             == bugs._ordered_stream(codex, "mcp", split_calls=split), split
     for results_only in (False, True):
-        assert journey._device_texts(claude, "mcp", results_only=results_only) \
-            == journey._device_texts(codex, "mcp", results_only=results_only)
+        assert transcript_reads._device_texts(claude, "mcp", results_only=results_only) \
+            == transcript_reads._device_texts(codex, "mcp", results_only=results_only)
     for screen_only in (False, True):
         for fold in (False, True):
-            assert journey._observation_texts(claude, "mcp", screen_only=screen_only, fold=fold) \
-                == journey._observation_texts(codex, "mcp", screen_only=screen_only, fold=fold)
+            assert transcript_reads._observation_texts(claude, "mcp", screen_only=screen_only, fold=fold) \
+                == transcript_reads._observation_texts(codex, "mcp", screen_only=screen_only, fold=fold)
     assert _events(claude) == _events(codex)
     pc, px = TranscriptParser(claude), TranscriptParser(codex)
     assert pc.observation_texts() == px.observation_texts()
@@ -137,7 +138,7 @@ def test_the_orgzly_breadcrumb_witnesses_on_both_agents():
     assert m["oracle"]["ok"] is True
     assert m["grounded_reports"] == 1
     # Genuine backslash-u screen text stays literal on both, never decoded into `é`.
-    results = journey._device_texts(codex, "mcp", results_only=True)
+    results = transcript_reads._device_texts(codex, "mcp", results_only=True)
     assert any("c:\\\\u00e9t\\\\u00e9" in t for t in results)
     assert not any("c:\\é" in t or "c:é" in t for t in results)
     assert any("🎉" in t for t in results)

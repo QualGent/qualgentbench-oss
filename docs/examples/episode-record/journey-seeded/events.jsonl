@@ -1,0 +1,14 @@
+{"id": "e0", "seq": 0, "t": 0.0, "type": "note", "origin": "agent", "text": "I will open the cart and check the total before checking out."}
+{"id": "e1", "seq": 1, "t": 2.1, "type": "action", "kind": "launch", "status": "ok", "target": "org.example.shop"}
+{"id": "e2", "seq": 2, "t": 4.8, "type": "observation", "source": "screen", "text": "Shop\nCart (4)\nCoffee beans\nFilters\nMug\nKettle", "truncated": false}
+{"id": "e3", "seq": 3, "t": 6.0, "type": "action", "kind": "tap", "status": "ok", "target": "Cart (4)"}
+{"id": "e4", "seq": 4, "t": 6.4, "type": "observation", "source": "action_reply", "text": "{\"tapped\": \"Cart (4)\"}", "truncated": false, "action_id": "e3"}
+{"id": "e5", "seq": 5, "t": 8.2, "type": "action", "kind": "tap", "status": "refused", "target": "Check out now"}
+{"id": "e6", "seq": 6, "t": 8.3, "type": "note", "origin": "device_refusal", "text": "Error executing tool: Element 'Check out now' not found."}
+{"id": "e7", "seq": 7, "t": 9.9, "type": "observation", "source": "screenshot", "text": "", "truncated": false, "file": "files/step-0007.png"}
+{"id": "e8", "seq": 8, "t": 10.5, "type": "action", "kind": "tap", "status": "ok", "target": "Checkout"}
+{"id": "e9", "seq": 9, "t": 12.0, "type": "observation", "source": "screen", "text": "Order summary\nCoffee beans\nFilters\nMug\nKettle\nTotal: 3 items\nPlace order", "truncated": false, "action_id": "e8"}
+{"id": "e10", "seq": 10, "t": 14.2, "type": "action", "kind": "type", "status": "ok", "target": "Coupon", "input": "SAVE10"}
+{"id": "e11", "seq": 11, "t": 14.3, "type": "note", "origin": "device_echo", "text": "Set focused field to: 'SAVE10'"}
+{"id": "e12", "seq": 12, "t": 15.0, "type": "observation", "source": "log", "text": "I/ShopCart: summary rendered items=4 shown=3", "truncated": true}
+{"id": "e13", "seq": 13, "t": 16.4, "type": "note", "origin": "harness", "text": "[Image: source: screenshot attached]"}

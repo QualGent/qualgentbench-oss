@@ -8,7 +8,7 @@ non-read tool listed in `interactions.MCP_TOOL_RULES` with `echo=True`.
 
 QUA-2819 closes what the flag cannot reach: a REFUSED call's reply (DevLoop's tool errors
 and FastMCP/pydantic's argument validation, which repeat the caller's argument on read
-tools too) never grounds a quote or witnesses a case (`journey._refused_reply`), in both
+tools too) never grounds a quote or witnesses a case (`transcript_reads._refused_reply`), in both
 agents' transcript formats, while a read that succeeded still grounds what it matched.
 
 Each test holds the counterfactual next to the guard: with the flag (or the rule) OFF the
@@ -25,6 +25,7 @@ from pathlib import Path
 
 import pytest
 
+from qualgentbench.adapters import transcript_reads, translate
 from qualgentbench import interactions as ix
 from qualgentbench import journey
 
@@ -89,7 +90,7 @@ def echo_off(monkeypatch):
     def off(tool: str) -> None:
         rule = ix.MCP_TOOL_RULES[tool]
         monkeypatch.setitem(ix.MCP_TOOL_RULES, tool, dataclasses.replace(rule, echo=False))
-        monkeypatch.setattr(journey, "_refused_reply", lambda reply: False)
+        monkeypatch.setattr(translate, "refused_reply", lambda reply: False)
     return off
 
 
@@ -118,7 +119,7 @@ def test_argument_echo_never_grounds_a_quote(tool, echo_off):
     guess = journey.journey_verdict(_transcript(echoed, blank, report), "m", task)
     assert guess.metrics["grounded_reports"] == 0
     assert guess.metrics["bugs_found"] == []
-    assert journey._device_texts(_transcript(echoed), "mcp", results_only=True) == []
+    assert transcript_reads._device_texts(_transcript(echoed), "mcp", results_only=True) == []
 
     honest = journey.journey_verdict(_transcript(echoed, _obs("Alice  Contacts"), report), "m", task)
     assert honest.metrics["grounded_reports"] == 1
@@ -170,7 +171,7 @@ def test_type_then_quote_uses_open_url_and_every_roster_entry_is_live():
 #
 # The residual the `echo` flag cannot reach. An error repeats the caller's argument on
 # READ tools too, and a read cannot be marked `echo` without dropping the screen its
-# success answers with; so the scorer drops the refusal itself (`journey._refused_reply`).
+# success answers with; so the scorer drops the refusal itself (`transcript_reads._refused_reply`).
 # Every shape below is DevLoop's or its framework's, verbatim: FastMCP wraps a tool's
 # exception and pydantic's argument validation in `Error executing tool <name>: …`.
 
@@ -221,21 +222,29 @@ REFUSALS = {
 }
 
 
-def _codex_call(tool: str, args: dict, reply: str, failed: bool) -> str:
+#: A reply of None is a screen read that came back as an image only (a screenshot).
+_IMAGE = {"type": "image", "data": "iVBORw0KGgo=", "mimeType": "image/png"}
+
+
+def _content(reply: str | None) -> list:
+    return [_IMAGE] if reply is None else [{"type": "text", "text": reply}]
+
+
+def _codex_call(tool: str, args: dict, reply: str | None, failed: bool) -> str:
     return json.dumps({"type": "item.completed", "item": {
         "id": f"item_{tool}", "type": "mcp_tool_call", "server": "device", "tool": tool,
         "arguments": args, "error": None, "status": "failed" if failed else "completed",
-        "result": {"content": [{"type": "text", "text": reply}], "structured_content": None}}})
+        "result": {"content": _content(reply), "structured_content": None}}})
 
 
-def _claude_call(tool: str, args: dict, reply: str, failed: bool) -> str:
+def _claude_call(tool: str, args: dict, reply: str | None, failed: bool) -> str:
     return "\n".join([
         json.dumps({"type": "assistant", "message": {"content": [
             {"type": "tool_use", "id": f"u_{tool}", "name": f"mcp__device__{tool}",
              "input": args}]}}),
         json.dumps({"type": "user", "message": {"content": [
             {"type": "tool_result", "tool_use_id": f"u_{tool}", "is_error": failed,
-             "content": [{"type": "text", "text": reply}]}]}})])
+             "content": _content(reply)}]}})])
 
 
 _FORMATS = {"claude": _claude_call, "codex": _codex_call}
@@ -262,7 +271,7 @@ _BLANK = ("mobile_observe_screen", {"device": "d"}, "Contacts  Favorites", False
 @pytest.fixture
 def rule_off(monkeypatch):
     """The scorer before QUA-2819: a refusal counted as device text."""
-    return lambda: monkeypatch.setattr(journey, "_refused_reply", lambda reply: False)
+    return lambda: monkeypatch.setattr(translate, "refused_reply", lambda reply: False)
 
 
 @pytest.mark.parametrize("fmt", sorted(_FORMATS))
@@ -273,13 +282,13 @@ def test_a_refused_call_never_grounds_its_own_argument(shape, fmt, rule_off):
     nothing, in both transcript formats. The counterfactual is held next to the guard —
     with the rule off the identical transcript grounds and earns the bug."""
     tool, args, reply = REFUSALS[shape]
-    assert journey._refused_reply(reply.lower())
+    assert transcript_reads._refused_reply(reply.lower())
     assert not ix.mcp_echoes_argument(tool), f"{tool} is echo: the table would hide the rule"
     calls = [(tool, args, reply, True), _BLANK]
     task = _real("fossify-contacts", "contacts-delete~seeded")
     v = _episode(fmt, calls, task, _findings("fail", "Alice"))
     assert v.metrics["grounded_reports"] == 0 and v.metrics["bugs_found"] == []
-    assert not any("alice" in t for t in journey._observation_texts(
+    assert not any("alice" in t for t in transcript_reads._observation_texts(
         "\n".join(_FORMATS[fmt](*c) for c in calls), "mcp"))
 
     rule_off()
@@ -336,7 +345,7 @@ def test_a_refused_read_never_witnesses_its_own_argument(fmt, rule_off):
     v = _episode(fmt, [refusal, blank], _task(_spec("clean", oracle=WITNESSED)), _findings("pass"))
     assert v.metrics["completed"] is False and v.metrics["witness"]["missing"] == ["Max: 85 kg"]
     # Refusals plus a screenshot-only read (no text came back): the exemption holds.
-    shot = ("mobile_observe_screen", {"device": "d"}, "", False)
+    shot = ("mobile_observe_screen", {"device": "d"}, None, False)
     v = _episode(fmt, [refusal, shot], _task(_spec("clean", oracle=WITNESSED)), _findings("pass"))
     assert v.metrics["completed"] is None and v.metrics["completion_scored"] is False
 
@@ -363,4 +372,4 @@ def test_argument_echo_guesser_earns_nothing_and_every_refusal_shape_is_live():
     assert set(live) == {(n, f) for n in mod.ARG_ECHO_NAMES for f in mod.FORMATS}
     assert all(k > 0 for k in live.values()), live
     # The liveness probe restores the rule it switched off.
-    assert journey._refused_reply("error executing tool mobile_tap: x")
+    assert transcript_reads._refused_reply("error executing tool mobile_tap: x")

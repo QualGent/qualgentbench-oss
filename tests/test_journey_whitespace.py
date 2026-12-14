@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from qualgentbench.adapters import transcript_reads
 from qualgentbench import corpus, journey
 
 from test_bugs import _call, _obs, _transcript
@@ -61,15 +62,16 @@ def test_a_double_spaced_device_string_credits_witness_evidence_and_grounding(au
     # Grounding is read off device RESULTS only: the quote is what the device answered.
     report = journey.parse_report(f"verdict: pass\nbugs:{_bug(1, authored, 'x')}\n")
     obs = journey._evidence(report.bugs[0].observed)
-    assert any(obs in t for t in journey._device_texts(_transcript(_obs(SCREEN)), "mcp",
+    assert any(obs in t for t in transcript_reads._device_texts(_transcript(_obs(SCREEN)), "mcp",
                                                        results_only=True))
 
 
 def test_grounding_uses_the_folded_results(monkeypatch):
     """The scorer's own grounding flag, not a re-implementation of it."""
     seen = []
-    real = journey.match_report
-    monkeypatch.setattr(journey, "match_report", lambda b, spec: (seen.append(b.grounded), real(b, spec))[1])
+    real = journey.match_report_route
+    monkeypatch.setattr(journey, "match_report_route",
+                        lambda b, spec: (seen.append(b.grounded), real(b, spec))[1])
     journey.journey_verdict(_transcript(
         _obs('{"text": "TODO  #B  Book flights"}'), _obs('{"text": "9:00\u202fAM"}'),
         _write("pass", _bug(1, "TODO  #B  Book flights", "x") + _bug(2, "9:00 AM", "y")
@@ -105,9 +107,9 @@ def test_the_screenshot_exemption_still_reads_lines():
     t = _transcript(_obs('Error: element not found\n{"text": "Weight  Min: 74 kg"}'), _write("pass"))
     v = journey.journey_verdict(t, "m", _task(_spec("clean", oracle=_witnessed("Max: 85 kg"))))
     assert v.metrics["completed"] is False and v.metrics["completion_scored"] is True
-    raw = journey._observation_texts(t, "mcp", screen_only=True, fold=False)
+    raw = transcript_reads._observation_texts(t, "mcp", screen_only=True, fold=False)
     assert raw == ['error: element not found\n{"text": "weight  min: 74 kg"}']
-    assert journey._observation_texts(t, "mcp") == ['error: element not found {"text": "weight min: 74 kg"}']
+    assert transcript_reads._observation_texts(t, "mcp") == ['error: element not found {"text": "weight min: 74 kg"}']
 
 
 def test_an_absent_text_never_becomes_evidence():
@@ -178,7 +180,7 @@ def test_the_scorer_never_matches_what_the_derive_did_not():
         strings = _strings(case, row)
         for arm, screens in row["screens"].items():
             for i, screen in enumerate(screens):
-                texts = journey._observation_texts(
+                texts = transcript_reads._observation_texts(
                     _transcript(_obs(json.dumps(screen, ensure_ascii=False))), "mcp")
                 seen = journey._witness({"oracle": {"witness": strings}}, texts)["seen"]
                 for s in strings:

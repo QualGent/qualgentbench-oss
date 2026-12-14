@@ -1,0 +1,48 @@
+[
+ {
+  "key": "behaviour:add a phone number to a contact",
+  "title": "Add a phone number to a contact",
+  "description": "Verifies that a person can add a phone number to a contact.",
+  "provenance": "Carried out twice on the device from a cold launch",
+  "priority": "High",
+  "steps": [
+   "[setup] Start from the app's main view.",
+   "[act] Tap Alice Example",
+   "[act] Tap Edit",
+   "[act] Type 555 0199 into Phone",
+   "[act] Tap Save",
+   "[verify] Verify that 555 0199 is listed under Phone"
+  ],
+  "step_actions": [],
+  "expected": "555 0199 is listed under Phone",
+  "area": "Contacts",
+  "covers": [],
+  "needs": [],
+  "worded": false,
+  "run": "clean",
+  "video": null,
+  "keep_video": false,
+  "step_times": []
+ },
+ {
+  "key": "behaviour:open the groups tab",
+  "title": "Open the Groups tab",
+  "description": "Verifies that a person can open the groups tab.",
+  "provenance": "x",
+  "priority": "Medium",
+  "steps": [
+   "[act] Tap Groups",
+   "[verify] Verify that Family (2) is shown"
+  ],
+  "step_actions": [],
+  "expected": "Family (2) is shown",
+  "area": "Groups",
+  "covers": [],
+  "needs": [],
+  "worded": false,
+  "run": "clean",
+  "video": null,
+  "keep_video": false,
+  "step_times": []
+ }
+]

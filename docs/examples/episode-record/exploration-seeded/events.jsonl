@@ -1,0 +1,8 @@
+{"id": "a1", "seq": 0, "t": 3.0, "type": "action", "kind": "launch", "status": "ok", "target": "org.example.shop"}
+{"id": "o1", "seq": 1, "t": 5.2, "type": "observation", "source": "screen", "text": "Shop\nCart (4)\nSearch", "truncated": false}
+{"id": "a2", "seq": 2, "t": 9.8, "type": "action", "kind": "tap", "status": "ok", "target": "Search"}
+{"id": "a3", "seq": 3, "t": 12.4, "type": "action", "kind": "type", "status": "ok", "target": "Search field", "input": "mug"}
+{"id": "s1", "seq": 4, "t": 14.0, "type": "observation", "source": "screenshot", "text": "", "truncated": false, "file": "files/shot-0004.png"}
+{"id": "n1", "seq": 5, "t": 14.5, "type": "note", "origin": "agent", "text": "Worker explorer-2: the result list looks one item short."}
+{"id": "a4", "seq": 6, "t": 20.1, "type": "action", "kind": "swipe", "status": "ok", "target": "540,1600 -> 540,600"}
+{"id": "o2", "seq": 7, "t": 21.0, "type": "observation", "source": "crash_dialog", "text": "Shop keeps stopping", "truncated": false, "action_id": "a4"}

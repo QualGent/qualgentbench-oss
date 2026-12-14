@@ -282,7 +282,7 @@ def test_a_replay_budgets_device_actions_with_a_hard_call_cap(tmp_path, adapter_
 
 
 def test_a_journey_hook_has_no_call_cap_and_budgets_interactions(tmp_path):
-    from qualgentbench.interactions import render_budget_hook
+    from qualgentbench.adapters.budget_hook import render_budget_hook
 
     body = render_budget_hook(count_file=tmp_path / "c", meter_file=tmp_path / "m", cap=5,
                               sentinel=tmp_path / "t")

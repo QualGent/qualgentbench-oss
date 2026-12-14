@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from scorer_closure import SCORING_MODULES, SRC, Closure, closure_sha256
+from scorer_closure import SCORING_MODULES, SRC, Closure, _module_path, closure_sha256
 from test_journey import _bug
 from test_known_behaviour import EFFECT, FOUND, _verdict
 from test_scorer_version import read_pin
@@ -251,7 +251,7 @@ def test_the_scorer_pin_is_unchanged_and_report_quality_is_outside_the_closure()
 
 def test_no_scoring_module_imports_report_quality_and_it_imports_none_of_the_package():
     for module in (*SCORING_MODULES, "rescore", "rates", "result"):
-        assert "report_quality" not in _package_imports(SRC / f"{module}.py"), module
+        assert "report_quality" not in _package_imports(_module_path(module, SRC)), module
     # One exception, QUA-3593: the G5 side column is attached on request, by an import
     # inside `score_episode`. Nothing is imported when the module loads.
     assert _package_imports(SRC / "report_quality.py") == {"", "quality_judge"}

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from ..schemas import Condition, TaskConfig
+from .translate import HarnessManifest
 
 # The MCP server name every harness MCP config gives the device surface (the metered
 # DevLoop server): claude-code prefixes it (`mcp__device__…`), codex keys its
@@ -144,8 +145,8 @@ class RunContext:
     # Per-episode tool-call budget, enforced for CLI agents by a PreToolUse hook
     # that denies calls past the cap. None = no cap (timeout_sec still applies).
     tool_call_cap: int | None = None
-    # The key of interactions.json the cap is held against (`interactions.BUDGET_UNITS`):
-    # "interactions" everywhere but a replay-from-report episode, which budgets device
+    # The key of interactions.json the cap is held against
+    # (`adapters.budget_hook.BUDGET_UNITS`): "interactions" everywhere but a replay-from-report episode, which budgets device
     # "actions" (QUA-3591).
     budget_unit: str = "interactions"
     # A hard cap on EVERY tool call, beside the budget (None = none). Hitting it ends
@@ -177,6 +178,10 @@ class RunContext:
     # `memory_file` with `--append-system-prompt-file` and turns its own auto-memory off.
     memory_text: str | None = None
     memory_file: Path | None = None
+    # The staged device and the app under test (QUA-3829). The CLI adapters read the
+    # serial from the brief; the external adapter hands both to its command.
+    device_serial: str | None = None
+    package: str = ""
 
     # Filled in by the runner after the agent exits
     tool_calls: int = 0
@@ -191,6 +196,10 @@ class AgentAdapter(ABC):
     """One adapter per coding agent. Adapters are stateless."""
 
     name: str
+    #: The harness manifest (plan section 5.1, QUA-3825): the row name, which translator
+    #: turns its transcript into the episode record, its pin and its capability levels.
+    #: `capabilities.json` is written from it, never by the harness process.
+    manifest: HarnessManifest | None = None
 
     @abstractmethod
     def command(self, instruction: str, context: RunContext) -> list[str]:

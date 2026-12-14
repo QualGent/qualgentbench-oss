@@ -70,7 +70,52 @@ from .submission import FILENAME as REPORT_FILE
 #      tooling notes are v3's byte-for-byte. The hunt brief is unchanged. The scorer
 #      keeps the list on the report (`journey.BugReport.repro_steps`) and reads nothing
 #      else from it: a step list never matches, grounds or voids anything.
-BRIEF_VERSION = 4
+#
+#   5  (QUA-3833, benchmark freeze plan section 4.2, option B as an optional field) the
+#      JOURNEY brief's report section, on BOTH arms, asks for an optional `symptom:` per
+#      bug from a fixed list (crash, wrong_value, missing_item, unchanged_value,
+#      extra_item, other; `journey.SYMPTOM_CLASSES`) and an optional `location:` (where
+#      on the screen, given with a symptom). The tooling notes stay v3's and the hunt
+#      brief is unchanged. The scorer reads the pair in one route, after the quote
+#      routes and before the symptom vocabulary (`journey._structured_hits`); a report
+#      without them is scored on its text exactly as before, so brief-4 episodes rescore
+#      unchanged. Boards key on the version (`view` set key `b5`), so brief-4 and brief-5
+#      results are never ranked together.
+#
+#   6  (QUA-3888) the JOURNEY brief's report section, on BOTH arms, names the absolute
+#      working directory and the findings file's full path (`journey.brief`'s
+#      `workspace`, the agent process's cwd, which is also the folder the harness reads
+#      `findings.yaml` from), and asks the agent to use that exact path and not to list
+#      or search the folders above it. Why: v5 said only "in your working directory"; in
+#      pilot wave 1 bare-arm agents that had `cd`-ed to `/tmp` looked for their workspace
+#      with `cd /work/runs/*/workspace`, `ls` and `find` under the runs folder, and the
+#      contamination gate (scorer 14, unchanged) excluded those episodes. The path is the
+#      cwd, so it adds no information: it names the case, agent, model, arm, trial and an
+#      opaque episode id, never the build (`episode_runner.agent_visible_task_id`). The
+#      tooling notes and the hunt brief are unchanged. Set key `b6`.
+#
+#   7  (QUA-3891) the same sentences name the workspace through an environment variable,
+#      `$QGB_WORKSPACE` (`WORKSPACE_ENV`, exported by `run_episode` to every agent process
+#      on both arms, value = the cwd), print the full path once, allow scratch files in
+#      the workspace or `/tmp`, give the way back (`cd "$QGB_WORKSPACE"`, the report as
+#      "$QGB_WORKSPACE/findings.yaml") and forbid listing or wildcards above the
+#      workspace. Why: on qgb-journey@23
+#      (brief 6) Sonnet 5.5's bare arm still re-entered its workspace with `cd
+#      /work/runs/<case>/*/workspace` in most Bash calls, from its first call on (two of
+#      its first eleven units voided `other_episode`: the pattern also matches the other
+#      build's workspace of the case; 5 of 40 Sonnet bare units globbed, 4 were voided).
+#      Sonnet starts almost every Bash call with `cd /tmp;` to keep scratch files out of
+#      the workspace, and to get back to write the report it globs the 150-character
+#      path (with a Bedrock model id in it) instead of typing it; its Read calls copy the
+#      path exactly. A short absolute name and an explicit way back remove the
+#      reason; the contamination scan resolves the variable to the own workspace
+#      (scorer 15). The tooling notes and the hunt brief are unchanged. Set key `b7`.
+BRIEF_VERSION = 7
+
+#: The environment variable every agent process gets, holding its own workspace (the cwd
+#: it starts in and the folder the harness reads `findings.yaml` from). The contamination
+#: scan (`contamination._VAR_REF`) resolves the same name.
+WORKSPACE_ENV = "QGB_WORKSPACE"
 
 # The bare arm's note. Agent-neutral by construction: it names adb commands, never an
 # agent, and it says nothing about the app under test, the route or what might be

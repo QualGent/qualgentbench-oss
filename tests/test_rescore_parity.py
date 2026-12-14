@@ -75,7 +75,10 @@ def _episode(runs: Path, name: str, *, transcript: str = _tx(TAP), metrics: dict
     ep = runs / "case-1" / name
     (ep / "agent").mkdir(parents=True)
     (ep / "workspace").mkdir()
-    (ep / "agent" / "transcript.txt").write_text(transcript)
+    # The agent's start event names its workspace, as every claude-code transcript does;
+    # the rescore judges contamination against it (QUA-3893), wherever the copy lives.
+    init = json.dumps({"type": "system", "subtype": "init", "cwd": str(ep / "workspace")})
+    (ep / "agent" / "transcript.txt").write_text(init + "\n" + transcript)
     (ep / "workspace" / journey.FILENAME).write_text(FINDINGS)
     result = {"task_id": "case-1~clean", "task_version": "v", "task_type": journey.TASK_TYPE,
               "agent": "a", "model": "m", "condition": "raw", "trial": 1, "passed": True,

@@ -116,8 +116,14 @@ def _arm_episode(monkeypatch, tmp_path, agent_cls, version: str, tooling: str):
     # the stream, which this capture never produces.
     monkeypatch.setattr(CodexCliAdapter, "_VERSION_CACHE", {})
     monkeypatch.setattr(CodexCliAdapter, "_probe_version", staticmethod(lambda: "0.156.1"))
+    # Since brief v6 (QUA-3888) the journey brief names the episode's absolute workspace
+    # and findings path, so the stub carries the path the runner passes and the label
+    # scan below reads it. (The real brief's fixed text says "the clean path", which the
+    # label regex would flag on both arms alike.)
     monkeypatch.setattr(er, "_ablation_instruction",
-                        lambda task, serial, tooling: f"Test case: Open the list on {serial}.")
+                        lambda task, serial, tooling, workspace=None:
+                        f"Test case: Open the list on {serial}. "
+                        f"Write {workspace}/findings.yaml.")
 
     # The REAL snapshot step, with the device's tar answered from the arm's sandbox.
     async def fake_snapshot(serial, bundle, path):

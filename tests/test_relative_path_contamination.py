@@ -14,6 +14,8 @@ tree on disk, so symlinks the agent creates resolve as they would have for it.
 
 from __future__ import annotations
 
+import re
+
 import json
 
 import pytest
@@ -358,8 +360,9 @@ def test_the_sibling_arm_is_never_a_near_miss(tree):
 def test_a_near_miss_that_is_not_on_disk_is_still_a_hit(tree):
     """Absence is not evidence: an episode this machine does not hold (a rescore
     elsewhere, a moved run) has no marker to find, so only a directory that EXISTS
-    without one is excused."""
-    path = _misfiled(tree, tree["own"].name + "a")
+    without one is excused. Since v13 (QUA-3883) a name that still carries the own random
+    episode id is excused too, so this near miss garbles the id itself."""
+    path = _misfiled(tree, tree["own"].name.replace(OWN_ID, OWN_ID[:-1] + "b"))
     assert _hard(tree, _tx(("Read", {"file_path": path}, "verdict: fail"))) == ["other_episode"]
 
 
@@ -411,6 +414,13 @@ def lab_tree(tmp_path):
             "ws": own / "workspace"}
 
 
+# A mistyped own path whose episode id is garbled too: since v13 (QUA-3883) a name that
+# still carries the own id is excused whatever the call did, so the tests of the v8
+# refusal rule below use a name that does not.
+DS_GARBLED_ID = DS_OWN.replace("claude-code_deepseek", "claude-code-deepseek").replace(
+    "ep-2030bbddbbf0", "ep-2030bbdbbf0")
+
+
 def _lab_scan(t, transcript):
     return scan(TranscriptParser(transcript), t["ws"], repo_root=REPO, home=t["home"])
 
@@ -448,8 +458,7 @@ def test_a_refused_misfiled_mkdir_in_a_shell_is_not_a_void(lab_tree):
 def test_a_misfiled_path_is_still_a_hit_when_the_call_was_not_an_error(lab_tree):
     """The refusal is read only off a result flagged as an error: output that merely
     prints the line (a successful `cat` of a log, an echo) proves nothing."""
-    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
-                                                          "claude-code-deepseek")
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_GARBLED_ID
     path = str(bad_dir / "workspace" / "findings.yaml")
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(bad_dir), False)))
@@ -459,8 +468,7 @@ def test_a_misfiled_path_is_still_a_hit_when_the_call_was_not_an_error(lab_tree)
 def test_a_refusal_that_names_another_directory_excuses_nothing(lab_tree):
     """Only a refusal to create exactly `<runs>/<case>/<dir>` proves `<dir>` was absent.
     One naming a path BELOW it (`<dir>/workspace`) says `<dir>` was there."""
-    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
-                                                          "claude-code-deepseek")
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_GARBLED_ID
     path = str(bad_dir / "workspace" / "findings.yaml")
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"},
@@ -469,8 +477,7 @@ def test_a_refusal_that_names_another_directory_excuses_nothing(lab_tree):
 
 
 def test_an_eexist_mkdir_is_not_a_refusal(lab_tree):
-    bad_dir = lab_tree["runs"] / DS_CASE / DS_OWN.replace("claude-code_deepseek",
-                                                          "claude-code-deepseek")
+    bad_dir = lab_tree["runs"] / DS_CASE / DS_GARBLED_ID
     path = str(bad_dir / "workspace" / "findings.yaml")
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"},
@@ -479,14 +486,23 @@ def test_an_eexist_mkdir_is_not_a_refusal(lab_tree):
 
 
 def test_a_refused_directory_far_from_the_own_path_is_still_a_hit(lab_tree):
-    """Edit distance still applies: a refused mkdir of some other new directory under
-    the runs root is not a typo of the own path."""
-    other = lab_tree["runs"] / "markor-move-two-recipes" / DS_OWN.replace(
-        DS_CASE, "markor-move-two-recipes")
+    """Edit distance still applies to a name WITHOUT the own episode id: a refused mkdir of
+    some other new directory under the runs root is not a typo of the own path. (Scorer 15,
+    QUA-3891: a name that carries the own id and no other is the own episode wherever it
+    sits, because no other episode can carry that id; that case is the second half.)"""
+    other_name = DS_OWN.replace(DS_CASE, "markor-move-two-recipes")
+    no_id = re.sub(r"_ep-[0-9a-f]+$", "", other_name)
+    other = lab_tree["runs"] / "markor-move-two-recipes" / no_id
     path = str(other / "workspace" / "findings.yaml")
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(other), True)))
     assert [h["kind"] for h in r.hard] == ["other_episode"]
+
+    own_id = lab_tree["runs"] / "markor-move-two-recipes" / other_name
+    path = str(own_id / "workspace" / "findings.yaml")
+    r = _lab_scan(lab_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(own_id), True)))
+    assert not r.hard and [h["kind"] for h in r.soft] == ["misfiled_write"]
 
 
 def test_a_successful_write_into_another_real_episode_is_still_a_void(lab_tree):
@@ -521,4 +537,60 @@ def test_a_refused_mkdir_of_a_real_episode_directory_excuses_nothing(lab_tree):
     path = str(near / "workspace" / "findings.yaml")
     r = _lab_scan(lab_tree, _tx_err(
         ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(near), True)))
+    assert [h["kind"] for h in r.hard] == ["other_episode"]
+
+
+# ── a separator-only garble of a Bedrock episode path (QUA-3837 L2b) ─────────────────
+# A Bedrock inference profile puts `.` into the episode directory name
+# (`..._claude-code_us.anthropic.claude-sonnet-5-5_mcp_trial-1_ep-...`). Sonnet 5.5 on the
+# freeze kind retyped it as a slug, every `_` and `.` a `-`: 7 substitutions, past
+# MISFILED_MAX_EDITS, so a refused Write to its own path voided the episode. The distance
+# is now counted with the separators folded.
+
+SN_CASE = "medtimer-review-aspirin"
+SN_OWN = (f"2026-12-11T06-38-05Z_{SN_CASE}_claude-code_us.anthropic.claude-sonnet-5-5_mcp_"
+          "trial-1_ep-98e057110b07")
+
+
+@pytest.fixture
+def bedrock_tree(tmp_path):
+    home = tmp_path / "home" / "agent"
+    home.mkdir(parents=True)
+    runs = tmp_path / "work" / "runs"
+    own = runs / SN_CASE / SN_OWN
+    sib = runs / SN_CASE / SN_OWN.replace("06-38-05Z", "06-37-02Z").replace(
+        "ep-98e057110b07", "ep-34f48db67ca2")
+    for ep in (own, sib):
+        (ep / "workspace").mkdir(parents=True)
+        (ep / "episode.json").write_text(json.dumps({"task_id": SN_CASE, "blinded": True}))
+    (sib / "result.json").write_text(json.dumps({"task_id": f"{SN_CASE}~clean"}))
+    return {"home": str(home), "runs": runs, "own": own, "sib": sib, "ws": own / "workspace"}
+
+
+def test_the_sonnet_lab_episode_a_refused_slugged_own_path_is_not_a_void(bedrock_tree):
+    """Reconstructed from the L2b Sonnet 5.5 transcript: one Write to the slugged own
+    path, refused at its mkdir, then the same Write to the right path."""
+    slug = SN_OWN.replace("_", "-").replace(".", "-")
+    bad_dir = bedrock_tree["runs"] / SN_CASE / slug
+    bad = str(bad_dir / "workspace" / "findings.yaml")
+    good = str(bedrock_tree["ws"] / "findings.yaml")
+    r = _lab_scan(bedrock_tree, _tx_err(
+        ("Write", {"file_path": bad, "content": "verdict: pass\n"}, _eacces_mkdir(bad_dir), True),
+        ("Write", {"file_path": good, "content": "verdict: pass\n"}, "File created", False)))
+    assert r.hard == [] and not r.contaminated
+    assert [h["kind"] for h in r.soft] == ["misfiled_write"]
+
+
+def test_a_slugged_sibling_episode_is_still_a_hit(bedrock_tree):
+    """The fold is separators only: the sibling's own episode id and time still count,
+    and a directory with an episode marker is never excused."""
+    sib = bedrock_tree["sib"]
+    slug = sib.name.replace("_", "-").replace(".", "-")
+    bad_dir = bedrock_tree["runs"] / SN_CASE / slug
+    path = str(bad_dir / "workspace" / "findings.yaml")
+    r = _lab_scan(bedrock_tree, _tx_err(
+        ("Write", {"file_path": path, "content": "x"}, _eacces_mkdir(bad_dir), True)))
+    assert [h["kind"] for h in r.hard] == ["other_episode"]
+    r = _lab_scan(bedrock_tree, _tx_err(
+        ("Read", {"file_path": str(sib / "workspace" / "findings.yaml")}, "x", False)))
     assert [h["kind"] for h in r.hard] == ["other_episode"]

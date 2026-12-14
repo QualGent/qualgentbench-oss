@@ -1,0 +1,52 @@
+[
+ {
+  "id": "bug-1",
+  "title": "Contacts closed after tapping Groups",
+  "kind": "crash",
+  "screen": "Groups",
+  "seen_at_s": 15.0,
+  "script": [
+   {
+    "do": "Launch the app",
+    "action": "launch",
+    "then": "Contacts",
+    "shows": []
+   },
+   {
+    "do": "Tap Groups",
+    "action": "tap",
+    "target": "Groups",
+    "value": null,
+    "at": [
+     540,
+     200
+    ],
+    "then": "Groups",
+    "shows": []
+   }
+  ],
+  "shot": "shots/s003.jpg",
+  "live": null,
+  "reproduced": true,
+  "repro_saw": "crash",
+  "repro": "bugs/bug-1-repro.mp4"
+ },
+ {
+  "title": "Add a phone number does not work: 555 0199 was not listed under Phone",
+  "kind": "behaviour",
+  "screen": "Contacts",
+  "script": [
+   {
+    "do": "Tap Alice Example"
+   },
+   {
+    "do": "Tap Edit"
+   }
+  ],
+  "reproduced": "failed in 2 of 2 independent runs",
+  "evidence": [
+   "Phone shows +1 555 0100 only",
+   "Phone shows +1 555 0100 only"
+  ]
+ }
+]

@@ -70,10 +70,13 @@ def test_the_lint_reports_a_malformed_list():
 
 
 def test_every_task_carries_its_apps_list():
-    """The task builder threads the list into every spec; no public app has one today."""
-    suite = next(s for s in bugs.load_apps() if journey.has_cases(s["app"]["id"]))
-    tasks = journey.journey_tasks(suite)
-    assert tasks and all(t.bug_spec["known_behaviours"] == [] for t in tasks)
+    """The task builder threads the app's list (empty or not) into every spec."""
+    suites = [s for s in bugs.load_apps() if journey.has_cases(s["app"]["id"])]
+    assert suites
+    for suite in suites:
+        want = journey.load_known_behaviours(journey.load_cases(suite["app"]["id"]))
+        tasks = journey.journey_tasks(suite)
+        assert tasks and all(t.bug_spec["known_behaviours"] == want for t in tasks)
 
 
 # ── a known behaviour is neutral, on either build ─────────────────────────────

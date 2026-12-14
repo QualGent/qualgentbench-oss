@@ -613,13 +613,20 @@ def judge_case(design: dict, trials: dict[str, list[Trial]],
             hits = _hits(diff, marker)
             # `texts` keeps the RAW screen string (the scorer folds/normalises it
             # itself); only the membership test folds.
+            # `also_markers` (QUA-3887): further strings the same defect draws on this
+            # route; each must be in the diff too, and its strings are claimed as well.
+            also = list(s.get("also_markers") or [])
             texts = sorted({t for d in diff for t in d["added"] + d["removed"]
-                            if _carries(marker, t)})
+                            if any(_carries(m, t) for m in [marker, *also])})
             if not marker:
                 problems.append(f"display bug {s['bug']} has no marker")
             elif not hits:
                 problems.append(f"display bug {s['bug']}: marker {marker!r} is not in the clean/seeded "
                                 f"screen diff — not visible on this route")
+            for m in also:
+                if not _hits(diff, m):
+                    problems.append(f"display bug {s['bug']}: also_marker {m!r} is not in the "
+                                    f"clean/seeded screen diff")
             if marker and n > 1:
                 # A side bug is a bug: the same all-or-nothing rule as the versions.
                 seen = marker_visibility(trials["clean"], trials["seeded"], marker)
@@ -628,7 +635,8 @@ def judge_case(design: dict, trials: dict[str, list[Trial]],
                                     f"(seen in {sum(seen)}/{len(seen)} trials)")
             side_out.append({"bug": s["bug"], "marker": marker, "visible_steps": hits, "texts": texts})
         unclaimed = [d for d in diff
-                     if not any(_carries(s["marker"], t) for s in design["side"]
+                     if not any(_carries(m, t) for s in design["side"]
+                                for m in [s["marker"], *(s.get("also_markers") or [])]
                                 for t in d["added"] + d["removed"])]
     witness_out = (judge_witness(witness, trials, side_out, problems, action=action, exempt=exempt)
                    if witness else None)

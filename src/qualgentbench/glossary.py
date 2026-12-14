@@ -111,6 +111,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "rescored score": ("re-scored",),
     "rescored with": ("re-scored",),
     "scorer version": ("scorer",),
+    "scoring release": ("set",),
     "episode cost": ("cost",),
 }
 
@@ -243,6 +244,12 @@ TERMS: dict[str, tuple[str, str | None]] = {
     "set": (
         ("The comparable set: runs with the same set name measured the same thing and "
          "can be compared."),
+        "set"),
+    "scoring release": (
+        ("A fingerprint of everything that decides a score: the scoring code, the test "
+         "cases and answer key, the agent instructions' version, the record format and "
+         "the second-opinion model. Part of the set: results scored under different "
+         "releases are compared only after re-scoring them to one."),
         "set"),
     "scorer": (
         ("The version of the scoring rules that produced the numbers. Listed beside the "

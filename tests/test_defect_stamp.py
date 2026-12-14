@@ -14,7 +14,7 @@ import pytest
 from test_bugs import _call, _obs, _transcript
 from test_journey import _rr
 
-from qualgentbench import bugs, journey, rates
+from qualgentbench import bugs, journey, rates, rescore
 from qualgentbench.task import BenchmarkTask
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -265,7 +265,9 @@ def test_a_rescore_of_an_unstamped_episode_adds_only_the_stamp(tmp_path):
     # Besides the stamp, a rescore fills the memory-experiment readings of the verdict
     # (QUA-3489: `steps_over_ref` and friends), never a verdict field.
     from qualgentbench.memory.metrics import EPISODE_METRICS
-    assert added - set(EPISODE_METRICS) == {"defects"}
+    # This fixture records no workspace path, so the rescore also says it kept the path
+    # rules of the contamination gate from the recording (QUA-3893).
+    assert added - set(EPISODE_METRICS) == {"defects", rescore.CONTAMINATION_KEPT}
     assert {k: v.metrics[k] for k in recorded} == recorded           # no verdict field moved
     assert v.metrics["defects"]["s-blocker"]["class"] == "persistence"
     assert (run_dir / "result.json").read_bytes() == before

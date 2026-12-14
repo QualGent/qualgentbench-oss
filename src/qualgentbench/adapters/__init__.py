@@ -13,6 +13,13 @@ REGISTRY: dict[str, type[AgentAdapter]] = {
     "native": NativeAdapter,
 }
 
+# Outside harnesses named by QGB_EXTERNAL_HARNESSES (QUA-3829, `external.py`): each
+# manifest is registered under its own name, so `--agent <name>` and every reader of
+# REGISTRY see it like a built-in adapter.
+from .external import load_registered as _load_external  # noqa: E402
+
+EXTERNAL = tuple(_load_external(REGISTRY))
+
 
 def get_adapter(name: str) -> AgentAdapter:
     cls = REGISTRY.get(name)

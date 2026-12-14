@@ -1,0 +1,31 @@
+{
+  "contract_version": 1,
+  "tests": [
+    {
+      "id": "T1",
+      "title": "Open the cart from the home screen",
+      "area": "Cart",
+      "steps": [
+        {"text": "Launch the app", "role": "setup"},
+        {"text": "Tap Cart (4)", "role": "act"},
+        {"text": "Verify four items are listed", "role": "verify"}
+      ],
+      "check": "The cart lists four items",
+      "verdict": "passed"
+    },
+    {
+      "id": "T2",
+      "title": "Search finds every matching product",
+      "area": "Search",
+      "steps": [
+        {"text": "Tap Search"},
+        {"text": "Type mug in the search field"},
+        {"text": "Count the results"}
+      ],
+      "check": "Four results are listed",
+      "verdict": "failed",
+      "recorded_actions": ["a2", "a3"],
+      "finding": "F1"
+    }
+  ]
+}

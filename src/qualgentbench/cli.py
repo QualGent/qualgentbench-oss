@@ -2290,7 +2290,19 @@ def _addendum_sha256(text: str) -> str:
 def _gate_agent_arm(agent: str, mode: str, mcp_server: str | None,
                     system_addendum_file: Path | None) -> None:
     """Refuse, before any probe, an arm the agent's adapter does not run
-    (antigravity-cli: the DevLoop arm of a hunt/journey board only)."""
+    (antigravity-cli: the DevLoop arm of a hunt/journey board only; an external
+    harness, QUA-3829: journey mode only, with no system addendum)."""
+    from .adapters.external import external_manifest
+    if (external := external_manifest(ADAPTER_REGISTRY.get(agent))) is not None:
+        if mode != "journey":
+            raise click.ClickException(
+                f"--agent {agent} is an external harness ({external.path}): it leaves a "
+                f"journey episode record, so it runs --mode journey only (got {mode})")
+        if system_addendum_file is not None:
+            raise click.ClickException(
+                f"--agent {agent} is an external harness: the bench cannot hand its "
+                "command a system addendum")
+        return
     if agent != "antigravity-cli":
         return
     from .adapters.antigravity_cli import arm_refusal
@@ -2740,6 +2752,13 @@ async def _preflight(session, mcp_server: str, agent: str,
         problems.append(
             f"`{cli}` is not on PATH, but --agent {agent} needs it.\n"
             f"    Install it, or run with the other agent.")
+    from .adapters.external import external_manifest as _external_manifest
+    if (ext := _external_manifest(ADAPTER_REGISTRY.get(agent))) is not None:
+        exe = ext.command[0]
+        if not (_shutil.which(exe) or (Path(exe).is_file() and os.access(exe, os.X_OK))):
+            problems.append(
+                f"--agent {agent}'s command `{exe}` is not an executable file or on PATH\n"
+                f"    (manifest {ext.path}).")
 
     # 4. Provider credentials — otherwise the failure is a 401 inside every
     #    episode, with the cost already incurred.
@@ -2754,8 +2773,21 @@ async def _preflight(session, mcp_server: str, agent: str,
     if (agent == "claude-code" and ClaudeCodeAdapter.needs_anthropic_auth(models)
             and not ClaudeCodeAdapter.auth_source()):
         problems.append(ClaudeCodeAdapter.auth_fix())
+    from .adapters.external import external_manifest
+    external = external_manifest(ADAPTER_REGISTRY.get(agent))
+    if external is not None:
+        # An external harness owns its providers and credentials (QUA-3829); the only
+        # thing checked here is that its model column fits its manifest.
+        for m in models or []:
+            if external.model_free and not _pricing.is_model_free(m):
+                problems.append(f"--agent {agent} has no single model (manifest model: "
+                                f"none); drop --models or pass --models none, got {m}")
+            elif not external.model_free and _pricing.is_model_free(m):
+                problems.append(f"--agent {agent} takes its model from the run; "
+                                "--models none is for a harness with no single model")
+        models = []
     seen: set[str] = set()
-    for m in models or [None]:
+    for m in models or ([] if external is not None else [None]):
         route = _providers.resolve(agent, m)
         if route is None and _pricing.is_fireworks_model(m):
             problems.append(
@@ -3367,6 +3399,9 @@ def _print_journey_table(results: list[RunResult]) -> None:
             # A row that mixes corpus versions is not one measurement: starred here,
             # explained in the note under the table.
             who = f"{row['agent']} · {row['model']}" + ("[yellow]*[/]" if row.get("mixed_corpus") else "")
+            if tag := _journey.grounding_tag(row):
+                # Shown, never ranked against grounding-checked rows (QUA-3828).
+                who += f" [yellow]({tag})[/]"
             money = _journey.cost_cells(row)
             table.add_row(f"{prefix}{i}", who, row["condition"], eps,
                           f"[yellow]{row['truncated']}[/]" if row["truncated"] else "0",
@@ -3380,6 +3415,8 @@ def _print_journey_table(results: list[RunResult]) -> None:
                           money["cost"], money["minutes"])
         console.print(table)
         console.print(f"[dim]{_journey.corpus_note(block)}[/]")
+        if any(_journey.grounding_tag(r) for r in block):
+            console.print(f"[yellow]{_journey.NOT_RANKED_NOTE}[/]")
 
     def rates(block: list[dict], title: str, prefix: str) -> None:
         # The Rates block: the two numbers a QA team budgets against, each with an
@@ -3663,6 +3700,14 @@ def _push_leaderboard(
 
 
 def _agent_models(agent: str) -> list[str]:
+    from .adapters.external import MODEL_NONE, external_manifest
+    external = external_manifest(ADAPTER_REGISTRY.get(agent))
+    if external is not None:
+        # A harness with no single model is boarded as `none`; one whose model is the
+        # run's needs --models (QUA-3829).
+        if external.model_free:
+            return [MODEL_NONE]
+        raise click.UsageError(f"--agent {agent} takes its model from the run: pass --models")
     return AGENT_MODELS.get(agent, ["default"])
 
 
@@ -4054,6 +4099,325 @@ def create_arm_smoke(config_path, qualgent_mcp, devloop, template, qualgent_tool
                   f"({', '.join(c['tool'] for c in report['calls'])})")
     console.print(f"  version   {report['version_number']} (create + one update)")
     console.print(report["serialized_steps"], markup=False, highlight=False)
+
+
+# ── qualgent-bench stage / stage-check (QUA-3844) ────────────────────────────
+
+_STAGE_AFTER = """\
+The app is installed, its data is cleared, and it is NOT running; the launcher is in
+front. Start your explorer against this state now. While it runs:
+  - do not install, reinstall, update or uninstall the app;
+  - do not clear its data (`pm clear`, Settings > Storage > Clear data);
+  - do not show this output or the staging record to the agent under test.
+Any of the first two removes the defect flags file, and the app then runs with EVERY
+seeded defect on, which is not the configuration you staged."""
+
+
+def _stage_suite(app_id: str) -> tuple[dict, dict]:
+    """(suite, test-case doc) for a benchmark app that has a journey test-case file."""
+    from . import journey as _journey
+
+    suites = _select_apps(None, app_id)
+    doc = _journey.load_cases(app_id)
+    if not doc:
+        have = sorted(s["app"]["id"] for s in _select_apps(None, None)
+                      if _journey.has_cases(s["app"]["id"]))
+        raise click.ClickException(
+            f"{app_id} has no journey test-case file, so it has no defect list to stage "
+            f"from. Apps that can be staged: {', '.join(have)}")
+    return suites[0], doc
+
+
+def _stage_defect_ids(doc: dict) -> list[str]:
+    return [str(d["id"]) for d in (doc.get("defects") or []) if d.get("id")]
+
+
+@main.command("stage")
+@click.option("--app", "app_id", required=True,
+              help="Benchmark app id, e.g. fossify-contacts. `--app X --list-defects` "
+                   "prints the defect ids that app's build carries.")
+@click.option("--device", "--serial", "serial", default=None,
+              help="adb serial of the Android emulator to stage on (e.g. emulator-5554).")
+@click.option("--config", "configuration", default=None,
+              help="`clean` (no defect on), an exploration configuration name (s1, s2, "
+                   "...; listed by --list-defects) or a comma-separated list of defect "
+                   "ids (e.g. contact-delete-broken,phone-number-dropped).")
+@click.option("--list-defects", is_flag=True,
+              help="Print the app's defect ids (with class and kind) and exit. Touches "
+                   "no device.")
+@click.option("--record", "record_file", type=click.Path(dir_okay=False, path_type=Path),
+              default=None,
+              help="Where to write the staging record that `stage-check` reads. Default: "
+                   "~/.qualgentbench/staging/<serial>__<app>.json.")
+@click.option("--json", "as_json", is_flag=True, help="Print the result as JSON.")
+@click.option("-v", "--verbose", is_flag=True, help="Log every staging step.")
+def stage_cmd(app_id: str, serial: str | None, configuration: str | None,
+              list_defects: bool, record_file: Path | None, as_json: bool,
+              verbose: bool) -> None:
+    """Install a benchmark app on an Android emulator and switch on a chosen set of
+    seeded defects. No agent is started.
+
+    \b
+    Examples:
+      qualgent-bench stage --app fossify-contacts --list-defects
+      qualgent-bench stage --app fossify-contacts --device emulator-5554 --config clean
+      qualgent-bench stage --app fossify-contacts --device emulator-5554 \\
+          --config contact-delete-broken,phone-number-dropped
+
+    \b
+    What it does, in order: downloads (or reuses) the app's benchmark build, which is
+    the same APK for clean and seeded runs; installs it; clears its data; applies the
+    benchmark's usual start state (permissions granted, portrait, animations off, the
+    app's fixture data, the device clock pinned to QGB_DEVICE_CLOCK, default
+    2026-09-16 10:00); writes the defect
+    flags file `files/qgb_flags.txt` in the app's private data and reads it back; stops
+    the app and goes to the home screen. Then it prints which defects are on.
+
+    \b
+    The device must be one nobody else is using: staging clears the app's data and
+    changes device settings (clock, rotation, animation scales).
+
+    \b
+    After the explorer run, confirm the flags survived:
+      qualgent-bench stage-check --device <serial> --app <app>
+    """
+    from . import journey as _journey
+    from . import staging as _staging
+
+    _setup_logging(verbose)
+    suite, doc = _stage_suite(app_id)
+    known = _stage_defect_ids(doc)
+    if list_defects:
+        meta = _journey.load_defect_meta(doc)
+        if as_json:
+            click.echo(json.dumps({"app": app_id, "defects": [
+                {"id": i, **(meta.get(i) or {})} for i in known]}, indent=2))
+            return
+        click.echo(f"{app_id}: {len(known)} defect(s) in its benchmark build")
+        for i in known:
+            m = meta.get(i) or {}
+            click.echo(f"  {i:<44} {m.get('class') or '':<18} {m.get('kind') or ''}")
+        from . import exploration_configs as _ec
+        for name, c in _ec.named(app_id).items():
+            state = "checked" if c.get("checked") else "not checked"
+            click.echo(f"  configuration {name} ({state}): {', '.join(c.get('defects') or [])}")
+        return
+    if not serial or not configuration:
+        raise click.UsageError("--device and --config are required (or use --list-defects)")
+    from . import exploration_configs as _ec
+    named_rows = _ec.named(app_id)
+    named = {n: list(c.get("defects") or []) for n, c in named_rows.items()}
+    try:
+        active = _staging.parse_configuration(configuration, known, named)
+    except _staging.StagingError as exc:
+        raise click.ClickException(str(exc)) from exc
+    config_name = configuration.strip() if configuration.strip() in named else None
+    if config_name and not named_rows[config_name].get("checked"):
+        click.echo(f"warning: configuration {config_name} of {app_id} has not passed its "
+                   "configuration check on a device (docs/exploration-track.md); a defect "
+                   "in it may be masked by another", err=True)
+
+    app = suite["app"]
+    package = str(app.get("package") or "")
+    if str(app.get("platform") or "android") != "android" or not package:
+        raise click.ClickException(f"{app_id} is not an Android app with a package id")
+    apk = _resolve_app_apk(app, suite, mode="journey")
+    if not apk.exists():
+        raise click.ClickException(f"no APK for {app_id} (looked for {apk})")
+    if not as_json:
+        click.echo(f"Staging {app_id} on {serial} ({'clean' if not active else 'seeded'})…")
+    try:
+        record = _run_async(_staging.stage_app(
+            serial=serial, app_id=app_id, package=package, apk_path=apk, active=active,
+            device_setup=suite.get("device_setup"),
+            shared_storage=suite.get("shared_storage"),
+            configuration_name=config_name))
+    except _staging.StagingError as exc:
+        raise click.ClickException(f"staging failed: {exc}") from exc
+    path = record_file or _staging.record_path(serial, app_id)
+    record.save(path)
+
+    if as_json:
+        click.echo(json.dumps({
+            "ok": True, "app": app_id, "serial": serial, "package": package,
+            "configuration": record.configuration, "defects_on": record.active_defects,
+            "apk_sha256": record.apk_sha256, "record": str(path),
+            "warnings": record.warnings}, indent=2))
+        return
+    click.echo(f"Staged {app_id} on {serial}")
+    click.echo(f"  package     {package}")
+    click.echo(f"  build       {apk.name}  sha256 {record.apk_sha256[:16]}…"
+               + ("  (confirmed on device)" if record.installed_apk_sha256 else ""))
+    if active:
+        click.echo(f"  defects on  {len(active)}: {', '.join(active)}")
+    else:
+        click.echo("  defects on  none (clean)")
+    click.echo(f"  record      {path}")
+    for w in record.warnings:
+        click.echo(f"  warning     {w}")
+    click.echo("")
+    click.echo(_STAGE_AFTER)
+    click.echo("")
+    click.echo(f"After the run:  qualgent-bench stage-check --device {serial} --app {app_id}")
+
+
+@main.command("stage-check")
+@click.option("--app", "app_id", default=None, help="The app id given to `stage`.")
+@click.option("--device", "--serial", "serial", default=None,
+              help="The adb serial given to `stage`.")
+@click.option("--record", "record_file", type=click.Path(dir_okay=False, path_type=Path),
+              default=None, help="The staging record (default: the one `stage` wrote "
+                                 "for --device and --app).")
+@click.option("--json", "as_json", is_flag=True, help="Print the result as JSON.")
+def stage_check_cmd(app_id: str | None, serial: str | None, record_file: Path | None,
+                    as_json: bool) -> None:
+    """Confirm that a staged app still has the defect flags `stage` wrote.
+
+    Run it after the explorer finishes. Exit 0: the flags file is the one staging
+    wrote, with the same defect ids, and the app was not reinstalled. Exit 1: it is
+    missing or changed, so the run did not happen on the staged configuration (with
+    no flags file the app turns every seeded defect on). Exit 2: no staging record.
+    """
+    from . import staging as _staging
+
+    if record_file is None:
+        if not (app_id and serial):
+            raise click.UsageError("give --device and --app, or --record")
+        record_file = _staging.record_path(serial, app_id)
+    if not record_file.exists():
+        click.echo(f"no staging record at {record_file}; run `qualgent-bench stage` first",
+                   err=True)
+        sys.exit(2)
+    record = _staging.StagingRecord.load(record_file)
+    res = _run_async(_staging.check_staging(record))
+    if as_json:
+        click.echo(json.dumps({"ok": res.ok, "app": record.app_id, "serial": record.serial,
+                               "configuration": record.configuration,
+                               "defects_on": record.active_defects,
+                               "staged_at": record.staged_at, "problems": res.problems,
+                               "notes": res.notes}, indent=2))
+    else:
+        what = (f"{len(record.active_defects)} defect(s): "
+                f"{', '.join(record.active_defects)}" if record.active_defects else "clean")
+        if res.ok:
+            click.echo(f"OK  {record.app_id} on {record.serial}: the flags file staged at "
+                       f"{record.staged_at} is intact ({what}).")
+        else:
+            click.echo(f"FAILED  {record.app_id} on {record.serial} (staged {what} at "
+                       f"{record.staged_at}):")
+            for p in res.problems:
+                click.echo(f"  - {p}")
+        for n in res.notes:
+            click.echo(f"  note: {n}")
+    sys.exit(0 if res.ok else 1)
+
+
+# ── qualgent-bench crawler-run / crawler-translate (QUA-3849) ────────────────
+
+
+@main.command("crawler-run")
+@click.option("--app", "app_id", required=True, help="The app id given to `stage`.")
+@click.option("--device", "--serial", "serial", required=True,
+              help="The adb serial given to `stage`.")
+@click.option("--minutes", type=float, default=20.0, show_default=True,
+              help="The Crawler's exploring time (`qualock run --minutes`).")
+@click.option("--hunt-minutes", type=float, default=10.0, show_default=True,
+              help="The Crawler's bug-hunt time (`qualock run --hunt-minutes`).")
+@click.option("--time-limit", "time_limit_s", type=float, default=1800.0, show_default=True,
+              help="Wall-clock seconds after which the Crawler is stopped.")
+@click.option("--runs-dir", type=click.Path(file_okay=False, path_type=Path), default=None,
+              help="Where episodes go (default: <runs dir>/_crawler).")
+def crawler_run_cmd(app_id: str, serial: str, minutes: float, hunt_minutes: float,
+                    time_limit_s: float, runs_dir: Path | None) -> None:
+    """Run the Crawler (Qualock) on a build `stage` left, and write an episode record.
+
+    The command is `qualock run <package> --no-publish --no-store-reviews`, never with
+    --fresh or --org, with Qualock's QualGent keys blanked. QGB_QUALOCK_DIR names the
+    Qualock checkout to run (else `qualock` on PATH). The Crawler calls its own models
+    (Fireworks): a run costs money. Exit 0: the record validates and the flags file
+    survived. Exit 1: either did not hold. Exit 2: no staging record.
+    """
+    from . import config as _config
+    from . import staging as _staging
+    from .adapters import crawler as _crawler
+
+    record_file = _staging.record_path(serial, app_id)
+    if not record_file.exists():
+        click.echo(f"no staging record at {record_file}; run `qualgent-bench stage` first",
+                   err=True)
+        sys.exit(2)
+    staged = _staging.StagingRecord.load(record_file)
+    root = runs_dir or (_config.default_runs_dir() / "_crawler")
+    try:
+        out = _run_async(_crawler.run_episode(staged, runs_root=root, minutes=minutes,
+                                              hunt_minutes=hunt_minutes,
+                                              time_limit_s=time_limit_s))
+    except _crawler.CrawlerCommandError as exc:
+        click.echo(f"refused: {exc}", err=True)
+        sys.exit(1)
+    tr = out.translation
+    click.echo(f"episode {out.episode_id}: exit {out.exit_code}, "
+               f"{'timed out, ' if out.timed_out else ''}{out.wall_time_s:.0f} s")
+    click.echo(f"  record   {out.record}  ({tr.bugs} bugs, {tr.tests} tests, "
+               f"{tr.observations} observations)")
+    if tr.missing:
+        click.echo(f"  missing in the run folder: {', '.join(tr.missing)}")
+    click.echo("  flags    " + ("intact" if out.flags_ok else
+                                "NOT intact: " + "; ".join(out.flags_problems)))
+    for p in out.validation:
+        click.echo(f"  invalid  {p}")
+    sys.exit(0 if out.flags_ok and not out.validation else 1)
+
+
+@main.command("crawler-translate")
+@click.argument("run_dir", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.argument("record_dir", type=click.Path(file_okay=False, path_type=Path))
+@click.option("--wall-time", "wall_time_s", type=float, default=0.0,
+              help="Seconds the run took, when known.")
+def crawler_translate_cmd(run_dir: Path, record_dir: Path, wall_time_s: float) -> None:
+    """Translate a saved Crawler run folder into the adapter's half of an episode
+    record (report.json, events.jsonl, usage.json, tests.json, capabilities.json).
+    episode.json and device_facts.json are the bench's; `crawler-run` writes them."""
+    from .adapters import crawler as _crawler
+
+    tr = _crawler.translate(run_dir, record_dir, wall_time_s=wall_time_s)
+    click.echo(f"{record_dir}: {tr.bugs} bugs, {tr.tests} tests, {tr.observations} "
+               f"observations, {tr.notes} notes")
+    if tr.missing:
+        click.echo(f"missing in the run folder: {', '.join(tr.missing)}")
+    for p in tr.problems:
+        click.echo(f"problem: {p}")
+
+
+# ── qualgent-bench qa-agent-translate (QUA-3848) ─────────────────────────────
+
+
+@main.command("qa-agent-translate")
+@click.argument("run_dir", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.argument("record_dir", type=click.Path(file_okay=False, path_type=Path))
+@click.option("--wall-time", "wall_time_s", type=float, default=0.0,
+              help="Seconds the run took, when known.")
+@click.option("--time-limit", "time_limit_s", type=float, default=None,
+              help="The exploration deadline in seconds (1800): later work is dropped.")
+@click.option("--started-epoch", type=float, default=None,
+              help="The launcher's start (epoch seconds); default the run's own start.")
+def qa_agent_translate_cmd(run_dir: Path, record_dir: Path, wall_time_s: float,
+                           time_limit_s: float | None, started_epoch: float | None) -> None:
+    """Translate a saved QA Agent (qa-harness) run folder into the adapter's half of an
+    episode record (report.json, events.jsonl, usage.json, tests.json, capabilities.json).
+    episode.json and device_facts.json are the bench's."""
+    from .adapters import qa_agent as _qa_agent
+
+    tr = _qa_agent.translate(run_dir, record_dir, wall_time_s=wall_time_s,
+                             started_epoch=started_epoch, time_limit_s=time_limit_s)
+    click.echo(f"{record_dir}: {tr.bugs} bugs, {tr.tests} tests, {tr.observations} "
+               f"observations, {tr.notes} notes")
+    if any(tr.cut.values()):
+        click.echo(f"after the deadline, dropped: {tr.cut}")
+    if tr.missing:
+        click.echo(f"missing in the run folder: {', '.join(tr.missing)}")
+    for p in tr.problems:
+        click.echo(f"problem: {p}")
 
 
 # Agent memory (QUA-3483): lint, render and snapshot the memory files.

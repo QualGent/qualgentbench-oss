@@ -78,6 +78,7 @@ from . import corpus, failures, journey, pricing, reference_reports
 from . import report_quality as rq
 from .result import VerifierResult
 from .task import BenchmarkTask
+from .adapters import transcript_reads
 from .transcript import TranscriptParser
 
 #: Bump when a change can alter a saved replay verdict or what the replayer is given:
@@ -96,6 +97,26 @@ from .transcript import TranscriptParser
 #:      excludes a defect. The pilot's version-2 episodes are a historical record and
 #:      are never folded under version 3.
 REPLAY_VERSION = 3
+
+#: The same replayer pin (this module's config) replaying an explorer's TEST CASE rather
+#: than a bug report (QUA-3852, `exploration.test_quality`, docs/exploration-track.md
+#: section 4.2). Its own version: bump when that brief, its RESULT rule or its budget
+#: rule changes. Test-replay episodes are never folded with report-replay episodes
+#: (different `task_type`), and episodes of different versions are never counted together.
+#:
+#:   1  title, numbered steps and check; RESULT: passed | failed step=<n> |
+#:      not_followed step=<n>; action budget 3 x the steps (floor 10), call cap 4 x that
+#:      (floor 60); no verdict when truncated, call-capped or no RESULT line.
+#:   2  (QUA-3881) steps with role `setup` are a separate "Setup" list the replayer makes
+#:      true first, by any means the app allows; only the other steps are numbered and
+#:      scored. New RESULT form `setup_failed step=<n>` (setup line n could not be made
+#:      true), never a pass. Budget: a setup line counts as 3 steps.
+#:   3  (QUA-3889) new RESULT form `passed wording_differs step=<n>`, with one
+#:      `WORDING: expected "<x>" seen "<y>"` line per difference: the intended outcome
+#:      holds but the screen words it differently (formatting, label or casing of the
+#:      same value; a different value is a fail). It counts as a pass; the scorer also
+#:      reports it apart and gives a strict pass rate without it.
+TEST_REPLAY_VERSION = 3
 
 #: `result.json`'s `task_type` for a replay episode. Not `journey.TASK_TYPE`, which is
 #: the one value every board, rescore and rate filters on.
@@ -387,7 +408,7 @@ def decide(*, defect_id: str, truth_kind: str, truth_texts: list[str],
            unfinished_why: str = "") -> dict[str, Any]:
     """The replay verdict. Pure: what the harness read off the device after the replayer
     exited (`fired`, `app_crashes`) and what the device answered it (`device_results`,
-    as `journey._device_texts(..., results_only=True)` gives them).
+    as `transcript_reads._device_texts(..., results_only=True)` gives them).
 
     `finished`: the replayer ended on its own (no budget or call-cap stop) and its last
     device action was accepted (`unfinished_why` says otherwise why not). It matters
@@ -485,7 +506,7 @@ def replay_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifier
                     truth_kind=str(block.get("truth_kind") or ""),
                     truth_texts=list(block.get("truth_texts") or []),
                     fired=list(fired) if isinstance(fired, list) else None,
-                    device_results=journey._device_texts(transcript, tooling,
+                    device_results=transcript_reads._device_texts(transcript, tooling,
                                                          results_only=True),
                     app_crashes=int(spec.get("app_crash_count") or 0),
                     textless=str((block.get("replayer") or {}).get("textless") or CANARY_ONLY),

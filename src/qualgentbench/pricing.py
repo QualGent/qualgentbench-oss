@@ -22,6 +22,19 @@ COST_UNAVAILABLE = "unavailable"    # the transcript reported no usage at all
 # The harness never launched the agent (a failed precondition, QUA-2743): a KNOWN
 # $0 — nothing ran — and never the "unavailable" an empty transcript would read as.
 COST_NOT_LAUNCHED = "not_launched"
+# The harness called no model at all (a model-free explorer, QUA-3829): a known $0,
+# like not_launched, and never the "unavailable" an empty usage block reads as.
+COST_MODEL_FREE = "model_free"
+
+#: The model of record of a harness with no single model (docs/episode-record.md,
+#: `usage.json` `model`): a model-free harness, or one that calls several models.
+MODEL_NONE = "none"
+
+
+def is_model_free(model: str | None) -> bool:
+    """Is `model` the record's `none`: no single model, so no price row and no
+    provider route apply to it?"""
+    return (model or "").strip().lower() == MODEL_NONE
 
 # model name → {input, cached_input, output[, cache_write]} USD per million tokens.
 # `cached_input` is the cache-READ rate. Cache WRITES are billed at `cache_write` when
@@ -352,3 +365,34 @@ def usage_metrics(model: str, usage: Mapping[str, Any],
         "cost_source": cost_source,
         "usage_source": source,
     }
+
+
+def record_usage_metrics(usage: Mapping[str, Any]) -> dict[str, Any]:
+    """The same cost/token block as `usage_metrics`, built from an episode record's
+    `usage.json` instead of a transcript (an external harness, QUA-3829).
+
+    The record already says how its cost was measured (`cost_source`, same vocabulary
+    plus `model_free`). A harness that measured tokens but left the cost null is priced
+    here from the table when its model of record has a row; a harness with model `none`
+    is never priced from the table (its `models` list carries its own costs)."""
+    source = str(usage.get("cost_source") or COST_UNAVAILABLE)
+    model = str(usage.get("model") or "")
+    tokens = {k: int(usage.get(k) or 0) for k in
+              ("input_tokens", "output_tokens", "cached_input_tokens",
+               "cache_write_input_tokens")}
+    cost = usage.get("cost_usd")
+    cost = float(cost) if isinstance(cost, (int, float)) else None
+    if source in (COST_NOT_LAUNCHED, COST_MODEL_FREE):
+        cost = 0.0
+    elif source in (COST_UNPRICED, COST_UNAVAILABLE) and not is_model_free(model) \
+            and any(tokens.values()):
+        priced = compute_cost_usd(model, tokens)
+        if priced is not None:
+            cost, source = priced, COST_ESTIMATED
+    if source == COST_UNAVAILABLE:
+        return {**{k: None for k in tokens}, "total_tokens": None, "cost_usd": None,
+                "cost_source": source, "usage_source": "record"}
+    return {**tokens,
+            "total_tokens": tokens["input_tokens"] + tokens["output_tokens"],
+            "cost_usd": cost if source not in (COST_UNPRICED,) else None,
+            "cost_source": source, "usage_source": "record"}

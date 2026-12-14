@@ -1,0 +1,60 @@
+[
+ {
+  "id": "F1",
+  "goal_id": "G2",
+  "area_id": "A2",
+  "title": "Groups list is empty",
+  "kind": "functional",
+  "severity": "blocks_core",
+  "expected": "The group Family is listed",
+  "actual": "The Groups tab shows \"No items found\"",
+  "steps": [
+   "Tap \"Groups\""
+  ],
+  "actions": [
+   {
+    "do": "tap",
+    "label": "Groups"
+   }
+  ],
+  "cause_step": 1,
+  "device": "emulator-5556",
+  "build": "journey build",
+  "platform": "android",
+  "evidence": [],
+  "source_test": null,
+  "status": "seen_once",
+  "verdicts": [],
+  "origin": "android",
+  "saved_at": "2025-12-16T15:50:20+00:00"
+ },
+ {
+  "id": "F2",
+  "goal_id": "G1",
+  "area_id": "A1",
+  "title": "Favorites lost",
+  "kind": "functional",
+  "severity": "wrong_result",
+  "expected": "Alice Example is a favorite",
+  "actual": "Favorites shows \"No favorites\"",
+  "steps": [
+   "Tap \"Favorites\""
+  ],
+  "actions": [
+   {
+    "do": "tap",
+    "label": "Favorites"
+   }
+  ],
+  "cause_step": 1,
+  "device": "emulator-5556",
+  "build": "journey build",
+  "platform": "android",
+  "evidence": [],
+  "source_test": null,
+  "status": "seen_once",
+  "verdicts": [],
+  "origin": "android",
+  "saved_at": "2025-12-16T15:50:50+00:00"
+ }
+]

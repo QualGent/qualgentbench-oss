@@ -1,0 +1,16 @@
+{
+  "contract_version": 1,
+  "model": "none",
+  "models": [
+    {"id": "accounts/fireworks/models/deepseek-v4p1-flash", "role": "lead", "input_tokens": 410000, "output_tokens": 22000, "cost_usd": 0.21},
+    {"id": "accounts/fireworks/models/glm-5p3-flash", "role": "worker", "input_tokens": 690000, "output_tokens": 41000, "cost_usd": 0.27},
+    {"id": "accounts/fireworks/models/qwen3p8-max", "role": "fallback", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0}
+  ],
+  "input_tokens": 1100000,
+  "output_tokens": 63000,
+  "cost_usd": 0.48,
+  "cost_source": "reported",
+  "wall_time_s": 1800.0,
+  "steps": 212,
+  "steps_source": "harness"
+}

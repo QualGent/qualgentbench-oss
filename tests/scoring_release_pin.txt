@@ -1,0 +1,18 @@
+# The scoring release (QUA-3834, src/qualgentbench/scoring_release.py), checked by
+# tests/test_scoring_release.py: <scoring_release> <rules_release> # <ticket>. The LAST line
+# is the current release. When an input changes on purpose (scorer closure, public corpus,
+# brief version, record contract, adjudicator pin), append the line printed by
+#   VIRTUAL_ENV= uv run python -m qualgentbench.scoring_release --pin-line --ticket QUA-NNNN
+# Earlier lines are history: never rewrite one. A merge that brings two input changes
+# together appends the merged value.
+330a419051c4 4dfadc241e53 # QUA-3834
+b024474c70d3 4dfadc241e53 # QUA-3832
+d5096e919a64 f089c8fd7a90 # QUA-3828
+4325013a5dde f089c8fd7a90 # QUA-3828
+c8a7a249d08f feaf080cf720 # QUA-3837
+d2ccafdc64bb 2f6c1e788bba # QUA-3837
+5aebf2b9c5bd 52f859cb6615 # QUA-3883
+5e724142e7ce 7d12493b5171 # QUA-3887
+d17ebe6f3621 05eb02ba9c8a # QUA-3888
+650ef86b1441 2c2e69e41b81 # QUA-3891
+406536ceac43 f0ca4448867e # QUA-3892

@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 
 import pytest
 
+from qualgentbench.adapters import transcript_reads
 from qualgentbench import bugs, journey
 from qualgentbench.adapters.claude_code import ClaudeCodeAdapter
 from qualgentbench.adapters.codex_cli import CodexCliAdapter
@@ -286,17 +287,17 @@ def test_every_scorer_input_is_identical(version):
         x = bugs._ordered_stream(codex, "mcp", split_calls=split)
         assert c == x, split
     for results_only in (False, True):
-        assert (journey._device_texts(claude, "mcp", results_only=results_only)
-                == journey._device_texts(codex, "mcp", results_only=results_only))
+        assert (transcript_reads._device_texts(claude, "mcp", results_only=results_only)
+                == transcript_reads._device_texts(codex, "mcp", results_only=results_only))
     for screen_only in (False, True):
-        c = journey._observation_texts(claude, "mcp", screen_only=screen_only)
-        assert c == journey._observation_texts(codex, "mcp", screen_only=screen_only)
+        c = transcript_reads._observation_texts(claude, "mcp", screen_only=screen_only)
+        assert c == transcript_reads._observation_texts(codex, "mcp", screen_only=screen_only)
     # The parallel batch paired each result with ITS call: the size query is no screen
     # read, the find_views answer is (a QUERY), and neither is a whole-screen read.
-    reads = journey._observation_texts(claude, "mcp")
+    reads = transcript_reads._observation_texts(claude, "mcp")
     assert any("ibuprofen" in t and "bounds" in t for t in reads)
     assert not any('"width"' in t for t in reads)
-    assert not any("bounds" in t for t in journey._observation_texts(claude, "mcp",
+    assert not any("bounds" in t for t in transcript_reads._observation_texts(claude, "mcp",
                                                                       screen_only=True))
 
 
@@ -376,8 +377,8 @@ def test_type_then_quote_scores_identically():
     no_read = [s for s in ep if not (isinstance(s, Call) and s.tool != "mobile_type_text"
                                      and "Color" in (s.text or ""))]
     claude, codex = _claude(no_read), _codex(no_read)
-    assert journey._device_texts(claude, "mcp", results_only=True) \
-        == journey._device_texts(codex, "mcp", results_only=True)
+    assert transcript_reads._device_texts(claude, "mcp", results_only=True) \
+        == transcript_reads._device_texts(codex, "mcp", results_only=True)
     vc = journey.journey_verdict(claude, "m", _case("seeded", "findings_file"))
     vx = journey.journey_verdict(codex, "m", _case("seeded", "findings_file"))
     assert _scored(vc.metrics) == _scored(vx.metrics)

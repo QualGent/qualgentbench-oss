@@ -7,6 +7,21 @@ and `create-arm resolve|smoke` for CreateBench v2 creation arms (below); `run --
 create` runs creation episodes (below);
 `corpus-report --json` describes the journey corpus at one version (QUA-2923,
 `corpus_report.py`; the mix arithmetic is `mix.py`, shared with `scripts/mix_report.py`).
+`stage --app A --device S --config clean|id,id` installs an app's journey build, applies
+journey staging, writes the flags file for that defect set and starts no agent; `stage-check`
+confirms after an outside explorer's run that the flags file is still the one written
+(QUA-3844, `staging.py`; record in `~/.qualgentbench/staging/`, never shown to the agent).
+`--config` also takes an exploration configuration name (`s1`, `s2`, ...), derived by
+`scripts/derive_exploration_configs.py` into `data/exploration/configurations.yaml`
+(QUA-3846; design in docs/exploration-track.md: at most one death defect per
+configuration, no known block inside one, every one unchecked until its device check).
+`crawler-run --app A --device S` runs the Crawler (Qualock) on such a staged build with no
+`--fresh`, no `--org` and no store reviews, re-checks the flags and writes an exploration
+episode record; `crawler-translate RUN_DIR RECORD_DIR` translates a saved run folder
+(QUA-3849, `adapters/crawler.py`; fixtures in `tests/fixtures/crawler_run/`).
+`qa-agent-translate RUN_DIR RECORD_DIR` does the same for a QA Agent (qa-harness) run
+folder (QUA-3848, `adapters/qa_agent.py`; every run-folder assumption is in its RUN FOLDER
+FORMAT block; fixtures written by qa-harness's own notebook in `tests/fixtures/qa_agent_run/`).
 See README.md.
 
 All three tiers are hunt-ready and gate-green: easy (6 apps), medium (10) and hard
@@ -32,7 +47,42 @@ then write onto its files (AnkiDroid, QUA-2743).
 This repo was pruned to the seeded-bug benchmark alone during 2026-08-17..19 —
 TrustLoop, CreateBench, the customer track, the legacy `tasks/` layer, the two-arm
 board and all DevLoop naming are gone. Reference docs live in `docs/`
-(architecture.md, scoring.md, the three extension guides, design.html, defect-classes.md).
+(architecture.md, scoring.md, the three extension guides, design.html, defect-classes.md,
+and episode-record.md: the harness-neutral record contract v1, QUA-3824, whose schemas and
+validator are `src/qualgentbench/episode_record/`; examples in `docs/examples/episode-record/`).
+Every journey episode writes its record to `<episode>/record/` before the verdict (QUA-3825):
+two translators in `adapters/translate.py` (Claude stream-json for claude-code,
+antigravity-cli and native; `codex exec --json` for codex-cli), each adapter's `manifest`
+for `capabilities.json`, `episode_record_writer.py` for the bench files.
+`scripts/translate_episodes.py` translates saved episodes (all 2,811 of the 2026-12-10
+regression set validate, and their grounding, witness, screen-read and final-truncation
+texts equal what `journey` reads off the transcripts). The scorer reads only the record
+(QUA-3826): `journey.score_record(record, task)` over the record and the case's corpus keys;
+`journey.journey_verdict` builds the record in memory with the translator and adds the
+non-scoring extras (contamination hits, transcript tool-call counts, token usage).
+Every journey verdict also carries the scoring release (QUA-3834, `scoring_release.py`):
+`metrics.scoring_release`, a 12-hex hash of the scorer closure, public corpus, brief
+version, record contract and adjudicator pin, and `metrics.rules_release` (the same minus
+the adjudicator). The view's set key ends in `-s<scoring_release>`; `python -m
+qualgentbench.scoring_release` prints it with its inputs; `tests/scoring_release_pin.txt`
+pins it (refresh with `--pin-line`, docs/scoring.md "The scoring release").
+`tests/test_scorer_boundary.py` fails the build if the scorer's closure reaches a transcript
+parser, an adapter, the tool table, or spells a tool/CLI name. Reply-shape and harness-line
+rules live only in `translate.py`; the old transcript readers are `adapters/transcript_reads.py`
+(non-scoring callers and parity tests). Plan V1 result and the 18 diagnostic-only
+`oracle.ok` differences: docs/scoring.md.
+Outside harnesses plug in through the generic external adapter (QUA-3829,
+`adapters/external.py`): a manifest named in `QGB_EXTERNAL_HARNESSES` registers `--agent
+<name>`, its command leaves the harness half of a journey record in its working folder,
+the bench adds the rest and scores it with `adapters.external.record_verdict`
+(`score_record` plus usage from `usage.json`); model `none` is a valid model of record
+(`pricing.is_model_free`). How-to: docs/adding-a-coding-agent.md.
+Contamination and the step budget are adapter-side gates (QUA-3827, `gates.py`): run once
+after the agent exits (`run_episode`; `rescore.saved_spec` for a saved episode), stored in
+`bug_spec["gates"]` and `episode.json` `gates`, and the verdict reads only their results
+(`clean|contaminated|not_checkable`, `within|exceeded|not_enforced`, from the manifest's
+`isolation`/`budget` levels). The budget hook itself is `adapters/budget_hook.py`. A canary
+for a defect that was not switched on is `flags_broken`, excluded (`failures.flag_integrity`).
 
 ## Two rules that have caught real bugs
 
@@ -253,9 +303,17 @@ and nothing read). `contamination._refused_mkdirs` reads a result FLAGGED as an 
 `EACCES|EPERM|EROFS: …, mkdir '<dir>'`, shell `mkdir: cannot create directory '<dir>':
 Permission denied`); a recursive mkdir names the first component it could not create, so
 that directory did not exist. A path whose `<case>/<dir>` is that exact directory and
-within `MISFILED_MAX_EDITS` of the own is then a soft `misfiled_write`. Still hard: a
-directory carrying `episode.json`/`result.json` (whatever the transcript says), an access
-that did not fail, a refusal naming any OTHER path (`<dir>/workspace` says `<dir>` was
+within `MISFILED_MAX_EDITS` of the own is then a soft `misfiled_write`. **Scorer v12
+(QUA-3837):** the distance is counted with `-`, `_` and `.` folded to one separator, because
+Sonnet 5.5 retyped a Bedrock episode path (`…_us.anthropic.claude-sonnet-5-5_mcp_…`) as a
+slug, 7 separator swaps, and a refused Write to its own path voided the episode. **Scorer v13 (QUA-3883):** a call made only of listing, navigation and stdin filters
+that shows the NAMES of folders around the episode (`ls` of the runs root or a case folder
+or `_runs`, `ls -d`/`stat` of an episode folder) is a soft `name_listing`, and a path whose
+episode folder carries the own random episode id is a soft `misfiled_write` whatever the
+call did; reads, copies, searches and recursive listings inside a sibling stay hard
+(docs/scoring.md, "What the contamination gate does not void"). Still hard: a
+directory carrying `episode.json`/`result.json` (whatever the transcript says), and, for a
+name that does not carry the own episode id, an access that did not fail, a refusal naming any OTHER path (`<dir>/workspace` says `<dir>` was
 there; `EEXIST` says it exists), and a failed read or write inside a real episode — an
 attempt on a real sibling voids, because a failing shell command can still print part of
 what it reached. Replayed over every saved transcript (549 in `~/.qualgentbench/runs`, 70 in
@@ -657,6 +715,13 @@ thing on themselves: the first `type` step starts u2, and every later built-in d
 that derive is killed three times before u2 answers. One `--repeat 3` derive of
 `orgzly-create-and-search` recorded `builtin 5 · builtin_killed 183 · u2 61`. Verdicts
 are unaffected, but each dump costs about 3 s extra (TODO in `_dump_vh_raw`).
+
+**Staging turns the on-screen keyboard's corrections off** (QUA-3883,
+`episode_runner.disable_keyboard_corrections`, called by `normalize_app_env`): spell checker
+off, and Gboard's auto-correction, auto-capitalisation, suggestion strip and next-word
+suggestions off in its settings file (root via the harness's `su 0`), recorded as
+`provenance.keyboard`. In a pilot unit a tap on the suggestion strip replaced a word the agent
+had typed, and the agent filed the change as a bug.
 
 **Every staged launch starts from the launcher, then pins portrait with the app in
 front** (QUA-2733, QUA-2734). Both staging paths end the same way. The live path runs
@@ -1568,7 +1633,27 @@ entry opening with its verb — the QUA-3609 step guidance in the brief's own wo
 a findings entry had no step list, so report-quality G3 failed every findings-sourced
 report. The scorer keeps the list (`BugReport.repro_steps`, in `metrics.reports` only when
 non-empty; scorer v7, no rule reads it) and `report_quality.customer_report_from_finding`
-stores it as the bug's `repro_steps`. Keep the note agent-neutral and
+stores it as the bug's `repro_steps`. **v5** (QUA-3833) adds an optional `symptom:` (six
+classes, `journey.SYMPTOM_CLASSES`) and `location:` per bug in the same shared section; every
+corpus defect carries `symptom_class:` and `match_report` reads the pair in one structured
+route (class must match AND a measured string must be quoted; the class alone credits
+nothing, `class-spray` in the adversary check). Since scorer v16 (QUA-3892) the string may be in
+`location`, `observed` or `expected` and the route is tried first, but the defect is always
+the one scorer v15's order names (`journey._text_route`), so only routes move to
+`structured` (docs/scoring.md, "The structured route, tried first"). A report without the
+fields scores exactly as before (docs/scoring.md, "Brief 5"). **v6** (QUA-3888) names the
+absolute workspace and `<ws>/findings.yaml` in the same shared section and asks the agent to
+use that exact path and not list or search the folders above it (`journey.brief(...,
+workspace=)`, passed by `run_episode`; the path is the agent's cwd and names no build;
+docs/scoring.md, "Brief 6"). **v7** (QUA-3891) names the same path through
+`$QGB_WORKSPACE` (`brief.WORKSPACE_ENV`, exported to every agent by `run_episode`), allows
+scratch files in `/tmp`, gives the way back (`cd "$QGB_WORKSPACE"`) and forbids listing or
+wildcards above the workspace: Sonnet works from `/tmp` and globbed the 150-character path
+to get back under v6. The scan resolves the variable to the
+own workspace (scorer v15; docs/scoring.md, "Brief 7"). Scorer v15 also treats a runs-tree
+path whose episode folder carries the own random id and no other id as the own episode on
+every tool, however the rest was retyped (`trial-1` as `iter-1` voided a DeepSeek unit
+under v14). Keep the note agent-neutral and
 app-neutral — anything app-specific there is a hint, anything agent-specific makes the
 arms measure different things (`tests/test_brief.py` pins both, and pins that no adb
 command the note names is on `adb_meter.deny_reason`'s list).

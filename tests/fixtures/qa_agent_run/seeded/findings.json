@@ -1,0 +1,86 @@
+[
+ {
+  "id": "F1",
+  "goal_id": "G2",
+  "area_id": "A2",
+  "title": "Groups list is empty",
+  "kind": "functional",
+  "severity": "blocks_core",
+  "expected": "The group Family is listed",
+  "actual": "The Groups tab shows \"No items found\"",
+  "steps": [
+   "Tap \"Groups\""
+  ],
+  "actions": [
+   {
+    "do": "tap",
+    "label": "Groups"
+   }
+  ],
+  "cause_step": 1,
+  "device": "emulator-5556",
+  "build": "journey build",
+  "platform": "android",
+  "evidence": [
+   {
+    "screenshot": "evidence/F1-1.jpg",
+    "note": "the problem step",
+    "at": "2025-12-16T15:52:42+00:00"
+   },
+   {
+    "screenshot": "evidence/F1-2.jpg",
+    "note": "late",
+    "at": "2025-12-16T16:17:40+00:00"
+   }
+  ],
+  "source_test": null,
+  "status": "reproduced",
+  "verdicts": [
+   {
+    "verdict": "reproduced",
+    "note": "the Groups tab shows \"No items found\"",
+    "at": "2025-12-16T15:52:10+00:00",
+    "platform": "android"
+   }
+  ],
+  "origin": "android",
+  "saved_at": "2025-12-16T15:50:20+00:00",
+  "bug_test": "T2"
+ },
+ {
+  "id": "F2",
+  "goal_id": "G1",
+  "area_id": "A1",
+  "title": "Favorites lost",
+  "kind": "functional",
+  "severity": "wrong_result",
+  "expected": "Alice Example is a favorite",
+  "actual": "Favorites shows \"No favorites\"",
+  "steps": [
+   "Tap \"Favorites\""
+  ],
+  "actions": [
+   {
+    "do": "tap",
+    "label": "Favorites"
+   }
+  ],
+  "cause_step": 1,
+  "device": "emulator-5556",
+  "build": "journey build",
+  "platform": "android",
+  "evidence": [],
+  "source_test": null,
+  "status": "not_reproduced",
+  "verdicts": [
+   {
+    "verdict": "not_reproduced",
+    "note": "Alice Example is under Favorites",
+    "at": "2025-12-16T15:52:40+00:00",
+    "platform": "android"
+   }
+  ],
+  "origin": "android",
+  "saved_at": "2025-12-16T15:50:50+00:00"
+ }
+]

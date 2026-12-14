@@ -1,0 +1,15 @@
+{
+  "contract_version": 1,
+  "model": "claude-sonnet-5-5",
+  "models": [
+    {"id": "claude-sonnet-5-5", "input_tokens": 182400, "output_tokens": 3120, "cached_input_tokens": 150200, "cost_usd": 0.1258}
+  ],
+  "input_tokens": 182400,
+  "output_tokens": 3120,
+  "cached_input_tokens": 150200,
+  "cost_usd": 0.1258,
+  "cost_source": "estimated",
+  "wall_time_s": 96.4,
+  "steps": 7,
+  "steps_source": "bench_meter"
+}

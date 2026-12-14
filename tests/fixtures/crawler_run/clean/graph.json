@@ -1,0 +1,236 @@
+{
+ "app": "org.fossify.contacts.debug",
+ "start": "s000",
+ "size": [
+  1080,
+  2400
+ ],
+ "meta": {
+  "elapsed_s": 300.0,
+  "steps": 4,
+  "screens": 4,
+  "edges": 4,
+  "jev": true,
+  "budget_s": 1200.0,
+  "platform": "android"
+ },
+ "nodes": [
+  {
+   "id": "s000",
+   "kind": "screen",
+   "title": "Contacts",
+   "texts": [
+    "Contacts",
+    "Favorites",
+    "Groups",
+    "Alice Example",
+    "Bob Builder"
+   ],
+   "variants": [
+    [
+     "Contacts",
+     "Favorites",
+     "Groups",
+     "Alice Example",
+     "Bob Builder"
+    ]
+   ],
+   "exacts": [
+    "xs000"
+   ],
+   "simhashes": [
+    1
+   ],
+   "controls": {},
+   "status": {},
+   "rank": {},
+   "misses": {},
+   "visits": 2,
+   "found_s": 2.1,
+   "found_step": 0,
+   "shot": "shots/s000.jpg",
+   "turned": null,
+   "rows": [],
+   "restless": {}
+  },
+  {
+   "id": "s001",
+   "kind": "screen",
+   "title": "Alice Example",
+   "texts": [
+    "Alice Example",
+    "Phone",
+    "+1 555 0100",
+    "Edit"
+   ],
+   "variants": [
+    [
+     "Alice Example",
+     "Phone",
+     "+1 555 0100",
+     "Edit"
+    ]
+   ],
+   "exacts": [
+    "xs001"
+   ],
+   "simhashes": [
+    1
+   ],
+   "controls": {},
+   "status": {},
+   "rank": {},
+   "misses": {},
+   "visits": 2,
+   "found_s": 6.4,
+   "found_step": 1,
+   "shot": "shots/s001.jpg",
+   "turned": null,
+   "rows": [],
+   "restless": {}
+  },
+  {
+   "id": "s002",
+   "kind": "screen",
+   "title": "Edit contact",
+   "texts": [
+    "Edit contact",
+    "First name",
+    "Phone",
+    "Save"
+   ],
+   "variants": [
+    [
+     "Edit contact",
+     "First name",
+     "Phone",
+     "Save"
+    ]
+   ],
+   "exacts": [
+    "xs002"
+   ],
+   "simhashes": [
+    1
+   ],
+   "controls": {},
+   "status": {},
+   "rank": {},
+   "misses": {},
+   "visits": 2,
+   "found_s": 11.0,
+   "found_step": 2,
+   "shot": "shots/s002.jpg",
+   "turned": null,
+   "rows": [],
+   "restless": {}
+  },
+  {
+   "id": "s003",
+   "kind": "screen",
+   "title": "Groups",
+   "texts": [
+    "Groups",
+    "Family (2)"
+   ],
+   "variants": [
+    [
+     "Groups",
+     "Family (2)"
+    ]
+   ],
+   "exacts": [
+    "xs003"
+   ],
+   "simhashes": [
+    1
+   ],
+   "controls": {},
+   "status": {},
+   "rank": {},
+   "misses": {},
+   "visits": 2,
+   "found_s": 15.2,
+   "found_step": 3,
+   "shot": "",
+   "turned": null,
+   "rows": [],
+   "restless": {}
+  }
+ ],
+ "edges": [
+  {
+   "src": "s000",
+   "key": "k1",
+   "kind": "tap",
+   "label": "Alice Example",
+   "type": "navigate",
+   "dst": {
+    "s001": 1
+   },
+   "fails": 0,
+   "ms": 0,
+   "step": 1,
+   "value": "",
+   "times": 1,
+   "effect": null,
+   "returns": null,
+   "to": "s001"
+  },
+  {
+   "src": "s001",
+   "key": "k2",
+   "kind": "tap",
+   "label": "Edit",
+   "type": "navigate",
+   "dst": {
+    "s002": 1
+   },
+   "fails": 0,
+   "ms": 0,
+   "step": 2,
+   "value": "",
+   "times": 1,
+   "effect": null,
+   "returns": null,
+   "to": "s002"
+  },
+  {
+   "src": "s002",
+   "key": "k3",
+   "kind": "input",
+   "label": "Phone",
+   "type": "same",
+   "dst": {
+    "s002": 1
+   },
+   "fails": 0,
+   "ms": 0,
+   "step": 3,
+   "value": "555",
+   "times": 1,
+   "effect": null,
+   "returns": null,
+   "to": "s002"
+  },
+  {
+   "src": "s000",
+   "key": "k4",
+   "kind": "tap",
+   "label": "Groups",
+   "type": "navigate",
+   "dst": {
+    "s003": 1
+   },
+   "fails": 0,
+   "ms": 0,
+   "step": 3,
+   "value": "",
+   "times": 1,
+   "effect": null,
+   "returns": null,
+   "to": "s003"
+  }
+ ],
+ "issues": []
+}

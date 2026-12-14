@@ -65,15 +65,20 @@ def test_crashing_is_listed_too():
     assert journey.match_report(bug, _catima("seeded")) == "duplicate-card-id-crash"
 
 
-def test_every_crash_vocabulary_lists_each_tense():
-    """A defect whose symptoms say `crash` must also say `crashes` and `crashing`: the
-    matcher never stems, so a missing tense is a missed honest report."""
+def test_every_crash_vocabulary_matches_each_tense():
+    """A defect whose symptoms say `crash` in any tense matches `crashes`, `crashed` and
+    `crashing` in the prose. Since QUA-3830 the normaliser joins the tenses (QUA-3733 had
+    to list each one), so the list needs only one form."""
     missing = []
     for path in sorted(CASES.glob("*.yaml")):
         for d in yaml.safe_load(path.read_text()).get("defects") or []:
-            syms = {str(s).lower() for s in d.get("symptoms") or []}
-            if "crash" in syms and not {"crashes", "crashing"} <= syms:
-                missing.append(f"{path.stem}:{d['id']}")
+            syms = [str(s) for s in d.get("symptoms") or []]
+            if not any(journey.normalise_phrase(s) == "<die>" for s in syms):
+                continue
+            for word in ("crash", "crashes", "crashed", "crashing"):
+                prose = journey.normalise_phrase(f"the app {word} here")
+                if not any(journey.phrase_in(s, prose) for s in syms):
+                    missing.append(f"{path.stem}:{d['id']}:{word}")
     assert missing == []
 
 

@@ -4,7 +4,18 @@
 # SCORER_VERSION and add its line here (or, for an edit that cannot move a verdict,
 # refresh the current version's hash). v6 was refreshed once before its release, when
 # QUA-3698's matcher change joined QUA-3605 in one scorer bump (QUA-3703). v1's hash was refreshed when the pin grew from
-# three journey functions to the whole closure (QUA-2934); no rule changed.
+# three journey functions to the whole closure (QUA-2934); no rule changed. v9's hash was
+# refreshed when contamination and the step budget became adapter-side gates read by the
+# verdict (QUA-3827, `gates.py`); no verdict moved on the 2026-12-10 regression set. It
+# was refreshed again when the scorer began reading only the episode record and the
+# translators joined the closure (QUA-3826); no verdict field moved on that set.
+# v11's hash was refreshed when `score_record` began stamping the scoring release
+# (`journey._release_stamp`, QUA-3834); a stamp beside the verdict, no rule reads it.
+# It was refreshed again for the bench-fact rules of records below `observations:
+# full` (QUA-3828); every saved episode is `full`, and no verdict field moved on that set.
+# v14's hash was refreshed for brief version 6 (QUA-3888): `brief.BRIEF_VERSION` is a
+# constant in the closure (the record writer's default `brief_version`), no rule reads it,
+# and no verdict field moved on the 2026-12-10 regression set.
 1 d9bc8718608ecad3b23d0b7fef385d250b51318f9e4859c7409eeea3e51c6adb
 2 06339c3671ae8e4fd475f7e72b8d2cfadf3a5edb3f6ac02dbd7791c015fb439d
 3 e48f001ebc652c1383f7ef0b384e98706c8043753efeee371f3a1f40ac299734
@@ -13,4 +24,11 @@
 6 42a9175af98abf0d19b4a7f39fe304f275454c7e2db5b24d33c5684475314cde
 7 7ca7aaa786bd0a4fed7391262acd417d76ad0befc1de30d2cd316846de42e86b
 8 f2cb272d0750a6936657bcbce3d031784e3e5ec4d17f164913dddb00ab0bb19d
-9 656f324f2dbd5489aa8b741e55cbb3af7a57b1e60890142b16a0106dedfd80e0
+9 c9d919b1d1d5e764f646c543e093ff20e53d987af78c205f1ad5577f9f8df778
+10 6a93a0438b36f8f74dea4998d053b034ace611aebf777bfbf4991276758a50f2
+11 447a4d2d1773ad50db322353c904e9ca0ff906fb5a2f623fb11588fa12f3f0b7
+12 329a4da87e4c78807ec02b56c64664caf62ea0b84dc438529601184df2b10bf8
+13 ea710377c323e48b451dfa0db2fdd34c1bccbc4e746f2409364eba73d261cc29
+14 81d3f13a4afe893ad2de9498e3b993d53fd3293a0a92a4699d874907ca76fbd7
+15 084f9b120d9f4d9d11338334903aaa61fc11688e2fdda5ce35925debd7480228
+16 b700666b47283eec1e8cbda3d9456f5d26a92fe666d25266283efe396f89eb02

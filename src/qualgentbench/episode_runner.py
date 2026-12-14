@@ -20,7 +20,8 @@ from pathlib import Path
 
 from . import brief as _brief
 from . import pricing, providers, submission
-from .adapters import ask_auth_refusal, get_adapter
+from .adapters import REGISTRY as ADAPTER_REGISTRY, ask_auth_refusal, get_adapter
+from .adapters.external import external_manifest
 from .adb_meter import AdbMeter
 from .checkpoint import (harness_identity, image_digest, run_meta_dir, server_stamp,
                          write_blinded_marker)
@@ -273,13 +274,22 @@ def _prepare_memory(task: BenchmarkTask, opts: EpisodeOptions):
         raise RuntimeError(f"memory arm cannot run for {app_id or task.id}: {exc}") from exc
 
 
-def _ablation_instruction(task: BenchmarkTask, device_serial: str, tooling: str) -> str:
+def _ablation_instruction(task: BenchmarkTask, device_serial: str, tooling: str,
+                          workspace: Path | None = None) -> str:
     """Neutral QA assignment for the MCP-ablation experiment (hunt episodes).
     Never states that bugs exist or how many to expect, and the wording is identical
-    in both conditions except the tooling note — so the only difference is MCP."""
+    in both conditions except the tooling note — so the only difference is MCP.
+
+    ``workspace`` is the episode's working directory (the agent's cwd); the journey
+    brief names it and the findings file's full path (brief v6, QUA-3888)."""
     # Use the app's own brief: substituting a bare feature list once dropped the
     # acceptance criteria AND the incremental AREA banking, so truncated ablation
     # episodes scored 0.
+    if (task.bug_spec or {}).get("test_replay") is not None:
+        # A test-replay episode (QUA-3852): staged like `stage --config`; the replayer
+        # gets one explorer-written test case, never who wrote it or the build.
+        from .exploration import testcase_quality
+        return testcase_quality.brief(task, device_serial, tooling)
     if (task.bug_spec or {}).get("report_replay") is not None:
         # A replay-from-report episode (QUA-3591): staged like the journey case, but the
         # replayer is given the bug report, never the test case.
@@ -287,7 +297,7 @@ def _ablation_instruction(task: BenchmarkTask, device_serial: str, tooling: str)
         return quality_replay.brief(task, device_serial, tooling)
     if str((task.bug_spec or {}).get("mode") or "") == "journey":
         from . import journey
-        return journey.brief(task, device_serial, tooling)
+        return journey.brief(task, device_serial, tooling, workspace=workspace)
     features = [f["id"] for f in (task.bug_spec or {}).get("features", [])
                 if not f.get("hidden")]
     feature_lines = "\n".join(f"- {fid}" for fid in features)
@@ -916,6 +926,71 @@ async def _stage_device_setup(device: str, spec_setup: dict | None) -> None:
                 len(spec_setup.get("sql", [])), len(spec_setup.get("emu", [])))
 
 
+#: Gboard, the on-screen keyboard of the google_apis images the corpus runs on, and the
+#: file it keeps its settings in (device-encrypted storage since Android 7).
+GBOARD = "com.google.android.inputmethod.latin"
+GBOARD_PREFS = f"/data/user_de/0/{GBOARD}/shared_prefs/{GBOARD}_preferences.xml"
+#: The Gboard settings that change what an agent typed (QUA-3883), each forced off. The
+#: names are the ones Gboard 14.2 writes when the same switches are turned off in its
+#: "Text correction" screen (read back from the file on the android-35 image):
+#: auto-correction, auto-capitalisation, the suggestion strip (a tap on a suggestion
+#: replaces the word being edited) and next-word suggestions.
+GBOARD_OFF = ("pref_key_auto_correction", "enable_auto_capitalization", "show_suggestions",
+              "next_word_prediction")
+_KEYBOARD_STATE: dict[str, str] = {}
+
+
+def keyboard_corrections_script(values: dict[str, bool] | None = None) -> str:
+    """The root shell script that writes `values` (default: every `GBOARD_OFF` key off)
+    into Gboard's settings file and restarts Gboard so it reads them. The file is
+    rewritten through `cat >`, so its owner, mode and SELinux label stay Gboard's; a
+    device where Gboard never ran (no file) is left alone and says so (exit 3)."""
+    values = values if values is not None else dict.fromkeys(GBOARD_OFF, False)
+    drop = " ".join(f"-e '/name=\"{k}\"/d'" for k in values)
+    lines = "".join(f'    <boolean name="{k}" value="{"true" if v else "false"}" />\\n'
+                    for k, v in values.items())
+    return (f'F={GBOARD_PREFS}; [ -f "$F" ] || exit 3; '
+            f'sed {drop} -e \'s#</map>#{lines}</map>#\' "$F" > "$F.qgb" '
+            f'&& cat "$F.qgb" > "$F" && rm -f "$F.qgb" && am force-stop {GBOARD}')
+
+
+async def disable_keyboard_corrections(device: str) -> str:
+    """Turn off what the on-screen keyboard does to typed text (QUA-3883), and the
+    system spell checker. Returns what was done: `off`, or `unchanged: <why>`.
+
+    In a pilot unit the agent set a text field to the brief's two words, then tapped
+    near the keyboard; Gboard's suggestion replaced one word with a similar one,
+    which the agent reported as a bug: a false report on a clean build, caused by the
+    keyboard, not the app, and possible on every text-entry case. The spell checker
+    (`spell_checker_enabled`) is a secure setting the shell user may write; Gboard keeps
+    its own switches in its private settings file, written as root by the harness's own
+    `su 0` over its own adb (as `clear_crash_history` does; the agent's `su` is refused
+    at the meter), or under `adb root` handed back unrooted where the image has no `su`.
+    Never fails staging: a device it cannot change keeps its keyboard and the episode's
+    provenance says so (`keyboard`)."""
+    await _adb("-s", device, "shell", "settings", "put", "secure", "spell_checker_enabled", "0")
+    script = keyboard_corrections_script()
+    _, su = await _adb("-s", device, "shell", "which su")
+    rc = 1
+    if su.strip().startswith("/"):
+        rc, _ = await _adb("-s", device, "shell", f"su 0 sh -c {shlex.quote(script)}")
+    else:
+        try:
+            if await set_adb_root(device, True):
+                rc, _ = await _adb("-s", device, "shell", script)
+        finally:
+            try:
+                await set_adb_root(device, False)
+            except Exception as exc:  # noqa: BLE001 - logged; the invariant check catches it
+                logger.warning("keyboard: could not unroot %s: %s", device, exc)
+    state = ("off" if rc == 0 else "unchanged: Gboard has no settings file" if rc == 3
+             else f"unchanged: settings write failed (exit {rc})")
+    if state != "off":
+        logger.warning("keyboard corrections on %s: %s", device, state)
+    _KEYBOARD_STATE[device] = state
+    return state
+
+
 async def normalize_app_env(device: str, bundle_id: str) -> None:
     """Restore PORTRAIT, re-grant permissions, allow the MANAGE_EXTERNAL_STORAGE app-op
     (`pm grant` cannot set it), zero animation scales. Runs after every reset: pm clear
@@ -968,8 +1043,11 @@ async def normalize_app_env(device: str, bundle_id: str) -> None:
                   "animator_duration_scale"):
         await sh("shell", "settings", "put", "global", scale, "0")
 
-    logger.info("env normalised for %s: %d/%d runtime permissions granted",
-                bundle_id, granted, len(requested))
+    # QUA-3883: what the agent types must land as typed.
+    keyboard = await disable_keyboard_corrections(device)
+
+    logger.info("env normalised for %s: %d/%d runtime permissions granted, keyboard "
+                "corrections %s", bundle_id, granted, len(requested), keyboard)
 
 
 async def isolate_app_under_test(device: str, bundle_id: str) -> None:
@@ -1750,6 +1828,12 @@ async def run_episode(
     # Also before the device is touched: a malformed QGB_DEVICE_CLASS refuses the
     # episode now rather than after the agent ran, when provenance records it.
     device_class()
+    # An external harness (QUA-3829) leaves a journey episode record; no other mode has
+    # a record contract yet, so it is refused before the device is touched.
+    if (external_manifest(ADAPTER_REGISTRY.get(opts.agent)) is not None
+            and (task.bug_spec or {}).get("mode") != "journey"):
+        raise RuntimeError(f"--agent {opts.agent} is an external harness: it runs journey "
+                           "episodes only (--mode journey)")
     # In the raw arm there is no MCP server anywhere; the session works adb-only.
     session = DeviceSession(opts.mcp_server)
     bundle_id = task.bundle_id
@@ -1908,7 +1992,7 @@ async def run_episode(
     mcp_config_path.write_text(json.dumps(mcp_cfg, indent=2))
 
     instruction = (creation.instruction() if creation is not None else _ablation_instruction(
-        task, device_serial, "mcp" if opts.mcp_server else "raw"))
+        task, device_serial, "mcp" if opts.mcp_server else "raw", workspace=workspace_dir))
     (run_dir / "instruction_sent.md").write_text(instruction)
 
     # Enforced per-episode step budget (see _step_budget).
@@ -1966,11 +2050,17 @@ async def run_episode(
             "ANDROID_ADB_SERVER_PORT": str(meter_port),
             "ANDROID_ADB_SERVER_ADDRESS": "127.0.0.1",
             "ANDROID_ADB_SERVER_HOST": "127.0.0.1",
+            # The agent's own workspace under a short name (brief v7, QUA-3891): the
+            # journey brief tells the agent to use it instead of the long path, and the
+            # contamination scan resolves it to this path.
+            _brief.WORKSPACE_ENV: str(workspace_dir),
         },
         # The creator template (private, read at run time) for a creation episode.
         developer_instructions=_developer_instructions(creation, opts.system_addendum),
         memory_text=(memory.text if memory is not None else None),
         memory_file=(memory.system_file if memory is not None else None),
+        device_serial=device_serial,
+        package=bundle_id,
     )
 
     try:
@@ -2219,8 +2309,48 @@ async def run_episode(
             creation.record(task.bug_spec)
 
     # ── 7. Verdict + result ─────────────────────────────────────────────────
-    actual_model = model_of_record(transcript, opts.model, opts.force_model, provider)
-    if opts.verdict_fn is not None:
+    external = external_manifest(adapter)
+    if external is not None:
+        # The row's model comes from the manifest and the run, never from what the
+        # command printed (QUA-3829): `none`, or the requested model id.
+        actual_model = external.model_of_record(opts.force_model or opts.model)
+    else:
+        actual_model = model_of_record(transcript, opts.model, opts.force_model, provider)
+    # The episode record (QUA-3825, docs/episode-record.md): the adapter's translator
+    # turns the transcript into events, report and usage, and the bench writes what it
+    # asked for and measured. Written after the agent exited and before the verdict.
+    # Journey episodes only; never fatal. The verdict below scores the same record, built
+    # again in memory from the same transcript and spec by `journey.journey_verdict`.
+    episode_record = None
+    if (task.bug_spec or {}).get("mode") == "journey":
+        # The adapter-side gates (QUA-3827, `gates.py`): the contamination scan over the
+        # raw transcript and the step budget's outcome, at the adapter's declared levels.
+        # Run once, here, before the record and the verdict; both read `spec["gates"]`.
+        from .gates import levels_for, run_gates
+        task.bug_spec["gates"] = await asyncio.to_thread(
+            run_gates, transcript, task.bug_spec, levels_for(opts.agent))
+        episode_record = await asyncio.to_thread(
+            _write_episode_record, run_dir, transcript, task.bug_spec, opts,
+            episode_id=episode_id, condition=cond_label, package=bundle_id,
+            model=actual_model, provider=provider,
+            wall_time_s=(ended_at - started_at).total_seconds(),
+            # The budget hook's count when it has one: the step count the verdict reads
+            # (QUA-3826), else the meter's.
+            steps=(task.bug_spec.get("hook_steps")
+                   if isinstance(task.bug_spec.get("hook_steps"), int)
+                   else meter_counts.get("interactions")),
+            agent_launched=agent_launched,
+            time_limit_s=context.task.agent.timeout_sec,
+            agent_cli_version=context.agent_cli_version)
+    if external is not None and episode_record is not None:
+        # The record the command left, completed by the bench, is what is scored.
+        from .adapters.external import record_verdict
+        from .episode_record_writer import RECORD_DIR
+        if not (run_dir / RECORD_DIR / "report.json").is_file():
+            raise RuntimeError(f"external harness {opts.agent}: no episode record was "
+                               f"written ({episode_record.get('problems')})")
+        verifier = await asyncio.to_thread(record_verdict, run_dir / RECORD_DIR, task)
+    elif opts.verdict_fn is not None:
         verifier = opts.verdict_fn(transcript, actual_model, task)
     else:
         verifier = _verdict(transcript, actual_model)
@@ -2250,6 +2380,10 @@ async def run_episode(
     from .failures import mcp_integrity
     verifier.metrics.update(mcp_integrity(
         mcp_isolation, (server_identity or {}).get("name")))
+    if (task.bug_spec or {}).get("mode") == "journey":
+        # A canary for a defect the flags did not switch on: excluded (QUA-3827).
+        from .failures import apply_flag_integrity
+        apply_flag_integrity(verifier.metrics)
     if (task.bug_spec or {}).get("mode") == "journey":
         # Which corpus this episode was scored against, and whether the app was public
         # or held out: `corpus_version` / `heldout_version` / `heldout` in result.json's
@@ -2304,6 +2438,8 @@ async def run_episode(
                                      memory=(memory.provenance()
                                              if memory is not None else None)),
     )
+    if episode_record is not None:
+        result.provenance["episode_record"] = episode_record
     result.write(run_dir / "result.json")
     result.write_ctrf(run_dir / "verifier" / "ctrf.json")
     _write_evidence(run_dir, transcript, task, opts, result,
@@ -2312,6 +2448,40 @@ async def run_episode(
     logger.info("episode complete — passed=%s status=%s",
                 result.passed, verifier.metrics.get("reported_status"))
     return result
+
+
+def _write_episode_record(run_dir: Path, transcript: str, spec: dict, opts: EpisodeOptions,
+                          *, episode_id: str, condition: str, package: str, model: str,
+                          provider: str | None, wall_time_s: float, steps: object,
+                          agent_launched: bool, time_limit_s: float | None,
+                          agent_cli_version: str | None) -> dict:
+    """Write `<run_dir>/record/` and return `provenance.episode_record`: the folder, and
+    whether it validates (`problems` lists the first few when it does not). Never raises:
+    the verdict scores its own in-memory copy, so a failure here must not cost the episode."""
+    from .episode_record_writer import RECORD_DIR, write_record
+    out: dict = {"path": RECORD_DIR}
+    try:
+        commit = None
+        adapter_cls = ADAPTER_REGISTRY.get(opts.agent)
+        manifest = getattr(adapter_cls, "manifest", None)
+        if manifest is not None and not manifest.package:
+            # A harness that is this repository's own code is pinned by its commit.
+            commit = harness_identity().get("git_sha")
+        problems = write_record(
+            run_dir / RECORD_DIR, transcript=transcript, spec=spec, adapter_name=opts.agent,
+            agent_cli_version=agent_cli_version, episode_id=episode_id, condition=condition,
+            package=package, model=model, provider=provider, wall_time_s=wall_time_s,
+            steps=steps if isinstance(steps, int) else None, agent_launched=agent_launched,
+            time_limit_s=time_limit_s, commit=commit)
+    except Exception as exc:  # noqa: BLE001 - the record must never fail a scored run
+        logger.warning("episode record not written for %s: %s", run_dir.name, exc)
+        out.update(valid=False, problems=[f"not written: {exc}"])
+        return out
+    if problems:
+        logger.warning("episode record for %s does not validate: %s", run_dir.name,
+                       "; ".join(problems[:3]))
+    out.update(valid=not problems, problems=problems[:5])
+    return out
 
 
 def _write_evidence(
@@ -2476,6 +2646,10 @@ async def _provenance(opts: EpisodeOptions, device_serial: str, *,
         # Episodes run under different pins met different date and time strings, and
         # the journey truth was derived under the default one; this is how to tell.
         "device_clock": device_clock_pin().isoformat(),
+        # The on-screen keyboard's own corrections at staging (QUA-3883,
+        # `disable_keyboard_corrections`): `off`, or `unchanged: <why>`. None when
+        # staging did not run on this device in this process.
+        "keyboard": _KEYBOARD_STATE.get(device_serial),
         # Why the agent's cwd would inherit instructions (a CLAUDE.md / AGENTS.md on
         # its ancestor chain, or a workspace inside the repo). Always [] unless the run
         # was started with --allow-runs-in-repo, which makes the episode contaminated

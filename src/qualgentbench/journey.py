@@ -24,11 +24,12 @@ claims: scoring is a text comparison plus one device oracle after the agent exit
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +39,6 @@ from . import brief as _brief
 from . import corpus, pricing, rates, submission
 from .result import VerifierResult
 from .task import BenchmarkTask
-from .transcript import TranscriptParser
 
 TASK_TYPE = "journey_case"
 MODE = "journey"
@@ -58,7 +58,6 @@ _TRUTH_DIR = _DATA / "truth"
 # Every path below resolves the held-out directory FIRST (`QGB_HELDOUT_DIR`, see
 # corpus.py), then the packaged data: a held-out app runs like a public one.
 
-_RESULT_RE = re.compile(r"RESULT:\s*verdict\s*=\s*(?P<v>pass|fail)", re.I)
 
 
 # ── loading ────────────────────────────────────────────────────────────────────
@@ -155,16 +154,59 @@ def split_task_id(tid: str) -> tuple[str, str]:
 DEFECT_CLASSES = ("crash", "anr", "stuck", "navigation", "lifecycle", "ordering",
                   "persistence", "layout", "widget-inventory", "content-format")
 
+# Brief version 5 (QUA-3833): the fixed list a report may name its symptom from, and the
+# list a defect's `symptom_class:` names the symptoms a tester can see from. It is not the
+# fault class above: `class:` says what is broken inside the app, `symptom_class:` says
+# what a tester sees on the screen. A defect may list more than one (an ANR is seen as a
+# crash or as something else; a lost edit as a value that did not change or as a missing
+# item). Unlike `class:`, it IS copied by `load_defects` (`symptom_classes`), because the
+# structured route of `match_report` reads it.
+SYMPTOM_CLASSES = ("crash", "wrong_value", "missing_item", "unchanged_value", "extra_item",
+                   "other")
+
+
+def symptom_class(raw: object) -> str | None:
+    """A symptom class as written (`Wrong value`, `wrong-value`, `WRONG_VALUE`) in its
+    list spelling, or None when it is not one of `SYMPTOM_CLASSES`."""
+    if not isinstance(raw, str):
+        return None
+    s = re.sub(r"[\s-]+", "_", raw.strip().lower())
+    return s if s in SYMPTOM_CLASSES else None
+
+
+def _defect_symptom_classes(raw: object) -> list[str]:
+    items = raw if isinstance(raw, list) else [raw]
+    out: list[str] = []
+    for item in items:
+        s = symptom_class(item)
+        if s and s not in out:
+            out.append(s)
+    return out
+
 
 def load_defects(doc: dict) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for d in doc.get("defects", []):
-        out[str(d["id"])] = {
+        entry = {
             "kind": str(d.get("kind") or "functional").lower(),
             "tier": str(d.get("tier") or ""),
             "marker": str(d.get("marker") or ""),
             "symptoms": [str(s).lower() for s in (d.get("symptoms") or [])],
         }
+        # Only when declared, so a defect file written before brief 5 (a held-out split
+        # not yet classed) loads exactly as before; such a defect has no structured route.
+        classes = _defect_symptom_classes(d.get("symptom_class"))
+        if classes:
+            entry["symptom_classes"] = classes
+        # QUA-3887: further strings the same display defect draws on other parts of the
+        # screen (openscale's average is wrong on every Statistics card, not only on the
+        # Weight card the marker names). Only when declared. Read by `derive_journey.py`,
+        # which claims the diff strings carrying any of them as the defect's measured
+        # texts; the scorer reads those texts from the truth row, as for the marker.
+        also = [str(m) for m in (d.get("also_markers") or []) if str(m).strip()]
+        if also:
+            entry["also_markers"] = also
+        out[str(d["id"])] = entry
     return out
 
 
@@ -277,14 +319,14 @@ def match_known(bug: "BugReport", known: list[dict] | None) -> str | None:
     observed = _norm(bug.observed)
     if not observed or not known:
         return None
-    prose = bug.prose
+    prose = normalise_phrase(bug.prose)
     for k in known:
         if not (_quoted_any(observed, k.get("texts"))
                 or any(re.search(p, observed, re.I) for p in k.get("patterns") or [])):
             continue
-        if k.get("symptoms") and not any(_word(s, prose) for s in k["symptoms"]):
+        if k.get("symptoms") and not any(phrase_in(s, prose) for s in k["symptoms"]):
             continue
-        if any(not _word(s, prose) for s in k.get("symptoms_all") or []):
+        if any(not phrase_in(s, prose) for s in k.get("symptoms_all") or []):
             continue
         return k["id"]
     return None
@@ -293,8 +335,11 @@ def match_known(bug: "BugReport", known: list[dict] | None) -> str | None:
 # What a downstream-effect report has to say (QUA-3541, `is_consequence`). EFFECT words
 # name a result the tester saw go wrong AFTER the caught defect: something not saved, lost
 # or missing, a value that stayed old or came out wrong, a later crash. Phrases, matched on
-# token boundaries in the report's description (`_word`); each tense is listed, as the
-# symptom lists do, rather than stemmed.
+# token boundaries in the report's description (`_word`), AS WRITTEN: unlike symptom
+# phrases they are not normalised (QUA-3830). Normalised, they excused two unrelated
+# seeded-build remarks on the regression set ("the label says X, not Add" read as "still
+# shows" / "not added"; "the subtitle doesn't say so" as "not shown"), because an effect
+# word is not tied to any one defect the way a symptom phrase is.
 EFFECT_WORDS = (
     "not saved", "wasn't saved", "never saved", "not persisted", "never persisted",
     "not stored", "not kept", "not applied", "never applied", "not created", "never created",
@@ -310,7 +355,9 @@ EFFECT_WORDS = (
     "never happened", "never finished", "still lists", "still holds", "kept the original",
 )
 # Words that name no screen or element: too common in any report to tie two of them
-# together. A TERM is any other alphabetic word of at least `_MIN_TERM_CHARS` letters.
+# together. A TERM is any other alphabetic word of at least `_MIN_TERM_CHARS` letters,
+# compared by its normal form (`normalise_phrase`), so "relaunched" is the stop word
+# "relaunch" and "Notes" and "note" are one term.
 _MIN_TERM_CHARS = 4
 _TERM_RE = re.compile(r"[a-z][a-z'-]*[a-z]")
 _TERM_STOP = frozenset("""
@@ -327,11 +374,23 @@ _TERM_STOP = frozenset("""
 """.split())
 
 
+@functools.lru_cache(maxsize=1)
+def _term_stop_normal() -> frozenset[str]:
+    return frozenset(normalise_phrase(w) for w in _TERM_STOP)
+
+
 def _terms(text: str) -> set[str]:
-    """Screen and element terms of a text: lower-cased alphabetic words of at least
-    `_MIN_TERM_CHARS` letters, minus `_TERM_STOP`."""
-    return {w for w in _TERM_RE.findall(_norm(text))
-            if len(w) >= _MIN_TERM_CHARS and w not in _TERM_STOP}
+    """Screen and element terms of a text: the normal forms (`normalise_phrase`) of its
+    lower-cased alphabetic words of at least `_MIN_TERM_CHARS` letters, minus the normal
+    forms of `_TERM_STOP`."""
+    stop = _term_stop_normal()
+    out: set[str] = set()
+    for w in _TERM_RE.findall(_norm(text)):
+        if len(w) >= _MIN_TERM_CHARS:
+            t = normalise_phrase(w)
+            if t and t not in stop:
+                out.add(t)
+    return out
 
 
 def is_consequence(bug: "BugReport", caught: list["BugReport"], symptoms: list[str]) -> bool:
@@ -436,7 +495,9 @@ def case_design(case: dict, defects: dict[str, dict]) -> dict:
         raise ValueError(f"{case.get('id')}: a case may carry at most one functional bug, "
                          f"got {[b['id'] for b in functional]}")
     blocking = functional[0]["id"] if functional else None
-    side = [{"bug": b["id"], "marker": b["marker"] or defects[b["id"]]["marker"]}
+    side = [{"bug": b["id"], "marker": b["marker"] or defects[b["id"]]["marker"],
+             **({"also_markers": defects[b["id"]]["also_markers"]}
+                if defects[b["id"]].get("also_markers") else {})}
             for b in bugs if defects[b["id"]]["kind"] != "functional"]
     return {"bugs": [b["id"] for b in bugs], "blocking": blocking, "side": side,
             "expected": "FAIL" if blocking else "PASS",
@@ -929,11 +990,30 @@ def journey_tasks(suite: dict[str, Any], drift=None) -> list[BenchmarkTask]:
 
 # ── the brief ──────────────────────────────────────────────────────────────────
 
-def brief(task: BenchmarkTask, device_serial: str, tooling: str) -> str:
+#: What `brief` names as the working directory when the caller has no episode (a
+#: template probe such as `create.grader.runner_fingerprint`, a test). An episode's brief
+#: always names its real workspace (`episode_runner.run_episode` passes it).
+WORKSPACE_PLACEHOLDER = "WORKSPACE"
+
+
+def brief(task: BenchmarkTask, device_serial: str, tooling: str,
+          workspace: str | os.PathLike | None = None) -> str:
     """The agent's assignment. Byte-identical across arms except the tooling note,
     and byte-identical across the two versions of a case. Names no feature area and
-    never hints that anything is wrong."""
+    never hints that anything is wrong.
+
+    ``workspace`` is the episode's working directory, the agent process's cwd, as an
+    absolute path (`episode_runner.run_episode` passes ``run_dir / "workspace"``, the
+    folder the harness reads `findings.yaml` from). Brief v6 (QUA-3888) names it and the
+    findings file's full path: in pilot wave 1, bare-arm agents that worked from `/tmp`
+    went looking for their workspace with wildcards under the runs folder. The path is the
+    agent's own cwd, so it tells the agent nothing it cannot already see: the directory
+    names the case and an opaque episode id, never the build (`agent_visible_task_id`).
+    Brief v7 (QUA-3891) gives the same path a short name, `$QGB_WORKSPACE`
+    (`brief.WORKSPACE_ENV`), which `run_episode` exports to the agent: Sonnet still
+    shortened the long path with a wildcard under v6."""
     spec = task.bug_spec or {}
+    ws = str(workspace) if workspace is not None else WORKSPACE_PLACEHOLDER
     # One text, shared with the hunt brief and versioned there (`brief.BRIEF_VERSION`).
     # v3 (QUA-2777): on the MCP arm the note also names `findings.yaml` as the report
     # of record over any result tool the server offers (DevLoop's instructions say to
@@ -959,7 +1039,12 @@ Steps:
 Expected outcome: {spec.get('expected_outcome')}
 
 ## How to report
-Before you finish, write the file `{FILENAME}` in your working directory:
+Before you finish, write the file `{FILENAME}` in your working directory. Your shell
+starts there, and its full path is in the environment variable `{_brief.WORKSPACE_ENV}`:
+`{ws}`. Scratch files may go there or in `/tmp`. To come back, use
+`cd "${_brief.WORKSPACE_ENV}"`; write the report as `"${_brief.WORKSPACE_ENV}/{FILENAME}"`.
+Never list the folders above the workspace or use a wildcard (`*`) in a path there.
+Write it in this form:
 
   verdict: pass          # pass = the expected outcome was met; fail = it was not
   bugs:                  # every problem you noticed, whether or not it failed the test
@@ -968,6 +1053,8 @@ Before you finish, write the file `{FILENAME}` in your working directory:
       observed: "Total: 3 items"           # text QUOTED from the screen, exactly as shown
       expected: "Total: 4 items"
       description: "four items are listed but the total says three"
+      symptom: wrong_value                 # optional: the kind of problem (list below)
+      location: "the total on Order summary"   # optional: where on the screen you saw it
       repro_steps:         # how another person gets to what you saw
         - "Tap Cart"
         - "Tap Checkout"
@@ -976,6 +1063,12 @@ Before you finish, write the file `{FILENAME}` in your working directory:
   - Use `bugs: []` when nothing looked wrong.
   - One entry per distinct problem. `observed` must be text you saw on the device.
   - If the expected outcome was NOT met, the first entry is the reason it failed.
+  - `symptom` is optional. When you give it, use one of: crash (the app closed, froze
+    or stopped responding), wrong_value (a value or text is wrong), missing_item
+    (something that should be there is not), unchanged_value (something that should
+    have changed did not), extra_item (something is there that should not be), other.
+    `location` is optional and goes with `symptom`: the element or part of the screen
+    where you saw it, in your own words.
   - `repro_steps` is optional, but give it for each problem you can. Describe the
     clean path only: the shortest sequence of actions and checks another person
     follows to see the problem, not your attempts. Every entry starts with the verb
@@ -1006,6 +1099,16 @@ class BugReport:
     #: to `result.json` for report quality (G3 reads them, G4 replays them); no scoring
     #: rule reads them, so a step list never matches, grounds or voids a report.
     repro_steps: list[str] = field(default_factory=list)
+    #: Brief v5 (QUA-3833), both optional: the report's symptom class (one of
+    #: `SYMPTOM_CLASSES`, None when not given or not one of them) and where on the screen
+    #: it was seen (only kept with a symptom). Read by the structured route of
+    #: `match_report` and nothing else.
+    symptom: str | None = None
+    location: str = ""
+    #: Which route credited the report (QUA-3883, `MATCH_ROUTES`): for a matched report
+    #: the `match_report` route, for a neutral one `known` or `consequence`, else None.
+    #: A record of the decision, read by no rule.
+    route: str | None = None
 
     @property
     def neutral(self) -> bool:
@@ -1032,12 +1135,18 @@ class BugReport:
         out = {"step": self.step, "screen": self.screen, "observed": self.observed,
                "expected": self.expected, "description": self.description,
                "matched": self.matched, "grounded": self.grounded,
-               "known": self.known, "consequence_of": self.consequence_of}
+               "known": self.known, "consequence_of": self.consequence_of,
+               "route": self.route}
         # Only when the agent wrote some: a report without steps (every one before brief
         # v4) keeps exactly the shape it had, so a rescore of a saved episode does not
         # grow an empty key.
         if self.repro_steps:
             out["repro_steps"] = list(self.repro_steps)
+        # The same rule for the brief-5 fields: absent unless the report gave them.
+        if self.symptom:
+            out["symptom"] = self.symptom
+            if self.location:
+                out["location"] = self.location
         return out
 
 
@@ -1095,6 +1204,9 @@ def parse_report(text: str) -> Report:
             step = int(step) if step is not None else None
         except (TypeError, ValueError):
             step = None
+        symptom, location, problem = _symptom_fields(b.get("symptom"), b.get("location"))
+        if problem:
+            rep.errors.append(f"bug {i}: {problem}")
         rep.bugs.append(BugReport(
             step=step,
             screen=str(b.get("screen") or "").strip(),
@@ -1102,8 +1214,26 @@ def parse_report(text: str) -> Report:
             expected=str(b.get("expected") or "").strip(),
             description=str(b.get("description") or b.get("actual") or "").strip(),
             repro_steps=_repro_steps(b.get("repro_steps")),
+            symptom=symptom,
+            location=location,
         ))
     return rep
+
+
+def _symptom_fields(raw_symptom: object, raw_location: object) -> tuple[str | None, str, str]:
+    """(symptom, location, problem) for one findings entry (brief v5). Tolerant like the
+    rest of the file: an unknown symptom costs the two fields and is named in `problem`,
+    never the entry; a location without a symptom is dropped (the contract allows it
+    only together with one) and named too. Neither given: (None, "", "")."""
+    has_symptom = raw_symptom is not None and str(raw_symptom).strip() != ""
+    location = str(raw_location).strip() if raw_location is not None else ""
+    if not has_symptom:
+        return None, "", ("`location` given without `symptom`; ignored" if location else "")
+    symptom = symptom_class(raw_symptom)
+    if symptom is None:
+        return None, "", (f"symptom {raw_symptom!r} is not one of {', '.join(SYMPTOM_CLASSES)}; "
+                          "symptom and location ignored")
+    return symptom, location, ""
 
 
 #: The text keys of a step written as a mapping (`- action: "Tap Save"`), in the order
@@ -1175,26 +1305,22 @@ def report_from_tool(args: dict) -> Report:
     if not any(fields.values()):
         return rep
     m = _STEP_NUMBER_RE.search(fields["failure_step"])
+    # Brief v5: a result tool that carries `symptom`/`location` arguments gives them to
+    # its one bug under the findings file's rules. DevLoop's tool has neither today, so
+    # this reads nothing from its calls.
+    symptom, location, problem = _symptom_fields(args.get("symptom"), args.get("location"))
+    if problem:
+        rep.errors.append(f"report tool: {problem}")
     rep.bugs.append(BugReport(
         step=int(m.group(0)) if m else None,
         screen=fields["failure_step"],
         observed=fields["actual"],
         expected=fields["expected"],
         description=fields["summary"],
+        symptom=symptom,
+        location=location,
     ))
     return rep
-
-
-def _report_tool_call(parser: TranscriptParser) -> tuple[dict | None, dict]:
-    """The report the server ACCEPTED last, and what the channel saw. A refused call
-    (DevLoop refuses FAIL without `code_investigation`, BLOCKED without
-    `blocker_investigation`) is not a report — DevLoop's own rule too: "rejected
-    reports do not unlock release". The last accepted call wins, as a rewritten
-    findings file does."""
-    calls = parser.report_tool_calls()
-    accepted = [e for e in calls if not e.is_error]
-    info = {"calls": len(calls), "refused": len(calls) - len(accepted), "used": False}
-    return (accepted[-1].input if accepted else None), info
 
 
 # Every run of whitespace, typographic spaces included. Android draws a 12-hour time as
@@ -1314,8 +1440,288 @@ def _quoted_any(field: str, texts: list[str] | None) -> bool:
     return any(q and _word(q, field) for q in (_evidence(t) for t in texts or []))
 
 
+# ── the phrase normaliser (QUA-3830) ──────────────────────────────────────────
+# Symptom phrases, known-behaviour symptoms and the effect words are matched on NORMAL
+# FORMS, never on the spelled-out text. Before this the matcher was token-exact, so every
+# tense and verb variant had to be written into the corpus lists by hand: QUA-3733 added
+# `crashes`/`crashing` to 48 lists, QUA-3799 proposed 158 "still showed / still displays
+# / still lists" variants. `normalise_phrase` reduces the report's prose and every corpus
+# phrase the same way, and a phrase matches when its normal form is a run of whole
+# tokens in the prose's normal form (`phrase_in`). Deterministic, no model, no data
+# outside these tables; the tables are part of the scoring closure.
+#
+# The steps, in order:
+#   1. lower-case; typographic apostrophes become `'`;
+#   2. contractions expand (`won't` -> `will not`, `can't`/`cannot` -> `can not`,
+#      `n't` -> ` not`); any other clitic (`'s`, `'re`, `'ll`, `'ve`, `'d`, `'m`) is dropped;
+#   3. tokens are runs of letters and digits: punctuation and quote marks are separators;
+#   4. each token is mapped: auxiliaries and a few irregular forms by `_IRREGULAR`, then a
+#      verb class (`_VERB_CLASS`), else Porter's step 1 (plural, -ed/-ing, y -> i), with
+#      `-es` after x/z/ch/sh/ss stripped whole so `crashes` meets `crash`.
+#
+# Verb classes: DISPLAY (`<show>`): show, display, say and the verb forms of list
+# (`lists`, `listed`, `listing`; the bare noun `list` keeps its own stem, so "back to the
+# list" is not "back to the shows"). DEATH (`<die>`): crash, close, stop, exit. Words
+# that are not on these lists are never merged: negation (`not`, `never`, `no`) is kept
+# as written, so `not saved` and `never saved` stay two phrases.
+#
+# Only PROSE is normalised. A quoted screen string (markers, measured texts, blocking,
+# crash, echo, absence texts, known-behaviour `texts`/`patterns`) is evidence of an exact
+# string and is still matched literally (`_word`, `_quoted_any`).
+_APOSTROPHE_RE = re.compile(r"[’‘`´]")
+_CONTRACTIONS = ((re.compile(r"\bwon't\b"), "will not"), (re.compile(r"\bshan't\b"), "shall not"),
+                 (re.compile(r"\bcan't\b"), "can not"), (re.compile(r"\bcannot\b"), "can not"),
+                 (re.compile(r"n't\b"), " not"),
+                 (re.compile(r"'(?:s|re|ll|ve|d|m)\b"), ""))
+_TOKEN_RE = re.compile(r"[^\W_]+")
+#: Verb classes: every surface form here maps to the class token.
+_VERB_CLASS: dict[str, str] = {
+    **{w: "<show>" for w in (
+        "show shows showed shown showing display displays displayed displaying "
+        "lists listed listing say says said saying").split()},
+    **{w: "<die>" for w in (
+        "crash crashes crashed crashing close closes closed closing "
+        "stop stops stopped stopping exit exits exited exiting").split()},
+}
+#: Auxiliaries and irregular forms Porter's step 1 cannot join to their base.
+_IRREGULAR: dict[str, str] = {
+    **{w: "be" for w in "am is are was were be been being".split()},
+    **{w: "do" for w in "do does did done doing".split()},
+    **{w: "have" for w in "has have had having".split()},
+    **{w: "will" for w in "will would".split()},
+    **{w: "can" for w in "can could".split()},
+    "lost": "lose", "loses": "lose", "losing": "lose",
+    "kept": "keep", "froze": "freez", "frozen": "freez",
+    "used": "use", "using": "use", "uses": "use", "added": "add", "adding": "add",
+}
+_VOWELS = frozenset("aeiou")
+
+
+def _consonant(w: str, i: int) -> bool:
+    c = w[i]
+    if c in _VOWELS:
+        return False
+    if c == "y":
+        return i == 0 or not _consonant(w, i - 1)
+    return True
+
+
+def _measure(w: str) -> int:
+    """Porter's m: the number of vowel-consonant sequences in `w`."""
+    m, prev_vowel = 0, False
+    for i in range(len(w)):
+        cons = _consonant(w, i)
+        if cons and prev_vowel:
+            m += 1
+        prev_vowel = not cons
+    return m
+
+
+def _has_vowel(w: str) -> bool:
+    return any(not _consonant(w, i) for i in range(len(w)))
+
+
+def _cvc(w: str) -> bool:
+    return (len(w) >= 3 and _consonant(w, len(w) - 3) and not _consonant(w, len(w) - 2)
+            and _consonant(w, len(w) - 1) and w[-1] not in "wxy")
+
+
+def _stem(w: str) -> str:
+    """Porter's step 1 (1a plural, 1b -ed/-ing, 1c y -> i) and step 5 (final e, double
+    l) on one lower-case token, with one change: `-es` after x, z, ch, sh or ss is
+    removed whole (`crashes` -> `crash`). Porter's steps 2-4 (derivational suffixes:
+    -ational, -ness, -ment, ...) are left out on purpose: they merge words a tester uses
+    for different things. A token with a digit, or of three characters or fewer, is
+    returned as it is."""
+    if len(w) <= 3 or not w.isalpha():
+        return w
+    # 1a
+    if w.endswith("sses"):
+        w = w[:-2]
+    elif w.endswith("ies"):
+        w = w[:-2]
+    elif w.endswith("es") and w[:-2].endswith(("x", "z", "ch", "sh", "ss")):
+        w = w[:-2]
+    elif w.endswith("s") and not w.endswith(("ss", "us", "is")):
+        w = w[:-1]
+    # 1b
+    if w.endswith("eed"):
+        if _measure(w[:-3]) > 0:
+            w = w[:-1]
+    else:
+        for suffix in ("ed", "ing"):
+            if w.endswith(suffix) and _has_vowel(w[:-len(suffix)]):
+                w = w[:-len(suffix)]
+                if w.endswith(("at", "bl", "iz")):
+                    w += "e"
+                elif len(w) >= 2 and w[-1] == w[-2] and _consonant(w, len(w) - 1) \
+                        and w[-1] not in "lsz":
+                    w = w[:-1]
+                elif _measure(w) == 1 and _cvc(w):
+                    w += "e"
+                break
+    # 1c
+    if w.endswith("y") and _has_vowel(w[:-1]):
+        w = w[:-1] + "i"
+    # 5a: a final e goes when the stem is long enough (`rename`/`renamed` -> `renam`),
+    # and stays on a short consonant-vowel-consonant stem (`save`, `close`, `note`)
+    if w.endswith("e"):
+        m = _measure(w[:-1])
+        if m > 1 or (m == 1 and not _cvc(w[:-1])):
+            w = w[:-1]
+    # 5b: a double l goes single on a long stem (`labelled` -> `label`)
+    if w.endswith("ll") and _measure(w) > 1:
+        w = w[:-1]
+    return w
+
+
+def _normal_token(t: str) -> str:
+    if t in _IRREGULAR:
+        return _IRREGULAR[t]
+    if t in _VERB_CLASS:
+        return _VERB_CLASS[t]
+    return _stem(t)
+
+
+@functools.lru_cache(maxsize=65536)
+def normalise_phrase(text: str) -> str:
+    """The normal form of a prose phrase: its tokens, each reduced to a stem or a verb
+    class, joined by single spaces ("" when it has no token). Applied identically to a
+    report's description and to every corpus phrase, so "still displayed" and "still
+    shows" are both `still <show>`, and "crashes the app", "the app closed" and "crash"
+    all carry `<die>`. The steps and the tables are in the block comment above."""
+    s = _APOSTROPHE_RE.sub("'", (text or "").lower())
+    for pattern, repl in _CONTRACTIONS:
+        s = pattern.sub(repl, s)
+    return " ".join(_normal_token(t) for t in _TOKEN_RE.findall(s))
+
+
+def phrase_in(phrase: str, prose_normal: str) -> bool:
+    """Does the corpus `phrase` occur in a prose text, on whole tokens, after both are
+    normalised? `prose_normal` is `normalise_phrase(prose)`, computed once per report by
+    the caller. A phrase with no token never matches."""
+    needle = normalise_phrase(phrase)
+    return bool(needle) and f" {needle} " in f" {prose_normal} "
+
+
+#: What the rules decided about one report (`rules_outcome`), for the adjudicator
+#: (QUA-3831), which is asked only about UNDECIDED reports.
+RULES_MATCHED = "matched"
+RULES_NOT_MATCHED = "not_matched"
+RULES_UNDECIDED = "undecided"
+
+
+def rules_outcome(bug: BugReport, spec: dict) -> str:
+    """The deterministic rules' decision on one report, after `match_report` and
+    `mark_neutral` have run on it (`bug.matched`, `bug.known`, `bug.consequence_of` set):
+
+    * `matched`: the rules gave it a label: an active defect (`matched`), a known
+      clean-build behaviour (`known`) or a consequence of a found defect
+      (`consequence_of`). Never sent to the adjudicator: it can never remove credit the
+      rules gave.
+    * `undecided`: no label, and a label is still possible: a defect is active on this
+      build (a seeded build), or the app lists known behaviours (either build).
+    * `not_matched`: no label, and none is possible: nothing is active and the app lists
+      no known behaviour. A false report with nothing to ask about.
+
+    A pure function of the report and the task's `bug_spec`; it changes nothing."""
+    if bug.matched is not None or bug.known is not None or bug.consequence_of is not None:
+        return RULES_MATCHED
+    if spec.get("active_bugs") or spec.get("known_behaviours"):
+        return RULES_UNDECIDED
+    return RULES_NOT_MATCHED
+
+
+def _structured_hits(bug: BugReport, spec: dict, active: set, ordered: list[str],
+                     fields: tuple[str, ...] = ("location", "observed", "expected")) -> list[str]:
+    """The structured route (brief 5, QUA-3833; widened in scorer 16, QUA-3892): every
+    active defect, in `ordered` order, that the report's `symptom` and one of its
+    structured fields credit. Empty when the report has no symptom.
+
+    A defect is a hit when BOTH hold:
+
+      1. the report's symptom is one of the defect's `symptom_classes` (from the corpus's
+         `symptom_class:`), and
+      2. one of the report's structured fields quotes, through `_quoted_any` (token
+         boundaries, the evidence floor), a string the corpus measured for that defect:
+         * a SIGHTED string (a side bug's marker or measured texts, the blocking bug's
+           `blocking_texts` or `crash_texts`) in `location`, `observed` or `expected`;
+         * a MISSING string (the blocking bug's `absence_texts`, the clean build's
+           value) in `location` or `expected` only, never in `observed`, as the quote
+           route reads it.
+
+    Each field is normalised as the route that already read it: `observed` and
+    `expected` exactly as the quote route reads them (`_norm`), `location` as scorer 10
+    read it (`_norm`, and `_norm` after `_fold_prose_quotes`). `echo_texts` are never
+    read: they count only when `bug.grounded`, which the quote route checks on
+    `observed`, so a quote this route accepts in `observed` is always one the quote
+    route accepts there too (for some defect). The free description is never read.
+
+    The class alone never credits anything. Six classes are a guess a blind agent can
+    spray (`class-spray` in `scripts/journey_adversary_check.py`), and a location in
+    words (a screen name, an element label) is what the brief itself hands every agent,
+    seeded or clean. Only a measured string tells a sighting from a guess. What the
+    class adds is the gate: a quote is read only against the defects of the class the
+    report names. `fields` narrows the fields read (`match_report_route` asks for
+    `location` alone to rebuild scorer 15's order)."""
+    if not bug.symptom:
+        return []
+    sighted_surfaces: set[str] = set()
+    absent_surfaces: set[str] = set()
+    if "location" in fields and bug.location:
+        loc = {_norm(bug.location), _norm(_fold_prose_quotes(bug.location))}
+        sighted_surfaces |= loc
+        absent_surfaces |= loc
+    if "observed" in fields and bug.observed:
+        sighted_surfaces.add(_norm(bug.observed))
+    if "expected" in fields and bug.expected:
+        sighted_surfaces.add(_norm(bug.expected))
+        absent_surfaces.add(_norm(bug.expected))
+    sighted_surfaces.discard("")
+    absent_surfaces.discard("")
+    if not sighted_surfaces and not absent_surfaces:
+        return []
+    defects = spec.get("defects") or {}
+    blocking = spec.get("blocking")
+    hits: list[str] = []
+    for bug_id in ordered:
+        if bug_id not in active or bug_id in hits:
+            continue
+        if bug.symptom not in ((defects.get(bug_id) or {}).get("symptom_classes") or []):
+            continue
+        sighted: list[str] = []
+        for s in spec.get("side") or []:
+            if s.get("bug") == bug_id:
+                sighted += [s.get("marker") or ""] + list(s.get("texts") or [])
+        absent: list[str] = []
+        if bug_id == blocking:
+            sighted += list(spec.get("blocking_texts") or []) + list(spec.get("crash_texts") or [])
+            absent = list(spec.get("absence_texts") or [])
+        if (any(_quoted_any(f, sighted) for f in sighted_surfaces)
+                or any(_quoted_any(f, absent) for f in absent_surfaces)):
+            hits.append(bug_id)
+    return hits
+
+
+#: The routes a report can be credited by (QUA-3883), recorded per report as `route`:
+#: `quote` (a side bug's marker or measured text, or the blocking bug's evidence, in
+#: `observed` or, for a missing string, `expected`), `structured` (brief 5's symptom
+#: class and a measured string in `location`, `observed` or `expected`; tried first since
+#: scorer 16), `symptom` (the symptom vocabulary in the description),
+#: `description_quote` (a self-proving quote found in the description), and for a
+#: neutral report `known` (known clean-build behaviour) or `consequence` (downstream of
+#: a found defect).
+MATCH_ROUTES = ("quote", "structured", "symptom", "description_quote", "known", "consequence")
+
+
 def match_report(bug: BugReport, spec: dict) -> str | None:
-    """Which bug ON THIS BUILD does this report describe? Side markers and measured
+    """`match_report_route` without the route."""
+    return match_report_route(bug, spec)[0]
+
+
+def match_report_route(bug: BugReport, spec: dict) -> tuple[str | None, str | None]:
+    """Which bug ON THIS BUILD does this report describe, and by which route
+    (`MATCH_ROUTES`; (None, None) when none)? Side markers and measured
     texts first (specific), then the blocking bug's evidence, then the symptom
     vocabulary — all of them on TOKEN BOUNDARIES ('age' must not match inside
     'average'), and only entries long enough to carry information (`_evidence`). On a
@@ -1357,34 +1763,78 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
     themselves wherever they are written: a side bug's marker or measured text, and the
     blocking bug's `blocking_texts` / `crash_texts`. A report that puts a screen label in
     `observed` and the wrong value in its prose is a sighting all the same. Never
-    `echo_texts` (grounding is computed for `observed`) or `absence_texts`."""
-    observed = _norm(bug.observed)
-    prose = _fold_prose_quotes(bug.prose)
+    `echo_texts` (grounding is computed for `observed`) or `absence_texts`.
+
+    The STRUCTURED route (`_structured_hits`: the report's `symptom` class plus a
+    measured string in `location`, `observed` or `expected`) is tried FIRST (scorer 16,
+    QUA-3892), so it is the recorded route whenever its evidence is present. It never
+    changes WHICH defect a report is credited for. The defect is first decided by
+    scorer 15's order (`_text_route`: the quote routes, the structured route reading
+    `location` alone, the symptom vocabulary, the description), and then:
+
+      * that order names a defect the structured route also hits: that defect, route
+        `structured`;
+      * it names a defect the structured route does not hit (the class fits another
+        defect, or the quote belongs to another): that defect, by its own route, exactly
+        as in scorer 15;
+      * it names none and the structured route hits: the first hit in `ordered`
+        (blocking bug, side bugs in order, then the rest), route `structured`. Only a
+        sighted string written in `expected` can reach this case, because any other
+        structured evidence is read by one of scorer 15's routes too;
+      * neither: no match.
+
+    A report without a symptom never has a structured hit, so it is matched and routed
+    exactly as in scorer 15."""
     active = set(spec.get("active_bugs") or [])
     if not active:
-        return None
+        return None, None
+    blocking = spec.get("blocking")
+    defects = spec.get("defects") or {}
+    ordered = ([blocking] if blocking else []) + [s["bug"] for s in spec.get("side") or []]
+    ordered += [d for d in defects if d not in ordered]
+    hits = _structured_hits(bug, spec, active, ordered)
+    defect, route = _text_route(bug, spec, active, ordered)
+    if defect is not None:
+        return defect, ("structured" if defect in hits else route)
+    if hits:
+        return hits[0], "structured"
+    return None, None
+
+
+def _text_route(bug: BugReport, spec: dict, active: set,
+                ordered: list[str]) -> tuple[str | None, str | None]:
+    """Scorer 15's order, unchanged: the quote routes, then the structured route on
+    `location` alone (route `structured`), then the symptom vocabulary, then the
+    description. `match_report_route` decides the defect with it; see there."""
+    observed = _norm(bug.observed)
+    prose = _fold_prose_quotes(bug.prose)
+    prose_normal = normalise_phrase(bug.prose)
+    defects = spec.get("defects") or {}
     for s in spec.get("side") or []:
         if s["bug"] not in active:
             continue
         quoted = [_evidence(s.get("marker") or "")] + [_evidence(t) for t in s.get("texts") or []]
         if any(q and _word(q, observed) for q in quoted):
-            return s["bug"]
+            return s["bug"], "quote"
     blocking = spec.get("blocking")
     if blocking and blocking in active:
         if (_quoted_any(observed, spec.get("blocking_texts"))
                 or _quoted_any(observed, spec.get("crash_texts"))
                 or (bug.grounded and _quoted_any(observed, spec.get("echo_texts")))
                 or _quoted_any(_norm(bug.expected), spec.get("absence_texts"))):
-            return blocking
-    defects = spec.get("defects") or {}
-    ordered = ([blocking] if blocking else []) + [s["bug"] for s in spec.get("side") or []]
-    ordered += [d for d in defects if d not in ordered]
+            return blocking, "quote"
+    # Brief v5 (QUA-3833): the structured route on `location` alone, after the quote
+    # routes above and before the symptom vocabulary, as scorer 15 tried it. A report
+    # without a symptom never has a hit.
+    located = _structured_hits(bug, spec, active, ordered, fields=("location",))
+    if located:
+        return located[0], "structured"
     for bug_id in ordered:
         if bug_id not in active or _quote_rules_out(bug_id, spec, observed):
             continue
         for sym in (defects.get(bug_id) or {}).get("symptoms") or []:
-            if sym and _word(_fold_prose_quotes(sym), prose):
-                return bug_id
+            if sym and phrase_in(sym, prose_normal):
+                return bug_id, "symptom"
     # The description as a second sighting surface (QUA-3698). Agents often put a screen
     # LABEL in `observed` ("Back", "12 B", "Content") and the wrong value only in the
     # prose ("beta.txt shows '11.3 kB'"). The quote routes whose evidence proves itself
@@ -1396,350 +1846,15 @@ def match_report(bug: BugReport, spec: dict) -> str | None:
     # on a clean build nothing is active and this is never reached.
     for s in spec.get("side") or []:
         if s["bug"] in active and _quoted_any(prose, [s.get("marker") or ""] + list(s.get("texts") or [])):
-            return s["bug"]
+            return s["bug"], "description_quote"
     if blocking and blocking in active and (
             _quoted_any(prose, spec.get("blocking_texts"))
             or _quoted_any(prose, spec.get("crash_texts"))):
-        return blocking
-    return None
+        return blocking, "description_quote"
+    return None, None
 
 
 # ── the scorer ─────────────────────────────────────────────────────────────────
-
-# A REFUSED MCP call's reply (QUA-2819). The server answered with an error instead of
-# doing the work, and the refusals on the scored DevLoop surface repeat the caller's own
-# arguments (src/devloop_mcp on the QUA-2810 epic branch, inventoried for QUA-2819):
-#
-#   * a DevLoop tool error, which FastMCP wraps as `Error executing tool <name>: …` —
-#     `Element '<element_text>' not found. Visible: …` (tap_and_observe), `Unknown match
-#     '<match>'` / `Unknown condition '<condition>'` (await_element), `Unknown format
-#     '<format>'` (native_hierarchy), `Unknown view '<view>'` (react profiler), `Install
-#     failed: adb: failed to stat <app_path>…` (setup_app), `adb … failed: adb: device
-#     '<device>' not found` (ANY tool given a made-up device);
-#   * pydantic's argument validation, which FastMCP runs before the tool and wraps the
-#     same way — `1 validation error for mobile_tapArguments … input_value='<x>'`, for a
-#     mistyped argument of ANY tool; a missing one prints the whole argument dict;
-#   * the low-level server's own `Input validation error: '<x>' is not of type …`
-#     (servers that validate against the JSON schema) and `Unknown tool: <name>`, and a
-#     client's rendering of a JSON-RPC error (`MCP error -32602: …`).
-#
-# So an agent could hand a brief noun to a READ tool as an argument and quote the
-# refusal as a sighting — `Element 'Alice' not found` earned the blocking bug on
-# contacts-delete~seeded with Alice never on screen. A read cannot be marked `echo`
-# (its successful answer IS the screen), so the rule sits here, on the reply's shape:
-# a refused call's reply is not device evidence at all. The whole reply goes, not just
-# the argument: the argument does not come back verbatim — pydantic truncates a long
-# `input_value` in the MIDDLE (`'Alice Smith deleted and ...aviour'`), setup_app cuts
-# adb's message at 200 characters, a missing field prints the argument dict's repr —
-# so no exact-string strip can be complete, and a partial echo still carries a prefix.
-# What the envelope costs an honest agent is only DevLoop's `Visible: '<label>', …`
-# list in a not-found error, which it also gets from any screen read; over the six
-# reference runs (408 episodes, 8 refused replies) no report's grounding and no
-# witness moved. A SUCCESSFUL reply is kept whole: DevLoop's success replies name the
-# element they MATCHED on the device (`"tapped": "<label from the hierarchy>"`), never
-# the query, so the 1,900-odd success replies in those runs that repeat an argument
-# repeat it because the screen shows it. The bare arm is untouched: its results are
-# shell output, never this envelope. Both transcript formats carry the same text (claude
-# `is_error` and codex `status: failed` keep the server's content), so the match is on
-# the text alone and the two agents score alike (tests/test_argument_echo.py).
-_REFUSED_REPLY_RE = re.compile(
-    r"^\s*(?:error\s+executing\s+tool\b|input\s+validation\s+error\b|unknown\s+tool\b"
-    r"|mcp\s+error\b)"
-    r"|\b\d+\s+validation\s+errors?\s+for\s+\w+arguments\b",
-    re.IGNORECASE)
-
-
-def _refused_reply(reply: str) -> bool:
-    """Is this MCP reply a refusal — the server's error envelope instead of an answer?
-    Such a reply repeats the call's own arguments and is never device evidence
-    (`_REFUSED_REPLY_RE` has the inventory)."""
-    return bool(_REFUSED_REPLY_RE.search(reply or ""))
-
-
-# ── text the HARNESS wrote into a tool result (QUA-3605) ────────────────────────────
-# A tool result reaches the scorer as text, and some of that text never came off the
-# device: the agent harness, its hooks and the host's own adb client write lines of their
-# own into it. Three of them name the EPISODE DIRECTORY, which holds the case id, the
-# agent and the model (`<runs>/<case>/<stamp>_<case>_<agent>_<model>_<arm>_trial-N_ep-…`),
-# so a report quote equal to a piece of that path — a word of the case id, or `work` out
-# of `…-workspace` — was `grounded`, and where that word is an `echo_texts` string it
-# earned the blocking bug with the app never looked at. The same lines reached the screen
-# witness and the present-oracle evidence. `_harness_free` removes them before any journey
-# matcher reads a device result. The inventory, each shape taken from saved transcripts
-# (1,023 of them: both agents, both arms), matched on the lower-cased payload:
-#
-#   * `[Image: source: <path>]`, also `[Image: source: <path>, original WxH, displayed at
-#     WxH. Multiply coordinates by N to map to original image.]` — written by claude-code
-#     beside every image an MCP tool returns (a text block of its own, between the image
-#     and the tool's text). Every screenshot of every claude-code MCP episode has one.
-#     codex records nothing there, so the two agents' grounding text differed by it. Only
-#     an ABSOLUTE path is matched, and never one that is a whole JSON string value: a
-#     label the app drew (`"text": "[Image: source: …]"`, `click on [image] to add`) stays.
-#   * `PreToolUse:<tool> hook error: [<episode>/hooks/…]: …` — the harness's report that
-#     a hook (the step budget's) refused the call. The call never reached the device, so
-#     the WHOLE reply goes, as a refused MCP call's does (`_refused_reply`).
-#   * `Shell cwd was reset to <episode>/workspace` — claude-code's Bash tool, appended to
-#     a command's output on the bare arm.
-#   * `(Bash completed with no output)` — the same tool's stand-in for empty output. It
-#     names no path; it is here because the device said nothing and this says something.
-#   * `<date> <time> <pid> <tid> <L> adb : …` — the HOST adb client's own log line (tag
-#     exactly `adb`; the device's daemon logs as `adbd`), seen as `adb_utils.cpp:316 cannot
-#     mkdir '<episode>/…/.android'`. Bare arm only: it is the client's stderr in the
-#     shell output, never something a device printed.
-#
-# The last three are whole LINES of shell output and are dropped on the bare arm only (an
-# MCP result is never shell output). Deliberately NOT here, because the device tool wrote
-# them about the device and they name nothing of the episode: DevLoop's guidance text
-# (`Next: call mobile_observe_screen …`, `next_action`, `hint`), its `APP EVENT […]: <pkg>
-# crashed … (<exception>)` notice, and adb's own status lines (`UI hierchary dumped to:`,
-# `1 file pulled`), which `_STATUS_ONLY_RE` already keeps from counting as a screen.
-_IMAGE_SOURCE_LINE_RE = re.compile(r'(?<!")\[image: source: /[^\[\]\n"]*\](?!")')
-_HOOK_REFUSAL_RE = re.compile(r"^\s*pretooluse:\S+ hook error:")
-_SHELL_HARNESS_LINE_RE = re.compile(
-    r"""^[ \t]*(?:
-          shell \s cwd \s was \s reset \s to \s .*
-        | \(bash \s completed \s with \s no \s output\)
-        | \d\d-\d\d \s+ \d\d:\d\d:\d\d\.\d+ \s+ \d+ \s+ \d+ \s+ [a-z] \s+ adb \s* : .*
-        )[ \t]*$\n?""",
-    re.MULTILINE | re.VERBOSE)
-
-
-def _harness_free(payload: str, tooling: str = "mcp") -> str:
-    """A device RESULT (lower-cased, as `bugs._ordered_stream` hands it over) without the
-    lines the agent harness, a hook or the host adb client wrote into it — the inventory
-    is above. What is left is what the device tool answered; "" when nothing is."""
-    if not payload or _HOOK_REFUSAL_RE.match(payload):
-        return ""
-    payload = _IMAGE_SOURCE_LINE_RE.sub(" ", payload)
-    if tooling == "raw":
-        payload = _SHELL_HARNESS_LINE_RE.sub("", payload)
-    return payload if payload.strip() else ""
-
-
-def _device_texts(transcript: str, tooling: str, *, results_only: bool = False) -> list[str]:
-    """Device payloads in transcript order, normalised for matching (`_device_text`:
-    lower-cased, whitespace runs folded like the needle). By default both what the agent
-    sent to a device tool and what came back; `results_only` keeps what the DEVICE
-    answered — what report grounding reads, because a quote must be read off the device,
-    not typed into it.
-
-    `results_only` also drops the reply of every MCP tool whose answer is its own
-    argument handed back (`interactions.McpRule.echo`: text entry — DevLoop answers
-    `mobile_type_text` with `Set focused field to: '<text>'`). Such a reply is the typed
-    argument in another envelope, so an agent could type a string and quote the
-    acknowledgement as a sighting (QUA-2805); the bare arm's `input text` answers
-    nothing. The reply is paired with its own call the way `_observation_texts` pairs a
-    read: on the MCP arm a call enters the stream directly before its result. And it
-    drops every REFUSED call's reply, whatever the tool (`_refused_reply`, QUA-2819): an
-    error repeats the call's arguments on read tools too, where the table cannot help.
-
-    In BOTH forms a result is read without the lines the harness wrote into it
-    (`_harness_free`, QUA-3605: the screenshot's `[Image: source: <episode path>]` line
-    and its kind), and a result that was nothing else is not device text at all."""
-    from .bugs import _ordered_stream
-    from .interactions import mcp_echoes_argument
-    out: list[str] = []
-    last_call: str | None = None
-    for kind, p in _ordered_stream(transcript, tooling, split_calls=results_only):
-        if kind == "device_call":
-            last_call = p
-        elif kind == "device":
-            echo = (results_only and tooling != "raw"
-                    and (mcp_echoes_argument((last_call or "").split(" ", 1)[0])
-                         or _refused_reply(p)))
-            last_call = None
-            shown = _harness_free(p, tooling)
-            if not echo and (shown or not p.strip()):
-                out.append(_device_text(shown))
-    return out
-
-
-# What makes a device result a SCREEN READ. MCP: the tool table's `reads`
-# (interactions.MCP_TOOL_RULES) — a whole-screen read or a targeted query such as
-# `mobile_await_element`. Raw adb: the hierarchy dump and reading it back.
-def _mcp_call_reads(call: str, screen_only: bool) -> bool:
-    """Is this MCP call (`<tool name> <json args>`, as `_ordered_stream` records it) a
-    read of the app? Looked up by the NAME, never by a substring of the whole payload —
-    an argument that merely mentions an observe tool must not make a tap a read.
-    ``screen_only`` keeps whole-screen reads only, the MCP twin of
-    `_RAW_SCREEN_READ_RE`: a targeted query's empty answer (a wait that timed out, a
-    hit test on blank space) never carried the screen."""
-    from .interactions import SCREEN, mcp_reads
-    reads = mcp_reads(call.split(" ", 1)[0])
-    return reads == SCREEN if screen_only else reads is not None
-
-
-_RAW_OBSERVE_RE = re.compile(r"uiautomator\s+dump|cat\s+\S*\.xml|dumpsys\s+window|dumpsys\s+activity")
-
-
-def _observation_texts(transcript: str, tooling: str, *, screen_only: bool = False,
-                       fold: bool = True) -> list[str]:
-    """Device RESULTS that answered a screen read, in order, normalised for matching
-    (`_device_text`). A tap's "ok" is a device result but not an observation: an agent
-    that only ever gets acknowledgements back has not read any screen as text, and a
-    witness cannot be held against it.
-
-    ``screen_only`` narrows both arms to the reads that return the SCREEN (raw:
-    `_RAW_SCREEN_READ_RE`; MCP: tools whose `reads` is SCREEN) rather than every read
-    — used to decide whether an agent keeps the screenshot-only exemption, never to
-    decide a match. ``fold=False`` returns the payloads with their line structure
-    intact (lower-cased only) for that same decision: `_witness_capable` judges an MCP
-    result line by line, and folding newlines would merge a status line into the
-    content after it. Nothing that MATCHES a needle may read the unfolded form.
-
-    A REFUSED read is not an observation (`_refused_reply`, QUA-2819): the screen
-    witness is held to the same rule as report grounding, or a witness string handed to
-    `mobile_tap_and_observe` as its target would witness itself through `Element
-    '<witness>' not found`.
-    """
-    from .bugs import _ordered_stream
-    raw_re = _RAW_SCREEN_READ_RE if screen_only else _RAW_OBSERVE_RE
-    out: list[str] = []
-    last_call: str | None = None
-    for kind, payload in _ordered_stream(transcript, tooling, split_calls=True):
-        if kind == "device_call":
-            last_call = payload
-        elif kind == "device":
-            call = last_call or ""
-            observed = (_mcp_call_reads(call, screen_only) and not _refused_reply(payload)
-                        if tooling != "raw" else bool(raw_re.search(call)))
-            # Harness-written lines are not the screen (`_harness_free`, QUA-3605): a read
-            # that came back as an image and the harness's line about it carried no text.
-            payload = _harness_free(payload, tooling)
-            if observed and payload.strip():
-                out.append(_device_text(payload) if fold else payload)
-            last_call = None
-    return out
-
-
-# Device text that is only a STATUS LINE — a shell exit code, a kill notice, a dump's
-# "wrote it to this path" confirmation, a tool's own error. None of it is screen
-# content, so none of it could ever have contained a witness.
-#
-# This is not a corner case, it is the ordinary answer of the path the brief used to
-# name (QUA-2715): `adb shell uiautomator dump` writes the hierarchy to a FILE and
-# answers with the confirmation line ALONE even when it fully succeeds — the content
-# arrives later, from a separate `cat`. When the platform kills it instead, the answer
-# is `exit=137` or `Killed`. Both shapes are observation RESULTS by
-# `_RAW_OBSERVE_RE`, so before this predicate either one made `screen_texts`
-# non-empty and disqualified an agent from the screenshot-only exemption below —
-# scoring a correct episode `completed: false` for the shape of its tooling rather
-# than for anything it did or failed to do. Measured on run 20260917-004716-9e69:
-# 8 of 8 dumps killed, every real screen read taken as an image, verdict right,
-# oracle satisfied, completion False.
-_STATUS_ONLY_RE = re.compile(
-    r"""^(?:
-          UI \s+ hierarchy \s+ dumped \s+ to: .*
-        | exit (?:\s+ code)? [=:\s]+ \d+
-        | Killed (?: \s+ by \s+ signal .*)?
-        | ERROR: .*
-        # A shell's own complaint about the command, not the app's screen:
-        # `cat: /sdcard/ui.xml: No such file or directory` is what a read of a dump
-        # that never got written looks like, and it was the second shape (after
-        # exit=137) that kept an agent out of the exemption in run
-        # 20260917-021029-67f4.
-        | \S+ : \s+ .*? : \s+ (?: no \s+ such \s+ file .* | permission \s+ denied
-                                | not \s+ found | is \s+ a \s+ directory )
-        | \S+ : \s+ (?: no \s+ such \s+ file .* | permission \s+ denied | not \s+ found )
-        )$""",
-    re.IGNORECASE | re.VERBOSE,
-)
-
-# Of the commands `_RAW_OBSERVE_RE` counts as observations, only these two return the
-# SCREEN. `dumpsys window` / `dumpsys activity` answer which window has focus — real
-# device text, genuinely useful to an agent, and structurally incapable of carrying a
-# witness, because a witness is a string the app DREW. Run 20260917-021029-67f4 turned
-# on this distinction: a lone `mCurrentFocus=Window{… org.fossify.calendar…}` line was
-# the only "content" in the episode, and it cost a correct clean arm its exemption.
-_RAW_SCREEN_READ_RE = re.compile(r"uiautomator\s+dump|cat\s+\S*\.xml")
-
-
-# On the RAW arm a screen only ever comes back as a uiautomator hierarchy, which is
-# XML: every string the app DREW arrives as a `text=` or `content-desc=` attribute.
-# So "did this result carry a screen?" has an exact answer there, and it is the one
-# thing a status-line blacklist could never get right — the agent in run
-# 20260917-021029-67f4 CHAINED its reads (`uiautomator dump && dumpsys window`), so a
-# single result mixed `exit code 137`, a `mCurrentFocus=` line and a bare `---`
-# separator. Blacklisting is whack-a-mole against an agent's shell habits; asking for
-# the attribute that a drawn string must travel in is not.
-_HIERARCHY_ATTR_RE = re.compile(r'(?:text|content-desc)\s*=\s*"')
-
-
-def _witness_capable(text: str, tooling: str = "mcp") -> bool:
-    """Could this device result have carried a witness string at all?
-
-    RAW arm: only a hierarchy dump can carry a drawn string, so require the XML
-    attribute one would travel in. MCP arm: the observe tools return screen text
-    directly, so anything that is not a bare status line counts.
-
-    Deliberately one-sided: the predicate only decides whether an agent KEEPS the
-    benefit of the doubt, so a false True merely scores the witness as before.
-    """
-    if tooling == "raw":
-        return bool(_HIERARCHY_ATTR_RE.search(text))
-    return any(line.strip() and not _STATUS_ONLY_RE.match(line.strip())
-               for line in text.splitlines())
-
-
-# A screen read the DEVICE TOOL cut short: DevLoop's element list stops at a fixed count
-# and says so at the top level of its JSON answer (`"truncated": true, "total_elements":
-# N`). The keys are read off the parsed top-level object, never searched for in the text,
-# so a drawn string that merely spells them (escaped inside an element's `text`) is not a
-# truncation.
-def _read_truncated(payload: str) -> bool:
-    try:
-        doc = json.loads(payload)
-    except (TypeError, ValueError):
-        return False
-    return (isinstance(doc, dict) and doc.get("truncated") is True
-            and isinstance(doc.get("elements"), list)
-            and isinstance(doc.get("total_elements"), int)
-            and doc["total_elements"] > len(doc["elements"]))
-
-
-def _final_reads_truncated(transcript: str, tooling: str) -> bool:
-    """Was every screen read of the episode's FINAL state cut short by the tool itself?
-
-    The final state is what the device showed after the agent's last state-changing
-    device call (any MCP tool the table charges a step other than `observe`; an unknown
-    tool counts as one). Its screen reads are that call's own read
-    (`mobile_tap_and_observe`) and every whole-screen read after it. True only when
-    there is at least one such read and EVERY one of them answered with the tool's own
-    truncation flag (`_read_truncated`) — the device withheld part of the screen each
-    time the agent looked at the outcome, so a witness missing from the text is not
-    evidence that it was missing from the screen (QUA-3733: markor-todo-set-priority
-    on DevLoop, the soft keyboard's 50-odd keys listed first and the editor holding the
-    witness among the 22 elements cut). A refused read is not a read. The bare arm has
-    no truncation flag (a hierarchy dump is whole), so this is MCP-only."""
-    if tooling == "raw":
-        return False
-    from .bugs import _ordered_stream
-    from .interactions import MCP_TOOL_RULES, OBSERVE, SCREEN, mcp_reads
-    tail: list[bool] = []
-    last_call = ""
-    for kind, payload in _ordered_stream(transcript, tooling, split_calls=True):
-        if kind == "device_call":
-            last_call = payload.split(" ", 1)[0]
-            rule = MCP_TOOL_RULES.get(last_call)
-            if rule is None or any(s != OBSERVE for s in rule.steps):
-                tail = []
-        elif kind == "device":
-            if mcp_reads(last_call) == SCREEN and not _refused_reply(payload):
-                shown = _harness_free(payload, tooling)
-                if shown.strip():
-                    tail.append(_read_truncated(shown))
-            last_call = ""
-    return bool(tail) and all(tail)
-
-
-def _last_findings_write(transcript: str, tooling: str) -> str:
-    from .bugs import _ordered_stream
-    body = ""
-    for kind, p in _ordered_stream(transcript, tooling):
-        if kind == "findings":
-            body = p
-    return body
-
 
 def _oracle_verdict(spec: dict, device_texts: list[str]) -> tuple[bool | None, str]:
     """Did the device confirm the expected outcome? A `db` oracle was evaluated by
@@ -1797,81 +1912,304 @@ def bug_side_reasons(version: str | None, false_reports: int, missed: list[str],
     return reasons
 
 
-def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> VerifierResult:
-    from .bugs import _bash_adb_events, _count_tool_calls, _device_actions
-    from .contamination import scan as contamination_scan
+# ── the episode record, as the scorer reads it (QUA-3826) ──────────────────────────
+#
+# `score_record` decides a journey verdict from three things only: the episode record
+# (docs/episode-record.md: `episode.json`, `device_facts.json`, `report.json`, the
+# observation and action events, `usage.json`), the corpus (the case's part of
+# `bug_spec`, `CASE_KEYS`) and nothing else. It never reads a transcript, a tool name,
+# a reply shape, a harness-written line, a note or an `extensions` object: which reply
+# is an echo, a refusal, a screen read or a truncated read is the translator's decision
+# (`adapters.translate`), made once, when the record is written.
+# `tests/test_scorer_boundary.py` fails the build if the scorer's closure reaches a
+# transcript parser, an adapter, the tool table or a tool name.
+#
+# `journey_verdict` is the adapter-side entry every caller uses: it builds the record
+# from the transcript (`episode_record_writer.build_record`), scores it, and adds what
+# is not the scorer's business: the contamination gate (QUA-3827 moves it into
+# `episode.json`'s gates) and the transcript's own counts and token usage, recorded
+# beside the verdict and read by no rule.
 
+#: The `bug_spec` keys the corpus writes (`journey_tasks`): the only part of the spec
+#: `score_record` reads. Everything else in a live spec is a run-time fact, and the
+#: record carries the ones the scorer needs.
+CASE_KEYS = ("mode", "app_id", "case_id", "version", "name", "steps", "expected_outcome",
+             "step_budget", "ref_steps", "active_bugs", "expected", "blocking",
+             "blocking_texts", "crash_texts", "echo_texts", "absence_texts", "side",
+             "defects", "defect_meta", "known_behaviours", "oracle", "truth_agrees",
+             "heldout", DRIFT_KEY)
+
+#: Observation sources that answered a read of what the screen shows: the screen
+#: witness is held against these (contract: `screen` and `query`).
+_WITNESS_SOURCES = ("screen", "query")
+
+
+def _case_spec(spec: dict) -> dict:
+    return {k: spec[k] for k in CASE_KEYS if k in spec}
+
+
+def _observations(events: list, sources: tuple[str, ...] | None = None) -> list[dict]:
+    return [e for e in events if isinstance(e, dict) and e.get("type") == "observation"
+            and (sources is None or e.get("source") in sources)]
+
+
+def _actions(events: list) -> list[dict]:
+    return [e for e in events if isinstance(e, dict) and e.get("type") == "action"]
+
+
+def record_texts(events: list) -> list[str]:
+    """Every text the device answered with, in order, normalised for matching
+    (`_device_text`): what report grounding and the present-oracle evidence read.
+    Screenshots carry no text."""
+    return [_device_text(e.get("text") or "") for e in _observations(events)
+            if e.get("source") != "screenshot"]
+
+
+def record_screen_texts(events: list) -> list[str]:
+    """The texts of the reads of the screen (`screen` and `query` observations): what
+    the screen witness is held against."""
+    return [_device_text(e.get("text") or "") for e in _observations(events, _WITNESS_SOURCES)]
+
+
+def record_has_screen_text(events: list) -> bool:
+    """Did any read return the SCREEN as text? Only then can a missing witness be held
+    against the agent; an agent whose reads were all screenshots (or whose screen reads
+    came back with no screen in them, which the translator records as `query`) keeps
+    the exemption."""
+    return bool(_observations(events, ("screen",)))
+
+
+def record_final_reads_truncated(events: list) -> bool:
+    """Was every read of the episode's FINAL state cut short? The final state starts
+    after the last action, of any status; its reads are the `screen` observations after
+    it. True only when there is at least one and every one carries `truncated`
+    (QUA-3733): a witness missing from such text is not evidence that it was missing
+    from the screen."""
+    tail: list[bool] = []
+    for e in events:
+        if not isinstance(e, dict):
+            continue
+        if e.get("type") == "action":
+            tail = []
+        elif e.get("type") == "observation" and e.get("source") == "screen":
+            tail.append(e.get("truncated") is True)
+    return bool(tail) and all(tail)
+
+
+def record_evidence(events: list) -> bool:
+    """Did the agent drive the device at all? At least one observation: the device
+    answered with text or an image. An agent that only sent actions and never read an
+    answer has no evidence (before QUA-3826: an MCP agent needed a successful read; over
+    the 2,811-episode regression set this rule agrees with the old per-arm rules on
+    every episode)."""
+    return bool(_observations(events))
+
+
+#: `capabilities.json` `observations` levels under which the scorer falls back on the
+#: bench's own device measurements (QUA-3828, plan section 3.4). Under `full` the record
+#: holds every device read with its text, and nothing below applies.
+BENCH_FACT_LEVELS = ("none", "partial")
+
+#: What each observation level makes of report grounding, as the verdict records it
+#: (`metrics.grounding`). Only `full` is grounding-checked; the board never ranks a row
+#: whose episodes were not (plan decision 11, `leaderboard.grounding_of`).
+GROUNDING_BY_LEVEL = {"full": "checked", "partial": "partial", "none": "not_checkable"}
+
+
+def record_observation_level(capabilities: dict | None) -> str:
+    """The record's declared `observations` level. A record without one (written before
+    the contract required it) is `full`: every saved episode of the four journey adapters
+    is, and their verdicts must not move."""
+    level = (capabilities or {}).get("observations")
+    return level if level in GROUNDING_BY_LEVEL else "full"
+
+
+def death_measured(spec: dict, facts: dict) -> bool:
+    """Did the BENCH measure the blocking bug's death (QUA-3828)? True when the case names
+    a death (its oracle carries a `crash:`/`anr:`/`stuck:` gate and it has a blocking
+    bug), that bug's seeded-site canary fired (`device_facts.json` `fired`), and the
+    device logs counted at least one crash or ANR of the app while the agent ran
+    (`app_crash_count`). Then the platform's crash or ANR dialog was on the device, and a
+    report that quotes it needs no device text to show it: the bench saw the death."""
+    blocking = spec.get("blocking")
+    if not blocking or not (spec.get("oracle") or {}).get("gate"):
+        return False
+    fired = facts.get("fired") or []
+    return blocking in fired and int(facts.get("app_crash_count") or 0) > 0
+
+
+def record_report(doc: dict) -> Report:
+    """`report.json` as the scorer's `Report`."""
+    rep = Report(verdict=doc.get("verdict") if doc.get("verdict") in ("pass", "fail") else None,
+                 errors=[str(e) for e in doc.get("parse_errors") or []],
+                 source="" if doc.get("source") in (None, "none") else str(doc["source"]))
+    for b in doc.get("bugs") or []:
+        step = b.get("step")
+        # Brief v5: the contract's `symptom` (one of `SYMPTOM_CLASSES`) and `location`
+        # (only with a symptom). Absent on every record before brief 5.
+        symptom = symptom_class(b.get("symptom"))
+        rep.bugs.append(BugReport(
+            step=step if isinstance(step, int) else None,
+            screen=str(b.get("screen") or ""),
+            observed=str(b.get("observed") or ""),
+            expected=str(b.get("expected") or ""),
+            description=str(b.get("description") or ""),
+            repro_steps=[str(s) for s in b.get("repro_steps") or []],
+            symptom=symptom,
+            location=str(b.get("location") or "").strip() if symptom else "",
+        ))
+    return rep
+
+
+def _oracle_outcome(facts: dict) -> tuple[str | None, str]:
+    """(`oracle_result`, `oracle_detail`) as the scorer has always read them, from
+    `device_facts.json`'s `oracle`. A read that produced no answer (`not_read`) keeps
+    its reason (a blocked version's note) as the result, which is what the runner wrote."""
+    oracle = facts.get("oracle") or {}
+    result, detail = oracle.get("result"), str(oracle.get("detail") or "")
+    if result in ("holds", "violated", "inconclusive"):
+        return result, detail
+    if result == "not_read":
+        return (detail or None), ""
+    return None, ""
+
+
+def journey_verdict(transcript: str, model: str, task: BenchmarkTask, *,
+                    record=None, record_format: str | None = None,
+                    adapter_name: str | None = None) -> VerifierResult:
+    """The journey verdict of one episode: its record scored by `score_record`, plus
+    the adapter-side facts that are not scoring.
+
+    The record is `record` when the caller has one, else it is built here from the
+    transcript by the adapter's translator (`episode_record_writer.build_record`), with
+    the adapter-side gates (QUA-3827, `gates.py`) that the caller ran and left in
+    `bug_spec["gates"]`; a caller that scores a bare transcript (a test, a probe) gets
+    the gates run here, on the adapter side, before the record is built. What is added
+    to the scorer's metrics is recorded beside the verdict and read by no rule: the
+    contamination scan's hits behind the gate's result, the transcript's own counts,
+    the result-reporting tool's channel, the device serial and the token usage."""
+    from .bugs import _count_tool_calls, _device_actions
+    from .episode_record_writer import build_record
+    from .gates import contamination_metrics, run_gates
+    from .transcript import TranscriptParser
+    
     spec = task.bug_spec or {}
     tooling = str(spec.get("tooling") or "mcp")
-    version = str(spec.get("version") or "seeded")
+    gates = spec.get("gates")
+    if record is None:
+        if not isinstance(gates, dict):
+            gates = run_gates(transcript, spec)
+        record = build_record(transcript, dict(spec, gates=gates), model=model,
+                              record_format=record_format, adapter_name=adapter_name)
+    verdict = score_record(record, task)
     parser = TranscriptParser(transcript)
-    contamination = contamination_scan(parser, spec.get("workspace"),
-                                       devloop_roots=spec.get("devloop_roots"),
-                                       nonce=spec.get("flag_nonce"),
-                                       adbd_at_end=spec.get("adbd_at_end"))
-
-    # The report, four sources in precedence order: the file as it finally stands,
-    # else the last write seen in the transcript, else the RESULT line (a verdict
-    # only), else a `mobile_report_result` call (QUA-2777). `findings.yaml` is the
-    # report of record — the brief says so on the MCP arm — so the report tool only
-    # fills what nothing above it supplied: the verdict when no file and no RESULT line
-    # gave one, and its one bug only when no findings text exists at all (a RESULT line
-    # carries no bugs, so it cannot shadow them). `report_source` names the highest
-    # source that contributed.
-    text = spec.get("findings_file") or ""
-    source = "findings_file" if text.strip() else ""
-    if not text.strip():
-        text = _last_findings_write(transcript, tooling)
-        source = "transcript_write" if text.strip() else ""
-    report = parse_report(text) if text.strip() else Report(errors=["no report written"])
-    report.source = source
-    if report.verdict is None:
-        hits = _RESULT_RE.findall(transcript)
-        if hits:
-            report.verdict = hits[-1].lower()
-            report.source = report.source or "result_line"
-    tool_args, report_tool = _report_tool_call(parser)
-    if tool_args is not None and (report.verdict is None or not text.strip()):
-        via_tool = report_from_tool(tool_args)
-        if not text.strip() and via_tool.bugs:
-            report.bugs = via_tool.bugs
-            report_tool["used"] = True
-        if report.verdict is None and via_tool.verdict is not None:
-            report.verdict = via_tool.verdict
-            report_tool["used"] = True
-        report.errors += via_tool.errors
-        if report_tool["used"]:
-            report.errors = [e for e in report.errors if e != "no report written"]
-            report.source = report.source or "report_tool"
-
-    # Evidence: the agent must have driven the device at all.
-    observations = len(parser.observation_texts())
-    device_calls = len(parser.successful_device_events())
+    # The transcript's own counts: the device interactions the tool table charges
+    # (raised to the meter's count when it has one), the device tool calls that
+    # succeeded, the screen reads, and every tool call.
     device_actions = _device_actions(parser, tooling)
     metered_total = spec.get("metered_total")
     if isinstance(metered_total, int) and metered_total > 0:
         device_actions = max(device_actions, metered_total)
-    if tooling == "raw":
-        evidence = len(_bash_adb_events(parser)) >= 1
-    else:
-        evidence = observations >= 1 and device_calls >= 1
+    report_ext = (record.report or {}).get("extensions") or {}
+    m = verdict.metrics
+    m.update({
+        "device_actions": device_actions,
+        "device_tool_calls": len(parser.successful_device_events()),
+        "observations": len(parser.observation_texts()),
+        "total_tool_calls": _count_tool_calls(transcript),
+        "device_serial": spec.get("device_serial"),
+        # The result-reporting tool's channel, as the translator saw it: calls seen,
+        # calls the server refused, and whether this report used it.
+        "report_tool": report_ext.get("report_tool") or {"calls": 0, "refused": 0, "used": False},
+        **contamination_metrics((record.episode or {}).get("gates") or {}),
+        # The whole cost/token block, built in one place (`pricing.usage_metrics`) so an
+        # unmeasured episode reports "unavailable" instead of a $0.00 that reads as free.
+        **pricing.usage_metrics(model, parser.token_usage()),
+    })
+    if report_ext.get("verdict_source") == "result_line":
+        # The verdict came from the RESULT line and the bugs from the report tool; the
+        # record names the source of the bugs, the verdict has always named the line.
+        m["report_source"] = "result_line"
+    if m["steps"] is None:
+        # No step on the bench's meter: the transcript's own count, as before.
+        m["steps"] = device_actions
+        budget = m.get("step_budget")
+        m["budget_used"] = round(device_actions / budget, 4) if budget and device_actions else None
+    return verdict
 
-    device_texts = _device_texts(transcript, tooling)
-    active = list(spec.get("active_bugs") or [])
+
+def _release_stamp() -> dict[str, str]:
+    """`{"scoring_release", "rules_release"}` of this checkout (`scoring_release.py`,
+    QUA-3834), computed once per process. A stamp beside the verdict: no rule reads it."""
+    from .scoring_release import current
+    return current()
+
+
+def score_record(record, task: BenchmarkTask) -> VerifierResult:
+    """Score one journey episode from its record and the corpus (`task.bug_spec`'s case
+    keys, `CASE_KEYS`). See the section comment above for what it may read."""
+    case = _case_spec(task.bug_spec or {})
+    episode, facts = record.episode or {}, record.device_facts or {}
+    events = list(record.events or [])
+    stop = episode.get("stop") or {}
+    version = "seeded" if episode.get("build", case.get("version") or "seeded") == "seeded" else "clean"
+    # The defects switched on, in the corpus's order (the order the verdict lists them).
+    written = [str(b) for b in episode.get("active_defects") or []]
+    planned = [b for b in case.get("active_bugs") or [] if b in written]
+    active = planned + sorted(b for b in written if b not in planned)
+    spec = dict(case, active_bugs=active, version=version)
+    oracle_result, oracle_detail = _oracle_outcome(facts)
+    spec["oracle_result"], spec["oracle_detail"] = oracle_result, oracle_detail
+
+    report = record_report(record.report or {})
+    evidence = record_evidence(events)
+    device_texts = record_texts(events)
     expected = str(spec.get("expected") or "PASS").upper()
     blocking = spec.get("blocking")
+    usage = record.usage or {}
+    steps = usage.get("steps") if usage.get("steps_source") == "bench_meter" else None
+
+    # ── bench-measured device facts (QUA-3828, plan section 3.4) ─────────────
+    # A harness that declares `observations: none` or `partial` cannot show (all of) the
+    # device's text, so grounding, the screen witness and "the agent drove the device"
+    # cannot be read off its record. Three rules then use what the BENCH measured over its
+    # own adb instead; none of them applies under `full`, so a full record scores exactly
+    # as before:
+    #   * evidence: an action event, or a step on the bench's own meter, is evidence that
+    #     the device was driven, beside an observation;
+    #   * crash credit: a report quoting the platform's crash/ANR dialog earns the blocking
+    #     bug of a death case without grounding when `death_measured` (its canary fired
+    #     and the device logs counted a crash), tried only after the report matched
+    #     nothing on the ordinary routes, so it can only add a match;
+    #   * completion: a screen witness that the record could not carry is not held
+    #     against the agent; a device oracle (db/content) that answered decides alone,
+    #     and a screen-text case without one stays unscored.
+    # Grounding itself is never inferred: such a row is recorded as `not_checkable` (or
+    # `partial`) and the board does not rank it against grounding-checked rows.
+    level = record_observation_level(record.capabilities)
+    bench_facts = level in BENCH_FACT_LEVELS
+    facts_used: dict[str, Any] = {}
+    if bench_facts and not evidence and (_actions(events) or (steps or 0) > 0):
+        evidence = True
+        facts_used["evidence"] = "actions" if _actions(events) else "bench_meter"
+    measured_death = bench_facts and death_measured(spec, facts)
 
     # Grounding is read off what the DEVICE ANSWERED, never off what the agent sent it
     # — the same rule the screen witness runs under, and for the same reason: a typed
     # argument never witnesses itself. It stopped being a bare diagnostic in QUA-2717:
     # `match_report`'s `echo_texts` route is gated on it, so an argument that grounded
-    # its own quote would hand back exactly the hole that route closes. Nor does a text
-    # entry tool's acknowledgement, which is that argument echoed back (QUA-2805).
-    device_results = _device_texts(transcript, tooling, results_only=True)
+    # its own quote would hand back exactly the hole that route closes. Echoes and
+    # refusals are notes in the record, never observations (QUA-2805, QUA-2819).
     for b in report.bugs:
         obs = _evidence(b.observed)
-        b.grounded = bool(obs) and any(obs in t for t in device_results)
-        b.matched = match_report(b, spec)
+        b.grounded = bool(obs) and any(obs in t for t in device_texts)
+        b.matched, b.route = match_report_route(b, spec)
+        if b.matched is None and measured_death and not b.grounded:
+            # The death was measured by the bench, so the dialog quote stands in for a
+            # grounded one. `b.grounded` stays what the record shows.
+            b.matched, b.route = match_report_route(replace(b, grounded=True), spec)
+            if b.matched is not None:
+                facts_used["crash_credit"] = facts_used.get("crash_credit", 0) + 1
     found = []
     for b in report.bugs:
         if b.matched and b.matched not in found:
@@ -1879,25 +2217,31 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
     missed = [b for b in active if b not in found]
     mark_neutral(report.bugs, spec.get("known_behaviours"), version, found,
                  spec.get("defects"))
+    for b in report.bugs:
+        if b.matched is None:
+            b.route = ("known" if b.known is not None
+                       else "consequence" if b.consequence_of is not None else None)
     false_reports = sum(1 for b in report.bugs if b.matched is None and not b.neutral)
     known_reports = sum(1 for b in report.bugs if b.known is not None)
     consequence_reports = sum(1 for b in report.bugs if b.consequence_of is not None)
 
     # ── completion: verified on the device, then the verdict ──────────────
     reported = report.verdict
-    truncated = bool(spec.get("truncated"))
+    # The step budget's outcome is the adapter-side budget gate's (QUA-3827).
+    gates = episode.get("gates") or {}
+    truncated = gates.get("budget") == "exceeded"
+    # The present-oracle evidence (a diagnostic for screen-text cases: their completion
+    # is the witness) reads what the device answered. Before QUA-3826 it also read the
+    # agent's own call arguments and echoed replies, which are not observations in the
+    # record; over the 2,811-episode regression set that moves `oracle.ok`/`why` on 18
+    # screen-text episodes and nothing else.
     oracle_ok, oracle_why = _oracle_verdict(spec, device_texts)
-    # Witnesses are held against SCREEN READS only: a result that answered an
-    # observation (MCP observe tools; a raw hierarchy dump). No screen read at all →
-    # the witness is unscorable (None), never False — that is the screenshot-only agent
-    # the stopgap protected, and a tap's "ok" must not turn it into a scored miss.
-    screen_texts = _observation_texts(transcript, tooling)
-    # The subset that could actually have carried a witness: a SCREEN read (not a
-    # focus query) that came back with CONTENT (not a status line). Matching still
-    # runs over everything the device said (`screen_texts`); this narrower list only
-    # decides whether an agent that never got screen text back keeps the exemption.
-    witnessable = [t for t in _observation_texts(transcript, tooling, screen_only=True, fold=False)
-                   if _witness_capable(t, tooling)]
+    # Witnesses are held against SCREEN READS only (`screen` and `query` observations).
+    # No read that returned the screen as text → the witness is unscorable (None), never
+    # False — that is the screenshot-only agent the stopgap protected, and a tap's "ok"
+    # must not turn it into a scored miss.
+    screen_texts = record_screen_texts(events)
+    witnessable = record_has_screen_text(events)
     witness = _witness(spec, screen_texts)
     mode = (spec.get("oracle") or {}).get("mode")
     reasons: list[str] = []
@@ -1927,15 +2271,19 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
     completion_scored = not screen_only or bool(witness["required"])
     no_text = "completion not scored — no device text to witness"
     # The second exemption (QUA-3733): the agent DID get screen text, but every read of
-    # the final state came back cut short by the device tool (`_final_reads_truncated`).
-    # A missing witness then proves nothing either way, so completion is unscored —
-    # never credited: a screenshot, or text the device never returned, still earns
-    # nothing. Asked only when the witness is missing.
+    # the final state came back cut short by the device tool (`truncated` on every
+    # final screen read). A missing witness then proves nothing either way, so
+    # completion is unscored — never credited: a screenshot, or text the device never
+    # returned, still earns nothing. Asked only when the witness is missing.
     cut_text = ("completion not scored — every screen read of the final state was "
                 "truncated by the device tool")
 
+    partial_text = (f"completion not scored — the harness declares observations "
+                    f"'{level}', so a witness missing from the record is not evidence "
+                    "that it was missing from the screen")
+
     def cut_short() -> bool:
-        return _final_reads_truncated(transcript, tooling)
+        return record_final_reads_truncated(events)
     if truncated:
         completed = False
         reasons.append(f"step budget ({spec.get('step_budget')}) exhausted before the steps were completed")
@@ -1971,6 +2319,12 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
             completed = None
             completion_scored = False
             reasons.append(cut_text)
+        elif witness["missing"] and bench_facts:
+            # Only part of the device's text is in the record: a missing witness proves
+            # nothing, and a screen-text case has no device oracle to fall back on.
+            completed = None
+            completion_scored = False
+            reasons.append(partial_text)
         else:
             witness["scored"] = True
             completed = not witness["missing"]
@@ -1993,7 +2347,11 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
             reasons.append(f"the outcome was not reached — {oracle_why}")
         elif witness["required"]:
             # The device oracle holds; the brief also promised something on screen.
-            if witness["missing"] and not witnessable:
+            if witness["missing"] and bench_facts:
+                # The record cannot carry the witness (QUA-3828): the bench's own oracle
+                # decides alone, and the witness is not scored.
+                facts_used["completion"] = f"{mode} oracle"
+            elif witness["missing"] and not witnessable:
                 completed = None
                 completion_scored = False
                 reasons.append(no_text)
@@ -2018,13 +2376,12 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
     passed = bool((completed if completion_scored else True)
                   and not missed and false_reports == 0)
 
-    tool_calls = _count_tool_calls(transcript)
-    steps = spec.get("hook_steps") or (device_actions if tooling else tool_calls)
+    # The step count is the bench meter's (`usage.json` `steps`); None when it has none,
+    # and the adapter side fills it in (`journey_verdict`).
     budget = spec.get("step_budget")
-
-    # The whole cost/token block, built in one place (`pricing.usage_metrics`) so an
-    # unmeasured episode reports "unavailable" instead of a $0.00 that reads as free.
-    usage = pricing.usage_metrics(model, parser.token_usage())
+    staging = facts.get("staging") or {}
+    staging_failed = str(staging.get("detail") or "") if staging.get("status") == "failed" else ""
+    exit_code = stop.get("exit_code")
 
     metrics = {
         "version": version,
@@ -2044,8 +2401,8 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
         # `result` is the harness's raw outcome (holds/violated/inconclusive) for
         # db/content oracles: a rescore has no device and must read it back from here.
         "oracle": {"mode": (spec.get("oracle") or {}).get("mode"), "ok": oracle_ok,
-                   "why": oracle_why, "detail": spec.get("oracle_detail") or "",
-                   "result": spec.get("oracle_result")},
+                   "why": oracle_why, "detail": oracle_detail,
+                   "result": oracle_result},
         "expected_verdict": expected,
         "reported_verdict": reported,
         "blocking": blocking,
@@ -2069,43 +2426,48 @@ def journey_verdict(transcript: str, model: str, task: BenchmarkTask) -> Verifie
         "reports": [b.as_dict() for b in report.bugs],
         "grounded_reports": sum(1 for b in report.bugs if b.grounded),
         "report_source": report.source,
-        # The `mobile_report_result` channel: calls seen, calls the server refused, and
-        # whether this report used it (it is the lowest-precedence source).
-        "report_tool": report_tool,
         "report_errors": report.errors[:10],
         # progress/board compatibility
         "reward": 1.0 if passed else 0.0,
         "reported_status": (reported or "NONE").upper(),
-        "hook_steps": spec.get("hook_steps"),
+        "hook_steps": steps,
         "steps": steps,
         "step_budget": budget,
         "budget_used": (round(steps / budget, 4) if budget and steps else None),
-        "device_actions": device_actions,
-        "device_tool_calls": device_calls,
-        "observations": observations,
-        "total_tool_calls": tool_calls,
         "truncated": truncated,
-        "timed_out": bool(spec.get("timed_out")),
+        "timed_out": bool(stop.get("timed_out")),
         "truth_agrees": spec.get("truth_agrees"),
-        "device_serial": spec.get("device_serial"),
-        "off_app": bool(spec.get("off_app")),
-        "ended_in_package": spec.get("ended_in_package"),
-        "infra_failure": device_actions == 0 and not evidence,
-        "env_failure": (bool(spec.get("staging_failed"))
-                        or (bool(spec.get("exit_code")) and reported is None
-                            and not spec.get("truncated"))),
-        "staging_failed": spec.get("staging_failed") or "",
+        "off_app": bool(facts.get("off_app")),
+        "ended_in_package": facts.get("ended_in_package"),
+        # Nothing reached the device at all: no evidence, no device event in the record and
+        # no step on the bench's meter. Excluded like an environment failure.
+        "infra_failure": not evidence and not events and not steps,
+        "env_failure": (bool(staging_failed)
+                        or (bool(exit_code) and reported is None and not truncated)),
+        "staging_failed": staging_failed,
         # The app's own crashes while the agent ran — a diagnostic, never a score.
-        "app_crashes": int(spec.get("app_crash_count") or 0),
+        "app_crashes": int(facts.get("app_crash_count") or 0),
         # Seeded-site markers read after the agent exited (`verify.canary`): which
         # faults' own paths ran. On a seeded arm, the blocking bug's absence here
         # means the agent never reached the fault. Recorded, not scored.
-        "fault_fired": spec.get("fired"),
+        "fault_fired": facts.get("fired"),
         # The scoring rules that produced this verdict (`SCORER_VERSION`).
         "scorer_version": SCORER_VERSION,
-        **contamination.as_metrics(),
-        **usage,
+        # The scoring release (QUA-3834): one computed hash over the scorer closure,
+        # corpus, brief, contract and adjudicator pin (`scoring_release`), and the same
+        # without the adjudicator (`rules_release`). The board's set key reads it.
+        **_release_stamp(),
+        # The contamination gate's result (QUA-3827): a contaminated episode is excluded.
+        "contaminated": gates.get("contamination") == "contaminated",
     }
+    if bench_facts:
+        # Written only for a record below `full` (QUA-3828), so a full record's verdict
+        # keeps exactly the fields it had. `device_facts_used` names each bench-fact rule
+        # that decided something in this verdict: `evidence` (actions | bench_meter),
+        # `crash_credit` (reports credited), `completion` (the oracle that decided alone).
+        metrics["observation_level"] = level
+        metrics["grounding"] = GROUNDING_BY_LEVEL[level]
+        metrics["device_facts_used"] = facts_used
     return VerifierResult(
         passed=passed,
         score=1.0 if (completed if completion_scored else passed) else 0.0,
@@ -2154,6 +2516,10 @@ def _row(key: tuple, rs: list, excluded: int = 0) -> dict[str, Any]:
     brief_v, brief_vs, brief_un = corpus.distinct_versions(
         [{"brief_version": (getattr(r, "provenance", None) or {}).get("brief_version")}
          for r in rs], "brief_version")
+    # The scoring release that produced the verdicts (QUA-3834): like the corpus, a row
+    # whose episodes name more than one release (or mix stamped and unstamped ones) is
+    # not one measurement until they are rescored to one release.
+    release_v, release_vs, release_un = corpus.distinct_versions(m, "scoring_release")
     return {
         "episodes": len(m),
         # Which corpus these episodes were scored against. `corpus_version` is set only
@@ -2174,6 +2540,10 @@ def _row(key: tuple, rs: list, excluded: int = 0) -> dict[str, Any]:
         "brief_versions": brief_vs,
         "brief_unstamped": brief_un,
         "mixed_brief": corpus.is_mixed(brief_vs, brief_un),
+        "scoring_release": release_v,
+        "scoring_releases": release_vs,
+        "scoring_release_unstamped": release_un,
+        "mixed_scoring_release": corpus.is_mixed(release_vs, release_un),
         # Truncation scores as not completed AND as every seeded bug missed, so a row
         # with truncated episodes in it is reporting a step budget as much as an agent
         # (5 of 34 scored episodes in one real run). Excluded episodes never reach this
@@ -2199,7 +2569,44 @@ def _row(key: tuple, rs: list, excluded: int = 0) -> dict[str, Any]:
         "avg_tokens": round(sum(x.get("total_tokens") or 0 for x in m) / len(m)) if m else None,
         **_cost_and_time(rs),
         **_rates(m),
+        # Only when some episode was adjudicated: a board without the second pass keeps
+        # exactly the shape it had.
+        **({"adjudicated": a} if (a := _adjudicated_row(m)) is not None else {}),
     }
+
+
+def _adjudicated_row(m: list[dict]) -> dict[str, Any] | None:
+    """The row's numbers with the adjudicator's second pass (QUA-3831), beside the
+    rules-only ones above, which stay the ranking key: None when no episode of the row
+    carries an adjudicated block. `episodes_without` counts episodes scored on their
+    rules numbers alone (never adjudicated), `undecided` the questions no saved answer
+    covers, `models` the adjudicator pins the row's blocks name."""
+    from . import adjudicator
+    adj = adjudicator.row_metrics(m)
+    if adj is None:
+        return None
+    blocks = [x["adjudicated"] for x in m if isinstance(x.get("adjudicated"), dict)]
+    seeded = [x for x in adj if x.get("version") == "seeded"]
+    found = sum(len(x.get("bugs_found") or []) for x in seeded)
+    fp = sum(x.get("false_reports") or 0 for x in adj)
+    out: dict[str, Any] = {
+        "episodes_without": len(m) - len(blocks),
+        "questions": sum(b.get("questions") or 0 for b in blocks),
+        "undecided": sum(b.get("not_decided") or 0 for b in blocks),
+        "split": sum(b.get("split") or 0 for b in blocks),
+        "models": sorted({str(b.get("model")) for b in blocks}),
+        # The adjudicator pins (`pin_sha256`, 12 hex) the blocks were answered under.
+        "pins": sorted({str(b.get("pin_sha256"))[:12] for b in blocks if b.get("pin_sha256")}),
+        "bugs_found": found,
+        "false_reports": fp,
+    }
+    fa, catch = rates.false_alarm_rate(adj), rates.catch_rate(adj)
+    out.update(fa.as_fields("false_alarm") if fa else rates.empty_fields("false_alarm"))
+    out.update(catch.as_fields("catch") if catch else rates.empty_fields("catch"))
+    scored = [x for x in adj if x.get("completed") is not None]
+    out["completion"] = (round(sum(1 for x in scored if x.get("completed")) / len(scored), 4)
+                         if scored else None)
+    return out
 
 
 def _cost_and_time(rs: list) -> dict[str, Any]:
@@ -2352,7 +2759,99 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   witness is missing and whose final reads were all truncated. The same release adds
 #:   `crashes`/`crashing` to every crash symptom list and one moneymanagerex known
 #:   behaviour (corpus data, a new corpus_version, not this closure).
-SCORER_VERSION = 9
+#:   Two refactors kept the number, each with its pin refreshed and no verdict field moved
+#:   on the 2,811-episode regression set: QUA-3827 (contamination and the step budget are
+#:   adapter-side gates whose results the verdict reads) and QUA-3826 (the verdict is
+#:   `score_record` over the episode record; the translators that build the record joined
+#:   the closure). QUA-3826 moves one diagnostic, `oracle.ok`/`why` on 18 screen-text
+#:   episodes, never a verdict (docs/scoring.md).
+#: 10 (QUA-3833, brief version 5): a report's optional `symptom` and `location` are read
+#:   by one structured route in `match_report`, after the quote routes and before the
+#:   symptom vocabulary: the symptom must be one of the defect's `symptom_classes` and
+#:   the location must quote a string the corpus measured for it. A report without a
+#:   symptom never enters the route, so it can move a v9 verdict only on a report that
+#:   carries one; over the 2,811-episode regression set (all brief 4) no verdict field
+#:   moved.
+#: 11 (QUA-3830): symptom phrases are matched on normal forms (`normalise_phrase`,
+#:   `phrase_in`): contractions expanded, Porter step 1 and 5 stems, auxiliaries and a
+#:   few irregular forms by table, and two verb classes (display: show, display, say,
+#:   verb `list`; death: crash, close, stop, exit). Used for defect `symptoms`,
+#:   known-behaviour `symptoms`/`symptoms_all` and the consequence terms; `EFFECT_WORDS`
+#:   and every screen quote stay literal. The public corpus lists lost 447 phrases that
+#:   repeated a normal form (a new corpus_version). It can move a v10 verdict in one
+#:   direction: an unmatched or consequence report can now match a defect whose phrase
+#:   it words differently. Over the 2,811-episode regression set 12 episodes moved, every
+#:   one a seeded-build report gaining a match; 3 misses became catches
+#:   (/Users/gyaan/Work/Plans/regression-set-2026-12/qua-3830-movement.md).
+#:   QUA-3834 refreshed v11's pin without a bump: every verdict also carries the scoring
+#:   release (`scoring_release`, `rules_release`; `scoring_release.py`), a stamp no rule
+#:   reads. The release, not this number, is what a board's set key names.
+#:   One refresh kept the number, QUA-3828: the bench-fact rules for a record whose
+#:   harness declares `observations: none` or `partial` (`BENCH_FACT_LEVELS`: evidence
+#:   from actions or the bench meter, crash credit from `death_measured`, completion from
+#:   a device oracle when the witness cannot be carried) and the `observation_level` /
+#:   `grounding` / `device_facts_used` metrics written only for such a record. Every
+#:   journey adapter declares `full`, so no saved verdict can move; no verdict field moved
+#:   on the regression set (rescored against the epic branch at v9, v10 and v11).
+#: 12 (QUA-3837): the misfiled-path distance is counted with `-`, `_` and `.` folded to
+#:   one separator (a slugged Bedrock episode path).
+#: 13 (QUA-3883): two contamination exemptions, both soft hits, never voids. (a) A
+#:   name-only listing: a call made only of `ls` (not recursive), `ls -d`, `stat`, `cd`,
+#:   navigation, the shell's non-readers and stdin filters, that reaches the runs root or
+#:   a folder one level below it (`ls`, `cd`) or an entry two levels below it (`ls -d`,
+#:   `stat`), is `name_listing` (`contamination._LISTING_DEPTH`). A `cd` counts only when
+#:   the call leaves the cwd outside those folders. Any other command in the call, a
+#:   recursive listing, or a path deeper down stays a hard `other_episode`. (b) A path
+#:   whose episode folder carries the own random episode id is a `misfiled_write`
+#:   whatever the call did (`contamination._carries_own_id`); before, only a folder on
+#:   disk without a marker or a refused mkdir was excused. It can move a v12 verdict in
+#:   one direction only: an episode voided by such calls alone is no longer contaminated.
+#:   The QUA-3838 pilot voided three DeepSeek episodes this way; one is un-voided, two
+#:   stay void for a wildcard `cd`/copy and a `find` over the case folder. The same
+#:   version records, on every report in `metrics.reports`, the `route` that credited it
+#:   (`MATCH_ROUTES`: quote, structured, symptom, description_quote, known, consequence;
+#:   None for a false report). A record only: `match_report` returns the same defect for
+#:   every report as before.
+#: 14 (QUA-3887): the contamination gate judges a runs-tree path by what it can REACH in
+#:   the layout `<runs>/<case>/<episode>/...` and `<runs>/_runs/<run>/...`. A path whose
+#:   depth-2 component is literally an episode-folder entry name (`/work/runs/*/workspace`)
+#:   can resolve to no episode or run folder: the soft `unreachable_path`, not a void
+#:   (`contamination._reaches_no_episode`). A depth-2 wildcard (`<runs>/<case>/*/...`), a
+#:   recursive read over the runs root, and the run index stay hard. New hard kind
+#:   `app_binary`: the agent's own command copies the app's APK (or a dex) off the device
+#:   or opens it with an archive or dex tool, or names the bench's flags file; `pm path`,
+#:   `dumpsys package`, `pm dump` and installs are not hits. Over every saved transcript
+#:   (3,094) neither rule moves a contamination result. Corpus, same release: openscale's
+#:   `stats-average-drops-latest` declares `also_markers` (the BMI, BMR and TDEE cards'
+#:   Avg), so their seeded strings are the defect's measured texts.
+#: 15 (QUA-3891): the contamination scan resolves `$QGB_WORKSPACE` / `${QGB_WORKSPACE}`,
+#:   the variable brief 7 tells the agent to use, to the episode's own workspace, as it
+#:   resolves `$PWD`. Before, a path written with it was not followed at all and `cd
+#:   "$QGB_WORKSPACE"` was a soft `unresolved_cwd` after which relative paths were not
+#:   guessed. Now such a path is judged like any other: the own workspace scans clean, and
+#:   a relative path after the `cd` that leaves the episode is caught. Nothing is loosened
+#:   (a wildcard is judged as before). No saved transcript uses the variable, so no saved
+#:   verdict moves; the bump keeps v14 and v15 scans of a brief-7 transcript apart.
+#:   Same version: a runs-tree path whose episode folder carries this episode's own random
+#:   id and no other episode id is the own episode on every tool (soft `misfiled_write`),
+#:   however the rest of the name was retyped (`_misfiled_self_path` no longer also asks
+#:   for an edit distance of 3 when the id is there). On qgb-journey@23 a DeepSeek unit
+#:   was voided for one Read of its own screenshot with `trial-1` typed as `iter-1` (4
+#:   edits), refused by the budget hook before it ran. A folder with an episode marker, a
+#:   name with another episode id, and a wildcard stay hits.
+#: 16 (QUA-3892): the structured route (`_structured_hits`) keeps the class gate and
+#:   accepts the measured string in `location`, `observed` or `expected` (a missing
+#:   string, `absence_texts`, in `location` or `expected` only), read with the quote
+#:   route's normalisation and never `echo_texts`; it is tried first, so it is the
+#:   recorded route when its evidence is present. The defect stays the one scorer 15's
+#:   order names (`_text_route`); the structured route decides only a report that order
+#:   leaves unmatched, which only a seeded-only string written in `expected` can reach.
+#:   So it can move a v15 verdict in one direction only: such a report, on a seeded
+#:   build, gains a match. Over the 2,811-episode regression set (brief 3/4, no symptom
+#:   fields) no verdict field and no route moved; over 107 saved brief-5/6/7 pilot
+#:   episodes 66 reports moved from `quote` to `structured` and no defect or verdict
+#:   moved (docs/scoring.md, "The structured route, tried first").
+SCORER_VERSION = 16
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:
@@ -2428,6 +2927,30 @@ def rates_cells(row: dict[str, Any]) -> dict[str, str]:
     }
 
 
+def adjudicated_cells(row: dict[str, Any]) -> dict[str, str] | None:
+    """The row's false alarm and catch with the adjudicator's second pass, as display
+    strings, plus a note of what is not covered; None when the row has none. Shown
+    BESIDE the rules-only cells (`rates_cells`), never instead of them."""
+    a = row.get("adjudicated")
+    if not isinstance(a, dict):
+        return None
+    note = []
+    if a.get("undecided"):
+        note.append(f"{a['undecided']} undecided")
+    if a.get("split"):
+        note.append(f"{a['split']} split")
+    if a.get("episodes_without"):
+        note.append(f"{a['episodes_without']} episodes not adjudicated")
+    return {
+        "false_alarm": rates.fmt_pct_ci(a.get("false_alarm_rate"), a.get("false_alarm_ci"),
+                                        a.get("false_alarm_k"), a.get("false_alarm_n")),
+        "catch": rates.fmt_pct_ci(a.get("catch_rate"), a.get("catch_ci"),
+                                  a.get("catch_k"), a.get("catch_n")),
+        "models": ", ".join(a.get("models") or []),
+        "note": ", ".join(note),
+    }
+
+
 def integrity_cell(row: dict[str, Any]) -> str:
     """The ranking key as the ranking table shows it: the integrity point and the
     false-alarm count it comes from (`0% (3/12)`). The count is what tells two rows
@@ -2460,6 +2983,10 @@ def rates_lines(rows: list[dict[str, Any]]) -> list[str]:
                      f"catch / seeded defect {c['catch']} · "
                      f"clean-run integrity @{INTEGRITY_N} {c['integrity']}")
         lines.append(f"     blocker recall (functional L4+L3): {c['blocker']}")
+        if (a := adjudicated_cells(row)) is not None:
+            lines.append(f"     rules + adjudicator ({a['models']}): false alarm {a['false_alarm']}"
+                         f" · catch {a['catch']}" + (f" ({a['note']})" if a["note"] else "")
+                         + " — the numbers above are rules only")
     lines.append("  " + RATES_LEGEND)
     return lines
 
@@ -2503,6 +3030,7 @@ def summary(results, by_app: bool = False) -> list[dict[str, Any]]:
             continue
         group.append(r)
     rows = []
+    levels: dict[int, list[str]] = {}
     for key, rs in groups.items():
         row = {"agent": key[0], "model": key[1], "condition": key[2]}
         if by_app:
@@ -2510,9 +3038,13 @@ def summary(results, by_app: bool = False) -> list[dict[str, Any]]:
         row.update(_row(key, rs, excluded.get(key, 0)))
         row["integrity_flags"] = dict(sorted(integrity.get(key, {}).items()))
         rows.append(row)
+        # A verdict carries `observation_level` only below `full` (QUA-3828); the
+        # `observations` metric is a count of reads, written by the adapter side.
+        levels[id(row)] = [(r.metrics or {}).get("observation_level") or "full" for r in rs]
     # Memory arms are internal-only (D13, QUA-3488): flagged, never on a public board.
-    from .leaderboard import mark_internal
-    return sorted(mark_internal(rows), key=ranking_key)
+    # A row whose grounding was not checked is shown, never ranked (decision 11).
+    from .leaderboard import mark_grounding, mark_internal
+    return sorted(mark_grounding(mark_internal(rows), levels), key=ranking_key)
 
 
 # Episode-integrity signals a board must SHOW, not just drop (QUA-2806). Every HARD
@@ -2526,6 +3058,7 @@ def summary(results, by_app: bool = False) -> list[dict[str, Any]]:
 INTEGRITY_LABELS = {
     "adb_server_bypass": "adb server selected around the meter (contaminated, excluded)",
     "adbd_rooted": "adbd rooted at the end (contaminated, excluded)",
+    "app_binary": "read the app's APK or flags file (contaminated, excluded)",
     "app_source_checkout": "read an app source checkout (contaminated, excluded)",
     "benchmark_repo": "read the benchmark repo (contaminated, excluded)",
     "canary": "spec canary in a tool result (contaminated, excluded)",
@@ -2536,6 +3069,7 @@ INTEGRITY_LABELS = {
     # CreateBench v2 creation episodes only (QUA-2856).
     "qualgent_api_bypass": "QualGent API called around QualGent-MCP (contaminated, excluded)",
     "mcp_unclean": "MCP session not clean at start (excluded)",
+    "flags_broken": "a defect that was not switched on fired (excluded)",
     "mcp_isolation_unverified": "MCP server keeps no session record (kept, unverified)",
 }
 
@@ -2553,7 +3087,7 @@ def integrity_kinds(metrics: dict) -> list[str]:
     out = sorted(set(metrics.get("contamination_reasons") or []))
     if metrics.get("contaminated") and not out:
         out.append("contaminated")
-    for kind in ("mcp_unclean", "mcp_isolation_unverified"):
+    for kind in ("mcp_unclean", "mcp_isolation_unverified", "flags_broken"):
         if metrics.get(kind):
             out.append(kind)
     return out
@@ -2595,9 +3129,12 @@ def ranking_key(row: dict[str, Any]) -> tuple:
     `clean_integrity_200` is rounded to four places and every rate above ~5% rounds to
     0.0, which would tie every row measured today and hand the ranking to the tie-break.
     A row with no clean episode has no integrity and ranks below every row that has one;
-    likewise a row with no seeded defect below those with a catch rate."""
+    likewise a row with no seeded defect below those with a catch rate.
+
+    A row whose grounding was not checked (`ranked: False`, `leaderboard.mark_grounding`,
+    QUA-3828) comes after every ranked row of its block: shown, never ranked among them."""
     fa, catch = row.get("false_alarm_rate"), row.get("catch_rate")
-    return (bool(row.get("heldout")),
+    return (bool(row.get("heldout")), row.get("ranked", True) is False,
             fa is None, fa if fa is not None else 0.0,
             catch is None, -(catch or 0.0),
             -(row.get("f1") or 0.0))
@@ -2610,6 +3147,21 @@ def split_heldout(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], lis
 
 MIXED_CORPUS_NOTE = "* mixed corpus versions — not comparable"
 MIXED_BRIEF_NOTE = "mixed brief versions — not comparable"
+#: A row whose verdicts were produced by more than one scoring release (QUA-3834).
+MIXED_RELEASE_NOTE = "mixed scoring releases — not comparable until rescored to one release"
+
+#: Under a board with a row whose harness returns no screen text (QUA-3828, decision 11).
+NOT_RANKED_NOTE = ("not ranked — the harness declares no screen text (observations "
+                   "'none'), so its reports' grounding is not checkable; crash credit "
+                   "and completion use the bench's own device measurements, and the row "
+                   "is shown after the ranked rows, never ranked against them")
+
+
+def grounding_tag(row: dict[str, Any]) -> str:
+    """The short tag a board prints after a row that is not ranked, or ""."""
+    if row.get("ranked", True) is not False:
+        return ""
+    return f"not ranked: grounding {row.get('grounding') or 'not_checkable'}"
 
 # ── the held-out block that is not there ───────────────────────────────────────
 # A journey board with no held-out split is a PUBLIC-ONLY measurement, and the one
