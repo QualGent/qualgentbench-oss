@@ -1,9 +1,13 @@
 # Frozen release 2026.12-r1
 
-The journey benchmark is frozen for the Q1 2027 model comparison (the "Q1 run"). This
-page says what is frozen, what may still change, and what happens when a scoring error
-is found. The owner approved the freeze on 2026-12-12 (QUA-3839); the freeze step is
-QUA-3840.
+Release `2026.12-r1` is the current release: a tagged state of the bench. This page says
+what is in it, what may still change, and what happens when a scoring error is found. The
+owner approved the freeze on 2026-12-12 (QUA-3839); the freeze step is QUA-3840.
+
+The full model comparison planned for January 2027 (the "Q1 run") is not scheduled on
+this release. It waits for a team review of DevLoop's value and cost and for benchmark
+changes decided on 2026-12-14. Later releases are expected before that run. The rules
+below apply to whichever release the Q1 run uses.
 
 ## What is frozen
 
@@ -19,7 +23,7 @@ QUA-3840.
 | Episode-record contract | version 1, schemas hash `b95ebbd9a419…` | same command, `inputs.contract` |
 | Adjudicator | Qwen3 235B A22B 2507 on Bedrock, prompt version 3, 3 runs, temperature 0, max tokens 4000 (pin `7286f2ccb157…`) | same command, `inputs.adjudicator` and `not_hashed.adjudicator_pin` |
 | Git tag | `v2026.12-r1`, on the merge of the freeze epic into `main` | `git show v2026.12-r1` |
-| Lab kind | the `qgb-journey` version registered from the tagged commit | the release notes of the tag |
+| Lab kind | `qgb-journey@27`, registered on 2026-12-14 from lab infra commit `b144fd1` (bench pin `f16027f`, the tagged commit) | `get_kind qgb-journey` with version 27 |
 
 Every journey verdict carries `metrics.scoring_release` and `metrics.rules_release`. A
 result that does not say `406536ceac43` was not scored by this release.
@@ -71,5 +75,6 @@ registered for it, and that kind must still stamp `406536ceac43`.
 - **The bare-arm step budget counts each device input.** One adb command is one step
   however the agent batches them: a shell call that chains several device commands is
   charged for each (see [architecture.md](architecture.md)).
-- **Gemini runs on the DevLoop arm only.** Gemini 4 Hydrogen has no bare-arm row in
-  this release. Under review by the owner.
+- **Gemini's bare-arm row is not decided.** The antigravity-cli adapter at the tag runs
+  the bare arm too (`mcp: none`), but no Gemini bare-arm result has been run on the
+  lab yet. Whether Gemini 4 Hydrogen gets a bare-arm row is the owner's decision.
