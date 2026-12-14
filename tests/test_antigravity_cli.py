@@ -372,8 +372,9 @@ def test_eager_tools_over_agys_budget_are_refused(tmp_path, google_env, monkeypa
 
 
 @pytest.mark.parametrize("kwargs,needle", [
-    ({"no_mcp": True}, "MCP (DevLoop) arm only"),
     ({"memory": "remembered"}, "memory"),
+    ({"memory": "remembered", "no_mcp": True}, "memory"),
+    ({"addendum": "Be terse.", "no_mcp": True}, "system addendum"),
     ({"addendum": "Be terse."}, "system addendum"),
 ])
 def test_unsupported_arms_are_refused(tmp_path, google_env, kwargs, needle):
@@ -383,9 +384,13 @@ def test_unsupported_arms_are_refused(tmp_path, google_env, kwargs, needle):
 
 
 def test_arm_refusal_for_the_cli():
+    # Both tool arms run (the bare arm since QUA-3895); the other three stay refused.
     assert agy.arm_refusal(mcp_server=True, mode="journey") is None
-    assert "bare arm" in agy.arm_refusal(mcp_server=False, mode="journey")
-    assert "creation" in agy.arm_refusal(mcp_server=True, mode="create")
+    assert agy.arm_refusal(mcp_server=False, mode="journey") is None
+    for mcp in (True, False):
+        assert "creation" in agy.arm_refusal(mcp_server=mcp, mode="create")
+        assert "memory" in agy.arm_refusal(mcp_server=mcp, memory=True)
+        assert "system addendum" in agy.arm_refusal(mcp_server=mcp, system_addendum=True)
 
 
 def test_prepare_refuses_a_non_gemini_model(tmp_path, google_env):
@@ -494,9 +499,11 @@ def test_cli_gate_refuses_unsupported_arms():
 
     from qualgentbench.cli import _gate_agent_arm
     _gate_agent_arm("antigravity-cli", "journey", "http://127.0.0.1:51871", None)
+    _gate_agent_arm("antigravity-cli", "journey", None, None)    # the bare arm (QUA-3895)
     _gate_agent_arm("codex-cli", "journey", None, None)          # other agents untouched
-    for args in (("journey", None, None), ("create", "http://x", None),
-                 ("journey", "http://x", Path("addendum.md"))):
+    for args in (("create", "http://x", None), ("create", None, None),
+                 ("journey", "http://x", Path("addendum.md")),
+                 ("journey", None, Path("addendum.md"))):
         with pytest.raises(click.ClickException):
             _gate_agent_arm("antigravity-cli", *args)
 
@@ -508,7 +515,7 @@ def test_preflight_auth_check(google_env):
     ok = _check_auth(cfg)
     assert ok.passed and "google_user_adc" in ok.detail and AGY_VERSION_PIN in ok.detail
     bare = _check_auth(SimpleNamespace(**{**vars(cfg), "mcp_server": None}))
-    assert not bare.passed and "MCP (DevLoop) arm only" in bare.detail
+    assert bare.passed and "google_user_adc" in bare.detail    # the bare arm (QUA-3895)
 
 
 def test_a_vertex_quota_error_reads_as_rate_limited():

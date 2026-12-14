@@ -18,9 +18,11 @@ one turn in the episode's workspace. Everything the CLI reads lives in a per-epi
 * `.gemini/config/mcp_config.json` — the harness's MCP servers (`serverUrl` for http),
   `EAGER_TOOLS` declared eager, every other tool lazy (reached through `call_mcp_tool`).
 * `.gemini/config/agents/<AGENT_NAME>.md` — a custom main agent granting only the file
-  tools. Its body is agy's own identity text plus the MCP servers' instructions (below).
+  tools (and `run_command` on the bare arm). Its body is agy's own identity text plus the
+  MCP servers' instructions (below).
 * `.gemini/config/hooks.json` — a PreToolUse gate (`_GATE_HOOK`) that denies every tool
-  outside the device MCP tools and the file tools, file access outside the workspace
+  outside the device MCP tools, the file tools and (bare arm) `run_command`, file access
+  outside the workspace
   (reads of agy's own MCP schema files and this conversation's offloaded screenshots
   excepted), and runs the shared budget hook on every allowed call. It fails CLOSED:
   agy 1.5.25+ lets a PreToolUse hook that errors fail OPEN, so the gate catches its own
@@ -42,11 +44,40 @@ raw stream is kept beside it as `agent/agy_events.ndjson`, with `agy_hook_calls.
 model was offered); agy's own transcript and the screenshots it received stay under
 `agy_home/.gemini/antigravity-cli/brain/`.
 
-Arms: DevLoop (MCP) arm only. The bare arm (`mcp: none`, adb through a shell), the memory
-arm, a system addendum and creation episodes are REFUSED (`arm_refusal`): the journey
-board is a DevLoop-arm board, and each of the others would need its own measured design
-(a shell tool, a second system channel) before its numbers could sit beside claude-code's
-and codex's.
+Arms: the DevLoop (MCP) arm and, since QUA-3895, the bare arm (`mcp: none`: adb in a
+shell). The memory arm, a system addendum and creation episodes are REFUSED
+(`arm_refusal`): each would need its own measured design (a second system channel)
+before its numbers could sit beside claude-code's and codex's.
+
+The bare arm (QUA-3895; agy 1.5.26 measured 2026-12-13 against a mock model, no spend):
+
+* Tool: agy's `run_command` (`CommandLine`, `WaitMsBeforeAsync` 500-10000 ms,
+  `IsDaemon`, `NotificationTimeoutSeconds`, `toolSummary`; no working-directory or
+  blocking argument). The agent definition grants it and the gate allows it on this arm
+  only; `settings.json` allows `command(*)` with the terminal sandbox OFF
+  (`SHELL_SETTINGS`: with it on, adb cannot even start).
+* Every command runs in a NEW session at the workspace, in a PTY (CRLF, stderr merged),
+  with the episode's environment: `ANDROID_ADB_SERVER_PORT`/`_ADDRESS` (the bench's adb
+  meter, so every adb request is metered and charged exactly as claude-code's) and
+  `QGB_WORKSPACE` reach it. A `cd` or `export` does not carry to the next command.
+* A command that outlives `WaitMsBeforeAsync` (10 s at most) goes on in the background;
+  agy wakes the model when it ends and waits for it before exiting, and the stream's
+  tool step then carries the final output. An `IsDaemon` command is ended when agy
+  exits and never gets a result (like a step killed mid-flight). A backgrounded command
+  runs in its own session, so after a budget or wall-clock stop `cleanup` kills what the
+  episode left (`kill_left_behind`).
+* The translator (`to_claude_stream`) writes each call as claude-code's `Bash`
+  (`command` = `CommandLine`) and its answer in Bash's shape (`_shell_result`): the
+  output alone, `Exit code <n>` and `is_error` on a non-zero exit, and claude-code's
+  `Shell cwd was reset to <workspace>` line, so the bench's translator, scorer and
+  contamination scan read it exactly as a claude-code Bash call, with every command
+  starting at the workspace as agy runs it. Nothing in `adapters/translate.py` or any
+  other scoring module changed: the scoring release does not move.
+* Treatment differences from claude-code's Bash: an answer over ~10 KB reaches the model
+  as a preview with the middle cut out (`<truncated N of M bytes …>`; claude-code's limit
+  is ~30,000 characters), the whole answer saved under the brain dir, which the agent may
+  read; a command over 10 s is backgrounded rather than waited on (claude-code waits up
+  to 2 minutes); agy's own `run_command` description is in the prompt.
 
 Treatment differences (measured 2026-12-08 against a recording mock of the Gemini API —
 no model spend — and the board's saved transcripts), so a board can say what differs:
@@ -158,6 +189,21 @@ READ_FILE_TOOLS = frozenset({"read_file", "view_file"})
 AGENT_FILE_TOOLS = ("read_file", "write_file", "edit_file")
 # agy's MCP-resource tools; they read only the configured MCP servers.
 MCP_RESOURCE_TOOLS = frozenset({"list_resources", "read_resource"})
+# agy's shell tool (agent-definition and stream name alike), granted on the bare arm only
+# (QUA-3895). Its arguments: `CommandLine`, `Cwd`, `WaitMsBeforeAsync`, `Blocking`.
+SHELL_TOOL = "run_command"
+# agy's terminal settings on the bare arm: the terminal sandbox OFF, as claude-code's
+# Bash runs unsandboxed on the bare arm. Measured with agy 1.5.26 (2026-12-13, mock
+# model, no spend): with the sandbox on (`enableTerminalSandbox: true` or `--sandbox`),
+# `adb` itself cannot start ("operation not permitted: adb"), the network is closed and
+# a workspace `mkdir` is refused, so no bare episode could reach the device. It must be
+# a JSON boolean: agy ignores the string "on" (a command run with "on" wrote outside the
+# workspace and read ~/.config, exactly as with the sandbox off).
+SHELL_SETTINGS = {"enableTerminalSandbox": False}
+# The name and argument the bench's translator and scorer read a shell call by
+# (`adapters/translate.py` `_shell_command`, `bugs._shell_command`): a translated
+# `run_command` reads exactly like a claude-code `Bash` call.
+CLAUDE_SHELL_TOOL = "Bash"
 
 # The DevLoop tools declared to the model in full (agy `eager`), kept under agy's eager
 # size budget (module docstring): every tool a DevLoop-arm board agent has called, plus
@@ -200,11 +246,10 @@ class ArmUnsupported(RuntimeError):
 
 def arm_refusal(*, mcp_server: bool, mode: str | None = None, memory: bool = False,
                 system_addendum: bool = False) -> str | None:
-    """Why antigravity-cli must not run this arm, or None. The DevLoop (MCP) arm of a
-    hunt or journey board is the one measured."""
-    if not mcp_server:
-        return ("antigravity-cli runs the MCP (DevLoop) arm only: the bare arm drives adb "
-                "through a shell, and agy's shell is withheld (pass --mcp-server)")
+    """Why antigravity-cli must not run this arm, or None. The DevLoop (MCP) arm and the
+    bare arm (`mcp_server` False: adb through agy's `run_command`, QUA-3895) are run;
+    memory arms, a system addendum and creation episodes are not."""
+    del mcp_server            # both tool arms run (module docstring, "Arms")
     if mode == "create":
         return "antigravity-cli does not run creation episodes (--mode create)"
     if memory:
@@ -420,11 +465,18 @@ class AntigravityCliAdapter(AgentAdapter):
             json.dumps({"mcpServers": self._agy_mcp_servers(context, servers, surfaces)},
                        indent=2) + "\n")
         (cfg / "agents" / f"{AGENT_NAME}.md").write_text(self._agent_md(
-            {n: s.get("instructions") or "" for n, s in surfaces.items()}))
+            {n: s.get("instructions") or "" for n, s in surfaces.items()},
+            shell=self.shell_arm(context)))
         (cfg / "hooks.json").write_text(json.dumps(self._hooks_json(context), indent=2) + "\n")
         (self._app_data(context) / "settings.json").write_text(
-            json.dumps(self._settings(servers), indent=2) + "\n")
+            json.dumps(self._settings(servers, shell=self.shell_arm(context)), indent=2)
+            + "\n")
         context.agent_cli_version = self.installed_version()
+
+    @staticmethod
+    def shell_arm(context: RunContext) -> bool:
+        """The bare arm: no MCP server, adb through agy's `run_command` (QUA-3895)."""
+        return bool(context.no_mcp)
 
     def _surface(self, entry: dict) -> dict:
         """The server's instructions and tools: as `run` read them, else read now
@@ -499,7 +551,8 @@ class AntigravityCliAdapter(AgentAdapter):
         return out
 
     @staticmethod
-    def _agent_md(instructions: dict[str, str] | None = None) -> str:
+    def _agent_md(instructions: dict[str, str] | None = None, *, shell: bool = False) -> str:
+        """The custom main agent: the file tools, plus `run_command` on the bare arm."""
         body = AGY_IDENTITY
         served = {n: t.strip() for n, t in (instructions or {}).items() if t.strip()}
         if served:
@@ -507,21 +560,37 @@ class AntigravityCliAdapter(AgentAdapter):
                 f"\n\n## {name}\n{text}" for name, text in served.items())
         return ("---\n"
                 f"name: {AGENT_NAME}\n"
-                "description: Mobile QA tester that drives the device through its MCP tools.\n"
+                + ("description: Mobile QA tester that drives the device with adb in a "
+                   "shell.\n" if shell else
+                   "description: Mobile QA tester that drives the device through its MCP "
+                   "tools.\n") +
                 "tools:\n"
-                + "".join(f"  - {t}\n" for t in AGENT_FILE_TOOLS) +
+                + "".join(f"  - {t}\n" for t in (*AGENT_FILE_TOOLS,
+                                                    *((SHELL_TOOL,) if shell else ()))) +
                 "mainAgent: true\n"
                 "subagent: false\n"
                 "---\n"
                 f"{body}\n")
 
     @staticmethod
-    def _settings(servers: dict[str, dict]) -> dict:
+    def _settings(servers: dict[str, dict], *, shell: bool = False) -> dict:
+        """agy's permission settings. The DevLoop arm denies every command; the bare arm
+        allows them, outside agy's terminal sandbox (`SHELL_SETTINGS`), as claude-code's
+        Bash runs on the bare arm. The gate is the layer that decides either way."""
+        url_deny = ["execute_url(*)", "download_url(*)", "read_url(*)"]
+        if shell:
+            return {
+                "permissions": {"allow": ["command(*)"], "deny": url_deny},
+                "agentMode": "",
+                "toolPermission": "request-review",
+                **SHELL_SETTINGS,
+                "allowNonWorkspaceAccess": "off",
+                "artifactReviewPolicy": "always-proceed",
+            }
         return {
             "permissions": {
                 "allow": [f"mcp({name}/*)" for name in servers],
-                "deny": ["command(*)", "unsandboxed(*)", "execute_url(*)",
-                         "download_url(*)", "read_url(*)"],
+                "deny": ["command(*)", "unsandboxed(*)", *url_deny],
             },
             "agentMode": "",
             "toolPermission": "request-review",
@@ -563,6 +632,9 @@ class AntigravityCliAdapter(AgentAdapter):
             file_tools=json.dumps(sorted(FILE_TOOLS)),
             read_tools=json.dumps(sorted(READ_FILE_TOOLS)),
             resource_tools=json.dumps(sorted(MCP_RESOURCE_TOOLS)),
+            shell=self.shell_arm(context),
+            shell_tool=SHELL_TOOL,
+            claude_shell=CLAUDE_SHELL_TOOL,
         ))
         gate.chmod(0o755)
         return {"qgb-gate": {"PreToolUse": [{
@@ -620,16 +692,81 @@ class AntigravityCliAdapter(AgentAdapter):
         raw_path.parent.mkdir(parents=True, exist_ok=True)
         raw_path.write_text(raw)
         transcript = to_claude_stream(raw, servers=list(self._mcp_servers(context)),
-                                      cli_version=context.agent_cli_version)
+                                      cli_version=context.agent_cli_version,
+                                      shell=self.shell_arm(context))
         (context.run_dir / "agent" / "transcript.txt").write_text(transcript)
         return transcript, exit_code
 
     def cleanup(self, context: RunContext) -> None:
         self._adc_copy(context).unlink(missing_ok=True)
+        kill_left_behind(self._home(context), context.run_dir)
 
     @classmethod
     def cli_version(cls, context: RunContext) -> str | None:
         return cls.installed_version()
+
+
+def _inside(path: str, root: str) -> bool:
+    return path == root or path.startswith(root.rstrip(os.sep) + os.sep)
+
+
+def _episode_processes(home: str, root: str) -> list[int]:
+    """Pids of this user's processes that belong to one episode's agy: environment
+    `HOME=<home>` (Linux, /proc: every process agy started inherits it, whatever
+    session it runs in and wherever it `cd`s) or a working directory under `root` (the
+    episode's run dir; on macOS, where another process's environment is not readable,
+    through `lsof`: agy starts every command in the workspace)."""
+    pids: set[int] = set()
+    needle = f"HOME={home}".encode()
+    proc = Path("/proc")
+    if (proc / "self" / "environ").exists():
+        for d in proc.iterdir():
+            if not d.name.isdigit():
+                continue
+            try:
+                if needle in (d / "environ").read_bytes().split(b"\0"):
+                    pids.add(int(d.name))
+                    continue
+                if _inside(os.readlink(d / "cwd"), root):
+                    pids.add(int(d.name))
+            except OSError:
+                continue
+        return sorted(pids)
+    try:
+        out = subprocess.run(["lsof", "-w", "-d", "cwd", "-Fpn"], capture_output=True,
+                             text=True, timeout=30, check=False).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    pid = None
+    for line in out.splitlines():
+        if line.startswith("p") and line[1:].isdigit():
+            pid = int(line[1:])
+        elif line.startswith("n") and pid is not None and _inside(line[1:], root):
+            pids.add(pid)
+    return sorted(pids)
+
+
+def kill_left_behind(home: Path, root: Path) -> list[int]:
+    """SIGKILL every process an episode's agy left running (bare arm, QUA-3895). agy runs
+    each `run_command` in a new session, so a command it backgrounded (one that outlived
+    `WaitMsBeforeAsync`) is outside the agent's process group, and `base.run`'s group
+    kill does not reach it: measured with agy 1.5.26, a backgrounded `sleep` survived
+    SIGTERM of agy and the group SIGKILL. agy itself waits for such a task on a normal
+    exit and ends its `IsDaemon` tasks, so this finds something only after a budget,
+    wall-clock or sentinel stop. Matched by the episode's own HOME or run dir, which no
+    other episode shares. Returns the pids signalled."""
+    import signal
+    me = os.getpid()
+    killed = []
+    for pid in _episode_processes(str(home.resolve()), str(root.resolve())):
+        if pid == me:
+            continue
+        try:
+            os.kill(pid, signal.SIGKILL)
+            killed.append(pid)
+        except OSError:
+            pass
+    return killed
 
 
 # The PreToolUse gate (agy hooks.json; stdin `{"toolCall": {"name", "args"}, …}`, stdout
@@ -649,6 +786,9 @@ SERVERS = {servers}
 FILE_TOOLS = set({file_tools})
 READ_TOOLS = set({read_tools})
 RESOURCE_TOOLS = set({resource_tools})
+SHELL = {shell}
+SHELL_TOOL = {shell_tool!r}
+CLAUDE_SHELL = {claude_shell!r}
 
 
 def decide(decision, reason=""):
@@ -702,8 +842,16 @@ def main():
         if via in SERVERS:
             server = via
             tool = str(args.get("ToolName") or args.get("tool_name") or args.get("tool") or "")
-    if server is None and name not in FILE_TOOLS and name not in RESOURCE_TOOLS:
+    shell_call = SHELL and name == SHELL_TOOL
+    if (server is None and not shell_call and name not in FILE_TOOLS
+            and name not in RESOURCE_TOOLS):
         deny(name, "%s is not available in this environment; use the device tools." % name)
+
+    if shell_call and not (isinstance(args, dict) and isinstance(args.get("CommandLine"), str)):
+        # Bare arm (QUA-3895). agy runs every command in a new session at the workspace
+        # (agy 1.5.26 has no working-directory argument), so the command line is all the
+        # contamination scan needs; one it cannot read is not run.
+        deny(name, "run_command needs a CommandLine")
 
     if name in FILE_TOOLS:
         paths = [v for k, v in (args.items() if isinstance(args, dict) else [])
@@ -720,7 +868,8 @@ def main():
     if BUDGET:
         # Every allowed call, as claude-code's `*` PreToolUse matcher does: the hook
         # records the meter's running total and denies a device call past the cap.
-        budget_name = "mcp__%s__%s" % (server, tool) if server is not None else name
+        budget_name = ("mcp__%s__%s" % (server, tool) if server is not None
+                       else CLAUDE_SHELL if shell_call else name)
         proc = subprocess.run([BUDGET],
                               input=json.dumps({{"tool_name": budget_name}}),
                               text=True, capture_output=True, timeout=20)
@@ -748,12 +897,24 @@ def _claude_tool_name(name: str, servers: list[str]) -> str:
     return name
 
 
-def _claude_call(name: str, params: object, servers: list[str]) -> tuple[str, dict]:
+def _claude_call(name: str, params: object, servers: list[str], *,
+                 shell: bool = False) -> tuple[str, dict]:
     """(claude tool name, input) of an agy tool call. `call_mcp_tool` on one of the
     harness's servers is that server's tool (`mcp__<server>__<ToolName>`, input =
     `Arguments`), exactly as an eager call to it would read; agy's own `toolSummary`
-    argument is dropped from MCP inputs (it is agy UI text, not a tool argument)."""
+    argument is dropped from MCP inputs (it is agy UI text, not a tool argument).
+    On the bare arm (`shell`, QUA-3895) `run_command` is claude-code's `Bash` with
+    `command` = `CommandLine` and nothing else, so the bench's
+    translator, scorer and contamination scan read it as they read a claude-code shell
+    call."""
     p = dict(params) if isinstance(params, dict) else {}
+    if shell and name == SHELL_TOOL:
+        # `toolSummary` is agy's UI text and dropped, as from MCP inputs: the raw-arm
+        # scorer reads "adb" anywhere in a shell call's input as a device call
+        # (`bugs._ordered_stream`), so a summary such as "List adb devices" would turn
+        # an `ls` into one.
+        command = p.get("CommandLine")
+        return CLAUDE_SHELL_TOOL, {"command": command if isinstance(command, str) else ""}
     if name == CALL_MCP_TOOL and str(p.get("ServerName") or "") in servers:
         args = p.get("Arguments")
         if isinstance(args, str):
@@ -786,6 +947,53 @@ def _claude_usage(u: dict | None) -> dict:
             "thinking_tokens": int(u.get("thinking_tokens") or 0)}
 
 
+# agy's run_command answer (1.5.26, measured 2026-12-13 against a mock model): an optional
+# `Duration: <t>` line (a command that outlived `WaitMsBeforeAsync` and finished in the
+# background), `Command exited with code <n>.`, a blank line, then `Command output:` and
+# the PTY's output (CRLF line ends, stderr merged) or `No output from the command.`
+# An answer over ~10 KB reaches the model (and the stream) as a preview: this header, then
+# the answer above with `<truncated N of M bytes from the middle of the output>` in its
+# middle; the whole answer is saved under the conversation's brain dir, which the model
+# may read. The preview is what the agent saw, so it is what the transcript keeps.
+_SHELL_PREVIEW = re.compile(
+    r"\AThe tool's output was truncated due to being too long\. You can find the full "
+    r"output in a file at \S+?\.?\n\nHere is a preview with the middle of the output "
+    r"truncated:\n")
+_SHELL_RESULT = re.compile(
+    r"\A(?:Duration:[^\n]*\n)?Command exited with code (?P<code>-?\d+)\.\n\n"
+    r"(?:Command output:\n(?P<out>.*)|No output from the command\.\s*)\Z", re.DOTALL)
+
+
+def _shell_result(info: dict, cwd: str | None) -> tuple[list[dict], bool]:
+    """(content, is_error) of a finished `run_command`, in claude-code Bash's shape: the
+    output alone (LF line ends), `Exit code <n>` on top and `is_error` for a non-zero
+    exit, `(Bash completed with no output)` for none. Every agy command runs in a new
+    session at the workspace, so each result carries claude-code's own `Shell cwd was
+    reset to <workspace>` line: the contamination scan then starts the next command
+    where agy does (a `cd` never carries over), and the scorer drops the line as it
+    drops claude-code's. An answer of another shape (a refusal, a format a later agy
+    writes) is kept as it came, as an error when agy says so."""
+    error = info.get("error")
+    if isinstance(error, dict) and error:
+        return [{"type": "text", "text": str(error.get("message") or error)}], True
+    output = info.get("output")
+    text = output if isinstance(output, str) else ("" if output is None else json.dumps(output))
+    m = _SHELL_RESULT.match(_SHELL_PREVIEW.sub("", text, count=1))
+    if m is None:
+        return [{"type": "text", "text": text}], False
+    code = int(m.group("code"))
+    body = (m.group("out") or "").replace("\r\n", "\n")
+    if code != 0:
+        body = f"Exit code {code}\n{body}"
+    elif not body:
+        body = "(Bash completed with no output)"
+    if cwd:
+        # First, not last as claude-code writes it: the scorer drops the line with its
+        # own newline, so the device text left is the output byte for byte.
+        body = f"Shell cwd was reset to {cwd}\n{body}"
+    return [{"type": "text", "text": body}], code != 0
+
+
 def _result_content(info: dict) -> tuple[list[dict], bool, int]:
     """(content blocks, is_error, images attached) for a finished agy tool step."""
     error = info.get("error")
@@ -808,7 +1016,8 @@ def _result_content(info: dict) -> tuple[list[dict], bool, int]:
     return [{"type": "text", "text": clean}, *blocks], False, images
 
 
-def to_claude_stream(raw: str, *, servers: list[str], cli_version: str | None = None) -> str:
+def to_claude_stream(raw: str, *, servers: list[str], cli_version: str | None = None,
+                     shell: bool = False) -> str:
     """Translate agy's `--output-format stream-json` into claude-code stream-json.
 
     One `assistant` event per finished agent_response step (its text, its usage, id
@@ -817,9 +1026,15 @@ def to_claude_stream(raw: str, *, servers: list[str], cli_version: str | None = 
     it finishes (DONE or ERROR; an error is `is_error`), and a final `result` carrying
     agy's cumulative usage. A step killed mid-flight has no result, as on claude-code.
     Lines that are not JSON (agy's own stderr) are dropped; the raw stream is kept
-    separately by the adapter."""
+    separately by the adapter.
+
+    `shell` (the bare arm, QUA-3895): `run_command` is written as claude-code's `Bash`
+    and its answer in Bash's shape (`_claude_call`, `_shell_result`). On the DevLoop arm
+    the shell is withheld, and a `run_command` the gate refused stays as agy named it,
+    so the contamination scan never reads a command that was not run."""
     out: list[dict] = []
     model = None
+    cwd: str | None = None
     texts: dict[int, list[str]] = {}
     announced: set[int] = set()
     finished: set[int] = set()
@@ -835,6 +1050,7 @@ def to_claude_stream(raw: str, *, servers: list[str], cli_version: str | None = 
         if kind == "init":
             init = e.get("init") or {}
             model = init.get("model") or model
+            cwd = init.get("cwd") or cwd
             out.append({"type": "system", "subtype": "init", "harness": "antigravity-cli",
                         "model": model, "cwd": init.get("cwd"),
                         "agy_version": cli_version,
@@ -859,14 +1075,18 @@ def to_claude_stream(raw: str, *, servers: list[str], cli_version: str | None = 
                 tid = f"agy-tool-{idx}"
                 if idx not in announced:
                     announced.add(idx)
-                    tool_name, params = _claude_call(name, info.get("parameters"), servers)
+                    tool_name, params = _claude_call(name, info.get("parameters"), servers,
+                                                     shell=shell)
                     out.append({"type": "assistant", "message": {
                         "id": tid, "model": model, "role": "assistant",
                         "content": [{"type": "tool_use", "id": tid, "name": tool_name,
                                      "input": params}]}})
                 if state in ("DONE", "ERROR") and idx not in finished:
                     finished.add(idx)
-                    content, is_error, _ = _result_content(info)
+                    if shell and name == SHELL_TOOL:
+                        content, is_error = _shell_result(info, cwd)
+                    else:
+                        content, is_error, _ = _result_content(info)
                     if state == "ERROR":
                         is_error = True
                     out.append({"type": "user", "message": {"role": "user", "content": [{
