@@ -170,6 +170,15 @@ BEDROCK_PRICING: dict[str, dict[str, dict[str, float] | None]] = {
                      "output": 55.00},
         "global": {"input": 10.00, "cached_input": 1.00, "cache_write": 12.50,
                    "output": 50.00}},
+    # GPT-6.3 Astra (QUA-3897). Copied from the lab's price table
+    # (qualgent-research-infra lab/pricing/prices.yaml, `bedrock` us.openai.gpt-6.3-astra,
+    # effective 2026-12-14): the AWS Price List API, same query, "OpenAI GPT-6.3 Astra"
+    # USE2-MP:USE2_{input,output,cache_read,cache_write_30m}_tokens_standard. Regional only:
+    # the lab table has no global row, so a `global.` episode stays unpriced rather than
+    # take a derived number. Its >272K long-context rows are not modelled (as for 6.0).
+    "gpt-6.3-astra": {
+        "regional": {"input": 8.80, "cached_input": 0.44, "cache_write": 11.00,
+                     "output": 44.00}},
     "kimi-k3": {
         "regional": {"input": 3.30, "cached_input": 0.33, "cache_write": 4.125,
                      "output": 16.50},
@@ -276,7 +285,8 @@ def _rates(model: str, provider: str | None = None) -> dict[str, float] | None:
         if row is None:
             return None
         parts = bedrock_parts(model)
-        return row["global" if parts and parts[0] == "global" else "regional"]
+        # A row may carry one scope only (gpt-6.3-astra): the other scope is unpriced.
+        return row.get("global" if parts and parts[0] == "global" else "regional")
     if model in PRICING:
         return PRICING[model]
     return PRICING.get(normalize_model(model))
