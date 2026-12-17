@@ -8,7 +8,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from .base import AgentAdapter, AuthRefused, RunContext
 from .bedrock_tool_shim import BedrockToolShim, bedrock_runtime_origin
@@ -94,6 +94,45 @@ class CodexCliAdapter(AgentAdapter):
     @classmethod
     def _home_dir(cls, context: RunContext) -> Path:
         return cls._codex_home(context) / "home"
+
+    #: Model metadata the bench supplies to codex for Bedrock models that the pinned
+    #: codex (0.156.1, the lab kind's CODEX_VERSION) has no built-in catalog entry for
+    #: (QUA-3897). Without an entry codex logs "Model metadata for `…` not found.
+    #: Defaulting to fallback metadata" and runs the model with no apply_patch tool,
+    #: no reasoning settings and the generic prompt. Keyed by the exact model id;
+    #: every other model gets no `model_catalog_json`, so its config.toml is unchanged.
+    #:
+    #: The file is codex's own GPT-6.3 Astra entry (openai/codex, Apache-2.0,
+    #: `codex-rs/models-manager/models.json` at rust-v0.177.4, with the Bedrock-runtime
+    #: rules of `codex-rs/model-provider/src/amazon_bedrock/` at that tag), mapped to the
+    #: 0.156.1 `ModelsResponse` schema by `scripts/build_codex_model_catalog.py`, which
+    #: says where every changed value comes from. It holds the `global.` and `us.`
+    #: routing twins, as codex's runtime catalog does.
+    #:
+    #: A configured catalog REPLACES codex's built-in Bedrock catalog (0.156.1
+    #: `AmazonBedrockModelProvider::models_manager`); it does not add to it. That is
+    #: why it is written only for the models listed here.
+    _MODEL_CATALOGS: ClassVar[dict[str, str]] = {
+        "us.openai.gpt-6.3-astra": "gpt-6.3-astra.json",
+        "global.openai.gpt-6.3-astra": "gpt-6.3-astra.json",
+    }
+    _MODEL_CATALOG_DIR = Path(__file__).resolve().parent.parent / "data" / "codex-model-catalogs"
+
+    @classmethod
+    def model_catalog_source(cls, context: RunContext) -> Path | None:
+        """The packaged catalog for this episode's model on Bedrock, else None."""
+        if cls._provider(context) != providers.BEDROCK:
+            return None
+        name = cls._MODEL_CATALOGS.get(context.force_model or context.model or "")
+        return cls._MODEL_CATALOG_DIR / name if name else None
+
+    def _write_model_catalog(self, context: RunContext, source: Path) -> Path:
+        """Copy the packaged catalog into this episode's CODEX_HOME (codex reads
+        `model_catalog_json` as a path to a JSON file). Idempotent."""
+        target = self._codex_home(context) / "model_catalog.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        return target
 
     @classmethod
     def provider_for(cls, model: str | None, provider: str | None = None) -> str:
@@ -389,6 +428,11 @@ class CodexCliAdapter(AgentAdapter):
             # it reads AWS_BEARER_TOKEN_BEDROCK and AWS_REGION. `amazon-bedrock` (the
             # Mantle route) 404s for these models (live check, 2026-11-17).
             lines.append(f"model_provider = {self._toml_value(providers.CODEX_BEDROCK_PROVIDER)}")
+        if catalog := self.model_catalog_source(context):
+            # Only for a model in _MODEL_CATALOGS (QUA-3897); no other model's config
+            # gains this line.
+            path = self._write_model_catalog(context, catalog)
+            lines.append(f"model_catalog_json = {self._toml_value(str(path))}")
         # Memory (QUA-3488) rides the same channel, after any creation template. Never
         # `model_instructions_file`, which replaces Codex's base prompt; the brief on
         # stdin is untouched, and `features.memories` stays disabled in argv.
