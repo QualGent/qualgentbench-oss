@@ -957,3 +957,66 @@ def test_the_view_is_handed_back_only_to_a_linux_non_root_user(monkeypatch, tmp_
     monkeypatch.setattr(os, "getuid", lambda: 0)
     launch.hand_view_to_host("img:1", tmp_path, RUN_ID)
     assert len(calls) == 1
+
+
+# ── a root-owned stop.json on Linux (QUA-2849) ────────────────────────────────
+
+def _root_owned_stop(monkeypatch, *, docker_removes: bool):
+    """This user cannot unlink stop.json (the container wrote it as root); the
+    throwaway container either removes it or fails too."""
+    calls = []
+    real_unlink = Path.unlink
+
+    def unlink(self, missing_ok=False):
+        if self.name == "stop.json" and self.exists():
+            raise PermissionError(13, "Permission denied", str(self))
+        return real_unlink(self, missing_ok=missing_ok)
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        if docker_removes:
+            real_unlink(Path(cmd[cmd.index("-v") + 1].split(":")[0]) / cmd[-1].split(
+                f"{launch.CONTAINER_RUNS}/", 1)[1])
+            return SimpleNamespace(returncode=0, stderr="")
+        return SimpleNamespace(returncode=1, stderr="permission denied")
+
+    monkeypatch.setattr(Path, "unlink", unlink)
+    monkeypatch.setattr(launch, "run", run)
+    monkeypatch.setattr(launch.platform, "system", lambda: "Linux")
+    return calls
+
+
+def test_a_stop_file_this_user_cannot_remove_is_never_read_as_the_next_segments(
+        host, monkeypatch, capsys):
+    """Segment 2 exits 75 without writing a stop file; segment 1's is root-owned and
+    stays on disk. It must not be read as segment 2's (an instant, endless resume),
+    and the failed removal is said, not swallowed."""
+    calls = _root_owned_stop(monkeypatch, docker_removes=False)
+    rc = _launch(host, monkeypatch,
+                 [(75, _five_hour(time.time() + 600)), (75, None), (0, None)])
+    out = capsys.readouterr().out
+    assert rc == 75
+    assert len(host.docker.calls) == 2      # stopped; did not go round again
+    assert "could not remove" in out and "no stop.json" in out
+    [cmd] = calls
+    assert cmd[cmd.index("-c") + 1] == 'rm -f "$1"'
+    assert cmd[-1] == f"{launch.CONTAINER_RUNS}/_runs/{RUN_ID}/stop.json"
+    assert RUN_ID not in cmd[cmd.index("-c") + 1]
+
+
+def test_a_root_owned_stop_file_is_removed_through_the_container(host, monkeypatch, capsys):
+    calls = _root_owned_stop(monkeypatch, docker_removes=True)
+    rc = _launch(host, monkeypatch, [(75, _five_hour(time.time() + 600)), (0, None)])
+    assert rc == 0 and len(calls) == 1
+    assert "could not remove" not in capsys.readouterr().out
+    assert not (host.runs_dir / "_runs" / RUN_ID / "stop.json").exists()
+
+
+def test_a_fresh_stop_file_written_over_a_leftover_one_is_read(host, monkeypatch):
+    """The leftover is ignored only while it is unchanged: a segment that stops again
+    writes a new file, and that one drives the loop."""
+    _root_owned_stop(monkeypatch, docker_removes=False)
+    first, second = _five_hour(time.time() + 600), _five_hour(time.time() + 900)
+    second["stopped_at"] = "2026-09-09T13:00:00+00:00"
+    rc = _launch(host, monkeypatch, [(75, first), (75, second), (0, None)])
+    assert rc == 0 and len(host.docker.calls) == 3 and len(host.waits) == 2

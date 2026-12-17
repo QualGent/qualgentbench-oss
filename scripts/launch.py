@@ -547,7 +547,7 @@ def read_stop(runs_dir: Path, run_id: str) -> dict | None:
     return body if isinstance(body, dict) else None
 
 
-def clear_stop(runs_dir: Path, run_id: str) -> None:
+def clear_stop(runs_dir: Path, run_id: str, image: str | None = None) -> dict | None:
     """Delete the previous segment's stop.json before the next one starts.
 
     The harness already refuses to act on a rate-limit event older than the current
@@ -557,11 +557,29 @@ def clear_stop(runs_dir: Path, run_id: str) -> None:
     its `resume_after` would already be in the past, the wait would collapse to zero
     and the loop would spin. Clearing it first keeps "no stop.json" honest — so a 75
     with nothing to explain it stops the loop instead of feeding it stale state.
+
+    On Linux the container wrote the file as root, so this user's unlink fails
+    (QUA-2849). With `image` it is then removed through a throwaway root container,
+    like the view handback. Returns the stop file this could NOT remove (its parsed
+    body; None when it is gone), so the caller can refuse to read it as the next
+    segment's own, and says so in the log instead of failing silently.
     """
+    path = run_meta_dir(runs_dir, run_id) / "stop.json"
     try:
-        (run_meta_dir(runs_dir, run_id) / "stop.json").unlink(missing_ok=True)
-    except OSError:
-        pass
+        path.unlink(missing_ok=True)
+        return None
+    except OSError as exc:
+        error = exc
+    if image and platform.system() == "Linux" and "/" not in run_id and run_id not in (".", ".."):
+        try:
+            run(stop_clear_command(image, runs_dir, run_id), timeout=120)
+        except (OSError, subprocess.SubprocessError) as exc:
+            log(f"⚠ could not remove the previous segment's stop.json through docker: {exc}")
+        if not path.exists():
+            return None
+    leftover = read_stop(runs_dir, run_id) or {}
+    log(f"⚠ could not remove {path} ({error}); the next segment will not read it as its own")
+    return leftover
 
 
 def reset_time(stop: dict) -> float | None:
@@ -763,6 +781,16 @@ def view_handback_command(image: str, runs_dir: Path, run_id: str, uid: int,
             "-v", f"{runs_dir.resolve()}:{CONTAINER_RUNS}", image,
             "-c", 'mkdir -p "$1" && chown -R "$2" "$1"', "sh",
             posixpath.join(CONTAINER_RUNS, "_runs", run_id, "view"), f"{uid}:{gid}"]
+
+
+def stop_clear_command(image: str, runs_dir: Path, run_id: str) -> list[str]:
+    """A throwaway container (the same image, as root) that deletes the run's
+    root-owned stop.json (QUA-2849). The path goes in as an argument, never into the
+    script."""
+    return ["docker", "run", "--rm", "--pull", "never", "--entrypoint", "sh",
+            "-v", f"{runs_dir.resolve()}:{CONTAINER_RUNS}", image,
+            "-c", 'rm -f "$1"', "sh",
+            posixpath.join(CONTAINER_RUNS, "_runs", run_id, "stop.json")]
 
 
 def hand_view_to_host(image: str, runs_dir: Path, run_id: str) -> None:
@@ -1029,8 +1057,7 @@ def main() -> int:
                 run_id_file.unlink(missing_ok=True)
             except OSError:
                 pass
-            if resume_id:
-                clear_stop(runs_dir, resume_id)
+            leftover_stop = clear_stop(runs_dir, resume_id, image) if resume_id else None
 
             log(f"\nResuming {resume_id} (segment {segment} of at most {MAX_SEGMENTS}):"
                 if resume_id else "\nRunning:")
@@ -1039,6 +1066,10 @@ def main() -> int:
             started, started_segment = read_segment_started(run_id_file)
             log(f"\nrun finished (exit {rc}); results in {runs_dir}")
             stop = read_stop(runs_dir, run_id) if run_id else None
+            if stop is not None and leftover_stop is not None and stop == leftover_stop:
+                # The previous segment's file, which clear_stop could not remove: this
+                # segment wrote none (QUA-2849).
+                stop = None
             if run_id and started:
                 hand_view_to_host(image, runs_dir, run_id)
 
