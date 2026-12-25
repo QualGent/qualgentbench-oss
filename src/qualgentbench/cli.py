@@ -6,6 +6,7 @@ import asyncio
 import time
 import json
 import logging
+import hashlib
 import os
 import socket
 import subprocess
@@ -524,8 +525,9 @@ def _resolve_app_apk(app: dict, spec: dict | None = None, mode: str = "hunt") ->
     if env:
         return Path(env).expanduser()
     repo_root = Path(__file__).resolve().parents[2]
-    dist = repo_root / "dist" / app_id / "buggy.apk"
+    dist = _dist_apk_path(app_id)
     if dist.exists():
+        _check_dist_apk(app_id, dist, spec, mode)
         return dist
 
     # A creation episode (QUA-2856) is staged as its case's CLEAN journey episode, on
@@ -553,6 +555,73 @@ def _resolve_app_apk(app: dict, spec: dict | None = None, mode: str = "hunt") ->
     if app.get("apk_local"):
         return (repo_root / app["apk_local"]).resolve()
     return dist  # non-existent → caller reports + skips
+
+
+ALLOW_UNPUBLISHED_APK_ENV = "QUALGENTBENCH_ALLOW_UNPUBLISHED_APK"
+_UNPUBLISHED_WARNED: set[str] = set()
+
+
+def _dist_apk_path(app_id: str) -> Path:
+    """Where `scripts/build_app.py` leaves an app's local buggy build (gitignored)."""
+    return Path(__file__).resolve().parents[2] / "dist" / app_id / "buggy.apk"
+
+
+def _published_apk_meta(app_id: str, spec: dict | None, mode: str) -> dict | None:
+    """The `apk:` block a run of `mode` resolves for `app_id`, in `_resolve_app_apk`'s
+    order: the journey build for journey and create, else the spec's hunt build."""
+    if mode in ("journey", "create"):
+        from . import journey as _journey
+        jmeta = _journey.apk_meta(app_id)
+        if jmeta:
+            return jmeta
+    return (spec or {}).get("apk") or None
+
+
+_FILE_SHA256: dict[tuple[str, int, int], str] = {}
+
+
+def _file_sha256(path: Path) -> str:
+    """A file's sha256, cached per path, size and mtime (an APK is tens of MB)."""
+    st = path.stat()
+    key = (str(path.resolve()), st.st_size, st.st_mtime_ns)
+    if key not in _FILE_SHA256:
+        h = hashlib.sha256()
+        with path.open("rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        _FILE_SHA256[key] = h.hexdigest()
+    return _FILE_SHA256[key]
+
+
+def _check_dist_apk(app_id: str, dist: Path, spec: dict | None, mode: str) -> None:
+    """A local `dist/` build is checked like every downloaded one: against the sha256 of
+    the `apk:` block the run resolves. A stale build silently measured against a case
+    reads as a defect that does not fire, so a mismatch refuses the run, unless
+    QUALGENTBENCH_ALLOW_UNPUBLISHED_APK=1 says it is deliberate (the run then records
+    the local build's own hash, `_apk_sha256`). A block with no sha256 yet warns once.
+    A QUALGENTBENCH_APK_<ID> override is never checked: it is a deliberate choice,
+    while `dist/` is ambient."""
+    expected = str((_published_apk_meta(app_id, spec, mode) or {}).get("sha256") or "")
+    if not expected:
+        if app_id not in _UNPUBLISHED_WARNED:
+            _UNPUBLISHED_WARNED.add(app_id)
+            logger.warning("%s: its `apk:` block has no published sha256, so the local build "
+                           "%s runs unverified", app_id, dist)
+        return
+    actual = _file_sha256(dist)
+    if actual == expected:
+        return
+    if os.environ.get(ALLOW_UNPUBLISHED_APK_ENV) == "1":
+        logger.warning("%s: running the local build %s (sha256 %s), not the published %s, "
+                       "because %s=1; the run records the local hash", app_id, dist, actual,
+                       expected, ALLOW_UNPUBLISHED_APK_ENV)
+        return
+    raise click.ClickException(
+        f"{app_id}: the local build {dist} has sha256 {actual}, but the `apk:` block this "
+        f"run resolves says {expected}.\n"
+        "  Likely a rebuild that is not published yet, or a block not repointed to it.\n"
+        f"  Delete or rebuild the local file, or set {ALLOW_UNPUBLISHED_APK_ENV}=1 to run it "
+        "deliberately.")
 
 
 def _apk_download_help(app_id: str, apk_meta: dict, exc: Exception) -> str:
@@ -1140,7 +1209,15 @@ def _apk_sha256(app_id: str, suite: dict, mode: str) -> str | None:
     build in journey mode (journey-only defects live there), the hunt build otherwise.
     `None` when the resolved APK has no published hash (a local `dist/` build or a
     QUALGENTBENCH_APK_* override); a resume then cannot prove both machines ran the
-    same bytes, which is exactly what the compatibility check should say."""
+    same bytes, which is exactly what the compatibility check should say. A local
+    `dist/` build that differs from its block (allowed only with
+    QUALGENTBENCH_ALLOW_UNPUBLISHED_APK=1) records its own hash, so the run says which
+    bytes it measured."""
+    if not os.environ.get("QUALGENTBENCH_APK_" + app_id.upper().replace("-", "_")):
+        dist = _dist_apk_path(app_id)
+        published = str((_published_apk_meta(app_id, suite, mode) or {}).get("sha256") or "")
+        if published and dist.exists() and _file_sha256(dist) != published:
+            return _file_sha256(dist)
     if mode in ("journey", "create"):
         from . import journey as _journey
         jmeta = _journey.apk_meta(app_id) or {}
