@@ -291,7 +291,10 @@ the repository.
 
 Third parties resolve APKs in this order — pick whichever fits:
 1. `QUALGENTBENCH_APK_MYAPP=/path/to/buggy.apk` (env var, per app id, uppercased)
-2. a local `dist/myapp/buggy.apk` (what `build_app.py` produces; gitignored)
+2. a local `dist/myapp/buggy.apk` (what `build_app.py` produces; gitignored). It is
+   sha256-checked against the `apk:` block below: a mismatch refuses the run (set
+   `QUALGENTBENCH_ALLOW_UNPUBLISHED_APK=1` to run an unpublished rebuild on purpose; the run
+   then records the local build's hash), and a block with no sha256 yet warns once
 3. the spec's `apk:` block → HuggingFace dataset download, sha256-verified:
    ```yaml
    apk:

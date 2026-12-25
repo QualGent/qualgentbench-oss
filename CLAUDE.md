@@ -860,7 +860,8 @@ weeks and `medtimer-skip-logged-dose` was charged to agents for it (2026-09-14).
 A journey-only defect is a `bugs:` + `tasks:` entry in the spec with
 NO exploration feature, so hunt mode never activates it. Journey mode fetches the JOURNEY
 build — the test-case file's `apk:` block (`journey/<app>-buggy.apk` on HF, cache slot
-`journey/`); dist/ still wins locally. The hunt build does not carry the journey-only
+`journey/`); dist/ still wins locally, sha256-checked against the block it shadows
+(a mismatch refuses unless `QUALGENTBENCH_ALLOW_UNPUBLISHED_APK=1`). The hunt build does not carry the journey-only
 patches, so no other mode may score one (QUA-2739). Guided mode (the CLI default) installs
 the hunt build and plans only `bugs.guided_tasks`: a task whose bug is not a `state: broken`
 feature is never planned. It stays in the spec only because `build_app.py` wants a task per
