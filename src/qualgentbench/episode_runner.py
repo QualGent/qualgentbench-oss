@@ -2736,20 +2736,34 @@ def _step_budget(task: BenchmarkTask) -> int:
     return 70  # cap a model that loops without reporting
 
 
+#: The wall clock of every episode, and the smallest one a journey episode gets. A safety
+#: net against a wedged agent, not a budget: a lower ceiling stopped slow models mid-run
+#: and ranked them by token latency instead of testing ability.
+TIME_LIMIT_SEC = 3000
+#: Wall-clock seconds a journey episode gets per step of its step budget (QUA-3951). It
+#: exceeds TIME_LIMIT_SEC only above 150 steps, so a budget up to that keeps 3000 s.
+JOURNEY_SEC_PER_STEP = 20
+
+
+def _time_limit_sec(task: BenchmarkTask, step_cap: int) -> int:
+    """Per-episode wall-clock limit in seconds. Journey: scales with the step budget, so
+    a long case is stopped by its steps and not by the clock. Other modes: fixed."""
+    if (task.bug_spec or {}).get("mode") == "journey":
+        return max(TIME_LIMIT_SEC, JOURNEY_SEC_PER_STEP * step_cap)
+    return TIME_LIMIT_SEC
+
+
 class _TaskShim:
     """Adapt a BenchmarkTask to the minimal surface adapters/base touch:
     ``context.task.agent.timeout_sec`` and ``max_tool_calls``."""
 
     class _Agent:
-        # 3000s is a safety net against a wedged agent, not a budget — a lower
-        # ceiling stopped slow models mid-run and ranked them by token latency
-        # instead of testing ability.
-        def __init__(self, timeout_sec: int = 3000, max_tool_calls: int = 150) -> None:
-            self.timeout_sec = timeout_sec      # per-episode wall-clock safety net
+        def __init__(self, timeout_sec: int = TIME_LIMIT_SEC, max_tool_calls: int = 150) -> None:
+            self.timeout_sec = timeout_sec      # per-episode wall clock (see _time_limit_sec)
             self.max_tool_calls = max_tool_calls  # per-episode tool-call budget (see _step_budget)
 
     def __init__(self, task: BenchmarkTask, max_tool_calls: int | None = None) -> None:
         self._task = task
         cap = max_tool_calls if max_tool_calls is not None else _step_budget(task)
-        self.agent = self._Agent(max_tool_calls=cap)
+        self.agent = self._Agent(timeout_sec=_time_limit_sec(task, cap), max_tool_calls=cap)
         self.id = task.id

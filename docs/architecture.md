@@ -68,6 +68,13 @@ enforced from the same `interactions.json` file — a rule pinned by a test, so 
 a new agent never means adding a new counter. The hook fails closed: an unreadable
 meter stops the episode rather than letting it run unmeasured.
 
+A wall-clock limit is the second stop: a safety net against an agent that hangs, not a
+budget. It is 3000 s. In journey mode it is `max(3000, 20 x step_budget)` seconds
+(`episode_runner._time_limit_sec`), so it grows only for a case with a step budget above
+150. The limit used is recorded in `episode.json` as `limits.time_limit_s`.
+A journey case without a `step_budget` gets `max(40, 4 x reference route length)`
+(`journey.default_step_budget`); every public case has an explicit value.
+
 ### What each MCP tool costs
 
 On the mcp arm the tool name is the intent, so classification is a lookup in one

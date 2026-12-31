@@ -71,6 +71,9 @@ episodes, and none of them needs a device to catch:
               starting with an action verb, from app launch, not the summary repeated).
               It also may not name the defect id: it is written in a tester's words.
               Public and held-out alike (error). A defect no case seeds needs none.
+  budget      a `step_budget` below 2.5 times the reference route's length
+              (`len(check.steps)`): an agent also reads the screen between actions, so a
+              tight budget turns a correct run into a truncation (QUA-3951) (warning).
 
 Exit 1 on any error. `--app a,b` narrows the files. The rules are pure functions over a
 loaded document so `tests/test_lint_journey_cases.py` can drive each one in isolation.
@@ -86,6 +89,8 @@ from qualgentbench import journey, reference_reports
 from qualgentbench.submission import route_item, step_problem
 
 _MIN_WITNESS_CHARS = 3
+# A `step_budget` below this multiple of the reference route's length is a warning.
+_MIN_BUDGET_RATIO = 2.5
 
 # How the brief lets an agent know a side bug's value is wrong (QUA-2783). Closed on
 # purpose, like `journey.DEFECT_CLASSES`: a new kind is a claim about what counts as a
@@ -112,7 +117,7 @@ class Finding:
     def __init__(self, level: str, rule: str, case: str, detail: str) -> None:
         self.level = level          # "error" | "warning"
         self.rule = rule            # leak | brief | no-oracle | route | class | symptom | columns | short
-                                    # | reference | quotable | drift | refreport
+                                    # | reference | quotable | drift | refreport | budget
         self.case = case            # the case id (the defect id for `class`)
         self.detail = detail
 
@@ -375,6 +380,18 @@ def rule_short(case: dict) -> list[Finding]:
             for e in (case.get("evidence") or []) if len(_norm(e)) < _MIN_WITNESS_CHARS]
 
 
+def rule_budget(case: dict) -> list[Finding]:
+    """A step budget with little room over the reference route. A case with no value gets
+    `journey.default_step_budget`, which is always above the ratio."""
+    budget = case.get("step_budget")
+    ref = len(((case.get("check") or {}).get("steps")) or [])
+    if not budget or int(budget) >= _MIN_BUDGET_RATIO * ref:
+        return []
+    return [Finding("warning", "budget", str(case.get("id")),
+                    f"step_budget {budget} is below {_MIN_BUDGET_RATIO:g} times the "
+                    f"reference route's {ref} steps")]
+
+
 def _side_entries(case: dict, defects: dict[str, dict]) -> list[tuple[str, dict]]:
     """(bug id, raw `bugs:` entry as a mapping) for each DISPLAY bug the case seeds. A
     bare-id entry comes back as `{"id": <id>}`, so a missing `reference:` reads the same
@@ -569,6 +586,7 @@ def lint_doc(doc: dict, truth: dict | None = None, heldout: bool = False,
         findings += rule_brief_symptom(case, defects)
         findings += rule_columns(case)
         findings += rule_short(case)
+        findings += rule_budget(case)
         findings += rule_reference(case, defects, heldout=heldout)
         findings += rule_quotable(case, defects)
         findings += rule_refreport(case, defects, (truth or {}).get(str(case.get("id"))),

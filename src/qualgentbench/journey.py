@@ -27,6 +27,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import math
 import os
 import re
 from dataclasses import dataclass, field, replace
@@ -896,6 +897,18 @@ def case_evidence(case: dict, design: dict, measured: dict, oracle: dict, app_na
             "echo_texts": echo_texts, "absence_texts": absence_texts}
 
 
+#: The step budget of a case that has no `step_budget` value: a multiple of its reference
+#: route's length, never below the floor (QUA-3951). 4 is about the median ratio of the
+#: public corpus, in which every case has an explicit value.
+DEFAULT_BUDGET_PER_REF_STEP = 4
+DEFAULT_BUDGET_MIN = 40
+
+
+def default_step_budget(ref_steps: int | None) -> int:
+    """The step budget for a case without one; `ref_steps` is `len(check.steps)`."""
+    return max(DEFAULT_BUDGET_MIN, math.ceil(DEFAULT_BUDGET_PER_REF_STEP * (ref_steps or 0)))
+
+
 def journey_tasks(suite: dict[str, Any], drift=None) -> list[BenchmarkTask]:
     """Two BenchmarkTasks per test case (clean, seeded); a case with no `bugs:` has
     only the clean version. The agent-facing fields go into the brief; everything
@@ -924,6 +937,7 @@ def journey_tasks(suite: dict[str, Any], drift=None) -> list[BenchmarkTask]:
         ev = case_evidence(case, design, measured, oracle, str(app.get("name") or app_id))
         side, blocking_texts, crash_texts = ev["side"], ev["blocking_texts"], ev["crash_texts"]
         echo_texts, absence_texts = ev["echo_texts"], ev["absence_texts"]
+        ref_steps = len(((case.get("check") or {}).get("steps")) or [])
         versions = ["clean"] + (["seeded"] if design["bugs"] else [])
         for version in versions:
             seeded = version == "seeded"
@@ -935,11 +949,11 @@ def journey_tasks(suite: dict[str, Any], drift=None) -> list[BenchmarkTask]:
                 "name": str(case.get("name") or cid),
                 "steps": [str(s) for s in (case.get("steps") or [])],
                 "expected_outcome": str(case.get("expected_outcome") or "").strip(),
-                "step_budget": int(case.get("step_budget") or 40),
+                "step_budget": int(case.get("step_budget") or default_step_budget(ref_steps)),
                 # The reference route's length, `len(check.steps)`: the denominator of
                 # the wasted-steps metric `steps_over_ref` (QUA-3489,
                 # `memory.metrics.episode_fields`). Harness-only, never in the brief.
-                "ref_steps": len(((case.get("check") or {}).get("steps")) or []) or None,
+                "ref_steps": ref_steps or None,
                 # What staging switches on (write_bug_flags reads `active_bugs`).
                 "active_bugs": design["bugs"] if seeded else [],
                 "expected": design["expected"] if seeded else "PASS",
