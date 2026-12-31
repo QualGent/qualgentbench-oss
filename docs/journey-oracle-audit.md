@@ -665,3 +665,50 @@ has no zodiac row. Step 2 now states the rule in its own words (`lint_create_bri
 it from repeating `intended_behavior`); the route, oracle and marker are unchanged, and the
 step text does not contain the marker (`journey.echo_haystack`). The lint's
 `reference` rule now fails a `stated` note that names no step or expected outcome.
+
+## Long and compound pilot cases (12 cases, QUA-3954, epic QUA-3950, audited at authoring 2026-12-31)
+
+A pilot batch of harder cases on defects the four apps already declare, so no APK changed.
+Every case has one functional defect that fires late in a route of 51 to 74 steps and
+changes stored data with no error on screen. Every oracle is one `db:` read that joins
+all the rows the route made or changed, so partial work fails, and a do-nothing agent fails
+each one. No case has a screen witness. `step_budget` is 4 times the route length.
+
+| case | brief promise | oracle checked | verdict | fix |
+|---|---|---|---|---|
+| catima-long-edit-wallet | three cards with the stated names, notes and balances after one edit, two balance changes and a restart | `cards` cardid, store, note, balance of the three | matches; the seeded edit stores the new note and keeps the old name | — |
+| catima-compound-group-balance-rotation | two of three cards in Errands; every note kept; City Library has 25 points | `cards` note and balance, and membership in `cardsGroups`, of the three | matches; the seeded rotation empties City Library's note while its new balance is stored | — |
+| catima-compound-search-balances | 45, 53 and 137 points on the three Metro Cafe cards | `cards` balance of the three | matches; both seeded changes land on Metro Cafe East | — |
+| stt-long-edit-activity-settings | Reading, Email and Swimming with the stated note, default duration and records | `recordTypes` note and instantDuration, the length of each record in minutes, and the session goal of the three | matches; an instant record's length is its default duration, so it is exact | — |
+| stt-compound-rename-rotation | the rename keeps the note, the 1h default duration and the record | `recordTypes` name, note, instantDuration and the record count of the three | matches; the seeded rotation stores a default duration of 0 with the new name | — |
+| stt-long-timers-across-restart | two Inbox records, one each for Support and Meeting, only Design running | `records` count and `runningRecords` count of the four | matches; on the seeded arm the two taps after the restart start timers. The records' lengths are not asserted | — |
+| uhabits-long-edit-training-plan | three weekly habits with targets 12.5 km, 45 laps, 30 mi; the note 25 m pool | `Habits` unit, target_value, freq_den, description of the three | matches | — |
+| uhabits-compound-edit-frequency-rotation | Stretch has the question, 5 times per week and 8:00 AM; Call parents 2 times per month; Old journal archived | `Habits` question, freq_num/freq_den, archived, reminder of the three | matches; the seeded save stores the question with the old 3 times per week | — |
+| uhabits-compound-edit-similar-habits | only Read 30 pages has the new question and frequency; Read 20 pages is archived | `Habits` question, frequency, archived of the four | matches; the seeded edit lands on the first habit of the list (QASEED in the derive, Read 10 pages for an agent) | — |
+| birday-long-edit-family | Marta Silveira on April 21, 1985; Paulo and Ines unchanged; Ines the only favorite of the three | `Event` surname, originalDate, favorite of the three | matches | — |
+| birday-compound-rename-anniversary-rotation | Paula Reyes Conti is an anniversary; Oscar a birthday and a favorite; Iris Bauer has the note | `Event` surname, type, originalDate, favorite, notes of the three | matches; the seeded rotation stores Paula's event as a birthday | — |
+| birday-compound-notes-through-search | three notes on three events and on no other | `Event` name and notes of every event with a note | matches; the seeded results open events by their position in the full list | — |
+
+Side-bug references. Entered: `catima-compound-group-balance-rotation` /
+`list-balance-tenfold`, marker `250 points` (25 is entered);
+`catima-compound-search-balances` / `list-balance-tenfold`, marker `0 points` (no true
+balance ends in 0, every tenfold one does); `stt-long-edit-activity-settings` /
+`goal-duration-label-doubled`, marker `2h`; `uhabits-long-edit-training-plan` /
+`target-decimal-dropped`, marker `125 km` (12.5 is entered);
+`uhabits-compound-edit-frequency-rotation` / `reminder-label-hour-late`, marker `9:00 AM`;
+`birday-long-edit-family` / `favorite-born-year-off-by-one`, marker `born in 2013`
+(February 27, 2012 is entered); `birday-compound-rename-anniversary-rotation` / the same
+defect, marker `born in 1991` (November 25, 1990 is entered). Cross-check:
+`stt-compound-rename-rotation` / `statistics-share-halved`, marker `25%` (two activities of
+1h each in a total of 2h); `stt-long-timers-across-restart` / the same defect, marker `50%`
+(the only tracked activity); `birday-compound-notes-through-search` / `zodiac-sign-shifted`,
+marker `capricorn` (the same screen shows December 11). Stated:
+`uhabits-compound-edit-similar-habits` / `unarchive-offered-for-active`, marker `Unarchive`
+(step 2 says the habit is active).
+
+Rule learned: when a case has a functional and a display defect, every wrong string the
+display defect draws on the route must carry its marker. A string that does not is measured
+as evidence for the functional defect, and a report of the display defect alone would earn
+both the blocking bug and completion. The first draft of two catima cases had this fault
+(`1 card` for an empty group, `400 points` and `1200 points` beside the marker
+`750 points`), so their side bugs and values were changed and the cases derived again.

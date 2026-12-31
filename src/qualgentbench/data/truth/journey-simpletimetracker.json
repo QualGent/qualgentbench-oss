@@ -14229,54 +14229,135 @@
     "device_clock": "2026-09-16T10:00:00-05:00"
   },
   "stt-compound-rename-rotation": {
-    "name": "Track two activities, read Statistics, then rename one with the phone sideways",
+    "name": "Track two activities, read Statistics, then rename one while turning the phone",
     "bugs": [
       "statistics-share-halved",
       "default-duration-lost-on-rotation"
     ],
     "expected": "FAIL",
-    "measured": "undecidable",
+    "measured": "FAIL",
     "blocking": "default-duration-lost-on-rotation",
     "side": [
       {
         "bug": "statistics-share-halved",
         "marker": "25%",
-        "visible_steps": [],
-        "texts": []
+        "visible_steps": [
+          37,
+          38
+        ],
+        "texts": [
+          "25%"
+        ]
       }
     ],
-    "agrees": false,
-    "problems": [
-      "clean version does not pass its oracle (inconclusive: step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)) \u2014 check or app broken upstream",
-      "bugs ['statistics-share-halved', 'default-duration-lost-on-rotation'] imply FAIL, measured undecidable: step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
-      "display bug statistics-share-halved: marker '25%' is not in the clean/seeded screen diff \u2014 not visible on this route"
-    ],
-    "diff": [],
-    "unclaimed_diff": [],
-    "passes": {
-      "clean": {
-        "outcome": "inconclusive",
-        "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
-        "steps_run": 50,
-        "attempts": 2,
-        "retries": [
-          {
-            "outcome": "inconclusive",
-            "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
-          }
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 37,
+        "added": [
+          "25%"
+        ],
+        "removed": [
+          "50%"
         ]
       },
-      "seeded": {
-        "outcome": "inconclusive",
-        "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
-        "steps_run": 50,
-        "attempts": 2,
-        "retries": [
-          {
-            "outcome": "inconclusive",
-            "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
-          }
+      {
+        "step": 38,
+        "added": [
+          "25%"
         ],
+        "removed": [
+          "50%"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 52,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 53,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 47,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 52,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 53,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1' (want 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1')",
+        "steps_run": 53,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Cooking dinner|Dinner only|0|1;Piano||0|0;Stretching|Back and neck|3600|1' (want 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1')",
+        "steps_run": 53,
+        "attempts": 1,
         "fired": [
           "default-duration-lost-on-rotation",
           "statistics-share-halved"
@@ -14913,23 +14994,10 @@
           "SAVE"
         ],
         [
+          "Cooking dinner",
           "Statistics",
           "Archive",
-          "Enter new name",
-          "Color",
-          "SAVE"
-        ],
-        [
-          "Statistics",
-          "Archive",
-          "Enter new name",
-          "Color",
-          "SAVE"
-        ],
-        [
-          "Statistics",
-          "Archive",
-          "Enter new name",
+          "Clear text",
           "Color",
           "Icon",
           "Less",
@@ -14941,9 +15009,10 @@
           "1h"
         ],
         [
+          "Cooking dinner",
           "Statistics",
           "Archive",
-          "Enter new name",
+          "Clear text",
           "Color",
           "Icon",
           "Less",
@@ -14953,6 +15022,71 @@
           "Default duration",
           "Activities with default duration are tracked immediately on click.",
           "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
         ]
       ],
       "seeded": [
@@ -15584,23 +15718,10 @@
           "SAVE"
         ],
         [
+          "Cooking dinner",
           "Statistics",
           "Archive",
-          "Enter new name",
-          "Color",
-          "SAVE"
-        ],
-        [
-          "Statistics",
-          "Archive",
-          "Enter new name",
-          "Color",
-          "SAVE"
-        ],
-        [
-          "Statistics",
-          "Archive",
-          "Enter new name",
+          "Clear text",
           "Color",
           "Icon",
           "Less",
@@ -15612,9 +15733,10 @@
           "Disabled"
         ],
         [
+          "Cooking dinner",
           "Statistics",
           "Archive",
-          "Enter new name",
+          "Clear text",
           "Color",
           "Icon",
           "Less",
@@ -15624,92 +15746,121 @@
           "Default duration",
           "Activities with default duration are tracked immediately on click.",
           "Disabled"
+        ],
+        [
+          "Cooking dinner",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled",
+          "SAVE"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled",
+          "SAVE"
         ]
       ]
     },
     "trials": {
       "clean": [
         {
-          "outcome": "inconclusive",
-          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 50,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
-            }
-          ]
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1' (want 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1')",
+          "steps_run": 53,
+          "attempts": 1
         },
         {
-          "outcome": "inconclusive",
-          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 50,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
-            }
-          ]
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1' (want 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1')",
+          "steps_run": 53,
+          "attempts": 1
         },
         {
-          "outcome": "inconclusive",
-          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 50,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
-            }
-          ]
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1' (want 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1')",
+          "steps_run": 53,
+          "attempts": 1
         }
       ],
       "seeded": [
         {
-          "outcome": "inconclusive",
-          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 50,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
-            }
-          ],
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Cooking dinner|Dinner only|0|1;Piano||0|0;Stretching|Back and neck|3600|1' (want 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1')",
+          "steps_run": 53,
+          "attempts": 1,
           "fired": [
             "default-duration-lost-on-rotation",
             "statistics-share-halved"
           ]
         },
         {
-          "outcome": "inconclusive",
-          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 50,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
-            }
-          ],
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Cooking dinner|Dinner only|0|1;Piano||0|0;Stretching|Back and neck|3600|1' (want 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1')",
+          "steps_run": 53,
+          "attempts": 1,
           "fired": [
             "default-duration-lost-on-rotation",
             "statistics-share-halved"
           ]
         },
         {
-          "outcome": "inconclusive",
-          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 50,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
-            }
-          ],
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Cooking dinner|Dinner only|0|1;Piano||0|0;Stretching|Back and neck|3600|1' (want 'Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1')",
+          "steps_run": 53,
+          "attempts": 1,
           "fired": [
             "default-duration-lost-on-rotation",
             "statistics-share-halved"
@@ -15720,24 +15871,24 @@
     "stability": {
       "clean": {
         "outcomes": {
-          "inconclusive": 3
+          "holds": 3
         },
-        "label": "undecidable",
+        "label": "PASS",
         "stable": true,
         "n": 3
       },
       "seeded": {
         "outcomes": {
-          "inconclusive": 3
+          "violated": 3
         },
-        "label": "undecidable",
+        "label": "FAIL",
         "stable": true,
         "n": 3
       }
     },
     "dump_stats": {
-      "builtin_killed": 1944,
-      "u2": 648
+      "builtin_killed": 972,
+      "u2": 324
     },
     "device_clock": "2026-09-16T10:00:00-05:00"
   }
