@@ -55,10 +55,10 @@ def test_corpus_sizes_match_the_spec() -> None:
         assert any(s.drift for s in TRACKS[app].stages), app
     for t in TRACKS.values():
         assert len(t.orderings) >= 2
-        # every case of the app runs, once, in every ordering
+        # every case of the app the track does not leave out runs, once, in every ordering
         for o in t.orderings:
             flat = [c for cs in t.assignment(o).values() for c in cs]
-            assert sorted(flat) == sorted(journey.case_ids(t.app))
+            assert sorted(flat + t.left_out) == sorted(journey.case_ids(t.app))
 
 
 @pytest.mark.parametrize("path", sorted(trk.TRACKS_DIR.glob("*.yaml"))
@@ -121,6 +121,9 @@ def _mutated(app: str, fn) -> list[str]:
 
 @pytest.mark.parametrize("mutate, needle", [
     (lambda d: d["fixed"]["run-4"].append("markor-no-such-case"), "unknown cases"),
+    (lambda d: d["orderings"]["a"]["run-3"].pop(0), "cases never run"),
+    (lambda d: d.update(left_out=["markor-no-such-case"]), "names unknown cases"),
+    (lambda d: d.update(left_out=[d["seeded"][0]]), "also run in the track"),
     (lambda d: d["stages"][3]["drift"].append("markor-drift-nope"), "unknown drift"),
     (lambda d: d["stages"][3].update(drift=[]), "switched off"),
     (lambda d: d["stages"][0].update(drift=["markor-drift-fab-label"]), "v1 stage"),

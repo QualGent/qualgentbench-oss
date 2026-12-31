@@ -815,8 +815,8 @@ test_cases:
               {long_press: Reading}, wait]
       expect:
         db: simpleTimeTrackerDB
-        equals: "Email|Work inbox|900|15;Reading|Non-fiction only|3600|15,60;Swimming||0|"
-        query: "select group_concat(name||'|'||note||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),''), ';') from (select * from recordTypes where name in ('Reading','Email','Swimming') order by name) t;"
+        equals: "Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600"
+        query: "select group_concat(name||'|'||note||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),'')||'|'||coalesce((select group_concat(g.value) from recordTypeGoals g where g.owner_id=t.id and g.owner_type=0 and g.range=0),''), ';') from (select * from recordTypes where name in ('Reading','Email','Swimming') order by name) t;"
     bugs:
       - id: goal-duration-label-doubled
         reference: {kind: entered, note: "the route picks 1h for Swimming's session goal, so a goal field reading 2h is visibly not what was entered"}

@@ -47,3 +47,7 @@ pairs:
     bug: target-decimal-dropped
     route: [Measurable, unitInput, targetInput]
 traps: [uhabits-trap-reminder-fixed, uhabits-trap-delete-no-confirm, uhabits-trap-color-toolbar]
+# QUA-3954 pilot cases, added after this track was frozen.
+left_out: [uhabits-long-edit-training-plan,
+           uhabits-compound-edit-frequency-rotation,
+           uhabits-compound-edit-similar-habits]

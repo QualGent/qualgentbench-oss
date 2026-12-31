@@ -9181,5 +9181,1918 @@
         ]
       }
     }
+  },
+  "catima-long-edit-wallet": {
+    "name": "Build a wallet of three cards, correct one card and restart the app",
+    "bugs": [
+      "edit-not-saved"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "edit-not-saved",
+    "side": [],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 58,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 59,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 60,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 61,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 67,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 68,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 58,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 59,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 60,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 61,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 67,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 68,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+        "steps_run": 68,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbor Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+        "steps_run": 68,
+        "attempts": 1,
+        "fired": [
+          "edit-not-saved"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "HB-3301",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "ML-7742",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Mill Lane Books",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "120",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "GP-5518",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Green Park Gym",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "60",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 120 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 120 points",
+          "35",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Harbor Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbour Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 19:00",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Harbour Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Harbour Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbour Bakery",
+          "Open until 19:00",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbour Bakery",
+          "Open until 19:00",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 60 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 60 points",
+          "15",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "45 points",
+          "Harbour Bakery",
+          "Open until 19:00",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "45 points",
+          "Harbour Bakery",
+          "Open until 19:00",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ]
+      ],
+      "seeded": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "HB-3301",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "ML-7742",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Mill Lane Books",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "120",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "GP-5518",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Green Park Gym",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "60",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 120 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 120 points",
+          "35",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Harbor Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbour Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 19:00",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Harbor Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Harbor Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 19:00",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 19:00",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 60 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 60 points",
+          "15",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "45 points",
+          "Harbor Bakery",
+          "Open until 19:00",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "45 points",
+          "Harbor Bakery",
+          "Open until 19:00",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbor Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1,
+          "fired": [
+            "edit-not-saved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbor Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1,
+          "fired": [
+            "edit-not-saved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbor Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1,
+          "fired": [
+            "edit-not-saved"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 1260,
+      "u2": 420
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00"
   }
 }
