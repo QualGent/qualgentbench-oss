@@ -11098,7 +11098,7 @@
   "catima-compound-group-balance-rotation": {
     "name": "Group three cards, then set a balance while turning the phone",
     "bugs": [
-      "group-card-count-off-by-one",
+      "list-balance-tenfold",
       "note-lost-on-rotation"
     ],
     "expected": "FAIL",
@@ -11106,14 +11106,16 @@
     "blocking": "note-lost-on-rotation",
     "side": [
       {
-        "bug": "group-card-count-off-by-one",
-        "marker": "3 cards",
+        "bug": "list-balance-tenfold",
+        "marker": "250 points",
         "visible_steps": [
-          62,
-          63
+          59,
+          60,
+          64,
+          65
         ],
         "texts": [
-          "3 cards"
+          "250 points"
         ]
       }
     ],
@@ -11121,24 +11123,6 @@
     "problems": [],
     "diff": [
       {
-        "step": 6,
-        "added": [
-          "1 card"
-        ],
-        "removed": [
-          "0 cards"
-        ]
-      },
-      {
-        "step": 7,
-        "added": [
-          "1 card"
-        ],
-        "removed": [
-          "0 cards"
-        ]
-      },
-      {
         "step": 53,
         "added": [
           "Note"
@@ -11158,71 +11142,47 @@
       },
       {
         "step": 59,
-        "added": [],
+        "added": [
+          "250 points"
+        ],
         "removed": [
+          "25 points",
           "PIN 4471"
         ]
       },
       {
         "step": 60,
-        "added": [],
+        "added": [
+          "250 points"
+        ],
         "removed": [
+          "25 points",
           "PIN 4471"
         ]
       },
       {
-        "step": 62,
-        "added": [
-          "3 cards"
-        ],
-        "removed": [
-          "2 cards"
-        ]
-      },
-      {
-        "step": 63,
-        "added": [
-          "3 cards"
-        ],
-        "removed": [
-          "2 cards"
-        ]
-      },
-      {
         "step": 64,
-        "added": [],
+        "added": [
+          "250 points"
+        ],
         "removed": [
+          "25 points",
           "PIN 4471"
         ]
       },
       {
         "step": 65,
-        "added": [],
+        "added": [
+          "250 points"
+        ],
         "removed": [
+          "25 points",
           "PIN 4471"
         ]
       }
     ],
     "unclaimed_diff": [
       {
-        "step": 6,
-        "added": [
-          "1 card"
-        ],
-        "removed": [
-          "0 cards"
-        ]
-      },
-      {
-        "step": 7,
-        "added": [
-          "1 card"
-        ],
-        "removed": [
-          "0 cards"
-        ]
-      },
-      {
         "step": 53,
         "added": [
           "Note"
@@ -11236,34 +11196,6 @@
         "added": [
           "Note"
         ],
-        "removed": [
-          "PIN 4471"
-        ]
-      },
-      {
-        "step": 59,
-        "added": [],
-        "removed": [
-          "PIN 4471"
-        ]
-      },
-      {
-        "step": 60,
-        "added": [],
-        "removed": [
-          "PIN 4471"
-        ]
-      },
-      {
-        "step": 64,
-        "added": [],
-        "removed": [
-          "PIN 4471"
-        ]
-      },
-      {
-        "step": 65,
-        "added": [],
         "removed": [
           "PIN 4471"
         ]
@@ -11282,7 +11214,7 @@
         "steps_run": 65,
         "attempts": 1,
         "fired": [
-          "group-card-count-off-by-one",
+          "list-balance-tenfold",
           "note-lost-on-rotation"
         ]
       }
@@ -11409,7 +11341,6 @@
           "Save"
         ],
         [
-          "Field must not be empty",
           "Navigate up",
           "Add card",
           "Card",
@@ -11423,7 +11354,8 @@
           "No barcode",
           "ISO-8859-1",
           "Edit barcode",
-          "Save"
+          "Save",
+          "Field must not be empty"
         ],
         [
           "Navigate up",
@@ -11745,7 +11677,6 @@
           "Save"
         ],
         [
-          "Field must not be empty",
           "Navigate up",
           "Add card",
           "Card",
@@ -11759,7 +11690,8 @@
           "No barcode",
           "ISO-8859-1",
           "Edit barcode",
-          "Save"
+          "Save",
+          "Field must not be empty"
         ],
         [
           "Navigate up",
@@ -12136,7 +12068,7 @@
           "Navigate up",
           "Groups",
           "Errands",
-          "1 card",
+          "0 cards",
           "Move upwards",
           "Move downwards",
           "Edit",
@@ -12147,7 +12079,7 @@
           "Navigate up",
           "Groups",
           "Errands",
-          "1 card",
+          "0 cards",
           "Move upwards",
           "Move downwards",
           "Edit",
@@ -12220,7 +12152,6 @@
           "Save"
         ],
         [
-          "Field must not be empty",
           "Navigate up",
           "Add card",
           "Card",
@@ -12234,7 +12165,8 @@
           "No barcode",
           "ISO-8859-1",
           "Edit barcode",
-          "Save"
+          "Save",
+          "Field must not be empty"
         ],
         [
           "Navigate up",
@@ -12818,7 +12750,7 @@
           "All",
           "Errands",
           "City Library",
-          "25 points",
+          "250 points",
           "Dry Cleaner",
           "Ticket 88",
           "Post Office",
@@ -12835,7 +12767,7 @@
           "All",
           "Errands",
           "City Library",
-          "25 points",
+          "250 points",
           "Dry Cleaner",
           "Ticket 88",
           "Post Office",
@@ -12853,7 +12785,7 @@
           "Navigate up",
           "Groups",
           "Errands",
-          "3 cards",
+          "2 cards",
           "Move upwards",
           "Move downwards",
           "Edit",
@@ -12864,7 +12796,7 @@
           "Navigate up",
           "Groups",
           "Errands",
-          "3 cards",
+          "2 cards",
           "Move upwards",
           "Move downwards",
           "Edit",
@@ -12880,7 +12812,7 @@
           "All",
           "Errands",
           "City Library",
-          "25 points",
+          "250 points",
           "Dry Cleaner",
           "Ticket 88",
           "Post Office",
@@ -12897,7 +12829,7 @@
           "All",
           "Errands",
           "City Library",
-          "25 points",
+          "250 points",
           "Dry Cleaner",
           "Ticket 88",
           "Post Office",
@@ -12935,7 +12867,7 @@
           "steps_run": 65,
           "attempts": 1,
           "fired": [
-            "group-card-count-off-by-one",
+            "list-balance-tenfold",
             "note-lost-on-rotation"
           ]
         },
@@ -12945,7 +12877,7 @@
           "steps_run": 65,
           "attempts": 1,
           "fired": [
-            "group-card-count-off-by-one",
+            "list-balance-tenfold",
             "note-lost-on-rotation"
           ]
         },
@@ -12955,7 +12887,7 @@
           "steps_run": 65,
           "attempts": 1,
           "fired": [
-            "group-card-count-off-by-one",
+            "list-balance-tenfold",
             "note-lost-on-rotation"
           ]
         }
@@ -12997,19 +12929,29 @@
     "side": [
       {
         "bug": "list-balance-tenfold",
-        "marker": "750 points",
+        "marker": "0 points",
         "visible_steps": [
+          12,
+          13,
           24,
           25,
           36,
           37,
           38,
+          39,
+          40,
+          47,
+          48,
+          49,
           50,
           51,
           58,
           59
         ],
         "texts": [
+          "1250 points",
+          "350 points",
+          "450 points",
           "750 points"
         ]
       }
@@ -13020,98 +12962,98 @@
       {
         "step": 12,
         "added": [
-          "400 points"
+          "450 points"
         ],
         "removed": [
-          "40 points"
+          "45 points"
         ]
       },
       {
         "step": 13,
         "added": [
-          "400 points"
+          "450 points"
         ],
         "removed": [
-          "40 points"
+          "45 points"
         ]
       },
       {
         "step": 24,
         "added": [
-          "400 points",
+          "450 points",
           "750 points"
         ],
         "removed": [
-          "40 points",
+          "45 points",
           "75 points"
         ]
       },
       {
         "step": 25,
         "added": [
-          "400 points",
+          "450 points",
           "750 points"
         ],
         "removed": [
-          "40 points",
+          "45 points",
           "75 points"
         ]
       },
       {
         "step": 36,
         "added": [
-          "1200 points",
-          "400 points",
+          "1250 points",
+          "450 points",
           "750 points"
         ],
         "removed": [
-          "120 points",
-          "40 points",
+          "125 points",
+          "45 points",
           "75 points"
         ]
       },
       {
         "step": 37,
         "added": [
-          "1200 points",
-          "400 points",
+          "1250 points",
+          "450 points",
           "750 points"
         ],
         "removed": [
-          "120 points",
-          "40 points",
+          "125 points",
+          "45 points",
           "75 points"
         ]
       },
       {
         "step": 38,
         "added": [
-          "1200 points",
-          "400 points",
+          "1250 points",
+          "450 points",
           "750 points"
         ],
         "removed": [
-          "120 points",
-          "40 points",
+          "125 points",
+          "45 points",
           "75 points"
         ]
       },
       {
         "step": 39,
         "added": [
-          "1200 points"
+          "1250 points"
         ],
         "removed": [
-          "120 points"
+          "125 points"
         ]
       },
       {
         "step": 40,
         "added": [
-          "1200 points"
+          "1250 points"
         ],
         "removed": [
-          "120 points"
+          "125 points"
         ]
       },
       {
@@ -13139,19 +13081,19 @@
       {
         "step": 43,
         "added": [
-          "Current balance: 40 points"
+          "Current balance: 45 points"
         ],
         "removed": [
-          "Current balance: 120 points"
+          "Current balance: 125 points"
         ]
       },
       {
         "step": 44,
         "added": [
-          "Current balance: 40 points"
+          "Current balance: 45 points"
         ],
         "removed": [
-          "Current balance: 120 points"
+          "Current balance: 125 points"
         ]
       },
       {
@@ -13179,28 +13121,28 @@
       {
         "step": 47,
         "added": [
-          "1200 points"
+          "1250 points"
         ],
         "removed": [
-          "135 points"
+          "137 points"
         ]
       },
       {
         "step": 48,
         "added": [
-          "1200 points"
+          "1250 points"
         ],
         "removed": [
-          "135 points"
+          "137 points"
         ]
       },
       {
         "step": 49,
         "added": [
-          "1200 points"
+          "1250 points"
         ],
         "removed": [
-          "135 points"
+          "137 points"
         ]
       },
       {
@@ -13246,7 +13188,7 @@
       {
         "step": 54,
         "added": [
-          "Current balance: 55 points"
+          "Current balance: 57 points"
         ],
         "removed": [
           "Current balance: 75 points"
@@ -13255,7 +13197,7 @@
       {
         "step": 55,
         "added": [
-          "Current balance: 55 points"
+          "Current balance: 57 points"
         ],
         "removed": [
           "Current balance: 75 points"
@@ -13286,67 +13228,31 @@
       {
         "step": 58,
         "added": [
-          "1200 points",
-          "300 points",
+          "1250 points",
+          "350 points",
           "750 points"
         ],
         "removed": [
-          "135 points",
-          "40 points",
-          "50 points"
+          "137 points",
+          "45 points",
+          "53 points"
         ]
       },
       {
         "step": 59,
         "added": [
-          "1200 points",
-          "300 points",
+          "1250 points",
+          "350 points",
           "750 points"
         ],
         "removed": [
-          "135 points",
-          "40 points",
-          "50 points"
+          "137 points",
+          "45 points",
+          "53 points"
         ]
       }
     ],
     "unclaimed_diff": [
-      {
-        "step": 12,
-        "added": [
-          "400 points"
-        ],
-        "removed": [
-          "40 points"
-        ]
-      },
-      {
-        "step": 13,
-        "added": [
-          "400 points"
-        ],
-        "removed": [
-          "40 points"
-        ]
-      },
-      {
-        "step": 39,
-        "added": [
-          "1200 points"
-        ],
-        "removed": [
-          "120 points"
-        ]
-      },
-      {
-        "step": 40,
-        "added": [
-          "1200 points"
-        ],
-        "removed": [
-          "120 points"
-        ]
-      },
       {
         "step": 41,
         "added": [
@@ -13372,19 +13278,19 @@
       {
         "step": 43,
         "added": [
-          "Current balance: 40 points"
+          "Current balance: 45 points"
         ],
         "removed": [
-          "Current balance: 120 points"
+          "Current balance: 125 points"
         ]
       },
       {
         "step": 44,
         "added": [
-          "Current balance: 40 points"
+          "Current balance: 45 points"
         ],
         "removed": [
-          "Current balance: 120 points"
+          "Current balance: 125 points"
         ]
       },
       {
@@ -13407,33 +13313,6 @@
         "removed": [
           "MC-1043",
           "Metro Cafe West"
-        ]
-      },
-      {
-        "step": 47,
-        "added": [
-          "1200 points"
-        ],
-        "removed": [
-          "135 points"
-        ]
-      },
-      {
-        "step": 48,
-        "added": [
-          "1200 points"
-        ],
-        "removed": [
-          "135 points"
-        ]
-      },
-      {
-        "step": 49,
-        "added": [
-          "1200 points"
-        ],
-        "removed": [
-          "135 points"
         ]
       },
       {
@@ -13461,7 +13340,7 @@
       {
         "step": 54,
         "added": [
-          "Current balance: 55 points"
+          "Current balance: 57 points"
         ],
         "removed": [
           "Current balance: 75 points"
@@ -13470,7 +13349,7 @@
       {
         "step": 55,
         "added": [
-          "Current balance: 55 points"
+          "Current balance: 57 points"
         ],
         "removed": [
           "Current balance: 75 points"
@@ -13502,13 +13381,13 @@
     "passes": {
       "clean": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135' (want 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135')",
+        "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
         "steps_run": 59,
         "attempts": 1
       },
       "seeded": {
         "outcome": "violated",
-        "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|30;Metro Cafe North|75;Metro Cafe West|120' (want 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135')",
+        "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|35;Metro Cafe North|75;Metro Cafe West|125' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
         "steps_run": 59,
         "attempts": 1,
         "fired": [
@@ -13641,7 +13520,7 @@
           "Note",
           "Points",
           "Show dropdown menu",
-          "40",
+          "45",
           "Any date",
           "Never",
           "Save"
@@ -13653,7 +13532,7 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "40 points",
+          "45 points",
           "QASEED",
           "Add"
         ],
@@ -13664,7 +13543,7 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "40 points",
+          "45 points",
           "QASEED",
           "Add"
         ],
@@ -13793,7 +13672,7 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "40 points",
+          "45 points",
           "Metro Cafe North",
           "75 points",
           "QASEED",
@@ -13806,7 +13685,7 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "40 points",
+          "45 points",
           "Metro Cafe North",
           "75 points",
           "QASEED",
@@ -13856,7 +13735,6 @@
           "Save"
         ],
         [
-          "Field must not be empty",
           "Navigate up",
           "Add card",
           "Card",
@@ -13870,7 +13748,8 @@
           "No barcode",
           "ISO-8859-1",
           "Edit barcode",
-          "Save"
+          "Save",
+          "Field must not be empty"
         ],
         [
           "Navigate up",
@@ -13925,7 +13804,7 @@
           "Note",
           "Points",
           "Show dropdown menu",
-          "120",
+          "125",
           "Any date",
           "Never",
           "Save"
@@ -13937,11 +13816,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "40 points",
+          "45 points",
           "Metro Cafe North",
           "75 points",
           "Metro Cafe West",
-          "120 points",
+          "125 points",
           "QASEED",
           "Add"
         ],
@@ -13952,11 +13831,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "40 points",
+          "45 points",
           "Metro Cafe North",
           "75 points",
           "Metro Cafe West",
-          "120 points",
+          "125 points",
           "QASEED",
           "Add"
         ],
@@ -13966,11 +13845,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "40 points",
+          "45 points",
           "Metro Cafe North",
           "75 points",
           "Metro Cafe West",
-          "120 points",
+          "125 points",
           "QASEED",
           "Add"
         ],
@@ -13982,7 +13861,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "120 points",
+          "125 points",
           "Add"
         ],
         [
@@ -13993,7 +13872,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "120 points",
+          "125 points",
           "Add"
         ],
         [
@@ -14016,7 +13895,7 @@
         ],
         [
           "How much did you spend or receive?",
-          "Current balance: 120 points",
+          "Current balance: 125 points",
           "Enter amount",
           "Cancel",
           "Receive",
@@ -14024,8 +13903,8 @@
         ],
         [
           "How much did you spend or receive?",
-          "Current balance: 120 points",
-          "15",
+          "Current balance: 125 points",
+          "12",
           "Cancel",
           "Receive",
           "Spend"
@@ -14056,7 +13935,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "135 points",
+          "137 points",
           "Add"
         ],
         [
@@ -14067,7 +13946,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "135 points",
+          "137 points",
           "Add"
         ],
         [
@@ -14078,7 +13957,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "135 points",
+          "137 points",
           "Add"
         ],
         [
@@ -14132,7 +14011,7 @@
         [
           "How much did you spend or receive?",
           "Current balance: 75 points",
-          "25",
+          "22",
           "Cancel",
           "Receive",
           "Spend"
@@ -14162,11 +14041,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "40 points",
+          "45 points",
           "Metro Cafe North",
-          "50 points",
+          "53 points",
           "Metro Cafe West",
-          "135 points",
+          "137 points",
           "QASEED",
           "Add"
         ],
@@ -14177,11 +14056,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "40 points",
+          "45 points",
           "Metro Cafe North",
-          "50 points",
+          "53 points",
           "Metro Cafe West",
-          "135 points",
+          "137 points",
           "QASEED",
           "Add"
         ]
@@ -14309,7 +14188,7 @@
           "Note",
           "Points",
           "Show dropdown menu",
-          "40",
+          "45",
           "Any date",
           "Never",
           "Save"
@@ -14321,7 +14200,7 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "400 points",
+          "450 points",
           "QASEED",
           "Add"
         ],
@@ -14332,7 +14211,7 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "400 points",
+          "450 points",
           "QASEED",
           "Add"
         ],
@@ -14461,7 +14340,7 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "400 points",
+          "450 points",
           "Metro Cafe North",
           "750 points",
           "QASEED",
@@ -14474,7 +14353,7 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "400 points",
+          "450 points",
           "Metro Cafe North",
           "750 points",
           "QASEED",
@@ -14524,7 +14403,6 @@
           "Save"
         ],
         [
-          "Field must not be empty",
           "Navigate up",
           "Add card",
           "Card",
@@ -14538,7 +14416,8 @@
           "No barcode",
           "ISO-8859-1",
           "Edit barcode",
-          "Save"
+          "Save",
+          "Field must not be empty"
         ],
         [
           "Navigate up",
@@ -14593,7 +14472,7 @@
           "Note",
           "Points",
           "Show dropdown menu",
-          "120",
+          "125",
           "Any date",
           "Never",
           "Save"
@@ -14605,11 +14484,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "400 points",
+          "450 points",
           "Metro Cafe North",
           "750 points",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "QASEED",
           "Add"
         ],
@@ -14620,11 +14499,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "400 points",
+          "450 points",
           "Metro Cafe North",
           "750 points",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "QASEED",
           "Add"
         ],
@@ -14634,11 +14513,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "400 points",
+          "450 points",
           "Metro Cafe North",
           "750 points",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "QASEED",
           "Add"
         ],
@@ -14650,7 +14529,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "Add"
         ],
         [
@@ -14661,7 +14540,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "Add"
         ],
         [
@@ -14684,7 +14563,7 @@
         ],
         [
           "How much did you spend or receive?",
-          "Current balance: 40 points",
+          "Current balance: 45 points",
           "Enter amount",
           "Cancel",
           "Receive",
@@ -14692,8 +14571,8 @@
         ],
         [
           "How much did you spend or receive?",
-          "Current balance: 40 points",
-          "15",
+          "Current balance: 45 points",
+          "12",
           "Cancel",
           "Receive",
           "Spend"
@@ -14724,7 +14603,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "Add"
         ],
         [
@@ -14735,7 +14614,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "Add"
         ],
         [
@@ -14746,7 +14625,7 @@
           "Sort",
           "More options",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "Add"
         ],
         [
@@ -14791,7 +14670,7 @@
         ],
         [
           "How much did you spend or receive?",
-          "Current balance: 55 points",
+          "Current balance: 57 points",
           "Enter amount",
           "Cancel",
           "Receive",
@@ -14799,8 +14678,8 @@
         ],
         [
           "How much did you spend or receive?",
-          "Current balance: 55 points",
-          "25",
+          "Current balance: 57 points",
+          "22",
           "Cancel",
           "Receive",
           "Spend"
@@ -14830,11 +14709,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "300 points",
+          "350 points",
           "Metro Cafe North",
           "750 points",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "QASEED",
           "Add"
         ],
@@ -14845,11 +14724,11 @@
           "Sort",
           "More options",
           "Metro Cafe East",
-          "300 points",
+          "350 points",
           "Metro Cafe North",
           "750 points",
           "Metro Cafe West",
-          "1200 points",
+          "1250 points",
           "QASEED",
           "Add"
         ]
@@ -14859,19 +14738,19 @@
       "clean": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135' (want 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135')",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
           "steps_run": 59,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135' (want 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135')",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
           "steps_run": 59,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135' (want 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135')",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
           "steps_run": 59,
           "attempts": 1
         }
@@ -14879,7 +14758,7 @@
       "seeded": [
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|30;Metro Cafe North|75;Metro Cafe West|120' (want 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135')",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|35;Metro Cafe North|75;Metro Cafe West|125' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
           "steps_run": 59,
           "attempts": 1,
           "fired": [
@@ -14889,7 +14768,7 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|30;Metro Cafe North|75;Metro Cafe West|120' (want 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135')",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|35;Metro Cafe North|75;Metro Cafe West|125' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
           "steps_run": 59,
           "attempts": 1,
           "fired": [
@@ -14899,7 +14778,7 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|30;Metro Cafe North|75;Metro Cafe West|120' (want 'Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135')",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|35;Metro Cafe North|75;Metro Cafe West|125' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
           "steps_run": 59,
           "attempts": 1,
           "fired": [

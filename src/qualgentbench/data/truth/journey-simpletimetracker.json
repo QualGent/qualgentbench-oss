@@ -10245,5 +10245,2609 @@
         ]
       }
     }
+  },
+  "stt-long-edit-activity-settings": {
+    "name": "Set up three activities, change one and track it again",
+    "bugs": [
+      "goal-duration-label-doubled",
+      "activity-rename-not-saved"
+    ],
+    "expected": "FAIL",
+    "measured": "undecidable",
+    "blocking": "activity-rename-not-saved",
+    "side": [
+      {
+        "bug": "goal-duration-label-doubled",
+        "marker": "2h",
+        "visible_steps": [],
+        "texts": []
+      }
+    ],
+    "agrees": false,
+    "problems": [
+      "clean version does not pass its oracle (inconclusive: step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)) \u2014 check or app broken upstream",
+      "bugs ['goal-duration-label-doubled', 'activity-rename-not-saved'] imply FAIL, measured undecidable: step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
+      "seeded-site marker(s) ['goal-duration-label-doubled'] fired, but not the blocking bug's (activity-rename-not-saved)",
+      "display bug goal-duration-label-doubled: marker '2h' is not in the clean/seeded screen diff \u2014 not visible on this route"
+    ],
+    "diff": [],
+    "unclaimed_diff": [],
+    "passes": {
+      "clean": {
+        "outcome": "inconclusive",
+        "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
+        "steps_run": 15,
+        "attempts": 2,
+        "retries": [
+          {
+            "outcome": "inconclusive",
+            "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
+          }
+        ]
+      },
+      "seeded": {
+        "outcome": "inconclusive",
+        "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
+        "steps_run": 15,
+        "attempts": 2,
+        "retries": [
+          {
+            "outcome": "inconclusive",
+            "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
+          }
+        ],
+        "fired": [
+          "goal-duration-label-doubled"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Swimming",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Swimming",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Swimming",
+          "Goal",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "Disabled",
+          "Day",
+          "Week",
+          "Month",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Swimming",
+          "Goal",
+          "1",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "1h",
+          "GOAL",
+          "LIMIT",
+          "Day",
+          "Disabled",
+          "Week",
+          "Month",
+          "SAVE",
+          "System setting should be enabled for this app in order to schedule exact alarms",
+          "OPEN"
+        ],
+        [
+          "Swimming",
+          "Goal",
+          "1",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "1h",
+          "GOAL",
+          "LIMIT",
+          "Day",
+          "Disabled",
+          "Week",
+          "Month",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ]
+      ],
+      "seeded": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Swimming",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Swimming",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Swimming",
+          "Goal",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "Disabled",
+          "Day",
+          "Week",
+          "Month",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Swimming",
+          "Goal",
+          "1",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "2h",
+          "GOAL",
+          "LIMIT",
+          "Day",
+          "Disabled",
+          "Week",
+          "Month",
+          "SAVE",
+          "System setting should be enabled for this app in order to schedule exact alarms",
+          "OPEN"
+        ],
+        [
+          "Swimming",
+          "Goal",
+          "1",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "2h",
+          "GOAL",
+          "LIMIT",
+          "Day",
+          "Disabled",
+          "Week",
+          "Month",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "inconclusive",
+          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 15,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
+            }
+          ]
+        },
+        {
+          "outcome": "inconclusive",
+          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 15,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
+            }
+          ]
+        },
+        {
+          "outcome": "inconclusive",
+          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 15,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
+            }
+          ]
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "inconclusive",
+          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 15,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
+            }
+          ],
+          "fired": [
+            "goal-duration-label-doubled"
+          ]
+        },
+        {
+          "outcome": "inconclusive",
+          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 15,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
+            }
+          ],
+          "fired": [
+            "goal-duration-label-doubled"
+          ]
+        },
+        {
+          "outcome": "inconclusive",
+          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 15,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
+            }
+          ],
+          "fired": [
+            "goal-duration-label-doubled"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "inconclusive": 3
+        },
+        "label": "undecidable",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "inconclusive": 3
+        },
+        "label": "undecidable",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 684,
+      "u2": 228
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00"
+  },
+  "stt-long-timers-across-restart": {
+    "name": "Run three timers, restart the app and stop two of them",
+    "bugs": [
+      "statistics-share-halved",
+      "running-timer-lost-on-restart"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "running-timer-lost-on-restart",
+    "side": [
+      {
+        "bug": "statistics-share-halved",
+        "marker": "50%",
+        "visible_steps": [
+          34,
+          35
+        ],
+        "texts": [
+          "50%"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 34,
+        "added": [
+          "50%"
+        ],
+        "removed": [
+          "100%"
+        ]
+      },
+      {
+        "step": 35,
+        "added": [
+          "50%"
+        ],
+        "removed": [
+          "100%"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ],
+        "removed": [
+          "10:03",
+          "10:04",
+          "1m 6s",
+          "29s",
+          "48s",
+          "Click on card to stop tracking"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ],
+        "removed": [
+          "10:03",
+          "10:04",
+          "1m 19s",
+          "1m 1s",
+          "42s",
+          "Click on card to stop tracking"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [
+          "4s"
+        ],
+        "removed": [
+          "10:03",
+          "1m 24s",
+          "47s"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [
+          "18s"
+        ],
+        "removed": [
+          "10:03",
+          "1m 1s",
+          "1m 38s"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [
+          "10:04",
+          "22s",
+          "4s"
+        ],
+        "removed": [
+          "10:03",
+          "1m 42s"
+        ]
+      },
+      {
+        "step": 49,
+        "added": [
+          "10:04",
+          "18s",
+          "36s"
+        ],
+        "removed": [
+          "10:03",
+          "1m 56s"
+        ]
+      },
+      {
+        "step": 50,
+        "added": [
+          "23s",
+          "41s"
+        ],
+        "removed": [
+          "10:03",
+          "10:05",
+          "1m",
+          "2m 1s",
+          "Design"
+        ]
+      },
+      {
+        "step": 51,
+        "added": [
+          "37s",
+          "55s"
+        ],
+        "removed": [
+          "10:03",
+          "10:05",
+          "1m",
+          "2m 15s",
+          "Design"
+        ]
+      },
+      {
+        "step": 52,
+        "added": [
+          "10:04",
+          "41s",
+          "59s"
+        ],
+        "removed": [
+          "10:03",
+          "2m 19s"
+        ]
+      },
+      {
+        "step": 53,
+        "added": [
+          "10:04",
+          "1m 22s",
+          "1m 4s"
+        ],
+        "removed": [
+          "10:03",
+          "2m 42s"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 44,
+        "added": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ],
+        "removed": [
+          "10:03",
+          "10:04",
+          "1m 6s",
+          "29s",
+          "48s",
+          "Click on card to stop tracking"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ],
+        "removed": [
+          "10:03",
+          "10:04",
+          "1m 19s",
+          "1m 1s",
+          "42s",
+          "Click on card to stop tracking"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [
+          "4s"
+        ],
+        "removed": [
+          "10:03",
+          "1m 24s",
+          "47s"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [
+          "18s"
+        ],
+        "removed": [
+          "10:03",
+          "1m 1s",
+          "1m 38s"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [
+          "10:04",
+          "22s",
+          "4s"
+        ],
+        "removed": [
+          "10:03",
+          "1m 42s"
+        ]
+      },
+      {
+        "step": 49,
+        "added": [
+          "10:04",
+          "18s",
+          "36s"
+        ],
+        "removed": [
+          "10:03",
+          "1m 56s"
+        ]
+      },
+      {
+        "step": 50,
+        "added": [
+          "23s",
+          "41s"
+        ],
+        "removed": [
+          "10:03",
+          "10:05",
+          "1m",
+          "2m 1s",
+          "Design"
+        ]
+      },
+      {
+        "step": 51,
+        "added": [
+          "37s",
+          "55s"
+        ],
+        "removed": [
+          "10:03",
+          "10:05",
+          "1m",
+          "2m 15s",
+          "Design"
+        ]
+      },
+      {
+        "step": 52,
+        "added": [
+          "10:04",
+          "41s",
+          "59s"
+        ],
+        "removed": [
+          "10:03",
+          "2m 19s"
+        ]
+      },
+      {
+        "step": 53,
+        "added": [
+          "10:04",
+          "1m 22s",
+          "1m 4s"
+        ],
+        "removed": [
+          "10:03",
+          "2m 42s"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||(select count(*) from records\" \u2192 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0' (want 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0')",
+        "steps_run": 53,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(name||'|'||(select count(*) from records\" \u2192 'Design|0|0;Inbox|2|0;Meeting|0|1;Support|0|1' (want 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0')",
+        "steps_run": 53,
+        "attempts": 1,
+        "fired": [
+          "running-timer-lost-on-restart",
+          "statistics-share-halved"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Inbox",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Inbox",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Inbox",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Inbox",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Design",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Design",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Support",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Support",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Meeting",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Meeting",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Inbox",
+          "2h 0m",
+          "100%",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Inbox",
+          "2h 0m",
+          "100%",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:03",
+          "4s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:03",
+          "18s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:03",
+          "4s",
+          "Design",
+          "22s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:03",
+          "18s",
+          "Design",
+          "36s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "4s",
+          "Support",
+          "10:03",
+          "23s",
+          "Design",
+          "41s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "18s",
+          "Support",
+          "10:03",
+          "37s",
+          "Design",
+          "55s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "29s",
+          "Support",
+          "10:03",
+          "48s",
+          "Design",
+          "1m 6s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "42s",
+          "Support",
+          "10:03",
+          "1m 1s",
+          "Design",
+          "1m 19s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "47s",
+          "Design",
+          "10:03",
+          "1m 24s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "1m 1s",
+          "Design",
+          "10:03",
+          "1m 38s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:03",
+          "1m 42s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:03",
+          "1m 56s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "-",
+          "10:05",
+          "1m",
+          "Support",
+          "10:03",
+          "Design",
+          "2m 1s",
+          "Inbox",
+          "10:02",
+          "11:02",
+          "1h 0m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "-",
+          "10:05",
+          "1m",
+          "Support",
+          "10:03",
+          "Design",
+          "2m 15s",
+          "Inbox",
+          "10:02",
+          "11:02",
+          "1h 0m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:03",
+          "2m 19s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:03",
+          "2m 42s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ]
+      ],
+      "seeded": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Inbox",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Inbox",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Inbox",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Inbox",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Design",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Design",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Support",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Support",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Meeting",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Meeting",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Inbox",
+          "2h 0m",
+          "50%",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Inbox",
+          "2h 0m",
+          "50%",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:03",
+          "4s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:03",
+          "18s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:03",
+          "4s",
+          "Design",
+          "22s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:03",
+          "18s",
+          "Design",
+          "36s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "4s",
+          "Support",
+          "10:03",
+          "23s",
+          "Design",
+          "41s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "18s",
+          "Support",
+          "10:03",
+          "37s",
+          "Design",
+          "55s",
+          "Click on card to stop tracking",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:04",
+          "4s",
+          "Click on card to stop tracking",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:04",
+          "18s",
+          "Click on card to stop tracking",
+          "Design",
+          "Inbox",
+          "Meeting",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "4s",
+          "Support",
+          "22s",
+          "Click on card to stop tracking",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "18s",
+          "Support",
+          "36s",
+          "Click on card to stop tracking",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "23s",
+          "Support",
+          "41s",
+          "Inbox",
+          "10:02",
+          "-",
+          "11:02",
+          "1h 0m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "37s",
+          "Support",
+          "55s",
+          "Inbox",
+          "10:02",
+          "-",
+          "11:02",
+          "1h 0m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "41s",
+          "Support",
+          "59s",
+          "Click on card to stop tracking",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:04",
+          "1m 4s",
+          "Support",
+          "1m 22s",
+          "Click on card to stop tracking",
+          "Design",
+          "Inbox",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||(select count(*) from records\" \u2192 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0' (want 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0')",
+          "steps_run": 53,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||(select count(*) from records\" \u2192 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0' (want 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0')",
+          "steps_run": 53,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||(select count(*) from records\" \u2192 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0' (want 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0')",
+          "steps_run": 53,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||(select count(*) from records\" \u2192 'Design|0|0;Inbox|2|0;Meeting|0|1;Support|0|1' (want 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0')",
+          "steps_run": 53,
+          "attempts": 1,
+          "fired": [
+            "running-timer-lost-on-restart",
+            "statistics-share-halved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||(select count(*) from records\" \u2192 'Design|0|0;Inbox|2|0;Meeting|0|1;Support|0|1' (want 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0')",
+          "steps_run": 53,
+          "attempts": 1,
+          "fired": [
+            "running-timer-lost-on-restart",
+            "statistics-share-halved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||(select count(*) from records\" \u2192 'Design|0|0;Inbox|2|0;Meeting|0|1;Support|0|1' (want 'Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0')",
+          "steps_run": 53,
+          "attempts": 1,
+          "fired": [
+            "running-timer-lost-on-restart",
+            "statistics-share-halved"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 990,
+      "u2": 330
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00"
   }
 }

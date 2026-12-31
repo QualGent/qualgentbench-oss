@@ -774,6 +774,7 @@ test_cases:
   # brief is written the way a tester writes a long test case (values in a list, not one
   # line per tap), and every oracle reads all the activities the route made. An activity
   # with a default duration is recorded at once, so its records have an exact length.
+  # The More section stays open for the next activity, so a route opens it only once.
   # step_budget is max(40, ceil(4 x route length)).
 
   # LONG, PERSISTENCE. Three activities with exact settings, two instant records, then one
@@ -797,15 +798,15 @@ test_cases:
       - "Open Records and check the length of every record."
       - "Go back to Timers and open Reading again to check its settings."
     expected_outcome: "Reading has the note Non-fiction only, a default duration of 1h and two records, one of 15 minutes and one of 1 hour. Email has the note Work inbox, a default duration of 15m and one record of 15 minutes. Swimming has a session goal of 1h and no record."
-    step_budget: 244
+    step_budget: 236
     check:
       steps: [launch,
               {tap: Add}, {tap: etChangeRecordTypeName}, {type: Swimming}, {tap: More}, {tap: Goal},
               {tap: Disabled}, {tap: 1h}, {tap: SAVE}, wait, {tap: SAVE}, wait,
-              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Reading}, {tap: More},
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Reading},
               {tap: Disabled}, {tap: 15m}, {tap: SAVE}, wait, {tap: etChangeRecordTypeNote},
               {type: Fiction only}, {tap: Color}, {tap: SAVE}, wait,
-              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Email}, {tap: More},
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Email},
               {tap: Disabled}, {tap: 15m}, {tap: SAVE}, wait, {tap: etChangeRecordTypeNote},
               {type: Work inbox}, {tap: Color}, {tap: SAVE}, wait,
               {tap: Reading}, wait, {tap: Email}, wait,
@@ -849,7 +850,6 @@ test_cases:
             - Tap SAVE.
             - Tap Add.
             - Type "Reading" into the name field.
-            - Tap More.
             - Tap Disabled.
             - Tap 15m.
             - Tap SAVE.
@@ -858,7 +858,6 @@ test_cases:
             - Tap SAVE.
             - Tap Add.
             - Type "Email" into the name field.
-            - Tap More.
             - Tap Disabled.
             - Tap 15m.
             - Tap SAVE.
@@ -901,13 +900,13 @@ test_cases:
       - "Go back to Timers and long-press Cooking to edit it. Change the name to \"Cooking dinner\", turn the phone sideways to landscape, save there, then turn the phone back."
       - "Open Cooking dinner again and check its settings."
     expected_outcome: "Stretching has the note Back and neck and a default duration of 1h. Cooking dinner has the note Dinner only and a default duration of 1h. Both have one record. Piano has no record and none of these settings."
-    step_budget: 212
+    step_budget: 208
     check:
       steps: [launch,
               {tap: Add}, {tap: etChangeRecordTypeName}, {type: Stretching}, {tap: More},
               {tap: Disabled}, {tap: 1h}, {tap: SAVE}, wait, {tap: etChangeRecordTypeNote},
               {type: Back and neck}, {tap: Color}, {tap: SAVE}, wait,
-              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Cooking}, {tap: More},
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Cooking},
               {tap: Disabled}, {tap: 1h}, {tap: SAVE}, wait, {tap: etChangeRecordTypeNote},
               {type: Dinner only}, {tap: Color}, {tap: SAVE}, wait,
               {tap: Add}, {tap: etChangeRecordTypeName}, {type: Piano}, {tap: Color}, {tap: SAVE}, wait,
@@ -939,7 +938,6 @@ test_cases:
             - Tap SAVE.
             - Tap Add.
             - Type "Cooking" into the name field.
-            - Tap More.
             - Tap Disabled.
             - Tap 1h.
             - Tap SAVE.
@@ -965,14 +963,13 @@ test_cases:
             - Type "Stretching" into the name field.
             - Tap More.
             - Tap Disabled.
-            - Tap 15m.
+            - Tap 1h.
             - Tap SAVE.
             - Type "Back and neck" into the Note field.
             - Tap Color.
             - Tap SAVE.
             - Tap Add.
             - Type "Cooking" into the name field.
-            - Tap More.
             - Tap Disabled.
             - Tap 1h.
             - Tap SAVE.
