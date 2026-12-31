@@ -21,6 +21,13 @@ scope:
   apps: [birday]
   mode: hunt                  # guided | hunt | journey | all
   trials: 1
+  # Journey mode only: run a part of the corpus. A case runs when it passes every filter
+  # given; `tiers`/`apps` are then optional. See docs/selections.md.
+  # selection: journey-smoke-v1
+  # case_difficulty: [D3, D4]
+  # tags: [long, persistence]
+  # cases: [medtimer-add-reminder]
+  # cases_file: my-cases.txt      # one case id per line, relative to this file
 
 devices:
   # AVD names for the launcher to boot (emulator -list-avds). One lane each.

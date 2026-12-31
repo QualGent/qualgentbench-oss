@@ -135,6 +135,11 @@ uv run qualgent-bench run --agent codex-cli --models gpt-5.5 --mode journey \
   --case medtimer-analysis-tabular-view --device emulator-5554
 ```
 
+You can also select cases by difficulty, by tag, from a file, or with a named selection
+(`--case-difficulty`, `--tag`, `--cases-file`, `--selection`; `qualgent-bench list-cases`
+shows what they give). A run of a part of the corpus carries a selection id and never shares
+a board row with a full run: [docs/selections.md](docs/selections.md).
+
 A journey board requires the held-out split (docs/heldout.md): without `QGB_HELDOUT_DIR`
 (or `heldout_dir:` in the config) `run --mode journey` refuses to start and `preflight`
 fails. `scripts/holdout.py sync` verifies a synced split and prints the export line. A
@@ -520,6 +525,8 @@ bench.config.example.yaml  a run as a file
 - [docs/checkpointing.md](docs/checkpointing.md) — stop a sweep on a credit threshold
   and finish it on another machine: export/import/resume, what a bundle does and does
   not carry, the config keys, exit codes and the `stop.json` contract.
+- [docs/selections.md](docs/selections.md) — run a part of the journey corpus: case
+  filters, difficulty labels, named selections and the selection id.
 - [docs/heldout.md](docs/heldout.md) — the held-out split (journey apps kept
   outside the repo, never committed) and the corpus version stamped on every
   journey result and board.

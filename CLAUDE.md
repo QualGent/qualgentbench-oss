@@ -5,6 +5,7 @@ Seeded-bug benchmark for coding agents on mobile QA. The CLI is `doctor`,
 `checkpoint export|import|show` for handing a half-finished sweep to another machine,
 and `create-arm resolve|smoke` for CreateBench v2 creation arms (below); `run --mode
 create` runs creation episodes (below);
+`list-cases` lists the journey cases with difficulty and tags (QUA-3952);
 `corpus-report --json` describes the journey corpus at one version (QUA-2923,
 `corpus_report.py`; the mix arithmetic is `mix.py`, shared with `scripts/mix_report.py`).
 `stage --app A --device S --config clean|id,id` installs an app's journey build, applies
@@ -810,6 +811,18 @@ other app was 10/10 stable, including the two tasks.org due-date cases that carr
 one historical flip. Markers are compared with typographic spaces FOLDED (`_hits`), the
 same fold as the anchor matcher and the scorer; unfolded, the gate silently missed every
 marker that names a time (`9:00 AM` vs the authored `9:00 AM`).
+
+**Difficulty labels, selections, subset ids** (QUA-3952, docs/selections.md):
+`difficulty.py` + `scripts/difficulty_report.py` write `data/difficulty/journey.yaml`
+(`case_difficulty` D1..D4, tags; OUTSIDE the corpus hash; `--write` again after any case-file
+edit, `tests/test_difficulty.py` fails otherwise). `selection.py` + `scripts/build_selection.py`
+hold the named lists in `data/selections/` (frozen; one corpus version each; held-out ids only
+in the split). `--selection`, `--case-difficulty`, `--tag`, `--cases-file` intersect with
+`--app`/`--tier`/`--case`; `list-cases` takes the same filters. A run of less than the whole
+corpus carries `selection_id` (`<name>@<hex>` or `adhoc@<hex>`) on plan.json, board.json,
+`metrics`, the board row key and the set key (`-n<id>`); a full run carries none and keeps
+its keys. A driver that starts one process per case sets `QGB_SELECTION_ID` (`full` or the
+id), or every case becomes its own ad-hoc set.
 
 **Scoping a journey board below an app**: `--case <id>` (repeatable and comma-separated,
 journey mode only; `parse_cases`/`split_cases` in `cli.py`, applied in `lanes.build_plan`).

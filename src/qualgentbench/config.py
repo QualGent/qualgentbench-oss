@@ -101,10 +101,25 @@ class Scope(BaseModel):
     apps: list[str] = Field(default_factory=list)
     mode: Literal["guided", "hunt", "journey", "all", "create"] = "hunt"
     trials: int = Field(1, ge=1)
+    # Journey mode only (QUA-3952, docs/selections.md): the case filters of `run`, with
+    # the same names as the flags. A case runs when it passes every filter given.
+    selection: str | None = None
+    case_difficulty: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
+    cases: list[str] = Field(default_factory=list)
+    # One case id per line; a relative path is taken from the config file's directory.
+    cases_file: str | None = None
 
     @model_validator(mode="after")
     def _something_selected(self) -> "Scope":
-        if not self.tiers and not self.apps:
+        filtered = [k for k in ("selection", "case_difficulty", "tags", "cases_file")
+                    if getattr(self, k)]
+        if filtered and self.mode != "journey":
+            raise ValueError(f"{', '.join(filtered)} select journey test cases; "
+                             f"mode is {self.mode}")
+        if self.cases and self.mode not in ("journey", "create"):
+            raise ValueError(f"cases selects journey test cases; mode is {self.mode}")
+        if not self.tiers and not self.apps and not filtered and not self.cases:
             raise ValueError("scope needs `tiers` and/or `apps` — nothing is selected")
         return self
 

@@ -2979,6 +2979,7 @@ def rates_lines(rows: list[dict[str, Any]]) -> list[str]:
         who = f"{row.get('agent')} · {row.get('model')} · {row.get('condition')}"
         if row.get("app"):
             who += f" · {row['app']}"
+        who += selection_tag(row)
         lines.append(f"  {i}. {who}: false alarm / clean case {c['false_alarm']} · "
                      f"catch / seeded defect {c['catch']} · "
                      f"clean-run integrity @{INTEGRITY_N} {c['integrity']}")
@@ -2993,7 +2994,9 @@ def rates_lines(rows: list[dict[str, Any]]) -> list[str]:
 
 def row_key(r, by_app: bool = False) -> tuple:
     """The board row a result lands in: (agent, model as the board names it, condition,
-    held-out, app — None unless `by_app`). `summary` groups on it, and it equals the
+    held-out, app — None unless `by_app`), plus the selection id when the result is from a
+    subset run (QUA-3952): a subset never shares a row with a full run, and a full run's
+    key has no sixth part. `summary` groups on it, and it equals the
     identity of the row it builds (`viz.row_id`), so a caller pairing results with
     board rows reads it here instead of copying the grouping."""
     from .leaderboard import clean_model_name
@@ -3003,7 +3006,13 @@ def row_key(r, by_app: bool = False) -> tuple:
     # row, whatever else matches. An episode without the flag (recorded before the
     # split existed) is public.
     app = (m.get("app_id") or split_task_id(r.task_id)[0].split("-")[0]) if by_app else None
-    return (r.agent, clean_model_name(r.model), r.condition, bool(m.get("heldout")), app)
+    key = (r.agent, clean_model_name(r.model), r.condition, bool(m.get("heldout")), app)
+    return (*key, m["selection_id"]) if m.get("selection_id") else key
+
+
+def selection_tag(row: dict[str, Any]) -> str:
+    """` (<selection id>)` for a subset run's row, `""` for a full run's."""
+    return f" ({row['selection_id']})" if row.get("selection_id") else ""
 
 
 def summary(results, by_app: bool = False) -> list[dict[str, Any]]:
@@ -3035,6 +3044,8 @@ def summary(results, by_app: bool = False) -> list[dict[str, Any]]:
         row = {"agent": key[0], "model": key[1], "condition": key[2]}
         if by_app:
             row["app"] = key[4]
+        if len(key) > 5:
+            row["selection_id"] = key[5]
         row.update(_row(key, rs, excluded.get(key, 0)))
         row["integrity_flags"] = dict(sorted(integrity.get(key, {}).items()))
         rows.append(row)

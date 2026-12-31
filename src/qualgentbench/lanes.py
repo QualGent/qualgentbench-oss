@@ -205,6 +205,9 @@ class LaneRun:
     # `run --system-addendum-file`: system-prompt text handed to every episode
     # (`EpisodeOptions.system_addendum`). None = no addendum.
     system_addendum: str | None = None
+    # The subset of the corpus this run covers (QUA-3952, `selection`), stamped on every
+    # result. None = the whole corpus.
+    selection_id: str | None = None
 
 
 async def run_lanes(plan: RunPlan, cfg: LaneRun) -> list[RunResult]:
@@ -456,6 +459,7 @@ async def _lane(i: int, device: str, s: _Shared) -> None:
             creation=(cfg.creation if unit.kind == _create_kind() else None),
             memory=cfg.memory,
             system_addendum=cfg.system_addendum,
+            selection_id=cfg.selection_id,
         )
         s.board.start(i, unit, budget)
         s.inflight[i] = (unit, time.monotonic())

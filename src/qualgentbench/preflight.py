@@ -177,7 +177,9 @@ def select_apps(cfg: BenchConfig) -> tuple[list[dict[str, Any]], list[CheckResul
     elif tiers:
         checks.append(CheckResult("Tiers", True, ", ".join(tiers)))
 
-    selected = [s for s in apps if s["app"].get("difficulty") in tiers] if tiers else []
+    # With no tier and no app named, the case filters choose from every app.
+    selected = ([s for s in apps if s["app"].get("difficulty") in tiers] if tiers
+                else [] if cfg.scope.apps else list(apps))
     if cfg.scope.apps:
         if unknown_apps := sorted(set(cfg.scope.apps) - set(known)):
             checks.append(CheckResult(
@@ -205,6 +207,39 @@ def select_apps(cfg: BenchConfig) -> tuple[list[dict[str, Any]], list[CheckResul
     if not selected and all(c.passed for c in checks):
         checks.append(CheckResult("Scope", False, "selects no apps"))
     return selected, checks
+
+
+def scope_cases(cfg: BenchConfig, config_dir: Path) -> set[str] | None:
+    """The case ids the config's case filters leave, None when it has none. Raises
+    click's error with the reason when a name is unknown or nothing matches."""
+    from . import cli
+    if cfg.scope.mode != "journey":
+        if not cfg.scope.cases:
+            return None
+        apps = cli._select_apps(",".join(cfg.scope.tiers) or None,
+                                ",".join(cfg.scope.apps) or None)
+        return cli.parse_cases(tuple(cfg.scope.cases), apps, mode=cfg.scope.mode)
+    from .selection import Filters
+    return cli._case_scope(",".join(cfg.scope.tiers) or None, ",".join(cfg.scope.apps) or None,
+                           tuple(cfg.scope.cases),
+                           cli._config_filters(cfg.scope, config_dir, Filters())).cases
+
+
+def narrow_to_cases(cfg: BenchConfig, config_dir: Path, selected: list[dict[str, Any]],
+                    ) -> tuple[list[dict[str, Any]], CheckResult | None]:
+    """`selected` without the apps that have no case in scope, and the check that says
+    what the case filters gave (None when the config has no case filter)."""
+    import click
+
+    from . import journey
+    try:
+        cases = scope_cases(cfg, config_dir)
+    except click.ClickException as exc:
+        return [], CheckResult("Cases", False, exc.message, fix="See docs/selections.md.")
+    if cases is None:
+        return selected, None
+    apps = [s for s in selected if cases & set(journey.known_case_ids([s]))]
+    return apps, CheckResult("Cases", True, f"{len(cases)} case(s) over {len(apps)} app(s)")
 
 
 def local_apk(app: dict) -> Path | None:
@@ -688,6 +723,9 @@ async def run_preflight(cfg: BenchConfig, *, config_dir: Path,
     results.append(check_model(cfg))
     selected, scope_checks = select_apps(cfg)
     results += scope_checks
+    if selected:
+        selected, cases_check = narrow_to_cases(cfg, config_dir, selected)
+        results += [cases_check] if cases_check else []
     if selected:
         results.append(check_apks(selected, mode=cfg.scope.mode))
         if builds := check_mode_all_builds(selected, cfg.scope.mode):
