@@ -3,7 +3,7 @@
 # Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
 # You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
 format: 1
-corpus_version: ef1f248b6fcc
+corpus_version: 5d6a712e8675
 cases:
   aegis-audit-log-after-transfer:
     case_difficulty: D2
@@ -85,6 +85,14 @@ cases:
     case_difficulty: D1
     structural: {tier: D1, ref_steps: 20, trigger_depth: 10, shows: loud, needs_state: false, defects: 1, typed: 4}
     tags: [data-entry]
+  birday-compound-notes-through-search:
+    case_difficulty: D4
+    structural: {tier: D4, ref_steps: 74, trigger_depth: 26, shows: state, needs_state: true, defects: 2, typed: 13}
+    tags: [long, persistence, data-entry, multi-defect]
+  birday-compound-rename-anniversary-rotation:
+    case_difficulty: D4
+    structural: {tier: D4, ref_steps: 73, trigger_depth: 48, shows: state, needs_state: true, defects: 2, typed: 12}
+    tags: [long, persistence, data-entry, multi-defect]
   birday-delete-all-events:
     case_difficulty: D1
     structural: {tier: D1, ref_steps: 20, trigger_depth: 8, shows: loud, needs_state: false, defects: 1, typed: 0}
@@ -118,6 +126,10 @@ cases:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 14, trigger_depth: 6, shows: screen, needs_state: false, defects: 1, typed: 2}
     tags: []
+  birday-long-edit-family:
+    case_difficulty: D4
+    structural: {tier: D4, ref_steps: 72, trigger_depth: 51, shows: state, needs_state: true, defects: 2, typed: 14}
+    tags: [long, persistence, data-entry, multi-defect]
   birday-search-delete:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 8, trigger_depth: 5, shows: screen, needs_state: false, defects: 1, typed: 1}
@@ -170,6 +182,14 @@ cases:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 17, trigger_depth: 12, shows: loud, needs_state: false, defects: 1, typed: 2}
     tags: []
+  catima-compound-group-balance-rotation:
+    case_difficulty: D4
+    structural: {tier: D4, ref_steps: 65, trigger_depth: 44, shows: state, needs_state: true, defects: 2, typed: 11}
+    tags: [long, persistence, data-entry, multi-defect]
+  catima-compound-search-balances:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 59, trigger_depth: 31, shows: state, needs_state: true, defects: 2, typed: 13}
+    tags: [long, persistence, data-entry, multi-defect]
   catima-delete-from-card:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 25, trigger_depth: 17, shows: screen, needs_state: false, defects: 1, typed: 4}
@@ -191,6 +211,10 @@ cases:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 23, trigger_depth: 18, shows: screen, needs_state: false, defects: 1, typed: 3}
     tags: []
+  catima-long-edit-wallet:
+    case_difficulty: D4
+    structural: {tier: D4, ref_steps: 68, trigger_depth: 42, shows: state, needs_state: true, defects: 1, typed: 16}
+    tags: [long, persistence, data-entry]
   catima-note-after-rotation:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 14, trigger_depth: 11, shows: state, needs_state: true, defects: 1, typed: 3}
@@ -508,6 +532,10 @@ cases:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 21, trigger_depth: 15, shows: loud, needs_state: false, defects: 1, typed: 2}
     tags: []
+  stt-compound-rename-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 53, trigger_depth: 33, shows: state, needs_state: true, defects: 2, typed: 6}
+    tags: [long, persistence, data-entry, multi-defect]
   stt-default-duration-rotation:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 13, trigger_depth: 10, shows: state, needs_state: true, defects: 1, typed: 1}
@@ -525,6 +553,14 @@ cases:
     case_difficulty: D1
     structural: {tier: D1, ref_steps: 17, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 3}
     tags: []
+  stt-long-edit-activity-settings:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 59, trigger_depth: 38, shows: compare, needs_state: false, defects: 2, typed: 6}
+    tags: [long, data-entry, multi-defect]
+  stt-long-timers-across-restart:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 53, trigger_depth: 28, shows: state, needs_state: true, defects: 2, typed: 4}
+    tags: [long, persistence, data-entry, multi-defect]
   stt-rename-activity:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 18, trigger_depth: 13, shows: compare, needs_state: false, defects: 1, typed: 2}
@@ -582,6 +618,14 @@ cases:
     case_difficulty: D1
     structural: {tier: D1, ref_steps: 13, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 2}
     tags: []
+  uhabits-compound-edit-frequency-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 57, trigger_depth: 39, shows: state, needs_state: true, defects: 2, typed: 7}
+    tags: [long, persistence, data-entry, multi-defect]
+  uhabits-compound-edit-similar-habits:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 54, trigger_depth: 25, shows: screen, needs_state: false, defects: 2, typed: 10}
+    tags: [long, data-entry, multi-defect]
   uhabits-create-measurable:
     case_difficulty: D1
     structural: {tier: D1, ref_steps: 15, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 3}
@@ -598,6 +642,10 @@ cases:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 15, trigger_depth: 9, shows: state, needs_state: true, defects: 1, typed: 2}
     tags: [persistence]
+  uhabits-long-edit-training-plan:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 57, trigger_depth: 36, shows: state, needs_state: true, defects: 2, typed: 11}
+    tags: [long, persistence, data-entry, multi-defect]
   uhabits-measurable-target:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 15, trigger_depth: 10, shows: screen, needs_state: false, defects: 1, typed: 3}
