@@ -11093,7 +11093,177 @@
       "builtin_killed": 1260,
       "u2": 420
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "list-balance-tenfold"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "008808be02b2",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+        "steps_run": 68,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "edit-not-saved"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "list-balance-tenfold": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.778,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+              "steps_run": 68,
+              "attempts": 1,
+              "fired": [
+                "list-balance-tenfold"
+              ],
+              "diff_steps": [
+                14,
+                15,
+                28,
+                29,
+                42,
+                43,
+                49,
+                50,
+                60,
+                61,
+                67,
+                68
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 14,
+                "added": [
+                  "450 points"
+                ],
+                "removed": [
+                  "45 points"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+              "steps_run": 68,
+              "attempts": 1,
+              "fired": [
+                "list-balance-tenfold"
+              ],
+              "diff_steps": [
+                14,
+                15,
+                28,
+                29,
+                42,
+                43,
+                49,
+                50,
+                60,
+                61,
+                67,
+                68
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 14,
+                "added": [
+                  "450 points"
+                ],
+                "removed": [
+                  "45 points"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+              "steps_run": 68,
+              "attempts": 1,
+              "fired": [
+                "list-balance-tenfold"
+              ],
+              "diff_steps": [
+                14,
+                15,
+                28,
+                29,
+                42,
+                43,
+                49,
+                50,
+                60,
+                61,
+                67,
+                68
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 14,
+                "added": [
+                  "450 points"
+                ],
+                "removed": [
+                  "45 points"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "list-balance-tenfold",
+          "note-lost-on-rotation",
+          "search-result-opens-other-card",
+          "group-card-count-off-by-one",
+          "unarchive-offered-for-active-card",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-cards-save-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "note-lost-on-rotation",
+          "search-result-opens-other-card",
+          "group-card-count-off-by-one",
+          "unarchive-offered-for-active-card",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-cards-save-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ]
+      }
+    }
   },
   "catima-compound-group-balance-rotation": {
     "name": "Group three cards, then set a balance while turning the phone",
@@ -12915,7 +13085,104 @@
       "builtin_killed": 1188,
       "u2": 396
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "search-result-opens-other-card"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "42b242539941",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+        "steps_run": 65,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "list-balance-tenfold",
+          "note-lost-on-rotation"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "search-result-opens-other-card": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.778,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+              "steps_run": 65,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+              "steps_run": 65,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+              "steps_run": 65,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case catima-search-open-card is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "search-result-opens-other-card",
+          "group-card-count-off-by-one",
+          "edit-not-saved",
+          "unarchive-offered-for-active-card",
+          "group-cards-save-crash",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "group-card-count-off-by-one",
+          "edit-not-saved",
+          "unarchive-offered-for-active-card",
+          "group-cards-save-crash",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ]
+      }
+    }
   },
   "catima-compound-search-balances": {
     "name": "Add three branch cards and change two balances through search",
@@ -14810,6 +15077,103 @@
       "builtin_killed": 1098,
       "u2": 366
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "note-lost-on-rotation"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "35241d214235",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+        "steps_run": 59,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "list-balance-tenfold",
+          "search-result-opens-other-card"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "note-lost-on-rotation": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.846,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+              "steps_run": 59,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+              "steps_run": 59,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+              "steps_run": 59,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case catima-note-after-rotation is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "note-lost-on-rotation",
+          "edit-not-saved",
+          "group-card-count-off-by-one",
+          "unarchive-offered-for-active-card",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-cards-save-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "edit-not-saved",
+          "group-card-count-off-by-one",
+          "unarchive-offered-for-active-card",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-cards-save-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ]
+      }
+    }
   }
 }
