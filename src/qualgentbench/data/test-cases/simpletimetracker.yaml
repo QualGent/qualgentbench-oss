@@ -882,11 +882,13 @@ test_cases:
           failure_step: 'Step 6: Go back to Timers and open Reading again to check its settings'
 
   # COMPOUND, LIFECYCLE. Three activities, two instant records, a read of Statistics, then
-  # a rename with the phone turned before the save. The seeded screen keeps the new name
-  # and drops the default duration the activity already had. The shares on Statistics are a
-  # side bug (both are 50%, so one marker claims both).
+  # a rename with the phone turned and turned back before the save. (With the name field
+  # focused in landscape, the replayer's tap on SAVE emptied the name on the clean build
+  # too, so the save is in portrait.) The seeded screen keeps the new name and drops the
+  # default duration the activity already had. The shares on Statistics are a side bug
+  # (both are 50%, so one marker claims both).
   - id: stt-compound-rename-rotation
-    name: Track two activities, read Statistics, then rename one with the phone sideways
+    name: Track two activities, read Statistics, then rename one while turning the phone
     brief:
       title: Renaming an activity
       intended_behavior: >-
@@ -897,10 +899,10 @@ test_cases:
       - "Add three activities on the Timers screen. The note and the default duration are under More: \"Stretching\", note \"Back and neck\", default duration 1h; \"Cooking\", note \"Dinner only\", default duration 1h; \"Piano\", with no other settings."
       - "Tap Stretching once and Cooking once. Each tap adds a finished record of the default duration."
       - "Open Statistics and check the time and the share of both activities against the total."
-      - "Go back to Timers and long-press Cooking to edit it. Change the name to \"Cooking dinner\", turn the phone sideways to landscape, save there, then turn the phone back."
+      - "Go back to Timers and long-press Cooking to edit it. Change the name to \"Cooking dinner\", turn the phone sideways to landscape and back to portrait, then save."
       - "Open Cooking dinner again and check its settings."
     expected_outcome: "Stretching has the note Back and neck and a default duration of 1h. Cooking dinner has the note Dinner only and a default duration of 1h. Both have one record. Piano has no record and none of these settings."
-    step_budget: 208
+    step_budget: 212
     check:
       steps: [launch,
               {tap: Add}, {tap: etChangeRecordTypeName}, {type: Stretching}, {tap: More},
@@ -913,7 +915,7 @@ test_cases:
               {tap: Stretching}, wait, {tap: Cooking}, wait, {tap: Statistics}, wait,
               {tap: Timers}, wait,
               {long_press: Cooking}, wait, {tap: etChangeRecordTypeName}, {type: Cooking dinner},
-              {rotate: landscape}, wait, {tap: SAVE}, wait, {rotate: portrait}, wait,
+              {rotate: landscape}, wait, {rotate: portrait}, wait, {tap: Color}, {tap: SAVE}, wait,
               {long_press: Cooking dinner}, wait]
       expect:
         db: simpleTimeTrackerDB
@@ -987,8 +989,9 @@ test_cases:
             - Press and hold Cooking.
             - Type "Cooking dinner" into the name field.
             - Rotate the device to landscape.
-            - Tap SAVE.
             - Rotate the device to portrait.
+            - Tap Color.
+            - Tap SAVE.
             - Press and hold Cooking dinner.
           expected: 'Cooking dinner keeps its default duration of 1h after the rename.'
           actual: 'After rotating the phone the default duration was lost: Cooking dinner has its new name and its note, but the default duration reads "Disabled".'

@@ -10253,50 +10253,143 @@
       "activity-rename-not-saved"
     ],
     "expected": "FAIL",
-    "measured": "undecidable",
+    "measured": "FAIL",
     "blocking": "activity-rename-not-saved",
     "side": [
       {
         "bug": "goal-duration-label-doubled",
         "marker": "2h",
-        "visible_steps": [],
-        "texts": []
+        "visible_steps": [
+          9,
+          10
+        ],
+        "texts": [
+          "2h"
+        ]
       }
     ],
-    "agrees": false,
-    "problems": [
-      "clean version does not pass its oracle (inconclusive: step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)) \u2014 check or app broken upstream",
-      "bugs ['goal-duration-label-doubled', 'activity-rename-not-saved'] imply FAIL, measured undecidable: step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
-      "seeded-site marker(s) ['goal-duration-label-doubled'] fired, but not the blocking bug's (activity-rename-not-saved)",
-      "display bug goal-duration-label-doubled: marker '2h' is not in the clean/seeded screen diff \u2014 not visible on this route"
-    ],
-    "diff": [],
-    "unclaimed_diff": [],
-    "passes": {
-      "clean": {
-        "outcome": "inconclusive",
-        "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
-        "steps_run": 15,
-        "attempts": 2,
-        "retries": [
-          {
-            "outcome": "inconclusive",
-            "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
-          }
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 9,
+        "added": [
+          "2h"
+        ],
+        "removed": [
+          "1h"
         ]
       },
-      "seeded": {
-        "outcome": "inconclusive",
-        "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
-        "steps_run": 15,
-        "attempts": 2,
-        "retries": [
-          {
-            "outcome": "inconclusive",
-            "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
-          }
+      {
+        "step": 10,
+        "added": [
+          "2h"
         ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 54,
+        "added": [
+          "10:19"
+        ],
+        "removed": [
+          "11:04",
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 55,
+        "added": [
+          "10:19"
+        ],
+        "removed": [
+          "11:04",
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 58,
+        "added": [
+          "15m",
+          "Fiction only"
+        ],
+        "removed": [
+          "1h",
+          "Non-fiction only"
+        ]
+      },
+      {
+        "step": 59,
+        "added": [
+          "15m",
+          "Fiction only"
+        ],
+        "removed": [
+          "1h",
+          "Non-fiction only"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 54,
+        "added": [
+          "10:19"
+        ],
+        "removed": [
+          "11:04",
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 55,
+        "added": [
+          "10:19"
+        ],
+        "removed": [
+          "11:04",
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 58,
+        "added": [
+          "15m",
+          "Fiction only"
+        ],
+        "removed": [
+          "1h",
+          "Non-fiction only"
+        ]
+      },
+      {
+        "step": 59,
+        "added": [
+          "15m",
+          "Fiction only"
+        ],
+        "removed": [
+          "1h",
+          "Non-fiction only"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600' (want 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600')",
+        "steps_run": 59,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Email|Work inbox|900|15|;Reading|Fiction only|900|15,15|;Swimming||0||3600' (want 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600')",
+        "steps_run": 59,
+        "attempts": 1,
         "fired": [
+          "activity-rename-not-saved",
           "goal-duration-label-doubled"
         ]
       }
@@ -10493,6 +10586,666 @@
           "Default duration",
           "Activities with default duration are tracked immediately on click.",
           "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m"
+        ],
+        [
+          "Reading",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m"
+        ],
+        [
+          "Reading",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m"
+        ],
+        [
+          "Email",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Work inbox",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m"
+        ],
+        [
+          "Email",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Non-fiction only",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Reading",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:04",
+          "-",
+          "11:04",
+          "1h 0m",
+          "Email",
+          "10:03",
+          "10:18",
+          "15m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:04",
+          "-",
+          "11:04",
+          "1h 0m",
+          "Email",
+          "10:03",
+          "10:18",
+          "15m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Non-fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Non-fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
         ]
       ],
       "seeded": [
@@ -10686,91 +11439,716 @@
           "Default duration",
           "Activities with default duration are tracked immediately on click.",
           "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m"
+        ],
+        [
+          "Reading",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m"
+        ],
+        [
+          "Reading",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m"
+        ],
+        [
+          "Email",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Work inbox",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m"
+        ],
+        [
+          "Email",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Non-fiction only",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Reading",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:04",
+          "-",
+          "10:19",
+          "15m",
+          "Email",
+          "10:03",
+          "10:18",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:04",
+          "-",
+          "10:19",
+          "15m",
+          "Email",
+          "10:03",
+          "10:18",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Swimming",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Fiction only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
         ]
       ]
     },
     "trials": {
       "clean": [
         {
-          "outcome": "inconclusive",
-          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 15,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
-            }
-          ]
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600' (want 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600')",
+          "steps_run": 59,
+          "attempts": 1
         },
         {
-          "outcome": "inconclusive",
-          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 15,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
-            }
-          ]
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600' (want 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600')",
+          "steps_run": 59,
+          "attempts": 1
         },
         {
-          "outcome": "inconclusive",
-          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 15,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
-            }
-          ]
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600' (want 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600')",
+          "steps_run": 59,
+          "attempts": 1
         }
       ],
       "seeded": [
         {
-          "outcome": "inconclusive",
-          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 15,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
-            }
-          ],
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Email|Work inbox|900|15|;Reading|Fiction only|900|15,15|;Swimming||0||3600' (want 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600')",
+          "steps_run": 59,
+          "attempts": 1,
           "fired": [
+            "activity-rename-not-saved",
             "goal-duration-label-doubled"
           ]
         },
         {
-          "outcome": "inconclusive",
-          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 15,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
-            }
-          ],
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Email|Work inbox|900|15|;Reading|Fiction only|900|15,15|;Swimming||0||3600' (want 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600')",
+          "steps_run": 59,
+          "attempts": 1,
           "fired": [
+            "activity-rename-not-saved",
             "goal-duration-label-doubled"
           ]
         },
         {
-          "outcome": "inconclusive",
-          "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)",
-          "steps_run": 15,
-          "attempts": 2,
-          "retries": [
-            {
-              "outcome": "inconclusive",
-              "detail": "step 16: no element matching 'More' (foreign crash in unnamed shell process ignored)"
-            }
-          ],
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||note||'|'||instantDuration||'\" \u2192 'Email|Work inbox|900|15|;Reading|Fiction only|900|15,15|;Swimming||0||3600' (want 'Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600')",
+          "steps_run": 59,
+          "attempts": 1,
           "fired": [
+            "activity-rename-not-saved",
             "goal-duration-label-doubled"
           ]
         }
@@ -10779,24 +12157,24 @@
     "stability": {
       "clean": {
         "outcomes": {
-          "inconclusive": 3
+          "holds": 3
         },
-        "label": "undecidable",
+        "label": "PASS",
         "stable": true,
         "n": 3
       },
       "seeded": {
         "outcomes": {
-          "inconclusive": 3
+          "violated": 3
         },
-        "label": "undecidable",
+        "label": "FAIL",
         "stable": true,
         "n": 3
       }
     },
     "dump_stats": {
-      "builtin_killed": 684,
-      "u2": 228
+      "builtin_killed": 1080,
+      "u2": 360
     },
     "device_clock": "2026-09-16T10:00:00-05:00"
   },
@@ -12847,6 +14225,1519 @@
     "dump_stats": {
       "builtin_killed": 990,
       "u2": 330
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00"
+  },
+  "stt-compound-rename-rotation": {
+    "name": "Track two activities, read Statistics, then rename one with the phone sideways",
+    "bugs": [
+      "statistics-share-halved",
+      "default-duration-lost-on-rotation"
+    ],
+    "expected": "FAIL",
+    "measured": "undecidable",
+    "blocking": "default-duration-lost-on-rotation",
+    "side": [
+      {
+        "bug": "statistics-share-halved",
+        "marker": "25%",
+        "visible_steps": [],
+        "texts": []
+      }
+    ],
+    "agrees": false,
+    "problems": [
+      "clean version does not pass its oracle (inconclusive: step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)) \u2014 check or app broken upstream",
+      "bugs ['statistics-share-halved', 'default-duration-lost-on-rotation'] imply FAIL, measured undecidable: step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+      "display bug statistics-share-halved: marker '25%' is not in the clean/seeded screen diff \u2014 not visible on this route"
+    ],
+    "diff": [],
+    "unclaimed_diff": [],
+    "passes": {
+      "clean": {
+        "outcome": "inconclusive",
+        "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+        "steps_run": 50,
+        "attempts": 2,
+        "retries": [
+          {
+            "outcome": "inconclusive",
+            "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
+          }
+        ]
+      },
+      "seeded": {
+        "outcome": "inconclusive",
+        "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+        "steps_run": 50,
+        "attempts": 2,
+        "retries": [
+          {
+            "outcome": "inconclusive",
+            "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
+          }
+        ],
+        "fired": [
+          "default-duration-lost-on-rotation",
+          "statistics-share-halved"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Stretching",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Back and neck",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Stretching",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Piano",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Piano",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Stretching",
+          "1h 0m",
+          "50%",
+          "Cooking",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Stretching",
+          "1h 0m",
+          "50%",
+          "Cooking",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Statistics",
+          "Archive",
+          "Enter new name",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Statistics",
+          "Archive",
+          "Enter new name",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Statistics",
+          "Archive",
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Statistics",
+          "Archive",
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ]
+      ],
+      "seeded": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Stretching",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Back and neck",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Stretching",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Clear text",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Piano",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Piano",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Stretching",
+          "1h 0m",
+          "25%",
+          "Cooking",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Stretching",
+          "1h 0m",
+          "25%",
+          "Cooking",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "Piano",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Statistics",
+          "Archive",
+          "Enter new name",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Statistics",
+          "Archive",
+          "Enter new name",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Statistics",
+          "Archive",
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Statistics",
+          "Archive",
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Dinner only",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "inconclusive",
+          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 50,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
+            }
+          ]
+        },
+        {
+          "outcome": "inconclusive",
+          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 50,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
+            }
+          ]
+        },
+        {
+          "outcome": "inconclusive",
+          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 50,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
+            }
+          ]
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "inconclusive",
+          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 50,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
+            }
+          ],
+          "fired": [
+            "default-duration-lost-on-rotation",
+            "statistics-share-halved"
+          ]
+        },
+        {
+          "outcome": "inconclusive",
+          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 50,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
+            }
+          ],
+          "fired": [
+            "default-duration-lost-on-rotation",
+            "statistics-share-halved"
+          ]
+        },
+        {
+          "outcome": "inconclusive",
+          "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+          "steps_run": 50,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 51: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)"
+            }
+          ],
+          "fired": [
+            "default-duration-lost-on-rotation",
+            "statistics-share-halved"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "inconclusive": 3
+        },
+        "label": "undecidable",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "inconclusive": 3
+        },
+        "label": "undecidable",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 1944,
+      "u2": 648
     },
     "device_clock": "2026-09-16T10:00:00-05:00"
   }
