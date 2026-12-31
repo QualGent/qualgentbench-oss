@@ -287,6 +287,7 @@ def preflight_cmd(config_path: Path, plan: bool, devices: str | None, as_json: b
     cfg.allow_codex_login = _apply_codex_login_optin(cfg.allow_codex_login
                                                      or allow_codex_login)
     cfg.provider = provider or cfg.provider
+    _apply_unverified_optin(cfg.allow_unverified_model)
     try:
         _apply_provider(cfg.provider)
     except click.ClickException:
@@ -367,6 +368,54 @@ def _apply_provider(provider: str | None) -> str | None:
         return _providers.normalize(os.environ.get(_providers.PROVIDER_ENV))
     except _providers.ProviderError as exc:
         raise click.ClickException(str(exc)) from exc
+
+
+def _apply_unverified_optin(allow: bool, resume_plan=None) -> None:
+    """`--allow-unverified-model` / `allow_unverified_model:` → QGB_ALLOW_UNVERIFIED_MODEL,
+    which `providers.pair_refusal` reads. A resume keeps its plan's opt-in."""
+    from . import providers as _providers
+    if allow or (resume_plan is not None and resume_plan.raw.get("unverified_model")):
+        os.environ[_providers.ALLOW_UNVERIFIED_ENV] = "1"
+
+
+def _gate_price(agent: str, models: str | None, price: str | None, resume_plan=None) -> None:
+    """`--price` / `price:` → the run's price (`pricing.set_run_price`), refused unless
+    the run has exactly one model and that model has no row. A resume prices at its
+    plan's rates; another price asked for now is a contradiction."""
+    from . import pricing as _pricing
+    try:
+        rates = _pricing.parse_price(price) if price else None
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+    named = [m.strip() for m in (models or "").split(",") if m.strip()]
+    if resume_plan is not None:
+        planned = resume_plan.raw.get("price")
+        if rates is not None and rates != planned:
+            raise click.ClickException(
+                f"--price {price} contradicts the run's plan (price {planned}); drop it "
+                "to resume, or start a new run.")
+        rates = planned
+    elif rates is not None:
+        if len(named) != 1:
+            raise click.ClickException(
+                f"--price needs exactly one model in --models, got {len(named)}")
+        if refusal := _pricing.price_refusal(named[0], _resolve_provider(agent, named[0])):
+            raise click.ClickException(refusal)
+    _pricing.set_run_price(named[0] if named else None, rates)
+
+
+def _model_optins(agent: str, model: str | None) -> dict:
+    """What plan.json records of `--allow-unverified-model` and `--price`: empty for a
+    run that used neither, so every other plan keeps its shape."""
+    from . import pricing as _pricing
+    from . import providers as _providers
+    out: dict = {}
+    if (_providers.unverified_allowed()
+            and _providers.is_unverified(agent, _resolve_provider(agent, model), model)):
+        out["unverified_model"] = True
+    if raw := os.environ.get(_pricing.PRICE_ENV):
+        out["price"] = json.loads(raw)["price"]
+    return out
 
 
 def _resolve_provider(agent: str, model: str | None) -> str | None:
@@ -787,6 +836,7 @@ async def _run_episodes(
         _write_plan(runs_dir, run_id, plan.summary, apps=planned, mode=mode,
                     mcp_identity=mcp_identity, agent=agent, model=model, devices=devices,
                     provider=_resolve_provider(agent, model), **selection_fields,
+                    **_model_optins(agent, model),
                     create_stamp=(creation.stamp() if creation else None),
                     **({"create_arm_spec": creation.spec} if creation else {}),
                     # Only for a memory run, so every other plan.json keeps its shape.
@@ -1793,6 +1843,16 @@ def _case_filter_options(fn):
                    "`us.<vendor>.<model>` inference profile is bedrock), else the agent's "
                    "own. Same as `provider:` in --config or QGB_PROVIDER; recorded on "
                    "every result. An unsupported agent x provider x model is refused.")
+@click.option("--allow-unverified-model", is_flag=True,
+              help="codex-cli on Bedrock: run an inference profile of a vendor that has "
+                   "not been verified with it (QUA-3953). Same as "
+                   "`allow_unverified_model: true` in --config or "
+                   "QGB_ALLOW_UNVERIFIED_MODEL=1; recorded as "
+                   "provenance.unverified_model.")
+@click.option("--price", default=None, metavar="IN,CACHED,OUT[,CACHE_WRITE]",
+              help="USD per million tokens for the one model in --models, when it has no "
+                   "row in pricing.py (a model with a row is refused). Same as `price:` "
+                   "in --config; recorded as metrics.price with price_source=cli.")
 @click.option("--qualgent-mcp", "create_qualgent_mcp", default=None, metavar="SRC@REF",
               help="--mode create: the QualGent-MCP checkout path or git URL, '@', and a "
                    "ref (the PRIVATE creation server; only its committed tree is used).")
@@ -1900,6 +1960,8 @@ def run_benchmark(
     on_segment_end_timeout: int | None,
     allow_codex_login: bool,
     provider: str | None,
+    allow_unverified_model: bool,
+    price: str | None,
     create_qualgent_mcp: str | None,
     create_devloop: str | None,
     create_qualgent_tools: str | None,
@@ -1939,6 +2001,9 @@ def run_benchmark(
                                    or quality_replay_config or quality_replay_json):
         raise click.UsageError("the --quality-replay-* options need --quality-replay RUN_DIR")
     if quality_replay is not None:
+        if price:
+            raise click.UsageError("--price does not apply to --quality-replay")
+        _apply_unverified_optin(allow_unverified_model)
         _quality_replay_cmd(
             quality_replay, mode=mode, agent=agent, models=models, provider=provider,
             mcp_server=mcp_server, device=device, yes=yes, config_path=config_path,
@@ -1967,6 +2032,8 @@ def run_benchmark(
         allow_no_heldout = allow_no_heldout or cfg.allow_no_heldout
         allow_codex_login = allow_codex_login or cfg.allow_codex_login
         provider = provider or cfg.provider
+        allow_unverified_model = allow_unverified_model or cfg.allow_unverified_model
+        price = price or cfg.price
         if not resume_run_id:
             # On a resume the scope is the plan's, so the file's scope is ignored —
             # the launcher passes the same --config on every iteration of its loop.
@@ -2041,6 +2108,8 @@ def run_benchmark(
         _gate_mode_all_builds(mode, scope)
     _gate_heldout(mode, require_heldout, allow_no_heldout)
     _apply_provider(provider)
+    _apply_unverified_optin(allow_unverified_model, resume_plan)
+    _gate_price(agent, models, price, resume_plan)
     _gate_agent_auth(agent, allow_codex_login, models)
     _gate_agent_arm(agent, mode, mcp_server, system_addendum_file)
     _gate_clock_tolerance()

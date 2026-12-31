@@ -60,6 +60,10 @@ CODEX_BEDROCK_PROVIDER = "amazon-bedrock-runtime"
 #: Model vendors codex-cli has been verified to run on Bedrock (2026-11-17). A vendor
 #: outside this list is refused rather than launched on a guess.
 CODEX_BEDROCK_VENDORS = ("openai", "moonshotai")
+#: Lets codex-cli × Bedrock run a vendor nobody has verified (`run
+#: --allow-unverified-model`, `allow_unverified_model: true`, QUA-3953). Claude stays
+#: refused: that pair was measured and fails, it is not unverified.
+ALLOW_UNVERIFIED_ENV = "QGB_ALLOW_UNVERIFIED_MODEL"
 
 BEDROCK_TOKEN_ENV = "AWS_BEARER_TOKEN_BEDROCK"
 BEDROCK_REGION_ENV = "AWS_REGION"
@@ -109,6 +113,20 @@ def resolve(agent: str, model: str | None, explicit: str | None = None) -> str |
     return pricing.provider_of_model(model) or NATIVE_PROVIDER[agent]
 
 
+def unverified_allowed() -> bool:
+    """Whether this process may run a model of an unverified vendor."""
+    return os.environ.get(ALLOW_UNVERIFIED_ENV, "").strip().lower() in (
+        "1", "true", "yes", "on")
+
+
+def is_unverified(agent: str, provider: str | None, model: str | None) -> bool:
+    """Is this a pair `--allow-unverified-model` decides: codex-cli on Bedrock with an
+    inference profile of a vendor that is neither verified nor known to fail?"""
+    parts = pricing.bedrock_parts(model)
+    return (agent == "codex-cli" and provider == BEDROCK and parts is not None
+            and parts[1] not in (*CODEX_BEDROCK_VENDORS, "anthropic"))
+
+
 def pair_refusal(agent: str, provider: str | None, model: str | None) -> str | None:
     """Why ``agent`` × ``provider`` × ``model`` cannot run, or None when it can. A
     harness this module does not route, or model `none`, is never refused here."""
@@ -146,8 +164,12 @@ def pair_refusal(agent: str, provider: str | None, model: str | None) -> str | N
                     f"(`us.anthropic.claude-…`), got {m}; run {vendor} models with "
                     f"--agent codex-cli on Bedrock, or claude-code on Fireworks")
         if agent == "codex-cli" and vendor not in CODEX_BEDROCK_VENDORS:
+            if is_unverified(agent, provider, m) and unverified_allowed():
+                return None
             hint = (" — run Claude with --agent claude-code --provider bedrock"
-                    if vendor == "anthropic" else "")
+                    if vendor == "anthropic" else
+                    "; pass --allow-unverified-model (config: allow_unverified_model: "
+                    "true) to run it anyway")
             return (f"codex-cli on Bedrock is verified for "
                     f"{', '.join(CODEX_BEDROCK_VENDORS)} models only, got {m}{hint}")
         return None

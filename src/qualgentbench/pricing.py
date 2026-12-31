@@ -5,8 +5,13 @@ comparisons still hold."""
 
 from __future__ import annotations
 
+import json
+import math
+import os
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 # What a `cost_source` in result.json means. Three of these carry a number a board
@@ -198,9 +203,9 @@ BEDROCK_PRICING: dict[str, dict[str, dict[str, float] | None]] = {
 FIREWORKS_PREFIX = "accounts/fireworks/models/"
 
 # A Bedrock inference-profile id: `<scope>.<vendor>.<model>` — `us.moonshotai.kimi-k3`,
-# `global.anthropic.claude-sonnet-5-5`. The vendor segment is letters only, so a dotted
-# model name (`gpt-5.5`) never reads as one.
-_BEDROCK_ID = re.compile(r"^(us|eu|apac|jp|au|ca|us-gov|global)\.([a-z]+)\.(.+)$")
+# `global.anthropic.claude-sonnet-5-5`. The scope is one of a fixed list, so a dotted
+# model name (`gpt-5.5`) never reads as one. A vendor may carry digits (`ai21`).
+_BEDROCK_ID = re.compile(r"^(us|eu|apac|jp|au|ca|us-gov|global)\.([a-z][a-z0-9]*)\.(.+)$")
 
 
 def is_fireworks_model(model: str | None) -> bool:
@@ -278,7 +283,15 @@ def normalize_model(model: str | None) -> str:
 def _rates(model: str, provider: str | None = None) -> dict[str, float] | None:
     """The row ``model`` prices under on ``provider`` (default: the provider its id's
     shape names). A Bedrock model prices ONLY from BEDROCK_PRICING — never from the
-    vendor's first-party row, which is a different price."""
+    vendor's first-party row, which is a different price.
+
+    A LiteLLM id (the native adapter's) names its provider in a prefix instead:
+    `bedrock/[<region>/]<id>` prices from the Bedrock rows and `fireworks_ai/<slug>` from
+    the slug's row. Only the lookup reads the prefix: `provider_of_model` does not, so a
+    cost LiteLLM reported for the call still stands (`usage_metrics`)."""
+    if (model or "").startswith("bedrock/"):
+        model, provider = model.rsplit("/", 1)[-1], "bedrock"
+    model = (model or "").removeprefix("fireworks_ai/")
     provider = provider or provider_of_model(model)
     if provider == "bedrock":
         row = BEDROCK_PRICING.get(normalize_model(model))
@@ -292,14 +305,103 @@ def _rates(model: str, provider: str | None = None) -> dict[str, float] | None:
     return PRICING.get(normalize_model(model))
 
 
+# ── A price given on the command line (`run --price`, QUA-3953) ────────────────
+#
+# It prices ONE model id that has no row above, and never replaces a row: a board must
+# not mix two prices for one model. The number it gives is `estimated` like any other,
+# marked `price_source: cli` with the rates beside it (`price`) in the result's metrics,
+# so an offline rescore prices the tokens again at the same rates (`saved_price`).
+
+#: `{"model", "price"}` as JSON, set by `run` from `--price` / `price:` / the plan of a
+#: resumed run. An env var, like QGB_PROVIDER, so every path into an episode reads it.
+PRICE_ENV = "QGB_PRICE"
+PRICE_SOURCE_CLI = "cli"
+#: The metrics keys the marker adds; absent when a row (or the agent) priced the episode.
+PRICE_KEYS = ("price", "price_source")
+_PRICE_FIELDS = ("input", "cached_input", "output", "cache_write")
+
+#: A saved episode's own price while it is rescored: `(model, rates or None)`. None
+#: outside a rescore, where PRICE_ENV decides.
+_SAVED_PRICE: ContextVar[tuple[str, dict[str, float] | None] | None] = ContextVar(
+    "qgb_saved_price", default=None)
+
+
+def parse_price(text: str) -> dict[str, float]:
+    """`input,cached,output[,cache_write]` (USD per million tokens) as a price row.
+    Raises ValueError with a sentence that says what is wrong."""
+    parts = [p.strip() for p in str(text).split(",")]
+    try:
+        values = [float(p) for p in parts]
+    except ValueError:
+        values = []
+    if len(values) not in (3, 4) or not all(math.isfinite(v) and v >= 0 for v in values):
+        raise ValueError(f"price {text!r} is not input,cached,output[,cache_write]: three "
+                         "or four numbers, USD per million tokens")
+    return dict(zip(_PRICE_FIELDS, values))
+
+
+def price_refusal(model: str | None, provider: str | None = None) -> str | None:
+    """Why a command-line price cannot apply to ``model``, or None when it can."""
+    if not model or is_model_free(model):
+        return "a price needs one model id to apply to"
+    if (row := _rates(model, provider)) is not None:
+        return (f"{model} already has a price row in pricing.py ({row}); a price given on "
+                "the command line never replaces a row, so boards stay comparable")
+    return None
+
+
+def set_run_price(model: str | None, price: Mapping[str, float] | None) -> None:
+    """Make ``price`` this process's price for ``model``; None clears it."""
+    if price is None:
+        os.environ.pop(PRICE_ENV, None)
+    else:
+        os.environ[PRICE_ENV] = json.dumps({"model": model, "price": dict(price)})
+
+
+@contextmanager
+def saved_price(model: str, metrics: Mapping[str, Any]) -> Iterator[None]:
+    """Price ``model`` at the rates a saved episode's ``metrics`` carry, for the length of
+    the block. The run-wide price is not read inside it, stored rates or none: a rescore
+    depends on the episode alone."""
+    price = metrics.get("price") if metrics.get("price_source") == PRICE_SOURCE_CLI else None
+    token = _SAVED_PRICE.set((model, price if isinstance(price, dict) else None))
+    try:
+        yield
+    finally:
+        _SAVED_PRICE.reset(token)
+
+
+def _cli_rates(model: str, provider: str | None = None) -> dict[str, float] | None:
+    """The command-line rates for ``model``, or None: none given, given for another
+    model, or the model has a row (a row added later wins over a saved price too)."""
+    if (saved := _SAVED_PRICE.get()) is not None:
+        named, price = saved
+    elif raw := os.environ.get(PRICE_ENV):
+        doc = json.loads(raw)
+        named, price = doc["model"], doc["price"]
+    else:
+        return None
+    if price is None or _rates(model, provider) is not None:
+        return None
+    if model != named and (provider_of_model(model) or provider_of_model(named)
+                           or normalize_model(model) != normalize_model(named)):
+        # A routed id must match exactly (`us.` and `global.` are two prices); a bare id
+        # may come back from the agent with a snapshot suffix.
+        return None
+    return price
+
+
 def compute_cost_usd(model: str, usage: Mapping[str, Any],
                      provider: str | None = None) -> float | None:
     """Estimate cost from a token-usage dict (input_tokens incl. cached reads and
     cache writes, cached_input_tokens, cache_write_input_tokens, output_tokens) using
     the pricing tables. Returns None if the model isn't priced there."""
     rates = _rates(model, provider)
-    if not rates:
-        return None
+    return _cost_at(rates, usage) if rates else None
+
+
+def _cost_at(rates: Mapping[str, float], usage: Mapping[str, Any]) -> float:
+    """The cost of ``usage`` at one price row."""
     input_tokens = int(usage.get("input_tokens", 0) or 0)
     cached = int(usage.get("cached_input_tokens", 0) or 0)
     writes = int(usage.get("cache_write_input_tokens", 0) or 0)
@@ -358,7 +460,13 @@ def usage_metrics(model: str, usage: Mapping[str, Any],
             "usage_source": source,
         }
 
-    cost = reported if reported is not None else compute_cost_usd(model, usage, provider)
+    # A price the operator gave for a model with no row wins over the agent's own number:
+    # claude-code prices an id it does not know at a default rate.
+    cli = _cli_rates(model, provider)
+    if cli is not None:
+        reported, cost = None, _cost_at(cli, usage)
+    else:
+        cost = reported if reported is not None else compute_cost_usd(model, usage, provider)
     if reported is not None:
         cost_source = COST_REPORTED
     elif cost is not None:
@@ -374,6 +482,7 @@ def usage_metrics(model: str, usage: Mapping[str, Any],
         "cost_usd": cost,
         "cost_source": cost_source,
         "usage_source": source,
+        **({"price_source": PRICE_SOURCE_CLI, "price": dict(cli)} if cli is not None else {}),
     }
 
 
@@ -383,7 +492,8 @@ def record_usage_metrics(usage: Mapping[str, Any]) -> dict[str, Any]:
 
     The record already says how its cost was measured (`cost_source`, same vocabulary
     plus `model_free`). A harness that measured tokens but left the cost null is priced
-    here from the table when its model of record has a row; a harness with model `none`
+    here from the table when its model of record has a row, or at the command-line price
+    (`--price`) when it has none; a harness with model `none`
     is never priced from the table (its `models` list carries its own costs)."""
     source = str(usage.get("cost_source") or COST_UNAVAILABLE)
     model = str(usage.get("model") or "")
@@ -392,11 +502,15 @@ def record_usage_metrics(usage: Mapping[str, Any]) -> dict[str, Any]:
                "cache_write_input_tokens")}
     cost = usage.get("cost_usd")
     cost = float(cost) if isinstance(cost, (int, float)) else None
+    marker: dict[str, Any] = {}
     if source in (COST_NOT_LAUNCHED, COST_MODEL_FREE):
         cost = 0.0
     elif source in (COST_UNPRICED, COST_UNAVAILABLE) and not is_model_free(model) \
             and any(tokens.values()):
         priced = compute_cost_usd(model, tokens)
+        if priced is None and (cli := _cli_rates(model)) is not None:
+            priced = _cost_at(cli, tokens)
+            marker = {"price_source": PRICE_SOURCE_CLI, "price": dict(cli)}
         if priced is not None:
             cost, source = priced, COST_ESTIMATED
     if source == COST_UNAVAILABLE:
@@ -405,4 +519,4 @@ def record_usage_metrics(usage: Mapping[str, Any]) -> dict[str, Any]:
     return {**tokens,
             "total_tokens": tokens["input_tokens"] + tokens["output_tokens"],
             "cost_usd": cost if source not in (COST_UNPRICED,) else None,
-            "cost_source": source, "usage_source": "record"}
+            "cost_source": source, "usage_source": "record", **marker}

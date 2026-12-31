@@ -12,6 +12,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from . import pricing
 from .credit import DEFAULT_STOP_AT_SEVEN_DAY_PCT
 from .segment_hook import DEFAULT_TIMEOUT_SEC as DEFAULT_HOOK_TIMEOUT_SEC
 
@@ -256,6 +257,12 @@ class BenchConfig(BaseModel):
     # from the model id (a Fireworks slug, a `us.<vendor>.<model>` Bedrock inference
     # profile), else the agent's own. Same as `--provider` / QGB_PROVIDER.
     provider: Literal["openai", "anthropic", "fireworks", "bedrock", "google"] | None = None
+    # codex-cli on Bedrock runs only the vendors verified for it; `true` lifts that check
+    # (QUA-3953). Same as `--allow-unverified-model` / QGB_ALLOW_UNVERIFIED_MODEL=1.
+    allow_unverified_model: bool = False
+    # "input,cached,output[,cache_write]", USD per million tokens, for a `model` with no
+    # row in pricing.py (QUA-3953). Same as `--price`; refused when the model has a row.
+    price: str | None = None
     checkpoint: Checkpoint = Field(default_factory=Checkpoint)
     # A command run on the HOST after every segment — finished, credit-stopped or
     # failed — with QGB_HOOK_* in its environment (segment_hook.py, QUA-2842). Run by
@@ -267,6 +274,12 @@ class BenchConfig(BaseModel):
     # CreateBench v2 creation arm. A relative `path` is taken from the config file's
     # directory. Unused by the seeded-bug modes.
     create_arm: CreateArm | None = None
+
+    @model_validator(mode="after")
+    def _price_parses(self) -> "BenchConfig":
+        if self.price is not None:
+            pricing.parse_price(self.price)
+        return self
 
 
 class ConfigError(Exception):

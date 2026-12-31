@@ -53,7 +53,53 @@ with the same trailing name land in one row.
 `pricing.py` has per-model rates keyed by name (falling back to the segment after
 the last `/`). Local models aren't in the table, so their cost is `None` and the
 column stays blank — that is expected, not an error. Add an entry only if you want a
-dollar number.
+dollar number, or give the price on the command line (next section).
+
+## Running a model that has no row
+
+A run can name any Bedrock inference profile (`<scope>.<vendor>.<model>`, scope `us`,
+`eu`, `apac`, `jp`, `au`, `ca`, `us-gov` or `global`) or any Fireworks slug
+(`accounts/fireworks/models/<model>`) with no code change. This applies to the CLI agents
+too, not only to `native`.
+
+```bash
+# Bedrock, through codex-cli (AWS_BEARER_TOKEN_BEDROCK and AWS_REGION in .env)
+uv run qualgent-bench run --agent codex-cli --models us.zai.glm-6 \
+  --allow-unverified-model --price 1.50,0.15,5.00,1.90 \
+  --app birday --mode journey --trials 1 --device emulator-5554 \
+  --mcp-server http://127.0.0.1:51821
+
+# Fireworks, through claude-code (FIREWORKS_API_KEY in .env)
+uv run qualgent-bench run --agent claude-code --models accounts/fireworks/models/glm-6 \
+  --price 1.40,0.14,4.40 \
+  --app birday --mode journey --trials 1 --device emulator-5554 \
+  --mcp-server http://127.0.0.1:51821
+```
+
+The model ids and prices above are examples. Read the real price on the provider's page.
+
+- **`--price input,cached,output[,cache_write]`** (config: `price: "1.40,0.14,4.40"`) is in
+  USD per million tokens. It needs exactly one model. A model that already has a row in
+  `pricing.py` is refused, because two prices for one model make boards not comparable.
+  The result keeps the rates (`metrics.price`, `metrics.price_source: cli`), so a rescore
+  and the view keep the cost. If a row is added later, a rescore uses the row. Without
+  `--price` the run still works and its cost is `unpriced`.
+- **`--allow-unverified-model`** (config: `allow_unverified_model: true`) is needed only
+  for codex-cli on Bedrock with a vendor other than `openai` or `moonshotai`. The result
+  records `provenance.unverified_model: true`.
+- With `native`, use the LiteLLM id: `bedrock/us.zai.glm-6` or
+  `fireworks_ai/accounts/fireworks/models/glm-6`.
+
+Limits:
+
+- The route is proven, the model is not. A vendor can format tool calls in a way the CLI
+  does not accept: Kimi K3 on Bedrock needed a relay (`adapters/bedrock_tool_shim.py`)
+  before any of its MCP calls worked. Run one episode and read its transcript before a
+  board.
+- codex-cli has no Fireworks route, and it cannot run Claude on Bedrock (measured: the
+  route returns 404).
+- claude-code on Bedrock runs Claude models only (measured: the CLI rejects other
+  models). Use codex-cli for other vendors.
 
 ## What the loop does (so you can debug it)
 

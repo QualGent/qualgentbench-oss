@@ -23,7 +23,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import bugs, corpus, failures, journey, scoring_release
+from . import bugs, corpus, failures, journey, pricing, scoring_release
 from .contamination import devloop_default_roots
 from .result import VerifierResult
 
@@ -195,6 +195,12 @@ def merge_metrics(old: dict, fresh: dict, provenance: dict | None) -> dict:
     would publish (QUA-2816: the dry run once skipped the `flag_nonce` carry-over, so a
     nonce-voided episode counted again on every published board)."""
     merged = {**old, **fresh}
+    if "cost_source" in fresh:
+        # The marker of a command-line price goes with the cost it priced (QUA-3953): a
+        # fresh cost from a row added since must not carry the old rates.
+        for k in pricing.PRICE_KEYS:
+            if k not in fresh:
+                merged.pop(k, None)
     # A run-time fact the scorer does not recompute.
     merged["failure_class"] = old.get("failure_class")
     # The MCP session record is provenance, not transcript: re-read it (QUA-2806).
@@ -523,9 +529,12 @@ def rescore(run_dir: Path, tasks_by_id: dict, dry_run: bool, *,
         # An external harness's episode (QUA-3829) has no transcript to translate: its
         # saved record is scored again against the current corpus.
         from .adapters.external import record_verdict
-        v = record_verdict(run_dir / "record", task)
+        with pricing.saved_price(result.get("model") or "", old):
+            v = record_verdict(run_dir / "record", task)
     else:
-        v = journey.journey_verdict(transcript, result.get("model") or "", task)
+        # At the episode's own command-line price, when it was run with one (QUA-3953).
+        with pricing.saved_price(result.get("model") or "", old):
+            v = journey.journey_verdict(transcript, result.get("model") or "", task)
     if lost:
         # The completion stands as recorded; the bug side is rescored like any episode's.
         v = keep_recorded_completion(v, old, lost)

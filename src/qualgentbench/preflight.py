@@ -133,7 +133,7 @@ def _check_auth(cfg: BenchConfig) -> CheckResult:
 
 
 def check_model(cfg: BenchConfig) -> CheckResult:
-    from . import providers
+    from . import pricing, providers
     from .adapters.claude_code import ClaudeCodeAdapter
     try:
         route = providers.resolve(cfg.agent, cfg.model, cfg.provider)
@@ -147,6 +147,8 @@ def check_model(cfg: BenchConfig) -> CheckResult:
     if refusal := providers.pair_refusal(cfg.agent, route, cfg.model):
         return CheckResult("Model", False, refusal,
                            fix="Pick a supported agent x provider x model (README).")
+    if cfg.price and (refusal := pricing.price_refusal(cfg.model, route)):
+        return CheckResult("Model", False, refusal, fix="Remove `price:` from the config.")
     if route == providers.BEDROCK:
         return CheckResult("Model", True, f"{cfg.model} on Bedrock")
     if ClaudeCodeAdapter.is_fireworks_model(cfg.model):

@@ -2437,6 +2437,10 @@ async def run_episode(
                                      episode_id=episode_id, handoff=handoff,
                                      creation=(creation.provenance()
                                                if creation is not None else None),
+                                     unverified_model=(
+                                         providers.unverified_allowed()
+                                         and providers.is_unverified(
+                                             opts.agent, provider, actual_model)),
                                      agent_auth=context.auth_mode,
                                      allow_codex_login=context.auth_login_allowed,
                                      agent_cli_version=context.agent_cli_version,
@@ -2577,6 +2581,7 @@ async def _provenance(opts: EpisodeOptions, device_serial: str, *,
                       episode_id: str = "",
                       handoff: dict | None = None,
                       creation: dict | None = None,
+                      unverified_model: bool = False,
                       agent_auth: str | None = None,
                       allow_codex_login: bool | None = None,
                       agent_cli_version: str | None = None,
@@ -2599,6 +2604,10 @@ async def _provenance(opts: EpisodeOptions, device_serial: str, *,
         # The memory arm, its snapshot hash and the prompt's hash (QUA-3488); only on
         # memory episodes.
         extra["memory"] = memory
+    if unverified_model:
+        # The run opted in to a vendor codex-cli has not been verified with on Bedrock
+        # (`--allow-unverified-model`, QUA-3953). Only on such episodes.
+        extra["unverified_model"] = True
     if agent_auth is not None:
         # How the agent authenticated (`RunContext.auth_mode`; codex-cli: api_key |
         # account_login | none). Written only when the adapter reports it, so other
