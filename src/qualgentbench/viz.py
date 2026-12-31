@@ -153,10 +153,11 @@ def _title(row: Row, prefix: str, lead: str = "") -> str:
 
 def row_label(row: Row) -> str:
     """Default row label: `label` if the caller set one, else model · agent · condition
-    (· app for a `journey.summary(by_app=True)` row)."""
+    (· app for a `journey.summary(by_app=True)` row) (· selection id for a subset run)."""
     if row.get("label"):
         return str(row["label"])
-    parts = [row.get("model"), row.get("agent"), row.get("condition"), row.get("app")]
+    parts = [row.get("model"), row.get("agent"), row.get("condition"), row.get("app"),
+             row.get("selection_id")]
     return " · ".join(str(p) for p in parts if p)
 
 
@@ -290,9 +291,11 @@ def dots_ci(rows: Iterable[Row], panels: Sequence[tuple[str, str]],
 
 def row_id(row: Row) -> tuple:
     """A board row's identity: (agent, model, condition, held-out, app — None on a
-    whole-lane row). `journey.row_key` gives the same tuple for a result in that row."""
-    return (row.get("agent"), row.get("model"), row.get("condition"),
-            bool(row.get("heldout")), row.get("app"))
+    whole-lane row), and the selection id as a sixth part on a subset run's row only
+    (QUA-3952). `journey.row_key` gives the same tuple for a result in that row."""
+    key = (row.get("agent"), row.get("model"), row.get("condition"),
+           bool(row.get("heldout")), row.get("app"))
+    return (*key, row["selection_id"]) if row.get("selection_id") else key
 
 
 def drift(rows_recorded: Iterable[Row], rows_now: Iterable[Row],

@@ -74,7 +74,11 @@ $QGB_HELDOUT_DIR/
   truth/hard-stability.<app>.json      # the parked stability entry
   benchmarks/<app>.yaml
   assets/<app>/…
+  difficulty/journey.yaml              # labels and tags of the held-out cases (optional)
+  selections/<name>.yaml               # the held-out part of a named selection (optional)
 ```
+
+The last two are not part of the held-out version ([selections.md](selections.md)).
 
 `truth/hard-stability.<app>.json` exists only for a held-out app that also has hunt
 truth. A **journey-only** held-out app has none: its `benchmarks/<app>.yaml` still

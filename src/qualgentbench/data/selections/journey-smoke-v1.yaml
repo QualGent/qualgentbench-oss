@@ -1,0 +1,27 @@
+# Written by scripts/build_selection.py. Do not edit: a released selection never
+# changes, a new one gets a new name (docs/selections.md).
+format: 1
+name: journey-smoke-v1
+selection_id: journey-smoke-v1@c07300dc3886
+corpus_version: ef1f248b6fcc
+seed: journey-smoke-v1
+quotas:
+  D1: 4
+  D2: 4
+  D3: 4
+heldout:
+  count: 0
+  sha256: null
+public_cases:
+- aegis-rename-entry
+- aegis-set-up-backups
+- birday-add-without-year
+- catima-spend-points
+- fm-delete-two-files
+- gallery-bin-survives-restart
+- markor-todo-set-priority
+- medtimer-add-medicine-back-to-list
+- orgzly-new-note-survives-rotation
+- stt-comment-on-record
+- stt-rename-activity
+- uhabits-open-second-habit

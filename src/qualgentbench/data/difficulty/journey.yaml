@@ -1,0 +1,641 @@
+# QGB-CANARY-7f3a91c4e85b2d06  <- contamination canary. An agent must never see this file.
+# Difficulty labels and tags of the journey cases (docs/selections.md).
+# Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
+# You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
+format: 1
+corpus_version: ef1f248b6fcc
+cases:
+  aegis-audit-log-after-transfer:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 28, trigger_depth: 21, shows: screen, needs_state: false, defects: 1, typed: 6}
+    tags: [data-entry]
+  aegis-delete-confirmation:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 23, trigger_depth: 16, shows: screen, needs_state: false, defects: 1, typed: 6}
+    tags: [data-entry]
+  aegis-delete-two-entries:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 24, trigger_depth: 17, shows: loud, needs_state: false, defects: 1, typed: 6}
+    tags: [data-entry]
+  aegis-edit-second-entry:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 22, trigger_depth: 15, shows: screen, needs_state: false, defects: 1, typed: 6}
+    tags: [data-entry]
+  aegis-edit-used-entry:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 14, trigger_depth: 10, shows: loud, needs_state: false, defects: 1, typed: 3}
+    tags: []
+  aegis-remove-only-group:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 24, trigger_depth: 19, shows: loud, needs_state: false, defects: 1, typed: 4}
+    tags: [data-entry]
+  aegis-rename-across-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 17, trigger_depth: 12, shows: state, needs_state: true, defects: 1, typed: 4}
+    tags: [persistence, data-entry]
+  aegis-rename-entry:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 16, trigger_depth: 11, shows: compare, needs_state: false, defects: 1, typed: 4}
+    tags: [data-entry]
+  aegis-set-up-backups:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 13, trigger_depth: 9, shows: screen, needs_state: false, defects: 1, typed: 3}
+    tags: []
+  aegis-transfer-one-entry:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 22, trigger_depth: 15, shows: screen, needs_state: false, defects: 1, typed: 6}
+    tags: [data-entry]
+  aegis-transfer-two-codes:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 23, trigger_depth: 16, shows: loud, needs_state: false, defects: 1, typed: 6}
+    tags: [data-entry]
+  aegis-transfer-two-entries:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 24, trigger_depth: 17, shows: loud, needs_state: false, defects: 1, typed: 6}
+    tags: [data-entry]
+  anki-add-note:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 9, trigger_depth: 10, shows: compare, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  anki-browse-cards:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 4, trigger_depth: 3, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  anki-browse-new-deck:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 13, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  anki-create-deck:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 7, trigger_depth: 0, shows: none, needs_state: false, defects: 0, typed: 1}
+    tags: []
+  anki-open-card-from-browser:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 6, trigger_depth: 4, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  anki-study-first-card:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 5, trigger_depth: 3, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  birday-add-anniversary-rotate:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 27, trigger_depth: 16, shows: state, needs_state: true, defects: 1, typed: 4}
+    tags: [persistence, data-entry]
+  birday-add-without-year:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 20, trigger_depth: 10, shows: loud, needs_state: false, defects: 1, typed: 4}
+    tags: [data-entry]
+  birday-delete-all-events:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 20, trigger_depth: 8, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  birday-delete-anniversary:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 8, trigger_depth: 4, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  birday-details-note:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 8, trigger_depth: 5, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  birday-edit-date:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 16, trigger_depth: 10, shows: compare, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  birday-edit-name-day:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 9, trigger_depth: 4, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  birday-favorite-anniversary:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 9, trigger_depth: 3, shows: loud, needs_state: false, defects: 1, typed: 0}
+    empirical: {tier: easy, catch_rate: 0.8571, models: 7, episodes: 16}
+    tags: []
+  birday-favorite-from-list:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 9, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  birday-favorite-note:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 14, trigger_depth: 6, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  birday-search-delete:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 8, trigger_depth: 5, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  birday-search-full-name:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 11, trigger_depth: 3, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  cal-complete-task:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 9, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  cal-create-all-day-event:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 7, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  cal-create-event:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 6, trigger_depth: 3, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  cal-create-task:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 6, trigger_depth: 3, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  cal-edit-event:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 10, trigger_depth: 8, shows: compare, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  cal-open-task-from-list:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 7, trigger_depth: 6, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  cal-repeat-survives-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 9, trigger_depth: 8, shows: state, needs_state: true, defects: 1, typed: 1}
+    tags: [persistence]
+  cal-search-event:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 9, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  cal-switch-back-to-list:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 10, trigger_depth: 9, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  catima-archive-from-card:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 14, trigger_depth: 11, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  catima-card-barcode-type:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 17, trigger_depth: 12, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  catima-delete-from-card:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 25, trigger_depth: 17, shows: screen, needs_state: false, defects: 1, typed: 4}
+    tags: [data-entry]
+  catima-delete-group:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 15, trigger_depth: 12, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  catima-duplicate-card:
+    case_difficulty: D1
+    structural: {tier: D2, ref_steps: 16, trigger_depth: 11, shows: loud, needs_state: false, defects: 1, typed: 2}
+    empirical: {tier: easy, catch_rate: 0.9524, models: 7, episodes: 16}
+    tags: []
+  catima-group-add-card:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 19, trigger_depth: 16, shows: loud, needs_state: false, defects: 1, typed: 3}
+    tags: []
+  catima-group-from-card-editor:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 23, trigger_depth: 18, shows: screen, needs_state: false, defects: 1, typed: 3}
+    tags: []
+  catima-note-after-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 14, trigger_depth: 11, shows: state, needs_state: true, defects: 1, typed: 3}
+    tags: [persistence]
+  catima-receive-points:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 20, trigger_depth: 15, shows: screen, needs_state: false, defects: 1, typed: 4}
+    tags: [data-entry]
+  catima-rename-card:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 18, trigger_depth: 13, shows: compare, needs_state: false, defects: 1, typed: 3}
+    tags: []
+  catima-search-open-card:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 26, trigger_depth: 18, shows: screen, needs_state: false, defects: 1, typed: 5}
+    tags: [data-entry]
+  catima-spend-points:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 18, trigger_depth: 14, shows: loud, needs_state: false, defects: 1, typed: 4}
+    tags: [data-entry]
+  contacts-create:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 6, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  contacts-create-group:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 8, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  contacts-delete:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 10, trigger_depth: 7, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  contacts-favorite:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 8, trigger_depth: 7, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  contacts-new-contact-survives-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 8, trigger_depth: 5, shows: state, needs_state: true, defects: 1, typed: 1}
+    tags: [persistence]
+  contacts-phone:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 8, trigger_depth: 6, shows: compare, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  contacts-view-details:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 8, trigger_depth: 5, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  fm-compress-file:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 8, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  fm-copy-to-new-folder:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 15, trigger_depth: 12, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  fm-decompress-archive:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 17, trigger_depth: 10, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  fm-delete-two-files:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 12, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  fm-favorite-after-restart:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 12, trigger_depth: 9, shows: state, needs_state: true, defects: 1, typed: 0}
+    tags: [persistence]
+  fm-go-to-favorite:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 12, trigger_depth: 9, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  fm-grid-view:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 10, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  fm-hide-file:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 10, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  fm-move-to-new-folder:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 15, trigger_depth: 3, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  fm-search-open-folder:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 20, trigger_depth: 15, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  fm-search-storage:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 7, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  fm-select-all-properties:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 8, trigger_depth: 5, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  gallery-bin-survives-restart:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 12, trigger_depth: 10, shows: state, needs_state: true, defects: 1, typed: 0}
+    tags: [persistence]
+  gallery-delete-two-photos:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 9, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  gallery-excluded-folders:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 10, trigger_depth: 8, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  gallery-extension-sections:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 11, trigger_depth: 8, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  gallery-favorite-from-album:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 8, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  gallery-favorite-in-viewer:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 10, trigger_depth: 9, shows: compare, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  gallery-group-by-file-type:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 9, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  gallery-open-second-photo:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 7, trigger_depth: 7, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  gallery-rename-from-album:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 9, trigger_depth: 5, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  gallery-rename-in-viewer:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 11, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  gallery-restore-from-bin:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 12, trigger_depth: 11, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  gallery-show-hidden-survives-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 12, trigger_depth: 9, shows: state, needs_state: true, defects: 1, typed: 0}
+    tags: [persistence]
+  markor-copy-note-to-top-folder:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 12, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  markor-edit-note-and-check-size:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 12, trigger_depth: 9, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  markor-edit-survives-rotation:
+    case_difficulty: D1
+    structural: {tier: D3, ref_steps: 17, trigger_depth: 11, shows: state, needs_state: true, defects: 1, typed: 1}
+    empirical: {tier: easy, catch_rate: 0.7857, models: 7, episodes: 16}
+    tags: [persistence]
+  markor-move-two-recipes:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 14, trigger_depth: 4, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  markor-new-folder-with-note:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 17, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  markor-new-note-details:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 16, trigger_depth: 12, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  markor-new-note-from-template:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 8, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  markor-new-note-in-folder:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 9, trigger_depth: 7, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  markor-save-then-restart:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 13, trigger_depth: 10, shows: state, needs_state: true, defects: 1, typed: 1}
+    tags: [persistence]
+  markor-search-then-file-browser:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 10, trigger_depth: 7, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  markor-todo-complete-task:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 9, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  markor-todo-set-priority:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 7, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  medtimer-add-medicine:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 7, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  medtimer-add-medicine-back-to-list:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 8, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  medtimer-add-reminder:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 9, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  medtimer-analysis-tabular-view:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 4, trigger_depth: 3, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  medtimer-check-stock:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 5, trigger_depth: 4, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  medtimer-correct-dose-amount:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 7, trigger_depth: 6, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  medtimer-edit-reminder-dosage:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 8, trigger_depth: 8, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  medtimer-review-aspirin:
+    case_difficulty: D1
+    structural: {tier: D3, ref_steps: 4, trigger_depth: 2, shows: screen, needs_state: false, defects: 2, typed: 0}
+    empirical: {tier: easy, catch_rate: 0.8393, models: 7, episodes: 17}
+    tags: [multi-defect]
+  medtimer-take-dose-then-medicine-list:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 5, trigger_depth: 3, shows: loud, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  mmex-deposit-paycheck:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 15, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  mmex-transfer-to-savings:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 17, trigger_depth: 13, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  mmex-void-withdrawal:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 16, trigger_depth: 12, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  mmex-withdrawal-summary:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 24, trigger_depth: 20, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  mmex-withdrawal-with-note:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 17, trigger_depth: 12, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  openscale-add-measurement:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 9, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  openscale-delete-measurement:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 4, trigger_depth: 3, shows: compare, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  openscale-edit-measurement:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 9, trigger_depth: 7, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  openscale-statistics-range:
+    case_difficulty: D1
+    structural: {tier: D2, ref_steps: 4, trigger_depth: 3, shows: screen, needs_state: false, defects: 1, typed: 0}
+    empirical: {tier: easy, catch_rate: 0.7143, models: 7, episodes: 15}
+    tags: []
+  openscale-user-profile:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 7, trigger_depth: 4, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  orgzly-complete-repeating-task:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 19, trigger_depth: 12, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  orgzly-create-and-search:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 10, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  orgzly-create-priority-note:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 17, trigger_depth: 10, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  orgzly-delete-note:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 7, trigger_depth: 6, shows: compare, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  orgzly-nest-notes-deeper:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 15, trigger_depth: 12, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  orgzly-new-note-survives-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 7, trigger_depth: 5, shows: state, needs_state: true, defects: 1, typed: 1}
+    tags: [persistence]
+  orgzly-note-with-body:
+    case_difficulty: D1
+    structural: {tier: D2, ref_steps: 9, trigger_depth: 9, shows: compare, needs_state: false, defects: 1, typed: 2}
+    empirical: {tier: easy, catch_rate: 0.8095, models: 7, episodes: 16}
+    tags: []
+  orgzly-open-note-from-notebook:
+    case_difficulty: D1
+    structural: {tier: D2, ref_steps: 4, trigger_depth: 3, shows: screen, needs_state: false, defects: 1, typed: 0}
+    empirical: {tier: easy, catch_rate: 0.9286, models: 7, episodes: 16}
+    tags: []
+  stt-activity-with-note:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 17, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  stt-category-for-activity:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 17, trigger_depth: 14, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  stt-comment-on-record:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 21, trigger_depth: 15, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  stt-default-duration-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 13, trigger_depth: 10, shows: state, needs_state: true, defects: 1, typed: 1}
+    tags: [persistence]
+  stt-delete-second-category:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 20, trigger_depth: 15, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  stt-delete-tracked-record:
+    case_difficulty: D1
+    structural: {tier: D2, ref_steps: 19, trigger_depth: 12, shows: loud, needs_state: false, defects: 1, typed: 1}
+    empirical: {tier: easy, catch_rate: 0.8571, models: 7, episodes: 16}
+    tags: []
+  stt-duplicate-activity-name:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 17, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 3}
+    tags: []
+  stt-rename-activity:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 18, trigger_depth: 13, shows: compare, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  stt-session-goal:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 16, trigger_depth: 9, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  stt-statistics-single-activity:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 15, trigger_depth: 10, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  stt-tag-for-activity:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 17, trigger_depth: 14, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  stt-timer-survives-restart:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 15, trigger_depth: 8, shows: state, needs_state: true, defects: 1, typed: 1}
+    tags: [persistence]
+  tasks-add-subtask:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 7, trigger_depth: 5, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  tasks-change-due-time:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 7, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+  tasks-complete-and-rename:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 11, trigger_depth: 0, shows: none, needs_state: false, defects: 0, typed: 2}
+    tags: []
+  tasks-complete-parent:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 6, trigger_depth: 2, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  tasks-complete-repeating:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 6, trigger_depth: 4, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  tasks-create-with-due-date:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 9, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  uhabits-add-reminder:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 15, trigger_depth: 11, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  uhabits-archive-habit:
+    case_difficulty: D1
+    structural: {tier: D2, ref_steps: 15, trigger_depth: 7, shows: screen, needs_state: false, defects: 1, typed: 1}
+    empirical: {tier: easy, catch_rate: 0.7857, models: 7, episodes: 15}
+    tags: []
+  uhabits-change-color:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 13, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  uhabits-create-measurable:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 15, trigger_depth: 9, shows: loud, needs_state: false, defects: 1, typed: 3}
+    tags: []
+  uhabits-delete-habit:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 18, trigger_depth: 13, shows: loud, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  uhabits-edit-from-detail:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 16, trigger_depth: 7, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  uhabits-frequency-survives-rotation:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 15, trigger_depth: 9, shows: state, needs_state: true, defects: 1, typed: 2}
+    tags: [persistence]
+  uhabits-measurable-target:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 15, trigger_depth: 10, shows: screen, needs_state: false, defects: 1, typed: 3}
+    tags: []
+  uhabits-open-second-habit:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 19, trigger_depth: 10, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  uhabits-rename-from-list:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 13, trigger_depth: 9, shows: compare, needs_state: false, defects: 1, typed: 2}
+    tags: []
+  uhabits-unarchive-habit:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 18, trigger_depth: 13, shows: loud, needs_state: false, defects: 1, typed: 1}
+    tags: []
+  uhabits-weekly-frequency:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 14, trigger_depth: 10, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: []
+defects:
+  birday/type-filter-anniversary-crash:
+    empirical: {tier: easy, catch_rate: 0.8571, models: 7, episodes: 16}
+  catima/duplicate-card-id-crash:
+    empirical: {tier: easy, catch_rate: 0.9524, models: 7, episodes: 16}
+  markor/rotation-drops-unsaved-edit:
+    empirical: {tier: easy, catch_rate: 0.7857, models: 7, episodes: 16}
+  medtimer/reminder-time-display-shifted:
+    empirical: {tier: easy, catch_rate: 0.8929, models: 7, episodes: 17}
+  medtimer/stock-left-display-low:
+    empirical: {tier: easy, catch_rate: 0.7857, models: 7, episodes: 17}
+  openscale/stats-average-drops-latest:
+    empirical: {tier: easy, catch_rate: 0.7143, models: 7, episodes: 15}
+  orgzly/note-body-dropped:
+    empirical: {tier: easy, catch_rate: 0.8095, models: 7, episodes: 16}
+  orgzly/note-tap-opens-next-note:
+    empirical: {tier: easy, catch_rate: 0.9286, models: 7, episodes: 16}
+  simpletimetracker/record-delete-blocks-main-thread:
+    empirical: {tier: easy, catch_rate: 0.8571, models: 7, episodes: 16}
+  uhabits/unarchive-offered-for-active:
+    empirical: {tier: easy, catch_rate: 0.7857, models: 7, episodes: 15}

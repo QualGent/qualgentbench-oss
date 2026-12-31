@@ -266,7 +266,7 @@ def preflight_cmd(config_path: Path, plan: bool, devices: str | None, as_json: b
     from dataclasses import asdict
 
     from .config import ConfigError, load_config
-    from .preflight import failed, run_preflight
+    from .preflight import failed, run_preflight, scope_cases
 
     if as_json:
         try:
@@ -299,7 +299,8 @@ def preflight_cmd(config_path: Path, plan: bool, devices: str | None, as_json: b
     summary = None
     if (plan or as_json) and selected and not failures:
         summary = _plan_summary(cfg.agent, cfg.model, cfg.scope.mode, cfg.scope.trials,
-                                selected, lanes, resolve_runs_dir(cfg.runs_dir))
+                                selected, lanes, resolve_runs_dir(cfg.runs_dir),
+                                cases=scope_cases(cfg, config_path.parent))
     if as_json:
         click.echo(json.dumps({
             "ok": failures == 0,
@@ -408,7 +409,7 @@ def _load_env_file(cfg, base: Path) -> None:
 
 
 def _plan_summary(agent: str, model: str, mode: str, trials: int, apps: list[dict],
-                  lanes: int, runs_dir: Path) -> dict:
+                  lanes: int, runs_dir: Path, cases: set[str] | None = None) -> dict:
     """The same plan the lanes will execute, summarised (see scheduler.plan_summary)."""
     from .lanes import build_plan
     from .preflight import resolve_apk_offline
@@ -416,7 +417,7 @@ def _plan_summary(agent: str, model: str, mode: str, trials: int, apps: list[dic
 
     return build_plan(apps, mode=mode, trials=trials, lanes=max(1, lanes),
                       estimator=Estimator(runs_dir, agent, model),
-                      resolve_apk=resolve_apk_offline, require_apk=False).summary
+                      resolve_apk=resolve_apk_offline, require_apk=False, cases=cases).summary
 
 
 def _plan_panel(agent: str, model: str, mode: str, trials: int, apps: list[dict],
@@ -632,6 +633,7 @@ async def _run_episodes(
     credit_policy: Checkpoint | None = None,
     run_id_file: Path | None = None,
     case_filter: tuple[str, ...] | str | None = None,
+    filters=None,
     mcp_identity=_NO_IDENTITY,
     creation=None,
     memory=None,
@@ -673,7 +675,20 @@ async def _run_episodes(
 
     # Validated against the apps that survived --app/--tier, and before the device is
     # resolved: an unknown id has to cost a second, not a booted emulator.
-    cases = None if resume is not None else parse_cases(case_filter, apps, mode=mode)
+    selection_id, selection_fields = None, {}
+    if resume is not None:
+        # The plan's units are the scope; the id it was given comes back with them.
+        cases, selection_id = None, resume.raw.get("selection_id")
+    elif mode == "journey":
+        scope = _case_scope(tier_filter, app_filter, case_filter, filters)
+        cases, selection_id = scope.cases, scope.selection_id
+        selection_fields = scope.plan_fields()
+        if cases is not None:
+            # An app with no selected case needs no APK and no place in the plan.
+            from . import journey as _journey
+            apps = [s for s in apps if cases & set(_journey.known_case_ids([s]))]
+    else:
+        cases = parse_cases(case_filter, apps, mode=mode)
 
     # Unready tiers may run, but never silently — their numbers are not comparable.
     if mode in ("hunt", "all"):
@@ -748,7 +763,8 @@ async def _run_episodes(
             # plus exit 0 is the one outcome a board runner must never get from a
             # narrowed scope: it reads exactly like a finished board.
             raise click.ClickException(
-                f"--case selected {len(cases)} case(s) but the plan is empty: "
+                f"{'--case' if not filters else 'The case filters'} selected "
+                f"{len(cases)} case(s) but the plan is empty: "
                 f"{', '.join(sorted(cases))}\n"
                 f"  Their app(s) were skipped above — fetch or build the journey APK(s), "
                 f"then run again.")
@@ -761,13 +777,16 @@ async def _run_episodes(
         console.print(_resume_line(run_id, resume, state, plan))
     console.print(_plan_panel(agent, model, mode, trials, planned, devices, plan.summary,
                               run_id=run_id))
+    if selection_id:
+        console.print(f"[bold]Selection:[/] {selection_id}  [dim]a subset of the corpus; its "
+                      f"results never share a board row with a full run[/]")
     # Before plan.json: a declined or refused run started nothing, so it leaves no
     # plan for `--resume` or `checkpoint` to mistake for a run.
     _confirm_start(yes)
     if resume is None:
         _write_plan(runs_dir, run_id, plan.summary, apps=planned, mode=mode,
                     mcp_identity=mcp_identity, agent=agent, model=model, devices=devices,
-                    provider=_resolve_provider(agent, model),
+                    provider=_resolve_provider(agent, model), **selection_fields,
                     create_stamp=(creation.stamp() if creation else None),
                     **({"create_arm_spec": creation.spec} if creation else {}),
                     # Only for a memory run, so every other plan.json keeps its shape.
@@ -816,7 +835,8 @@ async def _run_episodes(
                   # stores it relative — it needs the runs dir to resolve against.
                   hooks=Hooks(verify=partial(_verify_episode, runs_dir=runs_dir)),
                   results=out, segment=segment, log=log, creation=creation,
-                  memory=memory, drift=tuple(drift), system_addendum=system_addendum)
+                  memory=memory, drift=tuple(drift), system_addendum=system_addendum,
+                  selection_id=selection_id)
     # Ctrl+C still leaves a usable result: finished episodes are already scored
     # on disk, so print the board over whatever completed.
     finished = False
@@ -1236,10 +1256,13 @@ def _write_board(runs_dir: Path, run_id: str, results: list[RunResult]) -> None:
             "artifact_dir": r.artifact_dir,
         })
     from . import corpus as _corpus
+    # The subset this run covered, as its plan names it (QUA-3952). Absent on a full run.
+    plan = _checkpoint._read_json(_run_meta_dir(runs_dir, run_id) / "plan.json") or {}
     _checkpoint.write_json(
         _run_meta_dir(runs_dir, run_id) / "board.json",
         {"run_id": run_id,
          **_corpus.stamp(),
+         **{k: plan[k] for k in ("selection_id", "selection_filter") if k in plan},
          # The printed Bug-hunt table's numbers as data, one row per
          # (agent, model, condition) — the plotting-ready summary.
          "summary": _lb.hunt_summary(results),
@@ -1614,6 +1637,28 @@ def _verify_episode(result: RunResult, progress=None, *,
     return status, [f"[red]✗[/] {area}: {why}" for area, why in detail]
 
 
+def _case_filter_options(fn):
+    """The case filters `run` and `list-cases` share (QUA-3952, docs/selections.md)."""
+    for option in reversed((
+        click.option("--selection", default=None, metavar="NAME",
+                     help="Journey mode only: run the cases of a named selection "
+                          "(data/selections/NAME.yaml). All case filters combine: a case "
+                          "runs when it passes every one that is given."),
+        click.option("--case-difficulty", multiple=True, metavar="D1..D4[,...]",
+                     help="Journey mode only: run the cases with one of these difficulty "
+                          "labels, e.g. `--case-difficulty D3,D4`."),
+        click.option("--tag", "tags", multiple=True, metavar="TAG[,TAG...]",
+                     help="Journey mode only: run the cases that have at least one of these "
+                          "tags, e.g. `--tag long,persistence`."),
+        click.option("--cases-file", default=None,
+                     type=click.Path(dir_okay=False, path_type=Path),
+                     help="Journey mode only: run the cases listed in this file, one id per "
+                          "line; `#` starts a comment."),
+    )):
+        fn = option(fn)
+    return fn
+
+
 # `run` is the primary name — this IS the benchmark, not a reporting command.
 @main.command("run")
 @click.option("--models", default=None,
@@ -1633,6 +1678,7 @@ def _verify_episode(result: RunResult, progress=None, *,
                    "(`--case cal-create-event --case anki-create-deck,tasks-complete-parent`). "
                    "Both versions of each case are run, so a case never arrives without its "
                    "seeded arm. An unknown id is refused before anything boots.")
+@_case_filter_options
 @click.option("--mode", type=click.Choice(["guided", "hunt", "journey", "all", "create"]),
               default="guided", show_default=True,
               help="guided = the per-skill tasks (core leaderboard) on the hunt build; "
@@ -1829,6 +1875,10 @@ def run_benchmark(
     app_filter: str | None,
     tier_filter: str | None,
     case_filter: tuple[str, ...],
+    selection: str | None,
+    case_difficulty: tuple[str, ...],
+    tags: tuple[str, ...],
+    cases_file: Path | None,
     mode: str,
     config_path: Path | None,
     yes: bool,
@@ -1900,6 +1950,8 @@ def run_benchmark(
         return
     if resume_run_id:
         _reject_scope_flags_on_resume(click.get_current_context())
+    from .selection import SELECTION_ID_ENV, Filters
+    filters = Filters.of(selection, case_difficulty, tags, cases_file)
     device_list = [d.strip() for d in (devices or "").split(",") if d.strip()] or None
     # The credit policy survives a resume, unlike the scope: it is about the account
     # running the sweep now, not about what the sweep is measuring.
@@ -1921,6 +1973,8 @@ def run_benchmark(
             agent, models, mode, trials = cfg.agent, cfg.model, cfg.scope.mode, cfg.scope.trials
             tier_filter = ",".join(cfg.scope.tiers) or None
             app_filter = ",".join(cfg.scope.apps) or None
+            case_filter = case_filter or tuple(cfg.scope.cases)
+            filters = _config_filters(cfg.scope, config_path.parent, filters)
             if agent not in ADAPTER_REGISTRY:
                 raise click.ClickException(
                     f"unknown agent {agent!r} in {config_path}; one of "
@@ -1965,11 +2019,16 @@ def run_benchmark(
             update={"stop_at_seven_day_pct": stop_at_seven_day_pct})
     _gate_unready_tiers(tier_filter, app_filter, mode)
     _gate_case_filter(case_filter, mode)
-    if case_filter and not resume_run_id:
+    _gate_filters(filters, mode)
+    named_scope = mode == "journey" and os.environ.get(SELECTION_ID_ENV)
+    if (case_filter or filters or named_scope) and not resume_run_id:
         # Validated HERE, before the agent and the device are probed: a typo'd case id
         # should cost a second, and on a machine with no emulator attached it would
         # otherwise surface as "No device found" — the wrong problem.
-        parse_cases(case_filter, _select_apps(tier_filter, app_filter))
+        if mode == "journey":
+            _case_scope(tier_filter, app_filter, case_filter, filters)
+        else:
+            parse_cases(case_filter, _select_apps(tier_filter, app_filter))
     if mode == "all":
         # Also before any probe, and on a resume too: a frozen `all` plan re-runs its
         # journey units on the same one-per-app APK.
@@ -2015,8 +2074,8 @@ def run_benchmark(
             push_sheet, webhook_url, token, app_filter, mode, device, tier_filter,
             devices=device_list, lanes=lanes, plain=plain or None, yes=yes,
             resume=resume_plan, force_resume=force_resume, credit_policy=credit_policy,
-            run_id_file=run_id_file, case_filter=case_filter, create_arm=create_arm,
-            memory=memory_arm, drift=drift_ids, system_addendum=system_addendum,
+            run_id_file=run_id_file, case_filter=case_filter, filters=filters,
+            create_arm=create_arm, memory=memory_arm, drift=drift_ids, system_addendum=system_addendum,
         ))
         rc = 0
     except SystemExit as exc:
@@ -2238,6 +2297,8 @@ def _gate_create(agent: str, mcp_server: str | None, resume_plan, *, cfg_arm, ba
 # different benchmark than the one asked for.
 _SCOPE_FLAGS = {"models": "--models", "app_filter": "--app", "tier_filter": "--tier",
                 "case_filter": "--case", "mode": "--mode", "trials": "--trials",
+                "selection": "--selection", "case_difficulty": "--case-difficulty",
+                "tags": "--tag", "cases_file": "--cases-file",
                 # The memory arm is part of what the run measures: a resume takes it
                 # from plan.json's `memory_arm` (QUA-3488).
                 "memory_mode": "--memory-mode", "memory_budget": "--memory-budget",
@@ -2514,6 +2575,50 @@ def _gate_case_filter(case_filter: tuple[str, ...] | str | None, mode: str) -> N
            if mode == "all" else ".")
         + ("\n  (--mode all would run the hunt and guided units of those apps in full, "
            "which is not what a narrowed case list asks for.)" if mode == "all" else ""))
+
+
+def _gate_filters(filters, mode: str) -> None:
+    """The label and selection filters exist for journey cases only. Refused in another
+    mode, for the reason `_gate_case_filter` gives."""
+    if filters and mode != "journey":
+        raise click.ClickException(
+            f"--selection, --case-difficulty, --tag and --cases-file select journey test "
+            f"cases, and --mode is {mode}.\n  Use --mode journey, or drop them.")
+
+
+def _case_scope(tier_filter: str | None, app_filter: str | None,
+                case_filter: tuple[str, ...] | str | None, filters):
+    """The cases a journey run covers and its selection id (`selection.resolve`), with
+    every unknown name refused. Device-free, so it is asked before anything is probed and
+    again when the plan is built, like `_select_apps`."""
+    from . import bugs as bugmod
+    from . import selection as _selection
+    from .difficulty import DifficultyError
+
+    filters = filters or _selection.Filters()
+    given = os.environ.get(_selection.SELECTION_ID_ENV, "").strip()
+    if not (tier_filter or app_filter or split_cases(case_filter) or filters or given):
+        return _selection.CaseScope()
+    apps = _select_apps(tier_filter, app_filter)
+    try:
+        return _selection.resolve(apps, bugmod.load_apps(),
+                                  explicit=parse_cases(case_filter, apps), filters=filters,
+                                  app_filter=app_filter, tier_filter=tier_filter)
+    except (_selection.SelectionError, DifficultyError) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+def _config_filters(scope, base: Path, flags):
+    """The case filters of a config's `scope`, each replaced by its flag when one is
+    given. A relative `cases_file` is taken from the config file's directory."""
+    from .selection import Filters
+    return Filters(
+        selection=flags.selection or scope.selection,
+        case_difficulty=flags.case_difficulty or Filters.of(None, scope.case_difficulty)
+        .case_difficulty,
+        tags=flags.tags or Filters.of(None, None, scope.tags).tags,
+        cases_file=flags.cases_file or ((base / scope.cases_file).expanduser()
+                                        if scope.cases_file else None))
 
 
 def _gate_mode_all_builds(mode: str, apps: list[dict]) -> None:
@@ -2862,6 +2967,7 @@ async def _leaderboard_bugs(
     credit_policy: Checkpoint | None = None,
     run_id_file: Path | None = None,
     case_filter: tuple[str, ...] | str | None = None,
+    filters=None,
     create_arm=None,
     memory=None,
     drift: tuple[str, ...] = (),
@@ -2872,8 +2978,8 @@ async def _leaderboard_bugs(
                     webhook_url, token, app_filter, mode, device, tier_filter,
                     devices=devices, lanes=lanes, plain=plain, yes=yes,
                     resume=resume, force_resume=force_resume, credit_policy=credit_policy,
-                    run_id_file=run_id_file, case_filter=case_filter, create_arm=create_arm,
-                    memory=memory, drift=drift, system_addendum=system_addendum)
+                    run_id_file=run_id_file, case_filter=case_filter, filters=filters,
+                    create_arm=create_arm, memory=memory, drift=drift, system_addendum=system_addendum)
 
 
 async def _run_bugs(
@@ -2898,6 +3004,7 @@ async def _run_bugs(
     credit_policy: Checkpoint | None = None,
     run_id_file: Path | None = None,
     case_filter: tuple[str, ...] | str | None = None,
+    filters=None,
     create_arm=None,
     memory=None,
     drift: tuple[str, ...] = (),
@@ -2931,7 +3038,8 @@ async def _run_bugs(
             models, agent, session, mcp_server, runs_dir, trials, app_filter, mode, device,
             tier_filter=tier_filter, devices=devices, lanes=lanes, plain=plain, yes=yes,
             resume=resume, force_resume=force_resume, credit_policy=credit_policy,
-            run_id_file=run_id_file, case_filter=case_filter, mcp_identity=mcp_identity,
+            run_id_file=run_id_file, case_filter=case_filter, filters=filters,
+            mcp_identity=mcp_identity,
             creation=creation, memory=memory, drift=drift,
             system_addendum=system_addendum,
         )
@@ -3399,6 +3507,7 @@ def _print_journey_table(results: list[RunResult]) -> None:
             # A row that mixes corpus versions is not one measurement: starred here,
             # explained in the note under the table.
             who = f"{row['agent']} · {row['model']}" + ("[yellow]*[/]" if row.get("mixed_corpus") else "")
+            who += _journey.selection_tag(row)
             if tag := _journey.grounding_tag(row):
                 # Shown, never ranked against grounding-checked rows (QUA-3828).
                 who += f" [yellow]({tag})[/]"
@@ -3432,13 +3541,15 @@ def _print_journey_table(results: list[RunResult]) -> None:
             rt.add_column(col, justify=just)
         for i, row in enumerate(block, 1):
             c = _journey.rates_cells(row)
-            rt.add_row(f"{prefix}{i}", f"{row['agent']} · {row['model']}", row["condition"],
+            rt.add_row(f"{prefix}{i}", f"{row['agent']} · {row['model']}"
+                       f"{_journey.selection_tag(row)}", row["condition"],
                        c["false_alarm"], c["catch"], c["integrity"])
         console.print(rt)
         for i, row in enumerate(block, 1):
             c = _journey.rates_cells(row)
             console.print(f"  {prefix}{i}. blocker recall (functional L4+L3) — "
-                          f"{row['agent']} · {row['model']} · {row['condition']}: [bold]{c['blocker']}[/]")
+                          f"{row['agent']} · {row['model']}{_journey.selection_tag(row)} · "
+                          f"{row['condition']}: [bold]{c['blocker']}[/]")
 
     # Public block first; the held-out block UNDER it, its own table with its own
     # numbering (H1, H2…) — the two are never blended into one row, and a reader
@@ -3824,6 +3935,75 @@ def corpus_report_cmd(as_json: bool, root: Path | None, out_path: Path | None,
         lines.append("  quotas:")
         lines.extend("  " + line for line in quotas.render(report["quotas"]))
     click.echo("\n".join(lines))
+
+
+# ── qualgent-bench list-cases ─────────────────────────────────────────────────
+
+@main.command("list-cases")
+@click.option("--app", "app_filter", default=None, help="Only these app id(s), comma-separated.")
+@click.option("--tier", "tier_filter", default=None, help="Only the apps of these tier(s).")
+@click.option("--case", "case_filter", multiple=True, metavar="ID[,ID...]",
+              help="Only these case id(s).")
+@_case_filter_options
+@click.option("--json", "as_json", is_flag=True,
+              help="One JSON object per case VERSION (clean, seeded), one per line.")
+@click.option("--ids", "ids_only", is_flag=True,
+              help="Only the case ids, one per line: the format `--cases-file` reads.")
+def list_cases_cmd(app_filter: str | None, tier_filter: str | None,
+                   case_filter: tuple[str, ...], selection: str | None,
+                   case_difficulty: tuple[str, ...], tags: tuple[str, ...],
+                   cases_file: Path | None, as_json: bool, ids_only: bool) -> None:
+    """List the journey test cases with their difficulty label and tags. Takes the same
+    case filters as `run`, so it shows what a run with those filters covers. Held-out
+    cases are listed only when QGB_HELDOUT_DIR is set."""
+    from . import corpus as _corpus
+    from . import difficulty as _difficulty
+    from . import journey as _journey
+    from .selection import Filters
+
+    if as_json and ids_only:
+        raise click.UsageError("--json and --ids are two output formats; give one")
+    scope = _case_scope(tier_filter, app_filter, case_filter,
+                        Filters.of(selection, case_difficulty, tags, cases_file))
+    try:
+        labels = _difficulty.labels()
+    except _difficulty.DifficultyError as exc:
+        raise click.ClickException(str(exc)) from exc
+    rows: list[dict] = []
+    for suite in _select_apps(tier_filter, app_filter):
+        app = suite["app"]
+        for task in _journey.journey_tasks(suite):
+            spec = task.bug_spec or {}
+            cid = str(spec.get("case_id") or "")
+            if scope.cases is not None and cid not in scope.cases:
+                continue
+            label = labels.get(cid) or {}
+            # The first seven keys are the ones the lab's own lister prints; keep them.
+            rows.append({"app_id": str(app["id"]), "case_id": cid,
+                         "version": str(spec.get("version") or ""), "task_id": task.id,
+                         "heldout": _corpus.is_heldout(str(app["id"])),
+                         "platform": str(app.get("platform") or "android"),
+                         "bugs": len(spec.get("active_bugs") or []),
+                         "case_difficulty": label.get("case_difficulty"),
+                         "tags": list(label.get("tags") or [])})
+    if as_json:
+        for row in rows:
+            click.echo(json.dumps(row, sort_keys=True))
+        return
+    cases = {r["case_id"]: r for r in rows}
+    if ids_only:
+        for cid in cases:
+            click.echo(cid)
+        return
+    wide = max((len(c) for c in cases), default=4)
+    apps_wide = max((len(r["app_id"]) for r in rows), default=3)
+    click.echo(f"{'case':{wide}s}  {'app':{apps_wide}s}  level  tags")
+    for cid, r in cases.items():
+        shown = r["tags"] + (["(held-out)"] if r["heldout"] else [])
+        click.echo(f"{cid:{wide}s}  {r['app_id']:{apps_wide}s}  "
+                   f"{r['case_difficulty'] or '-':5s}  {', '.join(shown) or '-'}")
+    click.echo(f"\n{len(cases)} case(s)" + (f"  ·  selection id {scope.selection_id}"
+                                            if scope.selection_id else ""))
 
 
 # ── qualgent-bench checkpoint ─────────────────────────────────────────────────

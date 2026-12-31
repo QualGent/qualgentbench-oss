@@ -89,11 +89,13 @@ def dedupe_latest(results: Iterable[RunResult]) -> list[RunResult]:
     key so paired ablation runs never collapse into one. Stage is the memory
     experiment's `memory_stage` (QUA-3489): a task that repeats across stages of a
     staged run is a different measurement in each. It is None on every other result,
-    so a board without stages dedupes exactly as before."""
-    latest: dict[tuple[str, str, str, int, Any], RunResult] = {}
+    so a board without stages dedupes exactly as before. The selection id (QUA-3952) is
+    in the key for the same reason: a later subset run must not take an episode out of a
+    full run's row. It is None on every full run."""
+    latest: dict[tuple, RunResult] = {}
     for r in results:
         key = (r.model, r.task_id, r.condition, r.trial,
-               (r.metrics or {}).get("memory_stage"))
+               (r.metrics or {}).get("memory_stage"), (r.metrics or {}).get("selection_id"))
         prev = latest.get(key)
         if prev is None or r.started_at > prev.started_at:
             latest[key] = r

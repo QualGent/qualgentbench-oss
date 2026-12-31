@@ -227,6 +227,11 @@ def docker_base(image: str, config_path: Path, runs_dir: Path,
         # Mounted where the config names it so the harness loads it itself;
         # --env-file besides, so the vars are set however the config resolves.
         cmd += ["-v", f"{host_env}:{container_env}:ro", "--env-file", str(host_env)]
+    if cases_file := _scope_cases_file(config_path):
+        # Beside the mounted config, where the harness in the container looks for it.
+        host = (config_path.parent / cases_file).expanduser().resolve()
+        if host.is_file():
+            cmd += ["-v", f"{host}:{_container_env_path(cases_file)}:ro"]
     codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
     if codex_home.is_dir():
         cmd += ["-v", f"{codex_home}:/root/.codex:ro"]
@@ -1146,6 +1151,17 @@ def _peek_scalar(config_path: Path, key: str) -> str | None:
     for line in config_path.read_text().splitlines():
         stripped = line.split("#", 1)[0].rstrip()
         if stripped.startswith(key + ":"):
+            return stripped.split(":", 1)[1].strip().strip("'\"") or None
+    return None
+
+
+def _scope_cases_file(config_path: Path) -> str | None:
+    """`scope.cases_file` of the config, an indented scalar line (see `_peek_scalar`)."""
+    if not config_path.is_file():
+        return None
+    for line in config_path.read_text().splitlines():
+        stripped = line.split("#", 1)[0].strip()
+        if stripped.startswith("cases_file:"):
             return stripped.split(":", 1)[1].strip().strip("'\"") or None
     return None
 

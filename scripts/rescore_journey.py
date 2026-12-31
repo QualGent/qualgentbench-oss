@@ -216,7 +216,8 @@ def main() -> int:
                        else str(row["episodes"]))
                 star = "*" if row.get("mixed_corpus") else ""
                 money = journey.cost_cells(row)
-                print(f"  {prefix}{i}. {row['agent']} · {row['model']} · {row['condition']}{star}: "
+                print(f"  {prefix}{i}. {row['agent']} · {row['model']} · {row['condition']}{star}"
+                      f"{journey.selection_tag(row)}: "
                       f"episodes {eps} · cut {row['truncated']} · "
                       f"integrity @{journey.INTEGRITY_N} {journey.integrity_cell(row)} · "
                       f"completion {pct(row['completion'])}"

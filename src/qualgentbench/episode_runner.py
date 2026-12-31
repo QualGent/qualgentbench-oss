@@ -216,6 +216,8 @@ class EpisodeOptions:
     # treatment. None = no addendum, the episode exactly as before. Its sha256 is
     # recorded in result.json metrics (`system_addendum_sha256`).
     system_addendum: str | None = None
+    # The run's selection id (QUA-3952): `metrics.selection_id`. None = a full run.
+    selection_id: str | None = None
 
 
 # Tools withheld from the agent, from QGB_DISALLOWED_TOOLS (comma-separated).
@@ -2392,6 +2394,9 @@ async def run_episode(
         # beside the current one. Journey only: the hash covers the journey corpus.
         from .corpus import episode_stamp
         verifier.metrics.update(episode_stamp(str(task.bug_spec.get("app_id") or "")))
+        if opts.selection_id:
+            # Only on a subset run, so a full run's result.json keeps its shape.
+            verifier.metrics["selection_id"] = opts.selection_id
     if opts.system_addendum:
         # Only on addendum episodes, so every other result.json keeps its shape.
         verifier.metrics["system_addendum_sha256"] = addendum_sha256(opts.system_addendum)

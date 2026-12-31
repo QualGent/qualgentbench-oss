@@ -232,10 +232,14 @@ PORTABLE_NOTE = ("This view shows the answer key (matched bug ids) and, when the
 #:                  "device_classes": [str],       # the distinct classes, sorted
 #:                  "device_class_unstamped": int, # episodes with no recorded class
 #:                  "mixed": bool, "set_key": str|null,
+#:                  # only when some episode is from a subset run (QUA-3952):
+#:                  "selection_id": str|null, "selection_ids": [str],
+#:                  "selection_unstamped": int,
 #:                  # only on a re-labelled run (QUA-3553, `relabel`):
 #:                  "restamped_from": {"episodes": int, "run_ids", "corpus_versions",
 #:                                     "heldout_versions": [str]}},
-#:     "set_key": "j-<corpus>-<heldout|none>-b<brief|none>[-d<device class>][-s<release>]"
+#:     "set_key": "j-<corpus>-<heldout|none>-b<brief|none>[-n<selection id>]
+#:                 [-d<device class>][-s<release>]"
 #:                | "c-<corpus>-g<grader>-cb<brief>"
 #:                | null,                    # null: mixed, unstamped corpus, or not journey
 #:     "rescored_with": {"corpus", "heldout", "scorer": str|null,
@@ -1403,6 +1407,9 @@ def _mixed_parts(v: dict) -> list[str]:
     rels, rel_un = v.get("scoring_releases") or [], v.get("scoring_release_unstamped") or 0
     if corpus.is_mixed(rels, rel_un):
         out.append("scoring release: " + _version_text(None, rels, rel_un, str))
+    sels, sel_un = v.get("selection_ids") or [], v.get("selection_unstamped") or 0
+    if corpus.is_mixed(sels, sel_un):
+        out.append("selection: " + _version_text(None, sels, sel_un, str))
     return out
 
 
@@ -1498,6 +1505,9 @@ def _versions_html(by_run: dict[str, list[_Summary]], measures: dict[str, dict])
                 scoring_release.name(v.get("scoring_release")),
                 [scoring_release.name(x) for x in v["scoring_releases"]],
                 v.get("scoring_release_unstamped") or 0)))
+        if v.get("selection_ids"):
+            parts.append(("set", "selection " + _version_text(
+                v.get("selection_id"), v["selection_ids"], v.get("selection_unstamped") or 0)))
         # The lanes: listed beside the set, never part of it (QUA-2927/2928).
         if scorer := _scorer_chip(by_run[run_id], rw):
             parts.append(("scorer", scorer))
@@ -1844,7 +1854,7 @@ def _rates_chart(board: dict) -> str:
     # lane with one app in the split has no app rows: they would repeat its numbers.
     ordered: list[dict] = []
     for r in rows:
-        mine = [a for a in apps if viz.row_id(a)[:4] == viz.row_id(r)[:4]]
+        mine = [a for a in apps if viz.row_id({**a, "app": None}) == viz.row_id(r)]
         ordered += [r] + (mine if len(mine) > 1 else [])
     chart = viz.dots_ci(ordered, RATE_PANELS, label=label,
                         tips={"false_alarm": PLAIN["false alarm"], "catch": PLAIN["catch"]},
@@ -2649,6 +2659,10 @@ def _versions(eps: list[_Summary]) -> dict:
     class_un = sum(1 for e in scope if not (e.result.provenance or {}).get("device_class"))
     mixed = (mode == "mixed" or corpus.is_mixed(cs, cu) or corpus.is_mixed(hs, hu)
              or corpus.is_mixed(bs, bu) or len(classes) > 1 or corpus.is_mixed(rels, rel_un))
+    # A subset run (QUA-3952): two subsets, or a subset and a full run, are not one
+    # measurement. The keys are there only when some episode carries an id.
+    sel, sels, sel_un = corpus.distinct_versions(ms, "selection_id")
+    mixed = mixed or corpus.is_mixed(sels, sel_un)
     out = {"mode": mode, "modes": sorted({e.result.task_type for e in eps}),
            "corpus": c, "corpus_versions": cs, "corpus_unstamped": cu,
            "heldout": h, "heldout_versions": hs, "heldout_unstamped": hu,
@@ -2669,6 +2683,8 @@ def _versions(eps: list[_Summary]) -> dict:
            "device_class": classes[0] if len(classes) == 1 else None,
            "device_classes": classes, "device_class_unstamped": class_un,
            "mixed": mixed}
+    if sels:
+        out.update(selection_id=sel, selection_ids=sels, selection_unstamped=sel_un)
     out["set_key"] = _set_key(out)
     # A re-labelled run (QUA-3553): additive, and only on a run that has one, so every
     # other manifest keeps its bytes.
@@ -2686,8 +2702,8 @@ def _versions(eps: list[_Summary]) -> dict:
 
 
 def _set_key(v: dict) -> str | None:
-    """`j-<corpus>-<held-out version | none>-b<brief | none>[-d<device class>][-s<scoring
-    release>]`: the comparable set a journey run belongs to. The device-class component
+    """`j-<corpus>-<held-out version | none>-b<brief | none>[-n<selection id>][-d<device
+    class>][-s<scoring release>]`: the comparable set a journey run belongs to. The device-class component
     is there only for a class other than the legacy one (`result.LEGACY_DEVICE_CLASS`,
     also what an unstamped episode reads as), so every earlier run keeps its key while
     runs on another class form sets of their own. The scoring-release component
@@ -2700,6 +2716,9 @@ def _set_key(v: dict) -> str | None:
     if v.get("mode") != journey.MODE or v.get("mixed") or not v.get("corpus"):
         return None
     key = f"j-{v['corpus']}-{v.get('heldout') or 'none'}-b{v.get('brief') or 'none'}"
+    if v.get("selection_id"):
+        # A subset run (QUA-3952) is a set of its own; a full run keeps the key it had.
+        key = f"{key}-n{v['selection_id']}"
     dc = v.get("device_class") or LEGACY_DEVICE_CLASS
     if dc != LEGACY_DEVICE_CLASS:
         if not is_device_class(dc):

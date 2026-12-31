@@ -14,7 +14,8 @@ tells us what to expect, and it shows that the model runs on the harness.
   device tools from an MCP server you name. A different arm is a different row, so it
   is a different submission.
 - **Journey mode, the whole public corpus, one trial.** All three tiers, no `apps:` list
-  and no `--case`.
+  and no case filter. A run of a part of the corpus carries a selection id
+  ([selections.md](selections.md)) and is not a submission.
 - **At a corpus tag.** Check out a `corpus-<id>` tag and run from that checkout. A run
   from a branch or a modified checkout is not comparable with the board.
 - **A model we can call.** We re-run every submission. If we cannot reach the model (a
