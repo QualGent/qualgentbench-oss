@@ -543,3 +543,13 @@ def test_a_one_character_display_marker_is_an_error():
 def test_a_marker_at_the_floor_is_quotable():
     doc = _doc(bugs=[{"id": "count-bug", "marker": "#B", "reference": _REF}])
     assert _levels(lint.lint_doc(doc), "quotable") == []
+
+
+# ── the step budget against the reference route (QUA-3951) ─────────────────────
+
+@pytest.mark.parametrize("budget, warns", [(24, True), (25, False), (40, False), (None, False)])
+def test_a_tight_step_budget_is_a_warning(budget, warns):
+    doc = _doc(check={"steps": ["launch"] * 10, "expect": {"present": "Max: 85 kg"}},
+               **({} if budget is None else {"step_budget": budget}))
+    found = _levels(lint.lint_doc(doc), "budget")
+    assert [f.level for f in found] == (["warning"] if warns else [])
