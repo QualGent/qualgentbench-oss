@@ -381,7 +381,11 @@ def test_a_valid_and_located_guesser_fails_the_gate_unless_it_is_a_known_defect(
 def test_a_customer_ready_guesser_fails_the_build(tmp_path, monkeypatch, capsys):
     """Acceptance: the check fails when any guesser has a customer-ready report. Planted
     by making G3 the only headline gate, which the form-only guessers pass."""
-    app = qadv._tasks("seeded")[0].bug_spec["app_id"]
+    # An app whose cases seed one defect each: on the findings channel the honest control
+    # files one tool call per episode, so the second defect of a two-defect case has no
+    # complete report, and an app with several such cases (QUA-3954) is under the G3 floor
+    # on its own. The whole corpus is over it.
+    app = "aegis"
     assert qadv.main(["--app", app]) == 0
     capsys.readouterr()
     monkeypatch.setattr(rq, "HEADLINE_GATES", ("G3",))

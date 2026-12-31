@@ -85,7 +85,8 @@ def test_the_real_corpus_has_a_neutral_brief_on_every_public_case():
     # + aegis's 12 (QUA-3453) + fossify-filemanager's 12 (QUA-3455)
     # + uhabits' 12 (QUA-3456) + markor's 12 (QUA-3457) + catima's 12 (QUA-3458)
     # + simpletimetracker's 12 (QUA-3459) + birday's 12 (QUA-3460)
-    assert n == 151, n
+    # + 12 long and compound pilot cases on four of those apps (QUA-3954)
+    assert n == 163, n
 
 
 def test_the_real_positive_control_subset_is_valid_and_canary_covered():

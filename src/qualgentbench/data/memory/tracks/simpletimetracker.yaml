@@ -47,3 +47,7 @@ pairs:
     bug: record-delete-blocks-main-thread
     route: [Add, Color, SAVE, Records]
 traps: [stt-trap-tag-wontfix, stt-trap-statistics-share, stt-trap-add-card]
+# QUA-3954 pilot cases, added after this track was frozen.
+left_out: [stt-long-edit-activity-settings,
+           stt-compound-rename-rotation,
+           stt-long-timers-across-restart]
