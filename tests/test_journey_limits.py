@@ -40,14 +40,17 @@ def _app_cases(app_id: str) -> list[dict]:
     return yaml.safe_load((journey._CASES_DIR / f"{app_id}.yaml").read_text())["test_cases"]
 
 
-def test_every_public_case_keeps_its_own_budget_and_3000_seconds():
+def test_every_public_case_keeps_its_own_budget_and_gets_a_scaled_time_limit():
+    # A case with a budget up to 150 steps keeps 3000 s (every case of corpus 2026.12 does);
+    # a longer case gets 20 s per step of its budget.
     seen = 0
     for app_id in corpus.public_apps():
         authored = {c["id"]: c.get("step_budget") for c in _app_cases(app_id)}
         assert all(authored.values()), app_id
         for task in journey.journey_tasks({"app": {"id": app_id, "name": app_id}}):
             assert _step_budget(task) == authored[task.bug_spec["case_id"]]
-            assert _TaskShim(task).agent.timeout_sec == 3000
+            budget = authored[task.bug_spec["case_id"]]
+            assert _TaskShim(task).agent.timeout_sec == max(3000, 20 * budget)
             seen += 1
     assert seen
 
