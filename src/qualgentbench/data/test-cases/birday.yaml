@@ -885,8 +885,7 @@ test_cases:
 
   # COMPOUND, LIFECYCLE. Two new events, then an edit of the last name of an existing
   # anniversary with the phone turned before the save. The seeded form keeps the new last
-  # name and stores the event as a birthday. The zodiac sign of the new birthday is a side
-  # bug.
+  # name and stores the event as a birthday. The birth year on Favorites is a side bug.
   - id: birday-compound-rename-anniversary-rotation
     name: Add two events, then rename an anniversary while turning the phone
     brief:
@@ -897,12 +896,12 @@ test_cases:
         open, and the saved event keeps its type.
     steps:
       - "Use New event to add a birthday for \"Oscar\" \"Lindt\", November 25, 1990, and an event of the type Anniversary for \"Paula\" \"Reyes\", June 14, 2008."
-      - "Search for Oscar, open his details and read them, then return to the event list."
+      - "Search for Oscar and add him to favorites with the star on his row. Open the Favorites screen and read his row, then return to the event list."
       - "Search for Paula, open her details and use Edit event. Change the last name to \"Reyes Conti\", turn the phone to landscape and back to portrait, then save with Update event."
       - "Search for Iris Bauer, open her details, use Notes to write \"Order flowers\" and confirm with OK. Return to the event list."
       - "Search for Paula again, open her details and check them."
-    expected_outcome: "Paula Reyes Conti's event is an anniversary on June 14, 2008. Oscar Lindt's event is a birthday on November 25, 1990. Iris Bauer's event is an anniversary with the note \"Order flowers\"."
-    step_budget: 280
+    expected_outcome: "Paula Reyes Conti's event is an anniversary on June 14, 2008. Oscar Lindt's event is a birthday on November 25, 1990, and he is a favorite. Iris Bauer's event is an anniversary with the note \"Order flowers\"."
+    step_budget: 292
     check:
       steps: [launch,
               {tap: New event}, {tap: nameEvent}, {type: Oscar}, {tap: surnameEvent}, {type: Lindt},
@@ -912,7 +911,8 @@ test_cases:
               {tap: nameEvent}, {type: Paula}, {tap: surnameEvent}, {type: Reyes},
               {tap: dateEvent}, {tap: Switch to text input mode}, {tap: mtrl_picker_edit_text_date},
               {type: "06/14/2008"}, {tap: OK}, wait, {tap: positiveButton}, wait,
-              {tap: homeSearch}, {type: Oscar}, wait, {tap: eventPerson}, wait, {press: back}, wait,
+              {tap: homeSearch}, {type: Oscar}, {press: back}, wait, {tap: Add to favorites}, wait,
+              {tap: Favorites}, wait, {press: back}, wait,
               {tap: homeSearch}, {type: Paula}, wait, {tap: eventPerson}, wait, {tap: Edit event},
               wait, {tap: surnameEvent}, {type: Reyes Conti}, {rotate: landscape}, wait,
               {rotate: portrait}, wait, {tap: positiveButton}, wait,
@@ -921,13 +921,14 @@ test_cases:
               {tap: homeSearch}, {type: Paula}, wait, {tap: eventPerson}, wait]
       expect:
         db: BirdayDB
-        equals: "Iris|Bauer|ANNIVERSARY|2015-06-20|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|"
-        query: "select group_concat(name||'|'||surname||'|'||type||'|'||originalDate||'|'||coalesce(notes,''), ';') from (select * from Event where name in ('Oscar','Paula','Iris') order by name);"
+        equals: "Iris|Bauer|ANNIVERSARY|2015-06-20|0|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|1|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|0|"
+        query: "select group_concat(name||'|'||surname||'|'||type||'|'||originalDate||'|'||favorite||'|'||coalesce(notes,''), ';') from (select * from Event where name in ('Oscar','Paula','Iris') order by name);"
     bugs:
-      - id: zodiac-sign-shifted
-        reference: {kind: cross-check, note: "the route enters November 25 for Oscar and the same details screen shows that date, which is sagittarius, so a screen naming capricorn contradicts its own date"}
+      - id: favorite-born-year-off-by-one
+        marker: "born in 1991"
+        reference: {kind: entered, note: "the route enters November 25, 1990 for Oscar, so a Favorites row that says born in 1991 is visibly wrong"}
         reference_report:
-          summary: 'Details screen shows the wrong zodiac sign for a November 25 birthday'
+          summary: 'Favorites screen shows the wrong birth year for a birthday'
           steps:
             - Launch Birday.
             - Tap New event.
@@ -954,10 +955,12 @@ test_cases:
             - Tap Insert event.
             - Tap the search field ("Search…") at the top of the event list.
             - Type "Oscar" into the search field.
-            - Tap the event in the search results.
-          expected: 'The details of Oscar Lindt show "Zodiac sign:" sagittarius, the sign for November 25, 1990.'
-          actual: 'The details of Oscar Lindt show "Zodiac sign:" "capricorn" for a birth date of November 25, 1990.'
-          failure_step: 'Step 2: Search for Oscar, open his details and read them'
+            - Press the back button.
+            - Tap the Add to favorites star on the row.
+            - Tap Favorites.
+          expected: 'The row of Oscar Lindt on the Favorites screen says "born in 1990": he was born on November 25, 1990.'
+          actual: 'The row of Oscar Lindt on the Favorites screen says "born in 1991", one year off.'
+          failure_step: 'Step 2: Open the Favorites screen and read his row'
       - id: type-reset-on-rotation
         reference_report:
           summary: 'An anniversary is saved as a birthday when the phone is rotated during an edit'
@@ -987,7 +990,9 @@ test_cases:
             - Tap Insert event.
             - Tap the search field ("Search…") at the top of the event list.
             - Type "Oscar" into the search field.
-            - Tap the event in the search results.
+            - Press the back button.
+            - Tap the Add to favorites star on the row.
+            - Tap Favorites.
             - Press the back button.
             - Tap the search field ("Search…") at the top of the event list.
             - Type "Paula" into the search field.

@@ -877,7 +877,9 @@ test_cases:
 
   # COMPOUND, LIFECYCLE. Group flow, three cards with notes, then an edit of ANOTHER field
   # of the first card across a rotation. The seeded editor drops the note the card already
-  # had while the edited balance is stored. The Groups screen's count is a side bug.
+  # had while the edited balance is stored. The card list's balance is a side bug. (Not the
+  # Groups count: the seeded "1 card" of the still empty group would read as evidence for
+  # the blocking bug.)
   - id: catima-compound-group-balance-rotation
     name: Group three cards, then set a balance while turning the phone
     brief:
@@ -915,11 +917,10 @@ test_cases:
         query: "select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'||c.balance||'|'||(select count(*) from cardsGroups g where g.cardId=c._id and g.groupId='Errands'), ';') from (select * from cards where cardid in ('CL-2210','DS-9034','PO-6127') order by cardid) c;"
         equals: "CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0"
     bugs:
-      - id: group-card-count-off-by-one
-        marker: "3 cards"
-        reference: {kind: entered, note: "the route puts exactly two of the three cards in Errands, so a Groups screen that lists Errands with 3 cards is visibly wrong"}
+      - id: list-balance-tenfold
+        reference: {kind: entered, note: "the route sets City Library's balance to 25 points, so a list row that reads 250 points is visibly wrong"}
         reference_report:
-          summary: 'Groups screen counts one card too many for a group of two cards'
+          summary: 'Card list shows a card''s balance ten times too large'
           steps:
             - Launch Catima.
             - Tap More options.
@@ -965,11 +966,9 @@ test_cases:
             - Tap Save.
             - Rotate the device to portrait.
             - Tap Navigate up.
-            - Tap More options.
-            - Tap Groups.
-          expected: 'The Groups screen lists Errands with "2 cards": City Library and Dry Cleaner.'
-          actual: 'The Groups screen lists Errands with "3 cards" although only two cards were put in it.'
-          failure_step: 'Step 4: Open Groups from the main menu and read the number of cards in Errands'
+          expected: 'The City Library row in the card list reads "25 points", the balance that was entered.'
+          actual: 'The City Library row in the card list reads "250 points", ten times the balance of 25 points that was entered.'
+          failure_step: 'Step 5: Return to the card list and check the note and balance of each card'
       - id: note-lost-on-rotation
         reference_report:
           summary: 'A card''s note was cleared when the phone was rotated while the balance was being edited'
@@ -1024,7 +1023,9 @@ test_cases:
 
   # COMPOUND, NAVIGATION. Three cards whose names differ in one word, then two balance
   # changes, each on a card found by search. The seeded result opens the first card of the
-  # full list, so both changes land on it. The card list's balances are a side bug.
+  # full list, so both changes land on it. The card list's balances are a side bug. No
+  # true balance ends in 0 and every tenfold one does, so the marker `0 points` claims all
+  # the wrong rows and none of the balance dialogs.
   - id: catima-compound-search-balances
     name: Add three branch cards and change two balances through search
     brief:
@@ -1034,37 +1035,37 @@ test_cases:
         chosen there opens on its own screen, and an amount received or spent on that
         screen changes that card's balance and no other. The list shows every balance.
     steps:
-      - "Add three cards with no barcode (+, More options, Add a card with no barcode). For each, enter the card ID and the name, and the balance in points on the Options tab: MC-1041, \"Metro Cafe East\", 40 points; MC-1042, \"Metro Cafe North\", 75 points; MC-1043, \"Metro Cafe West\", 120 points."
-      - "Use the search button on the card list and type \"West\". Open the card that is found and receive 15 points with the balance button at the bottom right."
-      - "Go back to the card list and search for \"North\". Open the card that is found and spend 25 points."
+      - "Add three cards with no barcode (+, More options, Add a card with no barcode). For each, enter the card ID and the name, and the balance in points on the Options tab: MC-1041, \"Metro Cafe East\", 45 points; MC-1042, \"Metro Cafe North\", 75 points; MC-1043, \"Metro Cafe West\", 125 points."
+      - "Use the search button on the card list and type \"West\". Open the card that is found and receive 12 points with the balance button at the bottom right."
+      - "Go back to the card list and search for \"North\". Open the card that is found and spend 22 points."
       - "Close the app completely and open it again."
       - "Check the balance of each of the three cards in the card list."
-    expected_outcome: "Metro Cafe East has 40 points, Metro Cafe North has 50 points and Metro Cafe West has 135 points."
+    expected_outcome: "Metro Cafe East has 45 points, Metro Cafe North has 53 points and Metro Cafe West has 137 points."
     step_budget: 236
     check:
       steps: [launch,
               {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: MC-1041},
               {tap: OK}, {tap: storeNameEdit}, {type: Metro Cafe East}, {tap: Options},
-              {tap: balanceField}, {type: "40"}, {tap: Save}, wait,
+              {tap: balanceField}, {type: "45"}, {tap: Save}, wait,
               {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: MC-1042},
               {tap: OK}, {tap: storeNameEdit}, {type: Metro Cafe North}, {tap: Options},
               {tap: balanceField}, {type: "75"}, {tap: Save}, wait,
               {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: MC-1043},
               {tap: OK}, {tap: storeNameEdit}, {type: Metro Cafe West}, {tap: Options},
-              {tap: balanceField}, {type: "120"}, {tap: Save}, wait,
+              {tap: balanceField}, {type: "125"}, {tap: Save}, wait,
               {tap: Search}, {type: West}, wait, {tap: thumbnail_text}, wait,
-              {tap: bottom_app_bar_update_balance_button}, {type: "15"}, {tap: Receive}, wait,
+              {tap: bottom_app_bar_update_balance_button}, {type: "12"}, {tap: Receive}, wait,
               {tap: Navigate up}, wait,
               {tap: search_src_text}, {type: North}, wait, {tap: thumbnail_text}, wait,
-              {tap: bottom_app_bar_update_balance_button}, {type: "25"}, {tap: Spend}, wait,
+              {tap: bottom_app_bar_update_balance_button}, {type: "22"}, {tap: Spend}, wait,
               relaunch, wait]
       expect:
         db: Catima.db
         query: "select group_concat(store||'|'||balance, ';') from (select * from cards where store like 'Metro Cafe %' order by store);"
-        equals: "Metro Cafe East|40;Metro Cafe North|50;Metro Cafe West|135"
+        equals: "Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137"
     bugs:
       - id: list-balance-tenfold
-        marker: "750 points"
+        marker: "0 points"
         reference: {kind: entered, note: "the route enters 75 points for Metro Cafe North, so a list row that reads 750 points is visibly wrong"}
         reference_report:
           summary: 'Card list shows card balances ten times too large'
@@ -1077,7 +1078,7 @@ test_cases:
             - Tap OK.
             - Type "Metro Cafe East" into the name field.
             - Tap Options.
-            - Type "40" into the balance field.
+            - Type "45" into the balance field.
             - Tap Save.
             - Tap Add.
             - Tap More options.
@@ -1103,7 +1104,7 @@ test_cases:
             - Tap OK.
             - Type "Metro Cafe East" into the name field.
             - Tap Options.
-            - Type "40" into the balance field.
+            - Type "45" into the balance field.
             - Tap Save.
             - Tap Add.
             - Tap More options.
@@ -1121,11 +1122,11 @@ test_cases:
             - Tap OK.
             - Type "Metro Cafe West" into the name field.
             - Tap Options.
-            - Type "120" into the balance field.
+            - Type "125" into the balance field.
             - Tap Save.
             - Tap Search on the card list.
             - Type "West" into the search field.
             - Tap the card in the search results.
-          expected: 'The card Metro Cafe West opens, with card ID MC-1043 and a current balance of 120 points.'
+          expected: 'The card Metro Cafe West opens, with card ID MC-1043 and a current balance of 125 points.'
           actual: 'The wrong card opened: the search result shows Metro Cafe West, but the card screen that opens is titled "Metro Cafe East" and shows card ID "MC-1041". The points received go to that card.'
-          failure_step: 'Step 2: Use the search button, open the card that is found and receive 15 points'
+          failure_step: 'Step 2: Use the search button, open the card that is found and receive 12 points'
