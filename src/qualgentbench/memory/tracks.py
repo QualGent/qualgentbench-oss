@@ -26,8 +26,13 @@ File shape (`schema: 1`):
         bug: todo-toggle-done-crash            # the target case's own defect
         route: [To-Do, Priority]               # tap anchors both routes share
     traps: [markor-trap-folder-fixed, ...]     # ids from data/memory/traps/<app>.yaml
+    left_out: [some-long-case]                 # optional: cases the track does not run
 
-Every case of the app runs **exactly once** per ordering (both versions run in the lab
+A case the track does not use is named in the optional `left_out:` list (the long pilot
+cases of QUA-3954, added after the tracks were frozen). A case that is in neither place
+is a problem, so an added case is never dropped silently.
+
+Every other case of the app runs **exactly once** per ordering (both versions run in the lab
 block, only the planned version's proposals reach the curator). That is the leakage
 rule (spec §5.1) in its simplest provable form: the snapshot a stage-k episode reads is
 curated only from stages < k, and no case appears in two stages, so no episode can
@@ -291,6 +296,7 @@ class Track:
     seeded: list[str]
     pairs: list[Pair]
     traps: list[str]
+    left_out: list[str] = field(default_factory=list)
     path: Path | None = None
     _trap_defs: dict[str, TrapDef] = field(default_factory=dict, repr=False)
 
@@ -324,7 +330,8 @@ class Track:
                    orderings={str(k): cases_by_stage(v, f"orderings.{k}")
                               for k, v in d["orderings"].items()},
                    seeded=[str(c) for c in d.get("seeded") or []], pairs=pairs,
-                   traps=[str(t) for t in d.get("traps") or []], path=path)
+                   traps=[str(t) for t in d.get("traps") or []],
+                   left_out=[str(c) for c in d.get("left_out") or []], path=path)
 
     @property
     def stage_ids(self) -> list[str]:
@@ -622,7 +629,7 @@ def validate(track: Track, *, trap_defs: dict[str, TrapDef] | None = None,
         dup = sorted({c for c in flat if flat.count(c) > 1})
         if dup:
             P.append(f"{app}/{o}: cases run more than once {dup}")
-        missing = sorted(set(cases) - set(flat))
+        missing = sorted(set(cases) - set(flat) - set(track.left_out))
         if missing:
             P.append(f"{app}/{o}: cases never run {missing}")
         for s, cs in a.items():
@@ -630,6 +637,10 @@ def validate(track: Track, *, trap_defs: dict[str, TrapDef] | None = None,
                 P.append(f"{app}/{o}/{s}: {len(cs)} cases (want "
                          f"{MIN_STAGE_CASES}-{MAX_STAGE_CASES})")
         assignments[o] = {c: s for s, cs in a.items() for c in cs}
+    if unknown := sorted(set(track.left_out) - set(cases)):
+        P.append(f"{app}: `left_out` names unknown cases {unknown}")
+    if both := sorted(set(track.left_out) & {c for a in assignments.values() for c in a}):
+        P.append(f"{app}: `left_out` cases also run in the track {both}")
     names = sorted(assignments)
     for i, x in enumerate(names):
         for y in names[i + 1:]:

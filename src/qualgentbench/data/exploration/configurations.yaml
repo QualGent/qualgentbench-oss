@@ -109,7 +109,7 @@ apps:
       - edit-not-saved
     - - search-result-opens-unfiltered-row
       - search-two-words-crash
-    unmeasured_pairs: 92
+    unmeasured_pairs: 90
   catima:
     configurations:
     - name: s1
@@ -450,7 +450,7 @@ apps:
       checked: false
     excluded: []
     blocks: []
-    unmeasured_pairs: 96
+    unmeasured_pairs: 92
   tasksorg:
     configurations:
     - name: s1
@@ -506,4 +506,4 @@ apps:
       - detail-edit-opens-create
     - - rename-not-saved
       - reminder-label-hour-late
-    unmeasured_pairs: 93
+    unmeasured_pairs: 89

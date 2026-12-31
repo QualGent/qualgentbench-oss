@@ -769,3 +769,364 @@ test_cases:
           expected: Travel is removed, the Groups screen lists only Work, and back returns to the card list with the group tabs All and Work.
           actual: After OK the app stopped responding to input, and Android showed "Catima Debug isn't responding" with the buttons Close app and Wait.
           failure_step: 'Step 3: Use the Travel group''s Delete button and confirm with OK'
+
+  # ── PILOT: long and compound cases (QUA-3954, epic QUA-3950) ─────────────────────────
+  # Each is one route of 50 or more steps on a defect declared above, so no APK changes.
+  # The functional defect fires late and changes stored data without an error message. The
+  # brief is written the way a tester writes a long test case (values in a list, not one
+  # line per tap), and every oracle reads all the cards the route made. step_budget is
+  # max(40, ceil(4 x route length)).
+
+  # LONG, PERSISTENCE. Three cards with four exact values each, two balance changes, one
+  # edit that changes the name and the note together, and a restart before the read. The
+  # seeded editor stores the new note and drops the new name, and the two names differ by
+  # one letter.
+  - id: catima-long-edit-wallet
+    name: Build a wallet of three cards, correct one card and restart the app
+    brief:
+      title: Card details in the wallet
+      intended_behavior: >-
+        A card keeps the card ID, name, note and balance it was given. The editor changes
+        any of them in a single save, the balance dialog adds or subtracts an amount, and
+        the card list shows every card with its current values, also when the app has been
+        closed and opened.
+    steps:
+      - "Add three cards with no barcode (+, More options, Add a card with no barcode). For each, enter the card ID and the name, and on the Options tab the note and the balance in points: HB-3301, \"Harbor Bakery\", note \"Open until 18:30\", 45 points; ML-7742, \"Mill Lane Books\", note \"Shelf 12\", 120 points; GP-5518, \"Green Park Gym\", note \"Locker 207\", 60 points."
+      - "Open Mill Lane Books and receive 35 points with the balance button at the bottom right of the card screen."
+      - "Open Harbor Bakery and edit it once: change the name to \"Harbour Bakery\" and the note to \"Open until 19:00\", then save."
+      - "Close the app completely and open it again."
+      - "Open Green Park Gym and spend 15 points."
+      - "Go back to the card list and check the name, note and balance of all three cards."
+    expected_outcome: "The wallet holds three cards: Harbour Bakery with the note Open until 19:00 and 45 points, Mill Lane Books with the note Shelf 12 and 155 points, and Green Park Gym with the note Locker 207 and 45 points."
+    step_budget: 272
+    check:
+      steps: [launch,
+              {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: HB-3301},
+              {tap: OK}, {tap: storeNameEdit}, {type: Harbor Bakery}, {tap: Options},
+              {tap: noteEdit}, {type: "Open until 18:30"}, {tap: balanceField}, {type: "45"},
+              {tap: Save}, wait,
+              {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: ML-7742},
+              {tap: OK}, {tap: storeNameEdit}, {type: Mill Lane Books}, {tap: Options},
+              {tap: noteEdit}, {type: Shelf 12}, {tap: balanceField}, {type: "120"},
+              {tap: Save}, wait,
+              {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: GP-5518},
+              {tap: OK}, {tap: storeNameEdit}, {type: Green Park Gym}, {tap: Options},
+              {tap: noteEdit}, {type: Locker 207}, {tap: balanceField}, {type: "60"},
+              {tap: Save}, wait,
+              {tap: Mill Lane Books}, {tap: bottom_app_bar_update_balance_button}, {type: "35"},
+              {tap: Receive}, wait, {tap: Navigate up}, wait,
+              {tap: Harbor Bakery}, {tap: Edit}, {tap: storeNameEdit}, {type: Harbour Bakery},
+              {tap: Options}, {tap: noteEdit}, {type: "Open until 19:00"}, {tap: Save}, wait,
+              relaunch, wait,
+              {tap: Green Park Gym}, {tap: bottom_app_bar_update_balance_button}, {type: "15"},
+              {tap: Spend}, wait, {tap: Navigate up}, wait]
+      expect:
+        db: Catima.db
+        query: "select group_concat(cardid||'|'||store||'|'||note||'|'||balance, ';') from (select * from cards where cardid in ('HB-3301','ML-7742','GP-5518') order by cardid);"
+        equals: "GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155"
+    bugs:
+      - id: edit-not-saved
+        reference_report:
+          summary: 'An edit that changes a card''s name and note saves only the note; the card keeps its old name'
+          steps:
+            - Launch Catima.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "HB-3301" into the card ID field.
+            - Tap OK.
+            - Type "Harbor Bakery" into the name field.
+            - Tap Options.
+            - Type "Open until 18:30" into the Note field.
+            - Type "45" into the balance field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "ML-7742" into the card ID field.
+            - Tap OK.
+            - Type "Mill Lane Books" into the name field.
+            - Tap Options.
+            - Type "Shelf 12" into the Note field.
+            - Type "120" into the balance field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "GP-5518" into the card ID field.
+            - Tap OK.
+            - Type "Green Park Gym" into the name field.
+            - Tap Options.
+            - Type "Locker 207" into the Note field.
+            - Type "60" into the balance field.
+            - Tap Save.
+            - Tap Mill Lane Books.
+            - Tap the balance button at the bottom right of the card screen.
+            - Type "35" into the amount field.
+            - Tap Receive.
+            - Tap Navigate up.
+            - Tap Harbor Bakery.
+            - Tap Edit.
+            - Type "Harbour Bakery" into the name field.
+            - Tap Options.
+            - Type "Open until 19:00" into the Note field.
+            - Tap Save.
+          expected: 'After Save the card is named Harbour Bakery, on its own screen and in the card list, with the note Open until 19:00.'
+          actual: 'The editor closed as if saved and the note changed to Open until 19:00, but the name did not change: the card screen and the card list still show "Harbor Bakery".'
+          failure_step: 'Step 3: Open Harbor Bakery and edit it once'
+
+  # COMPOUND, LIFECYCLE. Group flow, three cards with notes, then an edit of ANOTHER field
+  # of the first card across a rotation. The seeded editor drops the note the card already
+  # had while the edited balance is stored. The card list's balance is a side bug. (Not the
+  # Groups count: the seeded "1 card" of the still empty group would read as evidence for
+  # the blocking bug.)
+  - id: catima-compound-group-balance-rotation
+    name: Group three cards, then set a balance while turning the phone
+    brief:
+      title: Editing a grouped card
+      intended_behavior: >-
+        Groups collect cards, and the Groups screen counts the cards in each. The editor of
+        an existing card holds everything the card already has. A change of a single field
+        leaves every other field of the card as it was, however the phone is held.
+    steps:
+      - "From the main menu (More options), open Groups and add a group named \"Errands\". Go back to the card list."
+      - "Add three cards with no barcode (+, More options, Add a card with no barcode). For each, enter the card ID and the name, and the note on the Options tab: CL-2210, \"City Library\", note \"PIN 4471\"; DS-9034, \"Dry Cleaner\", note \"Ticket 88\"; PO-6127, \"Post Office\", note \"Box 315\". On the same tab, select the Errands group for City Library and Dry Cleaner only."
+      - "Open City Library, use the edit button and set its balance on the Options tab to 25 points. Turn the phone to landscape before you save, save, then turn it back to portrait."
+      - "Go back to the card list, open Groups from the main menu and read the number of cards in Errands."
+      - "Return to the card list and check the note and balance of each card."
+    expected_outcome: "Errands holds City Library and Dry Cleaner. City Library has the note PIN 4471 and 25 points, Dry Cleaner has the note Ticket 88, and Post Office has the note Box 315 and is in no group."
+    step_budget: 260
+    check:
+      steps: [launch, {tap: More options}, {tap: Groups}, {tap: Add}, {type: Errands}, {tap: OK},
+              wait, {tap: Navigate up}, wait,
+              {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: CL-2210},
+              {tap: OK}, {tap: storeNameEdit}, {type: City Library}, {tap: Options},
+              {tap: noteEdit}, {type: PIN 4471}, {tap: Errands}, {tap: Save}, wait,
+              {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: DS-9034},
+              {tap: OK}, {tap: storeNameEdit}, {type: Dry Cleaner}, {tap: Options},
+              {tap: noteEdit}, {type: Ticket 88}, {tap: Errands}, {tap: Save}, wait,
+              {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: PO-6127},
+              {tap: OK}, {tap: storeNameEdit}, {type: Post Office}, {tap: Options},
+              {tap: noteEdit}, {type: Box 315}, {tap: Save}, wait,
+              {tap: City Library}, {tap: Edit}, {tap: Options}, {tap: balanceField}, {type: "25"},
+              {rotate: landscape}, wait, {tap: Save}, wait, {rotate: portrait}, wait,
+              {tap: Navigate up}, wait, {tap: More options}, {tap: Groups}, wait,
+              {tap: Navigate up}, wait]
+      expect:
+        db: Catima.db
+        query: "select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'||c.balance||'|'||(select count(*) from cardsGroups g where g.cardId=c._id and g.groupId='Errands'), ';') from (select * from cards where cardid in ('CL-2210','DS-9034','PO-6127') order by cardid) c;"
+        equals: "CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0"
+    bugs:
+      - id: list-balance-tenfold
+        reference: {kind: entered, note: "the route sets City Library's balance to 25 points, so a list row that reads 250 points is visibly wrong"}
+        reference_report:
+          summary: 'Card list shows a card''s balance ten times too large'
+          steps:
+            - Launch Catima.
+            - Tap More options.
+            - Tap Groups.
+            - Tap Add.
+            - Type "Errands" into the group name field.
+            - Tap OK.
+            - Tap Navigate up.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "CL-2210" into the card ID field.
+            - Tap OK.
+            - Type "City Library" into the name field.
+            - Tap Options.
+            - Type "PIN 4471" into the Note field.
+            - Tap Errands.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "DS-9034" into the card ID field.
+            - Tap OK.
+            - Type "Dry Cleaner" into the name field.
+            - Tap Options.
+            - Type "Ticket 88" into the Note field.
+            - Tap Errands.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "PO-6127" into the card ID field.
+            - Tap OK.
+            - Type "Post Office" into the name field.
+            - Tap Options.
+            - Type "Box 315" into the Note field.
+            - Tap Save.
+            - Tap City Library.
+            - Tap Edit.
+            - Tap Options.
+            - Type "25" into the balance field.
+            - Rotate the device to landscape.
+            - Tap Save.
+            - Rotate the device to portrait.
+            - Tap Navigate up.
+          expected: 'The City Library row in the card list reads "25 points", the balance that was entered.'
+          actual: 'The City Library row in the card list reads "250 points", ten times the balance of 25 points that was entered.'
+          failure_step: 'Step 5: Return to the card list and check the note and balance of each card'
+      - id: note-lost-on-rotation
+        reference_report:
+          summary: 'A card''s note was cleared when the phone was rotated while the balance was being edited'
+          steps:
+            - Launch Catima.
+            - Tap More options.
+            - Tap Groups.
+            - Tap Add.
+            - Type "Errands" into the group name field.
+            - Tap OK.
+            - Tap Navigate up.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "CL-2210" into the card ID field.
+            - Tap OK.
+            - Type "City Library" into the name field.
+            - Tap Options.
+            - Type "PIN 4471" into the Note field.
+            - Tap Errands.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "DS-9034" into the card ID field.
+            - Tap OK.
+            - Type "Dry Cleaner" into the name field.
+            - Tap Options.
+            - Type "Ticket 88" into the Note field.
+            - Tap Errands.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "PO-6127" into the card ID field.
+            - Tap OK.
+            - Type "Post Office" into the name field.
+            - Tap Options.
+            - Type "Box 315" into the Note field.
+            - Tap Save.
+            - Tap City Library.
+            - Tap Edit.
+            - Tap Options.
+            - Type "25" into the balance field.
+            - Rotate the device to landscape.
+            - Tap Save.
+            - Rotate the device to portrait.
+            - Tap Navigate up.
+          expected: 'City Library keeps its note PIN 4471 after the edit, and its balance is 25 points.'
+          actual: 'After rotation the note was cleared: the Note field shows only its hint "Note", and after Save the card list shows City Library with 25 points and no note.'
+          failure_step: 'Step 3: Open City Library and set its balance; turn the phone to landscape before you save'
+
+  # COMPOUND, NAVIGATION. Three cards whose names differ in one word, then two balance
+  # changes, each on a card found by search. The seeded result opens the first card of the
+  # full list, so both changes land on it. The card list's balances are a side bug. No
+  # true balance ends in 0 and every tenfold one does, so the marker `0 points` claims all
+  # the wrong rows and none of the balance dialogs.
+  - id: catima-compound-search-balances
+    name: Add three branch cards and change two balances through search
+    brief:
+      title: Balances of cards found by search
+      intended_behavior: >-
+        A search narrows the card list to the cards whose name contains the text. A card
+        chosen there opens on its own screen, and an amount received or spent on that
+        screen changes that card's balance and no other. The list shows every balance.
+    steps:
+      - "Add three cards with no barcode (+, More options, Add a card with no barcode). For each, enter the card ID and the name, and the balance in points on the Options tab: MC-1041, \"Metro Cafe East\", 45 points; MC-1042, \"Metro Cafe North\", 75 points; MC-1043, \"Metro Cafe West\", 125 points."
+      - "Use the search button on the card list and type \"West\". Open the card that is found and receive 12 points with the balance button at the bottom right."
+      - "Go back to the card list and search for \"North\". Open the card that is found and spend 22 points."
+      - "Close the app completely and open it again."
+      - "Check the balance of each of the three cards in the card list."
+    expected_outcome: "Metro Cafe East has 45 points, Metro Cafe North has 53 points and Metro Cafe West has 137 points."
+    step_budget: 236
+    check:
+      steps: [launch,
+              {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: MC-1041},
+              {tap: OK}, {tap: storeNameEdit}, {type: Metro Cafe East}, {tap: Options},
+              {tap: balanceField}, {type: "45"}, {tap: Save}, wait,
+              {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: MC-1042},
+              {tap: OK}, {tap: storeNameEdit}, {type: Metro Cafe North}, {tap: Options},
+              {tap: balanceField}, {type: "75"}, {tap: Save}, wait,
+              {tap: Add}, {tap: More options}, {tap: Add a card with no barcode}, {type: MC-1043},
+              {tap: OK}, {tap: storeNameEdit}, {type: Metro Cafe West}, {tap: Options},
+              {tap: balanceField}, {type: "125"}, {tap: Save}, wait,
+              {tap: Search}, {type: West}, wait, {tap: thumbnail_text}, wait,
+              {tap: bottom_app_bar_update_balance_button}, {type: "12"}, {tap: Receive}, wait,
+              {tap: Navigate up}, wait,
+              {tap: search_src_text}, {type: North}, wait, {tap: thumbnail_text}, wait,
+              {tap: bottom_app_bar_update_balance_button}, {type: "22"}, {tap: Spend}, wait,
+              relaunch, wait]
+      expect:
+        db: Catima.db
+        query: "select group_concat(store||'|'||balance, ';') from (select * from cards where store like 'Metro Cafe %' order by store);"
+        equals: "Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137"
+    bugs:
+      - id: list-balance-tenfold
+        marker: "0 points"
+        reference: {kind: entered, note: "the route enters 75 points for Metro Cafe North, so a list row that reads 750 points is visibly wrong"}
+        reference_report:
+          summary: 'Card list shows card balances ten times too large'
+          steps:
+            - Launch Catima.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "MC-1041" into the card ID field.
+            - Tap OK.
+            - Type "Metro Cafe East" into the name field.
+            - Tap Options.
+            - Type "45" into the balance field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "MC-1042" into the card ID field.
+            - Tap OK.
+            - Type "Metro Cafe North" into the name field.
+            - Tap Options.
+            - Type "75" into the balance field.
+            - Tap Save.
+          expected: 'The Metro Cafe North row in the card list reads "75 points", the balance that was entered.'
+          actual: 'The Metro Cafe North row in the card list reads "750 points", ten times the balance of 75 points that was entered.'
+          failure_step: 'Step 1: Add three cards with no barcode'
+      - id: search-result-opens-other-card
+        reference_report:
+          summary: 'Tapping a card in the search results opens a different card'
+          steps:
+            - Launch Catima.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "MC-1041" into the card ID field.
+            - Tap OK.
+            - Type "Metro Cafe East" into the name field.
+            - Tap Options.
+            - Type "45" into the balance field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "MC-1042" into the card ID field.
+            - Tap OK.
+            - Type "Metro Cafe North" into the name field.
+            - Tap Options.
+            - Type "75" into the balance field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "MC-1043" into the card ID field.
+            - Tap OK.
+            - Type "Metro Cafe West" into the name field.
+            - Tap Options.
+            - Type "125" into the balance field.
+            - Tap Save.
+            - Tap Search on the card list.
+            - Type "West" into the search field.
+            - Tap the card in the search results.
+          expected: 'The card Metro Cafe West opens, with card ID MC-1043 and a current balance of 125 points.'
+          actual: 'The wrong card opened: the search result shows Metro Cafe West, but the card screen that opens is titled "Metro Cafe East" and shows card ID "MC-1041". The points received go to that card.'
+          failure_step: 'Step 2: Use the search button, open the card that is found and receive 12 points'

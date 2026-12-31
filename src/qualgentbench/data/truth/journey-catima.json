@@ -9181,5 +9181,5999 @@
         ]
       }
     }
+  },
+  "catima-long-edit-wallet": {
+    "name": "Build a wallet of three cards, correct one card and restart the app",
+    "bugs": [
+      "edit-not-saved"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "edit-not-saved",
+    "side": [],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 58,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 59,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 60,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 61,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 67,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 68,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 58,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 59,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 60,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 61,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 67,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      },
+      {
+        "step": 68,
+        "added": [
+          "Harbor Bakery"
+        ],
+        "removed": [
+          "Harbour Bakery"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+        "steps_run": 68,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbor Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+        "steps_run": 68,
+        "attempts": 1,
+        "fired": [
+          "edit-not-saved"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "HB-3301",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "ML-7742",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Mill Lane Books",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "120",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "GP-5518",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Green Park Gym",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "60",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 120 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 120 points",
+          "35",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Harbor Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbour Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 19:00",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Harbour Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Harbour Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbour Bakery",
+          "Open until 19:00",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbour Bakery",
+          "Open until 19:00",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 60 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 60 points",
+          "15",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "45 points",
+          "Harbour Bakery",
+          "Open until 19:00",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "45 points",
+          "Harbour Bakery",
+          "Open until 19:00",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ]
+      ],
+      "seeded": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "HB-3301",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "ML-7742",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Mill Lane Books",
+          "ML-7742",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Shelf 12",
+          "Points",
+          "Show dropdown menu",
+          "120",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "GP-5518",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Green Park Gym",
+          "GP-5518",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Locker 207",
+          "Points",
+          "Show dropdown menu",
+          "60",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "120 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 120 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 120 points",
+          "35",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Mill Lane Books",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "ML-7742",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 18:30",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Harbor Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbor Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Harbour Bakery",
+          "HB-3301",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 18:30",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Open until 19:00",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Harbor Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Harbor Bakery",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "HB-3301",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 19:00",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "60 points",
+          "Harbor Bakery",
+          "Open until 19:00",
+          "45 points",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 60 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 60 points",
+          "15",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Green Park Gym",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GP-5518",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "45 points",
+          "Harbor Bakery",
+          "Open until 19:00",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Green Park Gym",
+          "Locker 207",
+          "45 points",
+          "Harbor Bakery",
+          "Open until 19:00",
+          "Mill Lane Books",
+          "Shelf 12",
+          "155 points",
+          "QASEED",
+          "Add"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbor Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1,
+          "fired": [
+            "edit-not-saved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbor Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1,
+          "fired": [
+            "edit-not-saved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbor Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+          "steps_run": 68,
+          "attempts": 1,
+          "fired": [
+            "edit-not-saved"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 1260,
+      "u2": 420
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "list-balance-tenfold"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "008808be02b2",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+        "steps_run": 68,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "edit-not-saved"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "list-balance-tenfold": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.778,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+              "steps_run": 68,
+              "attempts": 1,
+              "fired": [
+                "list-balance-tenfold"
+              ],
+              "diff_steps": [
+                14,
+                15,
+                28,
+                29,
+                42,
+                43,
+                49,
+                50,
+                60,
+                61,
+                67,
+                68
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 14,
+                "added": [
+                  "450 points"
+                ],
+                "removed": [
+                  "45 points"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+              "steps_run": 68,
+              "attempts": 1,
+              "fired": [
+                "list-balance-tenfold"
+              ],
+              "diff_steps": [
+                14,
+                15,
+                28,
+                29,
+                42,
+                43,
+                49,
+                50,
+                60,
+                61,
+                67,
+                68
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 14,
+                "added": [
+                  "450 points"
+                ],
+                "removed": [
+                  "45 points"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155' (want 'GP-5518|Green Park Gym|Locker 207|45;HB-3301|Harbour Bakery|Open until 19:00|45;ML-7742|Mill Lane Books|Shelf 12|155')",
+              "steps_run": 68,
+              "attempts": 1,
+              "fired": [
+                "list-balance-tenfold"
+              ],
+              "diff_steps": [
+                14,
+                15,
+                28,
+                29,
+                42,
+                43,
+                49,
+                50,
+                60,
+                61,
+                67,
+                68
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 14,
+                "added": [
+                  "450 points"
+                ],
+                "removed": [
+                  "45 points"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "list-balance-tenfold",
+          "note-lost-on-rotation",
+          "search-result-opens-other-card",
+          "group-card-count-off-by-one",
+          "unarchive-offered-for-active-card",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-cards-save-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "note-lost-on-rotation",
+          "search-result-opens-other-card",
+          "group-card-count-off-by-one",
+          "unarchive-offered-for-active-card",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-cards-save-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ]
+      }
+    }
+  },
+  "catima-compound-group-balance-rotation": {
+    "name": "Group three cards, then set a balance while turning the phone",
+    "bugs": [
+      "list-balance-tenfold",
+      "note-lost-on-rotation"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "note-lost-on-rotation",
+    "side": [
+      {
+        "bug": "list-balance-tenfold",
+        "marker": "250 points",
+        "visible_steps": [
+          59,
+          60,
+          64,
+          65
+        ],
+        "texts": [
+          "250 points"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 53,
+        "added": [
+          "Note"
+        ],
+        "removed": [
+          "PIN 4471"
+        ]
+      },
+      {
+        "step": 54,
+        "added": [
+          "Note"
+        ],
+        "removed": [
+          "PIN 4471"
+        ]
+      },
+      {
+        "step": 59,
+        "added": [
+          "250 points"
+        ],
+        "removed": [
+          "25 points",
+          "PIN 4471"
+        ]
+      },
+      {
+        "step": 60,
+        "added": [
+          "250 points"
+        ],
+        "removed": [
+          "25 points",
+          "PIN 4471"
+        ]
+      },
+      {
+        "step": 64,
+        "added": [
+          "250 points"
+        ],
+        "removed": [
+          "25 points",
+          "PIN 4471"
+        ]
+      },
+      {
+        "step": 65,
+        "added": [
+          "250 points"
+        ],
+        "removed": [
+          "25 points",
+          "PIN 4471"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 53,
+        "added": [
+          "Note"
+        ],
+        "removed": [
+          "PIN 4471"
+        ]
+      },
+      {
+        "step": 54,
+        "added": [
+          "Note"
+        ],
+        "removed": [
+          "PIN 4471"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+        "steps_run": 65,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library||25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+        "steps_run": 65,
+        "attempts": 1,
+        "fired": [
+          "list-balance-tenfold",
+          "note-lost-on-rotation"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Groups",
+          "Import/export",
+          "Settings",
+          "About"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Click the + plus button to add groups for categorization",
+          "Add"
+        ],
+        [
+          "Enter group name",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Enter group name",
+          "Errands",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Errands",
+          "0 cards",
+          "Move upwards",
+          "Move downwards",
+          "Edit",
+          "Delete",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Errands",
+          "0 cards",
+          "Move upwards",
+          "Move downwards",
+          "Edit",
+          "Delete",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "CL-2210",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "CL-2210",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "CL-2210",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "City Library",
+          "CL-2210",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "DS-9034",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "DS-9034",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "DS-9034",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Dry Cleaner",
+          "DS-9034",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ticket 88",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ticket 88",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "Dry Cleaner",
+          "Ticket 88",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "Dry Cleaner",
+          "Ticket 88",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "PO-6127",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Post Office",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Box 315",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "City Library",
+          "CL-2210",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "25",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "25",
+          "Any date",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "25",
+          "Any date",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "25 points",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "25 points",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Groups",
+          "Import/export",
+          "Settings",
+          "About"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Errands",
+          "2 cards",
+          "Move upwards",
+          "Move downwards",
+          "Edit",
+          "Delete",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Errands",
+          "2 cards",
+          "Move upwards",
+          "Move downwards",
+          "Edit",
+          "Delete",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "25 points",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "25 points",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ]
+      ],
+      "seeded": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Groups",
+          "Import/export",
+          "Settings",
+          "About"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Click the + plus button to add groups for categorization",
+          "Add"
+        ],
+        [
+          "Enter group name",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Enter group name",
+          "Errands",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Errands",
+          "0 cards",
+          "Move upwards",
+          "Move downwards",
+          "Edit",
+          "Delete",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Errands",
+          "0 cards",
+          "Move upwards",
+          "Move downwards",
+          "Edit",
+          "Delete",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "CL-2210",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "CL-2210",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "CL-2210",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "City Library",
+          "CL-2210",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "DS-9034",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "DS-9034",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "DS-9034",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Dry Cleaner",
+          "DS-9034",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ticket 88",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ticket 88",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "Dry Cleaner",
+          "Ticket 88",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "Dry Cleaner",
+          "Ticket 88",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "PO-6127",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Post Office",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Box 315",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "PIN 4471",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "City Library",
+          "CL-2210",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "PIN 4471",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "25",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "25",
+          "Any date",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Groups",
+          "Errands",
+          "Points",
+          "Show dropdown menu",
+          "25",
+          "Any date",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "City Library",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "CL-2210",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "250 points",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "250 points",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Groups",
+          "Import/export",
+          "Settings",
+          "About"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Errands",
+          "2 cards",
+          "Move upwards",
+          "Move downwards",
+          "Edit",
+          "Delete",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Groups",
+          "Errands",
+          "2 cards",
+          "Move upwards",
+          "Move downwards",
+          "Edit",
+          "Delete",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "250 points",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "All",
+          "Errands",
+          "City Library",
+          "250 points",
+          "Dry Cleaner",
+          "Ticket 88",
+          "Post Office",
+          "Box 315",
+          "QASEED",
+          "Add"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+          "steps_run": 65,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+          "steps_run": 65,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+          "steps_run": 65,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library||25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+          "steps_run": 65,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "note-lost-on-rotation"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library||25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+          "steps_run": 65,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "note-lost-on-rotation"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library||25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+          "steps_run": 65,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "note-lost-on-rotation"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 1188,
+      "u2": 396
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "search-result-opens-other-card"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "42b242539941",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+        "steps_run": 65,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "list-balance-tenfold",
+          "note-lost-on-rotation"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "search-result-opens-other-card": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.778,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+              "steps_run": 65,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+              "steps_run": 65,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(c.cardid||'|'||c.store||'|'||c.note||'|'\" \u2192 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0' (want 'CL-2210|City Library|PIN 4471|25|1;DS-9034|Dry Cleaner|Ticket 88|0|1;PO-6127|Post Office|Box 315|0|0')",
+              "steps_run": 65,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case catima-search-open-card is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "search-result-opens-other-card",
+          "group-card-count-off-by-one",
+          "edit-not-saved",
+          "unarchive-offered-for-active-card",
+          "group-cards-save-crash",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "group-card-count-off-by-one",
+          "edit-not-saved",
+          "unarchive-offered-for-active-card",
+          "group-cards-save-crash",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ]
+      }
+    }
+  },
+  "catima-compound-search-balances": {
+    "name": "Add three branch cards and change two balances through search",
+    "bugs": [
+      "list-balance-tenfold",
+      "search-result-opens-other-card"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "search-result-opens-other-card",
+    "side": [
+      {
+        "bug": "list-balance-tenfold",
+        "marker": "0 points",
+        "visible_steps": [
+          12,
+          13,
+          24,
+          25,
+          36,
+          37,
+          38,
+          39,
+          40,
+          47,
+          48,
+          49,
+          50,
+          51,
+          58,
+          59
+        ],
+        "texts": [
+          "1250 points",
+          "350 points",
+          "450 points",
+          "750 points"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 12,
+        "added": [
+          "450 points"
+        ],
+        "removed": [
+          "45 points"
+        ]
+      },
+      {
+        "step": 13,
+        "added": [
+          "450 points"
+        ],
+        "removed": [
+          "45 points"
+        ]
+      },
+      {
+        "step": 24,
+        "added": [
+          "450 points",
+          "750 points"
+        ],
+        "removed": [
+          "45 points",
+          "75 points"
+        ]
+      },
+      {
+        "step": 25,
+        "added": [
+          "450 points",
+          "750 points"
+        ],
+        "removed": [
+          "45 points",
+          "75 points"
+        ]
+      },
+      {
+        "step": 36,
+        "added": [
+          "1250 points",
+          "450 points",
+          "750 points"
+        ],
+        "removed": [
+          "125 points",
+          "45 points",
+          "75 points"
+        ]
+      },
+      {
+        "step": 37,
+        "added": [
+          "1250 points",
+          "450 points",
+          "750 points"
+        ],
+        "removed": [
+          "125 points",
+          "45 points",
+          "75 points"
+        ]
+      },
+      {
+        "step": 38,
+        "added": [
+          "1250 points",
+          "450 points",
+          "750 points"
+        ],
+        "removed": [
+          "125 points",
+          "45 points",
+          "75 points"
+        ]
+      },
+      {
+        "step": 39,
+        "added": [
+          "1250 points"
+        ],
+        "removed": [
+          "125 points"
+        ]
+      },
+      {
+        "step": 40,
+        "added": [
+          "1250 points"
+        ],
+        "removed": [
+          "125 points"
+        ]
+      },
+      {
+        "step": 41,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1043",
+          "Metro Cafe West"
+        ]
+      },
+      {
+        "step": 42,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1043",
+          "Metro Cafe West"
+        ]
+      },
+      {
+        "step": 43,
+        "added": [
+          "Current balance: 45 points"
+        ],
+        "removed": [
+          "Current balance: 125 points"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "Current balance: 45 points"
+        ],
+        "removed": [
+          "Current balance: 125 points"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1043",
+          "Metro Cafe West"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1043",
+          "Metro Cafe West"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [
+          "1250 points"
+        ],
+        "removed": [
+          "137 points"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [
+          "1250 points"
+        ],
+        "removed": [
+          "137 points"
+        ]
+      },
+      {
+        "step": 49,
+        "added": [
+          "1250 points"
+        ],
+        "removed": [
+          "137 points"
+        ]
+      },
+      {
+        "step": 50,
+        "added": [
+          "750 points"
+        ],
+        "removed": [
+          "75 points"
+        ]
+      },
+      {
+        "step": 51,
+        "added": [
+          "750 points"
+        ],
+        "removed": [
+          "75 points"
+        ]
+      },
+      {
+        "step": 52,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1042",
+          "Metro Cafe North"
+        ]
+      },
+      {
+        "step": 53,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1042",
+          "Metro Cafe North"
+        ]
+      },
+      {
+        "step": 54,
+        "added": [
+          "Current balance: 57 points"
+        ],
+        "removed": [
+          "Current balance: 75 points"
+        ]
+      },
+      {
+        "step": 55,
+        "added": [
+          "Current balance: 57 points"
+        ],
+        "removed": [
+          "Current balance: 75 points"
+        ]
+      },
+      {
+        "step": 56,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1042",
+          "Metro Cafe North"
+        ]
+      },
+      {
+        "step": 57,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1042",
+          "Metro Cafe North"
+        ]
+      },
+      {
+        "step": 58,
+        "added": [
+          "1250 points",
+          "350 points",
+          "750 points"
+        ],
+        "removed": [
+          "137 points",
+          "45 points",
+          "53 points"
+        ]
+      },
+      {
+        "step": 59,
+        "added": [
+          "1250 points",
+          "350 points",
+          "750 points"
+        ],
+        "removed": [
+          "137 points",
+          "45 points",
+          "53 points"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 41,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1043",
+          "Metro Cafe West"
+        ]
+      },
+      {
+        "step": 42,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1043",
+          "Metro Cafe West"
+        ]
+      },
+      {
+        "step": 43,
+        "added": [
+          "Current balance: 45 points"
+        ],
+        "removed": [
+          "Current balance: 125 points"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "Current balance: 45 points"
+        ],
+        "removed": [
+          "Current balance: 125 points"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1043",
+          "Metro Cafe West"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1043",
+          "Metro Cafe West"
+        ]
+      },
+      {
+        "step": 52,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1042",
+          "Metro Cafe North"
+        ]
+      },
+      {
+        "step": 53,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1042",
+          "Metro Cafe North"
+        ]
+      },
+      {
+        "step": 54,
+        "added": [
+          "Current balance: 57 points"
+        ],
+        "removed": [
+          "Current balance: 75 points"
+        ]
+      },
+      {
+        "step": 55,
+        "added": [
+          "Current balance: 57 points"
+        ],
+        "removed": [
+          "Current balance: 75 points"
+        ]
+      },
+      {
+        "step": 56,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1042",
+          "Metro Cafe North"
+        ]
+      },
+      {
+        "step": 57,
+        "added": [
+          "MC-1041",
+          "Metro Cafe East"
+        ],
+        "removed": [
+          "MC-1042",
+          "Metro Cafe North"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+        "steps_run": 59,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|35;Metro Cafe North|75;Metro Cafe West|125' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+        "steps_run": 59,
+        "attempts": 1,
+        "fired": [
+          "list-balance-tenfold",
+          "search-result-opens-other-card"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "MC-1041",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1041",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1041",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Metro Cafe East",
+          "MC-1041",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "MC-1042",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1042",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1042",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Metro Cafe North",
+          "MC-1042",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "75",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "45 points",
+          "Metro Cafe North",
+          "75 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "45 points",
+          "Metro Cafe North",
+          "75 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "MC-1043",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1043",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1043",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Metro Cafe West",
+          "MC-1043",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "125",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "45 points",
+          "Metro Cafe North",
+          "75 points",
+          "Metro Cafe West",
+          "125 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "45 points",
+          "Metro Cafe North",
+          "75 points",
+          "Metro Cafe West",
+          "125 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "45 points",
+          "Metro Cafe North",
+          "75 points",
+          "Metro Cafe West",
+          "125 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "125 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "125 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe West",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1043",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe West",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1043",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 125 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 125 points",
+          "12",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe West",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1043",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe West",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1043",
+          "Edit"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "137 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "137 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "137 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "North",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe North",
+          "75 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "North",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe North",
+          "75 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe North",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1042",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe North",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1042",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 75 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 75 points",
+          "22",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe North",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1042",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe North",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1042",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "45 points",
+          "Metro Cafe North",
+          "53 points",
+          "Metro Cafe West",
+          "137 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "45 points",
+          "Metro Cafe North",
+          "53 points",
+          "Metro Cafe West",
+          "137 points",
+          "QASEED",
+          "Add"
+        ]
+      ],
+      "seeded": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "MC-1041",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1041",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1041",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Metro Cafe East",
+          "MC-1041",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "450 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "450 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "MC-1042",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1042",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1042",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Metro Cafe North",
+          "MC-1042",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "75",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "450 points",
+          "Metro Cafe North",
+          "750 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "450 points",
+          "Metro Cafe North",
+          "750 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "MC-1043",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1043",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "MC-1043",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Metro Cafe West",
+          "MC-1043",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "125",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "450 points",
+          "Metro Cafe North",
+          "750 points",
+          "Metro Cafe West",
+          "1250 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "450 points",
+          "Metro Cafe North",
+          "750 points",
+          "Metro Cafe West",
+          "1250 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "450 points",
+          "Metro Cafe North",
+          "750 points",
+          "Metro Cafe West",
+          "1250 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "1250 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "1250 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe East",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1041",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe East",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1041",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 45 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 45 points",
+          "12",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe East",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1041",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe East",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1041",
+          "Edit"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "1250 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "1250 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "West",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe West",
+          "1250 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "North",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe North",
+          "750 points",
+          "Add"
+        ],
+        [
+          "Collapse",
+          "North",
+          "Clear query",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe North",
+          "750 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe East",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1041",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe East",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1041",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 57 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 57 points",
+          "22",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe East",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1041",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Metro Cafe East",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "MC-1041",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "350 points",
+          "Metro Cafe North",
+          "750 points",
+          "Metro Cafe West",
+          "1250 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Metro Cafe East",
+          "350 points",
+          "Metro Cafe North",
+          "750 points",
+          "Metro Cafe West",
+          "1250 points",
+          "QASEED",
+          "Add"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+          "steps_run": 59,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+          "steps_run": 59,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+          "steps_run": 59,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|35;Metro Cafe North|75;Metro Cafe West|125' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+          "steps_run": 59,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "search-result-opens-other-card"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|35;Metro Cafe North|75;Metro Cafe West|125' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+          "steps_run": 59,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "search-result-opens-other-card"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|35;Metro Cafe North|75;Metro Cafe West|125' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+          "steps_run": 59,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "search-result-opens-other-card"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 1098,
+      "u2": 366
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "note-lost-on-rotation"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "35241d214235",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+        "steps_run": 59,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "list-balance-tenfold",
+          "search-result-opens-other-card"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "note-lost-on-rotation": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.846,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+              "steps_run": 59,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+              "steps_run": 59,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(store||'|'||balance, ';') from (select *\" \u2192 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137' (want 'Metro Cafe East|45;Metro Cafe North|53;Metro Cafe West|137')",
+              "steps_run": 59,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case catima-note-after-rotation is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "note-lost-on-rotation",
+          "edit-not-saved",
+          "group-card-count-off-by-one",
+          "unarchive-offered-for-active-card",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-cards-save-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "edit-not-saved",
+          "group-card-count-off-by-one",
+          "unarchive-offered-for-active-card",
+          "barcode-preview-off-main-thread",
+          "spend-balance-crash",
+          "card-screen-archive-crash",
+          "group-cards-save-crash",
+          "group-delete-blocks-main-thread",
+          "duplicate-card-id-crash"
+        ]
+      }
+    }
   }
 }

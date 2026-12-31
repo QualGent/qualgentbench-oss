@@ -47,3 +47,7 @@ pairs:
     bug: search-result-opens-unfiltered-row
     route: [homeSearch, eventPerson, Delete event]
 traps: [birday-trap-no-year-fixed, birday-trap-anniversary-zodiac]
+# QUA-3954 pilot cases, added after this track was frozen.
+left_out: [birday-long-edit-family,
+           birday-compound-rename-anniversary-rotation,
+           birday-compound-notes-through-search]

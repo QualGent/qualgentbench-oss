@@ -768,6 +768,340 @@ test_cases:
           actual: The app stops responding after Delete and the record is not deleted; after Back Android shows "Debug Simple Time Tracker isn't responding" with Close app and Wait.
           failure_step: 'Step 4: Tap Delete and read the Records list.'
 
+  # ── PILOT: long and compound cases (QUA-3954, epic QUA-3950) ─────────────────────────
+  # Each is one route of 50 or more steps on a defect declared above, so no APK changes.
+  # The functional defect fires late and changes stored data without an error message. The
+  # brief is written the way a tester writes a long test case (values in a list, not one
+  # line per tap), and every oracle reads all the activities the route made. An activity
+  # with a default duration is recorded at once, so its records have an exact length.
+  # The More section stays open for the next activity, so a route opens it only once.
+  # step_budget is max(40, ceil(4 x route length)).
+
+  # LONG, PERSISTENCE. Three activities with exact settings, two instant records, then one
+  # edit of the note and the default duration, which the Timers screen does not draw. The
+  # seeded edit is dropped, so the next record is 15 minutes and not one hour. The session
+  # goal's label is a side bug.
+  - id: stt-long-edit-activity-settings
+    name: Set up three activities, change one and track it again
+    brief:
+      title: Activity settings and instant records
+      intended_behavior: >-
+        An activity stores a note, a default duration and goals. An activity with a
+        default duration is recorded at once, with exactly that length, when it is chosen. Changes made
+        on the activity's screen apply to the records added from that moment on, and the
+        earlier records keep their length.
+    steps:
+      - "Add three activities on the Timers screen. The note, the default duration and the goals are under More: \"Reading\", note \"Fiction only\", default duration 15m; \"Email\", note \"Work inbox\", default duration 15m; \"Swimming\", a session goal of 1h and no default duration."
+      - "Tap Reading once and Email once. Each tap adds a finished record of 15 minutes."
+      - "Long-press Reading to edit it: change the note to \"Non-fiction only\" and the default duration to 1h, then save."
+      - "Tap Reading once more."
+      - "Open Records and check the length of every record."
+      - "Go back to Timers and open Reading again to check its settings."
+    expected_outcome: "Reading has the note Non-fiction only, a default duration of 1h and two records, one of 15 minutes and one of 1 hour. Email has the note Work inbox, a default duration of 15m and one record of 15 minutes. Swimming has a session goal of 1h and no record."
+    step_budget: 236
+    check:
+      steps: [launch,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Swimming}, {tap: More}, {tap: Goal},
+              {tap: Disabled}, {tap: 1h}, {tap: SAVE}, wait, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Reading},
+              {tap: Disabled}, {tap: 15m}, {tap: SAVE}, wait, {tap: etChangeRecordTypeNote},
+              {type: Fiction only}, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Email},
+              {tap: Disabled}, {tap: 15m}, {tap: SAVE}, wait, {tap: etChangeRecordTypeNote},
+              {type: Work inbox}, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Reading}, wait, {tap: Email}, wait,
+              {long_press: Reading}, wait, {tap: 15m}, {tap: 1h}, {tap: SAVE}, wait,
+              {tap: etChangeRecordTypeNote}, {type: Non-fiction only}, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Reading}, wait, {tap: Records}, wait, {tap: Timers}, wait,
+              {long_press: Reading}, wait]
+      expect:
+        db: simpleTimeTrackerDB
+        equals: "Email|Work inbox|900|15|;Reading|Non-fiction only|3600|15,60|;Swimming||0||3600"
+        query: "select group_concat(name||'|'||note||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),'')||'|'||coalesce((select group_concat(g.value) from recordTypeGoals g where g.owner_id=t.id and g.owner_type=0 and g.range=0),''), ';') from (select * from recordTypes where name in ('Reading','Email','Swimming') order by name) t;"
+    bugs:
+      - id: goal-duration-label-doubled
+        reference: {kind: entered, note: "the route picks 1h for Swimming's session goal, so a goal field reading 2h is visibly not what was entered"}
+        reference_report:
+          summary: 'Session goal set to 1h is shown as twice the value'
+          steps:
+            - Launch Simple Time Tracker (its icon is labelled Debug Simple Time Tracker).
+            - Tap Add.
+            - Type "Swimming" into the name field.
+            - Tap More.
+            - Tap Goal.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+          expected: 'The Session goal''s Duration of Swimming reads 1h, the value picked.'
+          actual: 'The Session goal''s Duration of Swimming reads "2h".'
+          failure_step: 'Step 1: Add three activities on the Timers screen'
+      - id: activity-rename-not-saved
+        reference_report:
+          summary: 'A changed note and default duration of an activity are not saved'
+          steps:
+            - Launch Simple Time Tracker (its icon is labelled Debug Simple Time Tracker).
+            - Tap Add.
+            - Type "Swimming" into the name field.
+            - Tap More.
+            - Tap Goal.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Reading" into the name field.
+            - Tap Disabled.
+            - Tap 15m.
+            - Tap SAVE.
+            - Type "Fiction only" into the Note field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Email" into the name field.
+            - Tap Disabled.
+            - Tap 15m.
+            - Tap SAVE.
+            - Type "Work inbox" into the Note field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Reading.
+            - Tap Email.
+            - Press and hold Reading.
+            - Tap 15m.
+            - Tap 1h.
+            - Tap SAVE.
+            - Type "Non-fiction only" into the Note field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Reading.
+            - Tap Records.
+            - Tap Timers.
+            - Press and hold Reading.
+          expected: 'Reading has the note Non-fiction only and a default duration of 1h, and the last tap on Reading adds a record of 1h 0m.'
+          actual: 'The edit was not saved although the screen closed normally: Reading still shows the note "Fiction only" and a default duration of 15m, and its new record is 15 minutes long.'
+          failure_step: 'Step 6: Go back to Timers and open Reading again to check its settings'
+
+  # COMPOUND, LIFECYCLE. Three activities, two instant records, a read of Statistics, then
+  # a rename with the phone turned and turned back before the save. (With the name field
+  # focused in landscape, the replayer's tap on SAVE emptied the name on the clean build
+  # too, so the save is in portrait.) The seeded screen keeps the new name and drops the
+  # default duration the activity already had. The shares on Statistics are a side bug
+  # (both are 50%, so one marker claims both).
+  - id: stt-compound-rename-rotation
+    name: Track two activities, read Statistics, then rename one while turning the phone
+    brief:
+      title: Renaming an activity
+      intended_behavior: >-
+        A new name for an activity replaces the old one on every screen and changes
+        nothing else about the activity: its note, its default duration and its records
+        are kept, however the phone is held while the activity's screen is open.
+    steps:
+      - "Add three activities on the Timers screen. The note and the default duration are under More: \"Stretching\", note \"Back and neck\", default duration 1h; \"Cooking\", note \"Dinner only\", default duration 1h; \"Piano\", with no other settings."
+      - "Tap Stretching once and Cooking once. Each tap adds a finished record of the default duration."
+      - "Open Statistics and check the time and the share of both activities against the total."
+      - "Go back to Timers and long-press Cooking to edit it. Change the name to \"Cooking dinner\", turn the phone sideways to landscape and back to portrait, then save."
+      - "Open Cooking dinner again and check its settings."
+    expected_outcome: "Stretching has the note Back and neck and a default duration of 1h. Cooking dinner has the note Dinner only and a default duration of 1h. Both have one record. Piano has no record and none of these settings."
+    step_budget: 212
+    check:
+      steps: [launch,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Stretching}, {tap: More},
+              {tap: Disabled}, {tap: 1h}, {tap: SAVE}, wait, {tap: etChangeRecordTypeNote},
+              {type: Back and neck}, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Cooking},
+              {tap: Disabled}, {tap: 1h}, {tap: SAVE}, wait, {tap: etChangeRecordTypeNote},
+              {type: Dinner only}, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Piano}, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Stretching}, wait, {tap: Cooking}, wait, {tap: Statistics}, wait,
+              {tap: Timers}, wait,
+              {long_press: Cooking}, wait, {tap: etChangeRecordTypeName}, {type: Cooking dinner},
+              {rotate: landscape}, wait, {rotate: portrait}, wait, {tap: Color}, {tap: SAVE}, wait,
+              {long_press: Cooking dinner}, wait]
+      expect:
+        db: simpleTimeTrackerDB
+        equals: "Cooking dinner|Dinner only|3600|1;Piano||0|0;Stretching|Back and neck|3600|1"
+        query: "select group_concat(name||'|'||note||'|'||instantDuration||'|'||(select count(*) from records r where r.type_id=t.id), ';') from (select * from recordTypes where name in ('Stretching','Cooking','Cooking dinner','Piano') order by name) t;"
+    bugs:
+      - id: statistics-share-halved
+        marker: "25%"
+        reference: {kind: cross-check, note: "the same screen shows 1h for Cooking and a Total tracked of 2h, which is 50%, so a share of 25% contradicts the times beside it"}
+        reference_report:
+          summary: 'Statistics shows the wrong percentage for tracked activities'
+          steps:
+            - Launch Simple Time Tracker (its icon is labelled Debug Simple Time Tracker).
+            - Tap Add.
+            - Type "Stretching" into the name field.
+            - Tap More.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Type "Back and neck" into the Note field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Cooking" into the name field.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Type "Dinner only" into the Note field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Piano" into the name field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Stretching.
+            - Tap Cooking.
+            - Tap Statistics.
+          expected: 'Cooking has 1h of the 2h tracked, so its row shows 50%.'
+          actual: 'The rows of Cooking and Stretching each show "25%", half of the real share of the total.'
+          failure_step: 'Step 3: Open Statistics and check the time and the share of both activities'
+      - id: default-duration-lost-on-rotation
+        reference_report:
+          summary: 'Default duration of an activity is lost when the phone is rotated during a rename'
+          steps:
+            - Launch Simple Time Tracker (its icon is labelled Debug Simple Time Tracker).
+            - Tap Add.
+            - Type "Stretching" into the name field.
+            - Tap More.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Type "Back and neck" into the Note field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Cooking" into the name field.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Type "Dinner only" into the Note field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Piano" into the name field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Stretching.
+            - Tap Cooking.
+            - Tap Statistics.
+            - Tap Timers.
+            - Press and hold Cooking.
+            - Type "Cooking dinner" into the name field.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Color.
+            - Tap SAVE.
+            - Press and hold Cooking dinner.
+          expected: 'Cooking dinner keeps its default duration of 1h after the rename.'
+          actual: 'After rotating the phone the default duration was lost: Cooking dinner has its new name and its note, but the default duration reads "Disabled".'
+          failure_step: 'Step 5: Open Cooking dinner again and check its settings'
+
+  # LONG, LIFECYCLE. One instant record and a read of Statistics, then three timers, a
+  # restart, and two of the timers stopped. The seeded restart drops the timers, so the
+  # taps meant to stop two of them start them instead. The share on Statistics is a side
+  # bug. Inbox has two one-hour records so that the few seconds of the derive's own QASEED
+  # record round away and the share is 100% (seeded: 50%) in the derive as for an agent.
+  - id: stt-long-timers-across-restart
+    name: Run three timers, restart the app and stop two of them
+    brief:
+      title: Several timers at once
+      intended_behavior: >-
+        Several activities can be tracked at the same time. Each running timer belongs to
+        its activity until it is stopped, and a stopped timer becomes a record that covers
+        the whole time. Timers are kept when the app is closed.
+    steps:
+      - "Add four activities on the Timers screen: \"Inbox\" with a default duration of 1h (under More), then \"Design\", \"Support\" and \"Meeting\" with no other settings."
+      - "Tap Inbox twice. Each tap adds a finished record of 1 hour. Open Statistics, check Inbox's time and share, and go back to Timers."
+      - "Start timers for Design, Support and Meeting, in this order."
+      - "Close the app completely and open it again."
+      - "Tap Support to stop its timer, then tap Meeting to stop its timer."
+      - "Open Records and check them, then go back to Timers and check which timers are running."
+    expected_outcome: "Inbox has two finished records of 1 hour. Support and Meeting have one finished record each. Design has no finished record and its timer is the only one running."
+    step_budget: 212
+    check:
+      steps: [launch,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Inbox}, {tap: More},
+              {tap: Disabled}, {tap: 1h}, {tap: SAVE}, wait, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Design}, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Support}, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Meeting}, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Inbox}, wait, {tap: Inbox}, wait, {tap: Statistics}, wait, {tap: Timers}, wait,
+              {tap: Design}, wait, {tap: Support}, wait, {tap: Meeting}, wait,
+              relaunch, wait, {tap: Support}, wait, {tap: Meeting}, wait,
+              {tap: Records}, wait, {tap: Timers}, wait]
+      expect:
+        db: simpleTimeTrackerDB
+        equals: "Design|0|1;Inbox|2|0;Meeting|1|0;Support|1|0"
+        query: "select group_concat(name||'|'||(select count(*) from records r where r.type_id=t.id)||'|'||(select count(*) from runningRecords q where q.id=t.id), ';') from (select * from recordTypes where name in ('Inbox','Design','Support','Meeting') order by name) t;"
+    bugs:
+      - id: statistics-share-halved
+        reference: {kind: cross-check, note: "Inbox is the only activity tracked at that point and the same screen's Total tracked equals Inbox's own time, so an Inbox share of 50% contradicts the row below it"}
+        reference_report:
+          summary: 'Statistics shows the wrong percentage for the only tracked activity'
+          steps:
+            - Launch Simple Time Tracker (its icon is labelled Debug Simple Time Tracker).
+            - Tap Add.
+            - Type "Inbox" into the name field.
+            - Tap More.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Design" into the name field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Support" into the name field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Meeting" into the name field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Inbox.
+            - Tap Inbox.
+            - Tap Statistics.
+          expected: 'Inbox is the only activity tracked, so its row shows 100% of Total tracked.'
+          actual: 'Inbox''s row shows "50%" although it is the whole of Total tracked.'
+          failure_step: 'Step 2: Open Statistics and check Inbox''s time and share'
+      - id: running-timer-lost-on-restart
+        reference_report:
+          summary: 'All running timers are gone after the app is closed and reopened'
+          steps:
+            - Launch Simple Time Tracker (its icon is labelled Debug Simple Time Tracker).
+            - Tap Add.
+            - Type "Inbox" into the name field.
+            - Tap More.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Design" into the name field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Support" into the name field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Meeting" into the name field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Inbox.
+            - Tap Inbox.
+            - Tap Statistics.
+            - Tap Timers.
+            - Tap Design.
+            - Tap Support.
+            - Tap Meeting.
+            - Launch Simple Time Tracker again after closing it from the recent apps list.
+          expected: 'The timers of Design, Support and Meeting are still running after the restart, with the hint "Click on card to stop tracking".'
+          actual: 'After reopening, every timer is gone: Timers shows only "Click on activity to start tracking" and no timer is running. A tap on Support then starts a new timer.'
+          failure_step: 'Step 4: Close the app completely and open it again'
+
 # ── Drift flags (QUA-3490) ───────────────────────────────────────────────────────────
 # Benign UI changes compiled into the journey APK beside the defects (the patches are in
 # the benchmark spec's `drift:`). NOT defects: no case lists one under `bugs:`, nothing
