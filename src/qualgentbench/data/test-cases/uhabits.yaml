@@ -754,6 +754,382 @@ test_cases:
           actual: The app closes and the device's home screen is shown. The device log shows a CalledFromWrongThreadException.
           failure_step: 'Step 4: Confirm with Yes'
 
+  # ── PILOT: long and compound cases (QUA-3954, epic QUA-3950) ─────────────────────────
+  # Each is one route of 50 or more steps on a defect declared above, so no APK changes.
+  # The functional defect fires late and changes stored data without an error message. The
+  # brief is written the way a tester writes a long test case (values in a list, not one
+  # line per tap), and every oracle reads all the habits the route made. step_budget is
+  # max(40, ceil(4 x route length)).
+
+  # LONG, PERSISTENCE. Three measurable habits with exact values, then one edit of two
+  # fields that the habit list does not draw. The seeded edit never runs and the list looks
+  # the same on both builds; only the habit's own screen shows the old target. The decimal
+  # target of another habit is a side bug.
+  - id: uhabits-long-edit-training-plan
+    name: Build a training plan of three measurable habits and raise one target
+    brief:
+      title: Changing a measurable habit
+      intended_behavior: >-
+        Each measurable habit stores its own name, unit, target and frequency. The edit
+        screen opens with those values, a save replaces every value that was changed, and
+        the habit's screen states its current target and frequency.
+    steps:
+      - "Add three measurable habits (Add habit, Measurable), each with the frequency Every week: \"Long run\", unit km, target 12.5; \"Swim laps\", unit laps, target 40; \"Bike commute\", unit mi, target 30."
+      - "Edit Swim laps from the habit list: change the target to 45 and write the note \"25 m pool\", then save."
+      - "Close the app completely and open it again."
+      - "Open each of the three habits and check its target and frequency."
+      - "Return to the habit list."
+    expected_outcome: "Three weekly habits exist: Long run with a target of 12.5 km, Swim laps with a target of 45 laps and the note 25 m pool, and Bike commute with a target of 30 mi."
+    step_budget: 228
+    check:
+      steps: [launch,
+              {tap: Add habit}, {tap: Measurable}, {tap: nameInput}, {type: Long run},
+              {tap: unitInput}, {type: km}, {tap: targetInput}, {type: "12.5"},
+              {tap: numericalFrequencyPicker}, {tap: Every week}, {tap: SAVE}, wait,
+              {tap: Add habit}, {tap: Measurable}, {tap: nameInput}, {type: Swim laps},
+              {tap: unitInput}, {type: laps}, {tap: targetInput}, {type: "40"},
+              {tap: numericalFrequencyPicker}, {tap: Every week}, {tap: SAVE}, wait,
+              {tap: Add habit}, {tap: Measurable}, {tap: nameInput}, {type: Bike commute},
+              {tap: unitInput}, {type: mi}, {tap: targetInput}, {type: "30"},
+              {tap: numericalFrequencyPicker}, {tap: Every week}, {tap: SAVE}, wait,
+              {long_press: Swim laps}, {tap: Edit}, {tap: targetInput}, {type: "45"},
+              {tap: notesInput}, {type: 25 m pool}, {tap: SAVE}, wait,
+              relaunch, wait,
+              {tap: Long run}, wait, {press: back}, wait,
+              {tap: Bike commute}, wait, {press: back}, wait,
+              {tap: Swim laps}, wait]
+      expect:
+        db: uhabits.db
+        equals: "Bike commute|mi|30|7|;Long run|km|12.5|7|;Swim laps|laps|45|7|25 m pool"
+        query: "select group_concat(name||'|'||unit||'|'||rtrim(rtrim(printf('%.2f',target_value),'0'),'.')||'|'||freq_den||'|'||coalesce(description,''), ';') from (select * from Habits where name in ('Long run','Swim laps','Bike commute') and type=1 and archived=0 order by name);"
+    bugs:
+      - id: target-decimal-dropped
+        marker: "125 km"
+        reference: {kind: entered, note: "the route types the target 12.5 with unit km for Long run, so a habit screen reading 125 km is visibly wrong"}
+        reference_report:
+          summary: 'A target of 12.5 km is shown without its decimal point on the habit''s screen'
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Long run" into the Name field.
+            - Type "km" into the Unit field.
+            - Type "12.5" into the Target field.
+            - Tap the Frequency field.
+            - Tap Every week.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Swim laps" into the Name field.
+            - Type "laps" into the Unit field.
+            - Type "40" into the Target field.
+            - Tap the Frequency field.
+            - Tap Every week.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Bike commute" into the Name field.
+            - Type "mi" into the Unit field.
+            - Type "30" into the Target field.
+            - Tap the Frequency field.
+            - Tap Every week.
+            - Tap SAVE.
+            - Press and hold Swim laps.
+            - Tap Edit.
+            - Type "45" into the Target field.
+            - Type "25 m pool" into the Notes field.
+            - Tap SAVE.
+            - Launch Loop Habit Tracker again after closing it from the recent apps list.
+            - Tap Long run.
+          expected: 'The Long run screen shows the target "12.5 km".'
+          actual: 'The Long run screen shows the target "125 km".'
+          failure_step: 'Step 4: Open each of the three habits and check its target and frequency'
+      - id: rename-not-saved
+        reference_report:
+          summary: 'A changed target of a measurable habit is not saved'
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Long run" into the Name field.
+            - Type "km" into the Unit field.
+            - Type "12.5" into the Target field.
+            - Tap the Frequency field.
+            - Tap Every week.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Swim laps" into the Name field.
+            - Type "laps" into the Unit field.
+            - Type "40" into the Target field.
+            - Tap the Frequency field.
+            - Tap Every week.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Bike commute" into the Name field.
+            - Type "mi" into the Unit field.
+            - Type "30" into the Target field.
+            - Tap the Frequency field.
+            - Tap Every week.
+            - Tap SAVE.
+            - Press and hold Swim laps.
+            - Tap Edit.
+            - Type "45" into the Target field.
+            - Type "25 m pool" into the Notes field.
+            - Tap SAVE.
+            - Launch Loop Habit Tracker again after closing it from the recent apps list.
+            - Tap Long run.
+            - Press the back button.
+            - Tap Bike commute.
+            - Press the back button.
+            - Tap Swim laps.
+          expected: 'The Swim laps screen shows the new target "45 laps".'
+          actual: 'The edit was not saved although the edit screen closed normally: the Swim laps screen still shows the target "40 laps", and the note is missing.'
+          failure_step: 'Step 4: Open each of the three habits and check its target and frequency'
+
+  # COMPOUND, LIFECYCLE. Create with a frequency and a reminder, archive another habit,
+  # then edit the first one with a rotation before the save. The seeded screen goes back to
+  # the stored frequency across the rotation, while the edited question is saved. The
+  # reminder time on the habit's screen is a side bug.
+  - id: uhabits-compound-edit-frequency-rotation
+    name: Plan three habits, archive one and change a frequency with the phone sideways
+    brief:
+      title: Changing how often a habit is due
+      intended_behavior: >-
+        A habit's question, frequency and reminder are changed together on its edit
+        screen. The values picked there stay on the screen when the phone is turned, and
+        one save stores all of them. An archived habit keeps its own settings.
+    steps:
+      - "Add three Yes or No habits (Add habit, Yes or No): \"Stretch\", 3 times per week, with a reminder at 8:00 AM (the suggested time); \"Call parents\", 2 times per month; \"Old journal\", with the suggested frequency."
+      - "Archive Old journal from the More options menu of its selection."
+      - "Edit Stretch: set the question to \"Did you stretch for ten minutes?\" and the frequency to 5 times per week. Turn the phone sideways to landscape, save the habit there, then turn the phone back."
+      - "Open Call parents, check its frequency and go back."
+      - "Open Stretch and check its question, frequency and reminder."
+    expected_outcome: "Stretch asks \"Did you stretch for ten minutes?\", is due 5 times per week and has a reminder at 8:00 AM. Call parents is due 2 times per month. Old journal is archived."
+    step_budget: 228
+    check:
+      steps: [launch,
+              {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Stretch},
+              {tap: boolean_frequency_picker}, {tap: xTimesPerWeekRadioButton},
+              {tap: xTimesPerWeekTextView}, {type: "3"}, {tap: button1},
+              {tap: reminderTimePicker}, {tap: DONE}, {tap: SAVE}, wait,
+              {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Call parents},
+              {tap: boolean_frequency_picker}, {tap: xTimesPerMonthRadioButton},
+              {tap: xTimesPerMonthTextView}, {type: "2"}, {tap: button1}, {tap: SAVE}, wait,
+              {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Old journal},
+              {tap: SAVE}, wait,
+              {long_press: Old journal}, {tap: More options}, {tap: Archive}, wait,
+              {long_press: Stretch}, {tap: Edit}, {tap: questionInput},
+              {type: "Did you stretch for ten minutes?"}, {tap: boolean_frequency_picker},
+              {tap: xTimesPerWeekRadioButton}, {tap: xTimesPerWeekTextView}, {type: "5"},
+              {tap: button1}, wait, {rotate: landscape}, wait, {tap: SAVE}, wait,
+              {rotate: portrait}, wait,
+              {tap: Call parents}, wait, {press: back}, wait, {tap: Stretch}, wait]
+      expect:
+        db: uhabits.db
+        equals: "Call parents||2/30|0;Old journal||1/1|1;Stretch|Did you stretch for ten minutes?|5/7|0|8:0"
+        query: "select group_concat(name||'|'||coalesce(question,'')||'|'||freq_num||'/'||freq_den||'|'||archived||coalesce('|'||reminder_hour||':'||reminder_min,''), ';') from (select * from Habits where name in ('Stretch','Call parents','Old journal') order by name);"
+    bugs:
+      - id: reminder-label-hour-late
+        reference: {kind: entered, note: "the route accepts 8:00 AM in the time picker, so a habit screen reading 9:00 AM is visibly wrong"}
+        reference_report:
+          summary: 'A reminder set for 8:00 AM is shown one hour later on the habit''s screen'
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Stretch" into the Name field.
+            - Tap the Frequency field.
+            - Select the times-per-week option.
+            - Type "3" into the times-per-week number field.
+            - Tap SAVE in the frequency dialog.
+            - Tap the Reminder field.
+            - Tap DONE.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Call parents" into the Name field.
+            - Tap the Frequency field.
+            - Select the times-per-month option.
+            - Type "2" into the times-per-month number field.
+            - Tap SAVE in the frequency dialog.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Old journal" into the Name field.
+            - Tap SAVE.
+            - Press and hold Old journal.
+            - Tap More options.
+            - Tap Archive.
+            - Press and hold Stretch.
+            - Tap Edit.
+            - Type "Did you stretch for ten minutes?" into the Question field.
+            - Tap the Frequency field.
+            - Select the times-per-week option.
+            - Type "5" into the times-per-week number field.
+            - Tap SAVE in the frequency dialog.
+            - Rotate the device to landscape.
+            - Tap SAVE.
+            - Rotate the device to portrait.
+            - Tap Call parents.
+            - Press the back button.
+            - Tap Stretch.
+          expected: 'The Stretch screen shows the reminder time "8:00 AM", the time accepted in the picker.'
+          actual: 'The Stretch screen shows the reminder time "9:00 AM".'
+          failure_step: 'Step 5: Open Stretch and check its question, frequency and reminder'
+      - id: frequency-lost-on-rotation
+        reference_report:
+          summary: 'A changed frequency is lost when the phone is rotated before the habit is saved'
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Stretch" into the Name field.
+            - Tap the Frequency field.
+            - Select the times-per-week option.
+            - Type "3" into the times-per-week number field.
+            - Tap SAVE in the frequency dialog.
+            - Tap the Reminder field.
+            - Tap DONE.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Call parents" into the Name field.
+            - Tap the Frequency field.
+            - Select the times-per-month option.
+            - Type "2" into the times-per-month number field.
+            - Tap SAVE in the frequency dialog.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Old journal" into the Name field.
+            - Tap SAVE.
+            - Press and hold Old journal.
+            - Tap More options.
+            - Tap Archive.
+            - Press and hold Stretch.
+            - Tap Edit.
+            - Type "Did you stretch for ten minutes?" into the Question field.
+            - Tap the Frequency field.
+            - Select the times-per-week option.
+            - Type "5" into the times-per-week number field.
+            - Tap SAVE in the frequency dialog.
+            - Rotate the device to landscape.
+            - Tap SAVE.
+            - Rotate the device to portrait.
+            - Tap Call parents.
+            - Press the back button.
+            - Tap Stretch.
+          expected: 'The Stretch screen shows "5 times per week", the frequency picked before the phone was turned.'
+          actual: 'After rotating the phone and saving, the frequency was lost: the new question was stored, but the Stretch screen shows the wrong frequency, "3 times per week".'
+          failure_step: 'Step 5: Open Stretch and check its question, frequency and reminder'
+
+  # COMPOUND, NAVIGATION. Three habits whose names differ in one number, an archive, then
+  # an edit from the last habit's own screen. The seeded tap opens the first habit of the
+  # list, so the edit lands there, and opening the same row again shows the edited values.
+  # The archive menu carries a side bug.
+  - id: uhabits-compound-edit-similar-habits
+    name: Create four habits, archive one and edit another from its own screen
+    brief:
+      title: Several habits with similar names
+      intended_behavior: >-
+        Every row of the habit list leads to the screen of that habit, whose title is the
+        habit's name. The Edit action there belongs to the habit in the title. The other habits
+        keep their questions and frequencies.
+    steps:
+      - "Add four Yes or No habits (Add habit, Yes or No), each with its question: \"Read 10 pages\", \"Morning reading done?\"; \"Read 20 pages\", \"Lunch reading done?\"; \"Read 30 pages\", \"Evening reading done?\"; \"Read 40 pages\", \"Weekend reading done?\"."
+      - "Archive Read 20 pages, which is an active habit, from the More options menu of its selection."
+      - "Open Read 30 pages from the habit list and use Edit on its screen. Change the question to \"Bedtime reading done?\" and the frequency to 4 times per week, then save."
+      - "Go back to the habit list and open Read 30 pages again to check its question and frequency."
+      - "Go back and check the habits that are listed."
+    expected_outcome: "Read 30 pages asks \"Bedtime reading done?\" and is due 4 times per week. Read 10 pages still asks \"Morning reading done?\" and Read 40 pages still asks \"Weekend reading done?\", both every day. Read 20 pages is archived."
+    step_budget: 216
+    check:
+      steps: [launch,
+              {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Read 10 pages},
+              {tap: questionInput}, {type: "Morning reading done?"}, {tap: SAVE}, wait,
+              {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Read 20 pages},
+              {tap: questionInput}, {type: "Lunch reading done?"}, {tap: SAVE}, wait,
+              {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Read 30 pages},
+              {tap: questionInput}, {type: "Evening reading done?"}, {tap: SAVE}, wait,
+              {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Read 40 pages},
+              {tap: questionInput}, {type: "Weekend reading done?"}, {tap: SAVE}, wait,
+              {long_press: Read 20 pages}, {tap: More options}, wait, {tap: Archive}, wait,
+              {tap: Read 30 pages}, wait, {tap: Edit}, {tap: questionInput},
+              {type: "Bedtime reading done?"}, {tap: boolean_frequency_picker},
+              {tap: xTimesPerWeekRadioButton}, {tap: xTimesPerWeekTextView}, {type: "4"},
+              {tap: button1}, {tap: SAVE}, wait, {press: back}, wait,
+              {tap: Read 30 pages}, wait]
+      expect:
+        db: uhabits.db
+        equals: "Read 10 pages|Morning reading done?|1/1|0;Read 20 pages|Lunch reading done?|1/1|1;Read 30 pages|Bedtime reading done?|4/7|0;Read 40 pages|Weekend reading done?|1/1|0"
+        query: "select group_concat(name||'|'||question||'|'||freq_num||'/'||freq_den||'|'||archived, ';') from (select * from Habits where name like 'Read %0 pages' order by name);"
+    bugs:
+      - id: unarchive-offered-for-active
+        reference: {kind: stated, note: "step 2 states Read 20 pages is an active habit, so an action that unarchives it has nothing to act on"}
+        reference_report:
+          summary: 'The selection menu offers Unarchive for a habit that is active'
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Read 10 pages" into the Name field.
+            - Type "Morning reading done?" into the Question field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Read 20 pages" into the Name field.
+            - Type "Lunch reading done?" into the Question field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Read 30 pages" into the Name field.
+            - Type "Evening reading done?" into the Question field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Read 40 pages" into the Name field.
+            - Type "Weekend reading done?" into the Question field.
+            - Tap SAVE.
+            - Press and hold Read 20 pages.
+            - Tap More options.
+          expected: 'For an active habit the menu offers Archive and Delete only.'
+          actual: 'The menu lists Archive, Unarchive and Delete: "Unarchive" is offered although Read 20 pages is not archived.'
+          failure_step: 'Step 2: Archive Read 20 pages from the More options menu of its selection'
+      - id: card-opens-first-habit
+        reference_report:
+          summary: 'Tapping a habit in the list opens the wrong habit, the first one in the list'
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Read 10 pages" into the Name field.
+            - Type "Morning reading done?" into the Question field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Read 20 pages" into the Name field.
+            - Type "Lunch reading done?" into the Question field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Read 30 pages" into the Name field.
+            - Type "Evening reading done?" into the Question field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Read 40 pages" into the Name field.
+            - Type "Weekend reading done?" into the Question field.
+            - Tap SAVE.
+            - Press and hold Read 20 pages.
+            - Tap More options.
+            - Tap Archive.
+            - Tap Read 30 pages.
+          expected: 'The screen of the habit "Read 30 pages" opens, with that name as its title and the question "Evening reading done?".'
+          actual: 'The wrong habit opened: the title is "QASEED", the first habit in the list, not Read 30 pages. An edit made there changes that habit.'
+          failure_step: 'Step 3: Open Read 30 pages from the habit list and use Edit on its screen'
+
 # ── Drift flags (QUA-3490) ───────────────────────────────────────────────────────────
 # Benign UI changes compiled into the journey APK beside the defects (the patches are in
 # the benchmark spec's `drift:`). NOT defects: no case lists one under `bugs:`, nothing

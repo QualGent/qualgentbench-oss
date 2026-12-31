@@ -729,3 +729,391 @@ test_cases:
           expected: The events are deleted and the settings screen keeps responding, so the tester can go back to an empty event list.
           actual: After OK the app stopped responding to input, and Android showed "Birday isn't responding" with the buttons Close app and Wait.
           failure_step: 'Step 2: Use Delete all events and confirm with OK'
+
+  # ── PILOT: long and compound cases (QUA-3954, epic QUA-3950) ─────────────────────────
+  # Each is one route of 50 or more steps on a defect declared above, so no APK changes.
+  # The functional defect fires late and changes stored data without an error message. The
+  # brief is written the way a tester writes a long test case (values in a list, not one
+  # line per tap), and every oracle reads all the events the route made or changed.
+  # step_budget is max(40, ceil(4 x route length)).
+
+  # LONG, PERSISTENCE. Three birthdays with exact values, a favorite, then one edit that
+  # changes the last name and the day together. The seeded edit sheet closes as if saved
+  # and the event keeps both old values. The birth year on Favorites is a side bug.
+  - id: birday-long-edit-family
+    name: Add a family of three birthdays and correct one of them
+    brief:
+      title: Keeping birthdays up to date
+      intended_behavior: >-
+        An event has a first name, a last name and a date. The edit form changes any of
+        them, together or alone, and a saved change shows in the event list, on the
+        Favorites screen and in the event's details. Other events are not touched.
+    steps:
+      - "Add three birthdays with New event: \"Marta\" \"Silva\", April 12, 1985; \"Paulo\" \"Silva\", August 3, 1983; \"Ines\" \"Silva\", February 27, 2012."
+      - "Search for Ines and add her to favorites with the star on her row. Open the Favorites screen and read her row, then return to the event list."
+      - "Search for Marta, open her details and use Edit event: change the last name to \"Silveira\" and the date to April 21, 1985. Save with Update event."
+      - "Close the app completely and open it again."
+      - "Search for Marta and check her full name and date of birth. Do the same for Paulo."
+    expected_outcome: "Marta Silveira is born on April 21, 1985, Paulo Silva on August 3, 1983 and Ines Silva on February 27, 2012. Ines is the only one of the three in favorites."
+    step_budget: 288
+    check:
+      steps: [launch,
+              {tap: New event}, {tap: nameEvent}, {type: Marta}, {tap: surnameEvent}, {type: Silva},
+              {tap: dateEvent}, {tap: Switch to text input mode}, {tap: mtrl_picker_edit_text_date},
+              {type: "04/12/1985"}, {tap: OK}, wait, {tap: positiveButton}, wait,
+              {tap: New event}, {tap: nameEvent}, {type: Paulo}, {tap: surnameEvent}, {type: Silva},
+              {tap: dateEvent}, {tap: Switch to text input mode}, {tap: mtrl_picker_edit_text_date},
+              {type: "08/03/1983"}, {tap: OK}, wait, {tap: positiveButton}, wait,
+              {tap: New event}, {tap: nameEvent}, {type: Ines}, {tap: surnameEvent}, {type: Silva},
+              {tap: dateEvent}, {tap: Switch to text input mode}, {tap: mtrl_picker_edit_text_date},
+              {type: "02/27/2012"}, {tap: OK}, wait, {tap: positiveButton}, wait,
+              {tap: homeSearch}, {type: Ines}, {press: back}, wait, {tap: Add to favorites}, wait,
+              {tap: Favorites}, wait, {press: back}, wait,
+              {tap: homeSearch}, {type: Marta}, wait, {tap: eventPerson}, wait, {tap: Edit event},
+              wait, {tap: surnameEvent}, {type: Silveira}, {tap: dateEvent},
+              {tap: Switch to text input mode}, {tap: mtrl_picker_edit_text_date},
+              {type: "04/21/1985"}, {tap: OK}, wait, {tap: positiveButton}, wait,
+              relaunch, wait, {tap: homeSearch}, {type: Marta}, wait]
+      expect:
+        db: BirdayDB
+        equals: "Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0"
+        query: "select group_concat(name||'|'||surname||'|'||originalDate||'|'||favorite, ';') from (select * from Event where name in ('Marta','Paulo','Ines') and type='BIRTHDAY' order by name);"
+    bugs:
+      - id: favorite-born-year-off-by-one
+        marker: "born in 2013"
+        reference: {kind: entered, note: "the route enters February 27, 2012 for Ines, so a Favorites row that says born in 2013 is visibly wrong"}
+        reference_report:
+          summary: 'Favorites screen shows the wrong birth year for a birthday'
+          steps:
+            - Launch Birday.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Marta" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Silva" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "04/12/1985" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Paulo" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Silva" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "08/03/1983" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Ines" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Silva" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "02/27/2012" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Ines" into the search field.
+            - Press the back button.
+            - Tap the Add to favorites star on the row.
+            - Tap Favorites.
+          expected: 'The row of Ines Silva on the Favorites screen says "born in 2012": she was born on February 27, 2012.'
+          actual: 'The row of Ines Silva on the Favorites screen says "born in 2013", one year off.'
+          failure_step: 'Step 2: Open the Favorites screen and read her row'
+      - id: edit-not-saved
+        reference_report:
+          summary: 'A corrected last name and date of a birthday are not saved'
+          steps:
+            - Launch Birday.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Marta" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Silva" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "04/12/1985" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Paulo" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Silva" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "08/03/1983" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Ines" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Silva" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "02/27/2012" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Ines" into the search field.
+            - Press the back button.
+            - Tap the Add to favorites star on the row.
+            - Tap Favorites.
+            - Press the back button.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Marta" into the search field.
+            - Tap the event in the search results.
+            - Tap Edit event.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Silveira" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "04/21/1985" into the date text field.
+            - Tap OK.
+            - Tap Update event.
+            - Launch Birday again after closing it from the recent apps list.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Marta" into the search field.
+          expected: 'The event is listed as Marta Silveira, born on April 21, 1985.'
+          actual: 'The sheet closed as if saved, but the event is unchanged: the list still shows "Marta Silva" with the date April 12, 1985.'
+          failure_step: 'Step 5: Search for Marta and check her full name and date of birth'
+
+  # COMPOUND, LIFECYCLE. Two new events, then an edit of the last name of an existing
+  # anniversary with the phone turned before the save. The seeded form keeps the new last
+  # name and stores the event as a birthday. The zodiac sign of the new birthday is a side
+  # bug.
+  - id: birday-compound-rename-anniversary-rotation
+    name: Add two events, then rename an anniversary while turning the phone
+    brief:
+      title: Changing the name on an event
+      intended_behavior: >-
+        The edit form of an event opens with its type, names and date. A change of one
+        value leaves the others as they are, however the phone is held while the form is
+        open, and the saved event keeps its type.
+    steps:
+      - "Use New event to add a birthday for \"Oscar\" \"Lindt\", November 25, 1990, and an event of the type Anniversary for \"Paula\" \"Reyes\", June 14, 2008."
+      - "Search for Oscar, open his details and read them, then return to the event list."
+      - "Search for Paula, open her details and use Edit event. Change the last name to \"Reyes Conti\", turn the phone to landscape and back to portrait, then save with Update event."
+      - "Search for Iris Bauer, open her details, use Notes to write \"Order flowers\" and confirm with OK. Return to the event list."
+      - "Search for Paula again, open her details and check them."
+    expected_outcome: "Paula Reyes Conti's event is an anniversary on June 14, 2008. Oscar Lindt's event is a birthday on November 25, 1990. Iris Bauer's event is an anniversary with the note \"Order flowers\"."
+    step_budget: 280
+    check:
+      steps: [launch,
+              {tap: New event}, {tap: nameEvent}, {type: Oscar}, {tap: surnameEvent}, {type: Lindt},
+              {tap: dateEvent}, {tap: Switch to text input mode}, {tap: mtrl_picker_edit_text_date},
+              {type: "11/25/1990"}, {tap: OK}, wait, {tap: positiveButton}, wait,
+              {tap: New event}, {tap: typeEvent}, wait, {tap: Anniversary}, wait,
+              {tap: nameEvent}, {type: Paula}, {tap: surnameEvent}, {type: Reyes},
+              {tap: dateEvent}, {tap: Switch to text input mode}, {tap: mtrl_picker_edit_text_date},
+              {type: "06/14/2008"}, {tap: OK}, wait, {tap: positiveButton}, wait,
+              {tap: homeSearch}, {type: Oscar}, wait, {tap: eventPerson}, wait, {press: back}, wait,
+              {tap: homeSearch}, {type: Paula}, wait, {tap: eventPerson}, wait, {tap: Edit event},
+              wait, {tap: surnameEvent}, {type: Reyes Conti}, {rotate: landscape}, wait,
+              {rotate: portrait}, wait, {tap: positiveButton}, wait,
+              {tap: homeSearch}, {type: Iris}, wait, {tap: eventPerson}, wait, {tap: Notes},
+              {tap: favoritesNotes}, {type: Order flowers}, {tap: OK}, wait, {press: back}, wait,
+              {tap: homeSearch}, {type: Paula}, wait, {tap: eventPerson}, wait]
+      expect:
+        db: BirdayDB
+        equals: "Iris|Bauer|ANNIVERSARY|2015-06-20|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|"
+        query: "select group_concat(name||'|'||surname||'|'||type||'|'||originalDate||'|'||coalesce(notes,''), ';') from (select * from Event where name in ('Oscar','Paula','Iris') order by name);"
+    bugs:
+      - id: zodiac-sign-shifted
+        reference: {kind: cross-check, note: "the route enters November 25 for Oscar and the same details screen shows that date, which is sagittarius, so a screen naming capricorn contradicts its own date"}
+        reference_report:
+          summary: 'Details screen shows the wrong zodiac sign for a November 25 birthday'
+          steps:
+            - Launch Birday.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Oscar" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Lindt" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "11/25/1990" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap New event.
+            - Tap the event type dropdown.
+            - Tap Anniversary.
+            - Tap the first name field ("Insert First Name").
+            - Type "Paula" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Reyes" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "06/14/2008" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Oscar" into the search field.
+            - Tap the event in the search results.
+          expected: 'The details of Oscar Lindt show "Zodiac sign:" sagittarius, the sign for November 25, 1990.'
+          actual: 'The details of Oscar Lindt show "Zodiac sign:" "capricorn" for a birth date of November 25, 1990.'
+          failure_step: 'Step 2: Search for Oscar, open his details and read them'
+      - id: type-reset-on-rotation
+        reference_report:
+          summary: 'An anniversary is saved as a birthday when the phone is rotated during an edit'
+          steps:
+            - Launch Birday.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Oscar" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Lindt" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "11/25/1990" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap New event.
+            - Tap the event type dropdown.
+            - Tap Anniversary.
+            - Tap the first name field ("Insert First Name").
+            - Type "Paula" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Reyes" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "06/14/2008" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Oscar" into the search field.
+            - Tap the event in the search results.
+            - Press the back button.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Paula" into the search field.
+            - Tap the event in the search results.
+            - Tap Edit event.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Reyes Conti" into the last name field.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Update event.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Iris" into the search field.
+            - Tap the event in the search results.
+            - Tap Notes.
+            - Type "Order flowers" into the note text field.
+            - Tap OK.
+            - Press the back button.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Paula" into the search field.
+            - Tap the event in the search results.
+          expected: 'Paula Reyes Conti''s details show the event type Anniversary.'
+          actual: 'After rotating the phone during the edit, the event was saved as a birthday: the details show "Birth date", "Next age:" and "Zodiac sign:" in place of the type Anniversary.'
+          failure_step: 'Step 5: Search for Paula again, open her details and check them'
+
+  # COMPOUND, NAVIGATION. Two new birthdays with the same last name, then notes written
+  # through search results. The seeded result opens an event of the full list by its
+  # position, so both notes land on another event, one over the other. The zodiac sign of a
+  # birthday opened without a search is a side bug.
+  - id: birday-compound-notes-through-search
+    name: Add two birthdays and write notes on three events found by search
+    brief:
+      title: Notes on events found by search
+      intended_behavior: >-
+        A search result leads to the details of the event in that row. The note written
+        there belongs to that event, is kept when the app is closed, and is shown in the
+        Notes dialog of the same details screen. Every event has a note of its own.
+    steps:
+      - "Use New event to add two birthdays: \"Nadia\" \"Brandt\", January 9, 1979, and \"Tomas\" \"Brandt\", March 30, 1981."
+      - "Open Felix Wagner's details from the event list, read them and go back."
+      - "Search for each of these events, open it from the results and use Notes to write its note, confirming with OK: Nadia, \"Likes orchids\"; Tomas, \"Size 43 boots\"; Elena, \"Allergic to nuts\"."
+      - "Close the app completely and open it again."
+      - "Search for Tomas, open the event and read its note."
+    expected_outcome: "Nadia Brandt has the note \"Likes orchids\", Tomas Brandt has the note \"Size 43 boots\" and Elena Rossi has the note \"Allergic to nuts\". No other event has a note."
+    step_budget: 296
+    check:
+      steps: [launch,
+              {tap: New event}, {tap: nameEvent}, {type: Nadia}, {tap: surnameEvent}, {type: Brandt},
+              {tap: dateEvent}, {tap: Switch to text input mode}, {tap: mtrl_picker_edit_text_date},
+              {type: "01/09/1979"}, {tap: OK}, wait, {tap: positiveButton}, wait,
+              {tap: New event}, {tap: nameEvent}, {type: Tomas}, {tap: surnameEvent}, {type: Brandt},
+              {tap: dateEvent}, {tap: Switch to text input mode}, {tap: mtrl_picker_edit_text_date},
+              {type: "03/30/1981"}, {tap: OK}, wait, {tap: positiveButton}, wait,
+              {tap: Felix Wagner}, wait, {press: back}, wait,
+              {tap: homeSearch}, {type: Nadia}, wait, {tap: eventPerson}, wait, {tap: Notes},
+              {tap: favoritesNotes}, {type: Likes orchids}, {tap: OK}, wait, {press: back}, wait,
+              {tap: homeSearch}, {type: Tomas}, wait, {tap: eventPerson}, wait, {tap: Notes},
+              {tap: favoritesNotes}, {type: Size 43 boots}, {tap: OK}, wait, {press: back}, wait,
+              {tap: homeSearch}, {type: Elena}, wait, {tap: eventPerson}, wait, {tap: Notes},
+              {tap: favoritesNotes}, {type: Allergic to nuts}, {tap: OK}, wait,
+              relaunch, wait, {tap: homeSearch}, {type: Tomas}, wait, {tap: eventPerson}, wait,
+              {tap: Notes}, wait]
+      expect:
+        db: BirdayDB
+        equals: "Elena|Allergic to nuts;Nadia|Likes orchids;Tomas|Size 43 boots"
+        query: "select group_concat(name||'|'||notes, ';') from (select * from Event where coalesce(notes,'')<>'' order by name);"
+    bugs:
+      - id: zodiac-sign-shifted
+        reference: {kind: cross-check, note: "the details screen shows Felix Wagner's birth date, December 11, 1969, which is sagittarius, so a screen naming capricorn contradicts its own date"}
+        reference_report:
+          summary: 'Details screen shows the wrong zodiac sign for a December 11 birthday'
+          steps:
+            - Launch Birday.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Nadia" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Brandt" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "01/09/1979" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Tomas" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Brandt" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "03/30/1981" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap Felix Wagner.
+          expected: 'The details show "Zodiac sign:" sagittarius, the sign for the birth date shown, December 11, 1969.'
+          actual: 'The details show "Zodiac sign:" "capricorn" for the birth date December 11, 1969.'
+          failure_step: 'Step 2: Open Felix Wagner''s details from the event list and read them'
+      - id: search-result-opens-unfiltered-row
+        reference_report:
+          summary: 'Tapping a search result opens the details of a different event'
+          steps:
+            - Launch Birday.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Nadia" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Brandt" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "01/09/1979" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap New event.
+            - Tap the first name field ("Insert First Name").
+            - Type "Tomas" into the first name field.
+            - Tap the last name field ("Insert Last Name").
+            - Type "Brandt" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "03/30/1981" into the date text field.
+            - Tap OK.
+            - Tap Insert event.
+            - Tap Felix Wagner.
+            - Press the back button.
+            - Tap the search field ("Search…") at the top of the event list.
+            - Type "Nadia" into the search field.
+            - Tap the event in the search results.
+          expected: 'The details of Nadia Brandt open, with her birth date January 9, 1979.'
+          actual: 'The wrong event opened: the details are those of "QASEED", the first event of the full list, not Nadia Brandt. A note written there is stored on that event.'
+          failure_step: 'Step 3: Search for each of these events, open it from the results and write its note'
