@@ -11217,7 +11217,104 @@
       "builtin_killed": 1062,
       "u2": 354
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "detail-edit-opens-create"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "c50e6d597583",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||unit||'|'||rtrim(rtrim(printf\" \u2192 'Bike commute|mi|30|7|;Long run|km|12.5|7|;Swim laps|laps|45|7|25 m pool' (want 'Bike commute|mi|30|7|;Long run|km|12.5|7|;Swim laps|laps|45|7|25 m pool')",
+        "steps_run": 57,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "target-decimal-dropped",
+          "rename-not-saved"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "detail-edit-opens-create": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.478,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||unit||'|'||rtrim(rtrim(printf\" \u2192 'Bike commute|mi|30|7|;Long run|km|12.5|7|;Swim laps|laps|45|7|25 m pool' (want 'Bike commute|mi|30|7|;Long run|km|12.5|7|;Swim laps|laps|45|7|25 m pool')",
+              "steps_run": 57,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||unit||'|'||rtrim(rtrim(printf\" \u2192 'Bike commute|mi|30|7|;Long run|km|12.5|7|;Swim laps|laps|45|7|25 m pool' (want 'Bike commute|mi|30|7|;Long run|km|12.5|7|;Swim laps|laps|45|7|25 m pool')",
+              "steps_run": 57,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||unit||'|'||rtrim(rtrim(printf\" \u2192 'Bike commute|mi|30|7|;Long run|km|12.5|7|;Swim laps|laps|45|7|25 m pool' (want 'Bike commute|mi|30|7|;Long run|km|12.5|7|;Swim laps|laps|45|7|25 m pool')",
+              "steps_run": 57,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-edit-from-detail is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "detail-edit-opens-create",
+          "frequency-lost-on-rotation",
+          "frequency-label-off-by-one",
+          "card-opens-first-habit",
+          "reminder-label-hour-late",
+          "unarchive-offered-for-active",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "frequency-lost-on-rotation",
+          "frequency-label-off-by-one",
+          "card-opens-first-habit",
+          "reminder-label-hour-late",
+          "unarchive-offered-for-active",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ]
+      }
+    }
   },
   "uhabits-compound-edit-frequency-rotation": {
     "name": "Plan three habits, archive one and change a frequency with the phone sideways",
@@ -12865,7 +12962,143 @@
       "builtin_killed": 1044,
       "u2": 348
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "unarchive-offered-for-active"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "1684edba6377",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Call parents||2/30|0;Old journal||1/1|1;Stretch|Did you stretch for ten minutes?|5/7|0|8:0' (want 'Call parents||2/30|0;Old journal||1/1|1;Stretch|Did you stretch for ten minutes?|5/7|0|8:0')",
+        "steps_run": 57,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "reminder-label-hour-late",
+          "frequency-lost-on-rotation"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "unarchive-offered-for-active": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Call parents||2/30|0;Old journal||1/1|1;Stretch|Did you stretch for ten minutes?|5/7|0|8:0' (want 'Call parents||2/30|0;Old journal||1/1|1;Stretch|Did you stretch for ten minutes?|5/7|0|8:0')",
+              "steps_run": 57,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                33
+              ],
+              "marker_steps": [
+                33
+              ],
+              "diff_first": {
+                "step": 33,
+                "added": [
+                  "Unarchive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Call parents||2/30|0;Old journal||1/1|1;Stretch|Did you stretch for ten minutes?|5/7|0|8:0' (want 'Call parents||2/30|0;Old journal||1/1|1;Stretch|Did you stretch for ten minutes?|5/7|0|8:0')",
+              "steps_run": 57,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                33
+              ],
+              "marker_steps": [
+                33
+              ],
+              "diff_first": {
+                "step": 33,
+                "added": [
+                  "Unarchive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Call parents||2/30|0;Old journal||1/1|1;Stretch|Did you stretch for ten minutes?|5/7|0|8:0' (want 'Call parents||2/30|0;Old journal||1/1|1;Stretch|Did you stretch for ten minutes?|5/7|0|8:0')",
+              "steps_run": 57,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                33
+              ],
+              "marker_steps": [
+                33
+              ],
+              "diff_first": {
+                "step": 33,
+                "added": [
+                  "Unarchive"
+                ],
+                "removed": []
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "unarchive-offered-for-active",
+          "frequency-label-off-by-one",
+          "card-opens-first-habit",
+          "rename-not-saved",
+          "detail-edit-opens-create",
+          "target-decimal-dropped",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "frequency-label-off-by-one",
+          "card-opens-first-habit",
+          "rename-not-saved",
+          "detail-edit-opens-create",
+          "target-decimal-dropped",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ]
+      }
+    }
   },
   "uhabits-compound-edit-similar-habits": {
     "name": "Create four habits, archive one and edit another from its own screen",
@@ -14671,6 +14904,151 @@
       "builtin_killed": 990,
       "u2": 330
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "frequency-label-off-by-one"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "80d47d2f2d7a",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||question||'|'||freq_num||'/'|\" \u2192 'Read 10 pages|Morning reading done?|1/1|0;Read 20 pages|Lunch reading done?|1/1|1;Read 30 pages|Bedtime reading done?|4/7|0;Read 40 pages|Weekend reading done?|1/1|0' (want 'Read 10 pages|Morning reading done?|1/1|0;Read 20 pages|Lunch reading done?|1/1|1;Read 30 pages|Bedtime reading done?|4/7|0;Read 40 pages|Weekend reading done?|1/1|0')",
+        "steps_run": 54,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "unarchive-offered-for-active",
+          "card-opens-first-habit"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "frequency-label-off-by-one": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.773,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||question||'|'||freq_num||'/'|\" \u2192 'Read 10 pages|Morning reading done?|1/1|0;Read 20 pages|Lunch reading done?|1/1|1;Read 30 pages|Bedtime reading done?|4/7|0;Read 40 pages|Weekend reading done?|1/1|0' (want 'Read 10 pages|Morning reading done?|1/1|0;Read 20 pages|Lunch reading done?|1/1|1;Read 30 pages|Bedtime reading done?|4/7|0;Read 40 pages|Weekend reading done?|1/1|0')",
+              "steps_run": 54,
+              "attempts": 1,
+              "fired": [
+                "frequency-label-off-by-one"
+              ],
+              "diff_steps": [
+                49,
+                50,
+                53,
+                54
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 49,
+                "added": [
+                  "3 times per week"
+                ],
+                "removed": [
+                  "4 times per week"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||question||'|'||freq_num||'/'|\" \u2192 'Read 10 pages|Morning reading done?|1/1|0;Read 20 pages|Lunch reading done?|1/1|1;Read 30 pages|Bedtime reading done?|4/7|0;Read 40 pages|Weekend reading done?|1/1|0' (want 'Read 10 pages|Morning reading done?|1/1|0;Read 20 pages|Lunch reading done?|1/1|1;Read 30 pages|Bedtime reading done?|4/7|0;Read 40 pages|Weekend reading done?|1/1|0')",
+              "steps_run": 54,
+              "attempts": 1,
+              "fired": [
+                "frequency-label-off-by-one"
+              ],
+              "diff_steps": [
+                49,
+                50,
+                53,
+                54
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 49,
+                "added": [
+                  "3 times per week"
+                ],
+                "removed": [
+                  "4 times per week"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||question||'|'||freq_num||'/'|\" \u2192 'Read 10 pages|Morning reading done?|1/1|0;Read 20 pages|Lunch reading done?|1/1|1;Read 30 pages|Bedtime reading done?|4/7|0;Read 40 pages|Weekend reading done?|1/1|0' (want 'Read 10 pages|Morning reading done?|1/1|0;Read 20 pages|Lunch reading done?|1/1|1;Read 30 pages|Bedtime reading done?|4/7|0;Read 40 pages|Weekend reading done?|1/1|0')",
+              "steps_run": 54,
+              "attempts": 1,
+              "fired": [
+                "frequency-label-off-by-one"
+              ],
+              "diff_steps": [
+                49,
+                50,
+                53,
+                54
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 49,
+                "added": [
+                  "3 times per week"
+                ],
+                "removed": [
+                  "4 times per week"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "rename-not-saved",
+          "detail-edit-opens-create",
+          "frequency-lost-on-rotation",
+          "target-decimal-dropped",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "reminder-label-hour-late",
+          "rename-not-saved",
+          "detail-edit-opens-create",
+          "frequency-lost-on-rotation",
+          "target-decimal-dropped",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ]
+      }
+    }
   }
 }
