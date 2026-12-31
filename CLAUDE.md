@@ -561,7 +561,10 @@ Wording stays generic: the repo is public. **One gate** (QUA-2841,
   a `us.` profile is 1.1x `global.`, `pricing.BEDROCK_PRICING`, from the AWS Price List
   API). Cache writes are counted (`cache_write_input_tokens`) and priced at a row's
   `cache_write` rate where it has one (Bedrock rows only, so first-party boards are
-  unmoved).
+  unmoved). A model with no row (QUA-3953, docs/adding-a-native-model.md): `run
+  --allow-unverified-model` lifts codex × Bedrock's vendor check (never for Claude;
+  `provenance.unverified_model`), and `run --price in,cached,out[,cache_write]` prices one
+  model that has no row (`metrics.price`, `price_source: cli`; a rescore reads them back).
   **codex-cli auth: an API key, or an explicit opt-in to the operator's login**
   (QUA-2868). codex exchanges `CODEX_API_KEY`/`OPENAI_API_KEY` for a per-episode
   `auth.json` (`codex login --with-api-key`). With no key (or a failed exchange) it used

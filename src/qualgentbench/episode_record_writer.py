@@ -261,7 +261,7 @@ def record_saved_episode(run_dir: Path, tasks_by_id: dict, out: Path | None = No
     `<run_dir>/record`). Returns (status, problems): status is `ok`, `invalid` (written,
     problems listed), or why nothing was written (`skip`, `no-case`, `no-transcript`).
     The spec is rebuilt as `rescore.rescore` rebuilds it (`rescore.saved_spec`)."""
-    from . import journey, rescore
+    from . import journey, pricing, rescore
 
     run_dir = Path(run_dir)
     result = json.loads((run_dir / "result.json").read_text())
@@ -280,21 +280,22 @@ def record_saved_episode(run_dir: Path, tasks_by_id: dict, out: Path | None = No
         episode_id = "saved-" + str(abs(hash(run_dir.name)))[:12]
     corpus_version = metrics.get("corpus_version")
     interactions = metrics.get("interactions")
-    problems = write_record(
-        Path(out) if out is not None else run_dir / RECORD_DIR,
-        transcript=transcript, spec=spec, adapter_name=str(result.get("agent") or ""),
-        agent_cli_version=(provenance.get("agent_cli_version")
-                           if provenance.get("agent_cli_version") not in (None, "unknown")
-                           else None),
-        episode_id=episode_id[:64], condition=str(result.get("condition") or "mcp"),
-        package=_package(task, spec),
-        model=str(result.get("model") or "unknown"), provider=result.get("provider"),
-        wall_time_s=float(result.get("wall_time_sec") or 0.0),
-        steps=interactions if isinstance(interactions, int) else None,
-        agent_launched=launched, time_limit_s=None,
-        brief_version=provenance.get("brief_version"),
-        corpus_version=(corpus_version if isinstance(corpus_version, str)
-                        and len(corpus_version) == 12 else None),
-        commit=((provenance.get("harness") or {}).get("git_sha")
-                if isinstance(provenance.get("harness"), dict) else None))
+    with pricing.saved_price(str(result.get("model") or "unknown"), metrics):
+        problems = write_record(
+            Path(out) if out is not None else run_dir / RECORD_DIR,
+            transcript=transcript, spec=spec, adapter_name=str(result.get("agent") or ""),
+            agent_cli_version=(provenance.get("agent_cli_version")
+                               if provenance.get("agent_cli_version") not in (None, "unknown")
+                               else None),
+            episode_id=episode_id[:64], condition=str(result.get("condition") or "mcp"),
+            package=_package(task, spec),
+            model=str(result.get("model") or "unknown"), provider=result.get("provider"),
+            wall_time_s=float(result.get("wall_time_sec") or 0.0),
+            steps=interactions if isinstance(interactions, int) else None,
+            agent_launched=launched, time_limit_s=None,
+            brief_version=provenance.get("brief_version"),
+            corpus_version=(corpus_version if isinstance(corpus_version, str)
+                            and len(corpus_version) == 12 else None),
+            commit=((provenance.get("harness") or {}).get("git_sha")
+                    if isinstance(provenance.get("harness"), dict) else None))
     return ("invalid" if problems else "ok"), problems
