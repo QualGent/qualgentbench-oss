@@ -1016,14 +1016,9 @@ test_cases:
             - Type "5" into the times-per-week number field.
             - Tap SAVE in the frequency dialog.
             - Rotate the device to landscape.
-            - Tap SAVE.
-            - Rotate the device to portrait.
-            - Tap Call parents.
-            - Press the back button.
-            - Tap Stretch.
-          expected: 'The Stretch screen shows "5 times per week", the frequency picked before the phone was turned.'
-          actual: 'After rotating the phone and saving, the frequency was lost: the new question was stored, but the Stretch screen shows the wrong frequency, "3 times per week".'
-          failure_step: 'Step 5: Open Stretch and check its question, frequency and reminder'
+          expected: 'The Edit habit screen still shows "5 times per week", the frequency picked before the phone was turned.'
+          actual: 'After rotating the phone, the frequency was lost: the Edit habit screen keeps the new question but shows the old frequency, "3 times per week", and that is what is saved.'
+          failure_step: 'Step 3: Edit Stretch, then turn the phone sideways to landscape'
 
   # COMPOUND, NAVIGATION. Three habits whose names differ in one number, an archive, then
   # an edit from the last habit's own screen. The seeded tap opens the first habit of the
