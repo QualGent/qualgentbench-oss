@@ -22645,14 +22645,14 @@
       "running-timer-lost-on-restart"
     ],
     "create_control_derivation": {
-      "fingerprint": "8c80ee601866",
+      "fingerprint": "f155117ed3a1",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
       "clean": {
         "outcome": "holds",
         "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-        "steps_run": 50,
+        "steps_run": 52,
         "attempts": 1
       },
       "target": {
@@ -22680,116 +22680,12 @@
             {
               "outcome": "holds",
               "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-              "steps_run": 50,
-              "attempts": 1,
-              "fired": [
-                "new-activity-offers-archive"
-              ],
-              "diff_steps": [
-                2,
-                3,
-                4,
-                5,
-                8,
-                9,
-                13,
-                14,
-                15,
-                18,
-                19,
-                23,
-                24,
-                25,
-                28,
-                29
-              ],
-              "marker_steps": [
-                2,
-                3,
-                4,
-                5,
-                8,
-                9,
-                13,
-                14,
-                15,
-                18,
-                19,
-                23,
-                24,
-                25,
-                28,
-                29
-              ],
-              "diff_first": {
-                "step": 2,
-                "added": [
-                  "Archive"
-                ],
-                "removed": []
-              }
-            },
-            {
-              "outcome": "holds",
-              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-              "steps_run": 50,
-              "attempts": 1,
-              "fired": [
-                "new-activity-offers-archive"
-              ],
-              "diff_steps": [
-                2,
-                3,
-                4,
-                5,
-                8,
-                9,
-                13,
-                14,
-                15,
-                18,
-                19,
-                23,
-                24,
-                25,
-                28,
-                29
-              ],
-              "marker_steps": [
-                2,
-                3,
-                4,
-                5,
-                8,
-                9,
-                13,
-                14,
-                15,
-                18,
-                19,
-                23,
-                24,
-                25,
-                28,
-                29
-              ],
-              "diff_first": {
-                "step": 2,
-                "added": [
-                  "Archive"
-                ],
-                "removed": []
-              }
-            },
-            {
-              "outcome": "holds",
-              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-              "steps_run": 50,
+              "steps_run": 52,
               "attempts": 2,
               "retries": [
                 {
                   "outcome": "inconclusive",
-                  "detail": "step 26: no element matching 'Disabled' (foreign crash in unnamed shell process ignored)"
+                  "detail": "step 28: no element matching 'Disabled' (foreign crash in unnamed shell process ignored)"
                 }
               ],
               "fired": [
@@ -22805,15 +22701,15 @@
                 13,
                 14,
                 15,
-                18,
+                16,
                 19,
-                23,
+                20,
                 24,
                 25,
-                28,
-                29,
-                45,
-                46
+                26,
+                27,
+                30,
+                31
               ],
               "marker_steps": [
                 2,
@@ -22825,13 +22721,130 @@
                 13,
                 14,
                 15,
-                18,
+                16,
                 19,
-                23,
+                20,
                 24,
                 25,
-                28,
-                29
+                26,
+                27,
+                30,
+                31
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+              "steps_run": 52,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                16,
+                19,
+                20,
+                24,
+                25,
+                26,
+                27,
+                30,
+                31,
+                36,
+                47,
+                48
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                16,
+                19,
+                20,
+                24,
+                25,
+                26,
+                27,
+                30,
+                31
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+              "steps_run": 52,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                16,
+                19,
+                20,
+                24,
+                25,
+                26,
+                27,
+                30,
+                31
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                16,
+                19,
+                20,
+                24,
+                25,
+                26,
+                27,
+                30,
+                31
               ],
               "diff_first": {
                 "step": 2,
@@ -22858,7 +22871,28 @@
             {
               "outcome": "holds",
               "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-              "steps_run": 50,
+              "steps_run": 52,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                36,
+                47,
+                48
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 36,
+                "added": [
+                  "OPEN",
+                  "System setting should be enabled for this app in order to schedule exact alarms"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+              "steps_run": 52,
               "attempts": 1,
               "fired": [],
               "diff_steps": [],
@@ -22867,16 +22901,7 @@
             {
               "outcome": "holds",
               "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-              "steps_run": 50,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-              "steps_run": 50,
+              "steps_run": 52,
               "attempts": 1,
               "fired": [],
               "diff_steps": [],
@@ -22899,7 +22924,26 @@
             {
               "outcome": "holds",
               "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-              "steps_run": 50,
+              "steps_run": 52,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                36
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 36,
+                "added": [
+                  "OPEN",
+                  "System setting should be enabled for this app in order to schedule exact alarms"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+              "steps_run": 52,
               "attempts": 1,
               "fired": [],
               "diff_steps": [],
@@ -22908,22 +22952,7 @@
             {
               "outcome": "holds",
               "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-              "steps_run": 50,
-              "attempts": 2,
-              "retries": [
-                {
-                  "outcome": "inconclusive",
-                  "detail": "step 16: no element matching 'Disabled' (foreign crash in unnamed shell process ignored)"
-                }
-              ],
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
-              "steps_run": 50,
+              "steps_run": 52,
               "attempts": 1,
               "fired": [],
               "diff_steps": [],
