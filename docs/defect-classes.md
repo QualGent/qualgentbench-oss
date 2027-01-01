@@ -40,6 +40,11 @@ unsynchronised display (6%), compatibility and configuration (4%) and dead contr
 corpus drawn only from these classes therefore runs a little over target in every bucket.
 That is arithmetic and not a gap to chase.
 
+A defect that only the picture shows (planned for Cratewise, `docs/custom-app-cratewise.md`) is
+`layout` when position, size, clipping or overlap is wrong, and `content-format` when a colour,
+an icon or a picture is wrong. It has no marker. Its proof is a picture difference in a
+declared region, which the derive does not support yet.
+
 ## 2. Deciding an ambiguous defect
 
 Apply these two passes in order.

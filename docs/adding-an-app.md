@@ -245,6 +245,23 @@ uv run python scripts/build_app.py myapp --smoke emulator-5554
 
 The checkout is restored afterwards — patches never persist in the app's tree.
 
+### An app whose source is in this repository
+
+`build.source: apps/<name>` replaces `repo`, `dir` and `ref` for an app that we wrote
+(cratewise, `docs/custom-app-cratewise.md`). Nothing is cloned or checked out. What differs:
+
+- A defect is written in the app's own source, behind `QgbFlags.on("<id>")`, with
+  `QgbFlags.fired("<id>")` on the path that faults. Its `bugs:` entry has an id and a title
+  and no patch. `build_app.py` refuses an entry whose two calls are not in the source, and
+  `tests/test_app_source.py` checks both directions.
+- There is no separate clean build, so `--clean` is refused. The clean version is the same
+  APK with a flags file that lists no defect.
+- `QgbFlags.kt` is still generated for each build and removed again. Do not commit it.
+- `build_app.py <app> --unit-test` runs the app's JVM tests. For cratewise they walk one
+  route per defect with the flag off and on, with no device.
+- A `bugs:` entry may still have a patch. A held-out spec outside the repository uses that to
+  add its own defects to the public source.
+
 ## 3. Derive the truth — never assert it
 
 ```bash

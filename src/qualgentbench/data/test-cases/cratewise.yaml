@@ -1,0 +1,1355 @@
+# QGB-CANARY-7f3a91c4e85b2d06  <- contamination canary. An agent must NEVER see this file; if this
+# token appears in an episode transcript the episode is void. Do not remove.
+# Cratewise — journey-mode test cases (one episode = this app + one test case + one version).
+#
+# Agent-facing fields: name, steps, expected_outcome. Everything else is harness-only.
+# The app, its data and the reason why each defect is fair: docs/custom-app-cratewise.md.
+#
+# Design rules of these cases (QUA-3959, after the pilots of QUA-3954):
+#   * a step is a goal, and no step tells the agent to check something for a defect;
+#   * the expected outcome states a rule, never a value that a defect breaks;
+#   * a defect sits on something that the agent sees in passing or did not touch;
+#   * every right value can be read or calculated in the app;
+#   * at most one functional defect per case. In a display-only case the outcome is about
+#     stored data, which is right on both versions, so PASS is the only right verdict.
+#
+# Start state: the fixed data of a new installation, signed out. There is no fixture. A route
+# types the one-time code, which depends only on the account (Store.codeFor).
+#
+# Every oracle reads databases/cratewise.db, and a do-nothing agent breaks each of them.
+
+app: cratewise
+
+# The journey build: dist/cratewise/buggy.apk, built by `build_app.py cratewise --buggy` from an
+# empty apps/cratewise/app/build. This hash is the artifact that the truth was derived against.
+# NOT YET PUBLISHED: apk-pins.json marks it `unpublished` until the owner uploads it with
+# `publish_apk.py cratewise --kind journey --write --upload --yes`.
+apk:
+  repo: qualgent/qualgentbench-apps
+  filename: journey/cratewise-buggy.apk
+  sha256: 64fd1f80135b09887a88e5e6196e09c5b5a45588ebf34ea5d4e141947b77357a
+  size_bytes: 971173
+
+defects:
+  # ── SIDE EFFECTS: an action changes something that the user did not touch ───────────────────
+  - id: address-delete-removes-orders
+    kind: functional
+    class: persistence    # the delivered orders of the address are deleted with it
+    symptom_class: missing_item
+    tier: L4
+    defect_type: absence
+    symptoms: ["orders are gone", "orders are missing", "orders missing", "missing orders", "orders
+               disappeared", "orders were deleted", "deletes the orders", "orders deleted", "deleted
+               orders", "lost orders", "order history", "cannot be found", "not found", "fewer
+               orders", "three orders", "removed orders", "orders were removed", "25 orders",
+               "invoice is missing", "invoice is gone", "invoice disappeared"]
+  - id: limit-change-hits-role
+    kind: functional
+    class: persistence    # the limit is stored for every user with the role of the member
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: side-effect
+    symptoms: ["every member", "all members", "other members", "each member", "everyone",
+               "everybody", "whole team", "limit of grace", "limit of priya", "grace's limit",
+               "priya's limit", "limit changed too", "the limit that i set for marco", "also
+               changed", "same limit", "for all users", "leo's limit", "other limits", "limits of
+               the other"]
+  - id: invoice-paid-pays-same-day
+    kind: functional
+    class: persistence    # every invoice with the same due date is stored as paid
+    symptom_class: [wrong_value, missing_item]
+    tier: L3
+    defect_type: side-effect
+    symptoms: ["also marks", "marks another", "another invoice", "second invoice", "two invoices",
+               "other invoice", "both invoices", "also paid", "paid as well", "paid too", "also
+               disappeared", "unpaid count", "marked only one", "same due date", "1039"]
+  - id: order-drops-po-number-with-note
+    kind: functional
+    class: persistence    # the order is stored with an empty po_number when it has a note
+    symptom_class: missing_item
+    tier: L3
+    defect_type: absence
+    symptoms: ["no number", "po number is missing", "po number missing", "missing po number", "po
+               number is gone", "po number was lost", "loses its po number", "lost the po number",
+               "po number not saved", "po number is not saved", "po number dropped", "po number was
+               dropped", "without its po number", "without the po number", "no po number", "not
+               stored with the order", "number is not stored", "purchase order number", "hb-95"]
+  - id: order-takes-stock-of-other-size
+    kind: functional
+    class: persistence    # the order lowers the stock of all sizes of the product
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: side-effect
+    symptoms: ["six-pack", "other size", "other package", "6 x 1", "6x1", "did not order", "not
+               ordered", "also reduced", "also decreased", "also lowered", "also dropped", "stock
+               went down", "both sizes", "wrong stock", "stock is wrong", "unrelated stock"]
+  # ── DERIVED VALUES that are stored wrong ────────────────────────────────────────────────────
+  - id: volume-discount-above-ten
+    kind: functional
+    class: persistence    # the order stores a volume discount without the line of exactly ten units
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: derived-value
+    symptoms: ["volume discount", "only the milk", "10 units", "ten units", "exactly 10", "5% off",
+               "5 percent", "no discount", "discount is wrong", "discount too low", "discount is
+               missing", "discount not applied", "discount is not applied", "wrong discount"]
+  - id: cancel-restocks-first-line-only
+    kind: functional
+    class: persistence    # only the first product of the cancelled order is added to the stock
+    symptom_class: [unchanged_value, wrong_value]
+    tier: L3
+    defect_type: derived-value
+    symptoms: ["not restored", "not returned", "did not come back", "not back", "not restocked",
+               "not added back", "not put back", "not go back", "only the flour", "only the first
+               product", "only the bread flour", "stock did not change", "stock unchanged", "stock
+               is unchanged", "stock not updated", "stock was not updated", "still 26", "still 11",
+               "stock remains", "remained at"]
+  # ── STATE that an earlier action left behind ────────────────────────────────────────────────
+  - id: pickup-keeps-express-fee
+    kind: functional
+    class: persistence    # the draft keeps the fee of Express, and the order stores it
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: state-dependent
+    symptoms: ["pickup should be free", "express fee", "express price", "express cost", "still
+               charged", "fee for pickup", "charged for pickup", "pickup is charged", "pickup
+               costs", "pickup is not free", "18.00", "$18", "shipping fee", "wrong shipping",
+               "should be free", "not free"]
+  - id: next-order-copies-note
+    kind: functional
+    class: persistence    # the draft of the next order starts with the old note, and the order stores it
+    symptom_class: extra_item
+    tier: L3
+    defect_type: state-dependent
+    symptoms: ["second order was not given a note", "carried over", "old note", "previous note",
+               "note of the first", "note from the first", "first order's note", "note of the
+               previous", "note from the previous", "copied", "same note", "leftover", "left over",
+               "note was kept", "unexpected note", "not given a note", "never entered", "did not
+               enter", "should have no note", "should not have a note"]
+  # ── LIFECYCLE ───────────────────────────────────────────────────────────────────────────────
+  - id: restart-caps-quantities
+    kind: functional
+    class: lifecycle    # the start of the app stores at most 9 units per cart line; seen only across the route's `relaunch`
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: lifecycle-side-effect
+    symptoms: ["reduced to nine", "reduced to 9", "to 9", "nine", "only 9", "quantities changed",
+               "quantities were reduced", "had added 14", "capped", "limited to", "instead of 14",
+               "not 14", "instead of 12", "wrong quantity", "quantities are wrong", "lower quantity"]
+  # ── WRONG VALUES on a screen, with the stored data right ────────────────────────────────────
+  - id: due-days-off-across-months
+    kind: display
+    class: content-format    # the due date is right; the days until it count each month with 31 days
+    symptom_class: wrong_value
+    tier: L2
+    defect_type: derived-value
+    marker: "Due in 17 days"
+    also_markers: ["Due in 24 days", "Due in 29 days"]
+    symptoms: ["one day less", "one day more", "one day too many", "one more than", "off by one",
+               "days is wrong", "wrong number of days", "miscounted", "number of days", "days until
+               due", "days until the due date", "16 days", "23 days", "28 days", "29 days", "not
+               match the due date", "remaining days"]
+  - id: order-list-counts-two-lines
+    kind: display
+    class: content-format    # the order is right; its list row leaves out the third product
+    symptom_class: wrong_value
+    tier: L2
+    defect_type: cross-screen
+    marker: "7 units"
+    symptoms: ["number of units", "unit count", "units do not match", "units is wrong", "wrong
+               units", "fewer units", "units in the list", "not included in the units", "units too
+               low", "third product", "units in the order"]
+  - id: report-share-counts-cancelled
+    kind: display
+    class: content-format    # the amounts are right; the percentages are taken of a larger sum
+    symptom_class: wrong_value
+    tier: L2
+    defect_type: derived-value
+    marker: "Coffee: $432.75, 32.5%"
+    also_markers: ["Dairy: $282.15, 21.2%", "Baking: $264.10, 19.8%", "Paper goods: $120.80, 9.1%",
+                   "Tea: $54.90, 4.1%", "Cleaning: $25.90, 1.9%"]
+    symptoms: ["percentages", "percent", "shares", "share of", "add up to 100", "sum to 100", "sum
+               up to 100", "part of each category"]
+  - id: catalog-shows-previous-price
+    kind: display
+    class: content-format    # the product has the right price; the list row draws the price before the last change
+    symptom_class: wrong_value
+    tier: L2
+    defect_type: cross-screen
+    marker: "Price: $4.75"
+    symptoms: ["price mismatch", "price in the list", "price is different", "different price",
+               "prices differ", "old price", "previous price", "outdated price", "wrong price",
+               "price is wrong", "incorrect price", "price does not match", "price on the list",
+               "list price", "still has the price", "not the price on", "another price"]
+  - id: receipt-date-in-utc
+    kind: display
+    class: content-format    # the order has the right moment; the receipt draws its day in UTC
+    symptom_class: wrong_value
+    tier: L2
+    defect_type: cross-screen
+    marker: "Order date: 1 Sep 2026"
+    symptoms: ["wrong date", "date is wrong", "incorrect date", "date is incorrect", "date on the
+               receipt", "order date", "one day after", "one day later", "one day late", "a day
+               later", "next day", "off by one day", "date does not match", "date mismatch",
+               "different date", "dates differ"]
+  - id: confirmation-shows-default-address
+    kind: display
+    class: content-format    # the order has the chosen address; the confirmation draws the default one
+    symptom_class: wrong_value
+    tier: L2
+    defect_type: cross-screen
+    marker: "Standard delivery to Main Café"
+    symptoms: ["wrong address", "address is wrong", "incorrect address", "another address",
+               "different address", "address that i selected", "address i selected", "address i
+               chose", "delivery address", "default address", "wrong place", "wrong location",
+               "address mismatch", "address does not match"]
+  - id: home-spent-skips-today
+    kind: display
+    class: content-format    # the orders are right; Home sums the month without today
+    symptom_class: unchanged_value
+    tier: L2
+    defect_type: state-dependent
+    marker: "6 orders in September, $542.32"
+    symptoms: ["not updated", "not increase", "does not include", "not included", "spending is
+               wrong", "wrong spending", "unchanged", "did not change", "not change", "same as
+               before", "not added", "not reflected", "spending did not", "not go up", "not
+               counted", "too low", "stale"]
+  # ── PERMISSIONS ─────────────────────────────────────────────────────────────────────────────
+  - id: status-filter-shows-team-orders
+    kind: display
+    class: content-format    # the query of the filtered list leaves out the restriction to the member's own orders
+    symptom_class: extra_item
+    tier: L3
+    defect_type: permission
+    marker: "Grace Okafor"
+    also_markers: ["Dana Reyes", "Priya Shah"]
+    symptoms: ["not my orders", "orders of colleagues", "orders of other", "other people's orders",
+               "other members", "other users", "others' orders", "foreign orders", "someone else",
+               "not marco's", "other buyers", "another person", "whole team", "orders of the team",
+               "only their own", "only his own", "belong to"]
+  - id: viewer-sees-product-price
+    kind: display
+    class: content-format    # the product screen does not ask for the role on the price row
+    symptom_class: extra_item
+    tier: L3
+    defect_type: permission
+    marker: "Price: $12.40"
+    symptoms: ["price visible", "price is visible", "sees the price", "shows the price", "reveals
+               the price", "price to a viewer", "price is shown", "price shown", "price is not
+               hidden", "not hidden", "must not see", "should not see", "should be hidden", "viewer
+               can see"]
+
+test_cases:
+  # The delivered orders of the address vanish together with it.
+  - id: cw-close-the-old-depot
+    name: Remove an address that is no longer used
+    brief:
+      title: Retired addresses
+      intended_behavior: >-
+        An address that the team gives up can be deleted, and only the addresses in use are
+        offered for new orders. The history of orders and invoices is independent of the list of
+        addresses.
+    steps:
+      - "Sign in as Dana Reyes (dana@northgate.example). The one-time code arrives in the messages of the app."
+      - "Look up the orders CW-1031 and CW-1033 in Orders and read their receipts."
+      - "The team has given up the Old Depot. Delete this address."
+      - "Go to Orders and go through the list until the orders of August."
+    expected_outcome: "Nobody can choose the Old Depot for a new order. Everything else in the app is as it was."
+    step_budget: 120
+    check:
+      steps: [launch, {tap: field_email}, {type: "dana@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "681596"},
+              {tap: Sign in}, {tap: tab_orders}, {tap: field_search}, {type: "1031"},
+              {tap: button_search}, {tap: "CW-1031"}, {swipe: up}, {tap: Receipt},
+              {tap: tab_orders}, {tap: field_search}, {type: "1033"}, {tap: button_search},
+              {tap: "CW-1033"}, {swipe: up}, {tap: Receipt}, {tap: tab_more}, {tap: Addresses},
+              {tap: Old Depot}, {tap: Delete address}, {tap: "Yes, delete it"}, {tap: tab_orders},
+              wait]
+      expect:
+        db: cratewise.db
+        query: "select (select count(*) from orders)||'|'||(select count(*) from invoices)||'|'||(select group_concat(label||' '||deleted,', ') from (select * from addresses order by id));"
+        equals: "28|24|Main Café 0, Riverside Kiosk 0, Hilltop Bakery 0, Old Depot 1"
+    bugs:
+      - id: receipt-date-in-utc
+        reference: {kind: cross-check, note: "the order itself, one tap before, says that it was placed on 31 Aug 2026"}
+        reference_report:
+          summary: "The receipt shows another order date than the order"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Type "1031" into the search field.
+            - Tap Search.
+            - Tap CW-1031.
+            - Swipe up.
+            - Tap Receipt.
+            - Tap Orders.
+            - Type "1033" into the search field.
+            - Tap Search.
+            - Tap CW-1033.
+            - Swipe up.
+            - Tap Receipt.
+          expected: "The receipt of CW-1033 shows 31 Aug 2026, the day on which the order was placed."
+          actual: "The receipt of CW-1033 shows \"Order date: 1 Sep 2026\"."
+          failure_step: "Step 2: Look up the orders CW-1031 and CW-1033 in Orders and read their receipts."
+      - id: address-delete-removes-orders
+        reference_report:
+          summary: "Deleting an address also deletes the orders that were delivered to it"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Type "1031" into the search field.
+            - Tap Search.
+            - Tap CW-1031.
+            - Swipe up.
+            - Tap Receipt.
+            - Tap Orders.
+            - Type "1033" into the search field.
+            - Tap Search.
+            - Tap CW-1033.
+            - Swipe up.
+            - Tap Receipt.
+            - Tap More.
+            - Tap Addresses.
+            - Tap Old Depot.
+            - Tap Delete address.
+            - Tap Yes, delete it.
+            - Tap Orders.
+          expected: "CW-1031 stays in Orders and keeps its invoice."
+          actual: "After Old Depot is deleted, CW-1031 is missing. Orders says \"Showing 12 of 25\", and there were 28."
+          failure_step: "Step 4: Go to Orders and go through the list until the orders of August."
+  # The new limit goes to every member.
+  - id: cw-more-budget-for-marco
+    name: Give one member a higher limit
+    brief:
+      title: Monthly budgets
+      intended_behavior: >-
+        An admin decides how much a person may order per month. The team list has the monthly
+        amount and the spending of each person.
+    steps:
+      - "Sign in as Dana Reyes (dana@northgate.example). The one-time code arrives in the messages of the app."
+      - "Marco Bell may now spend 1800 dollars per month. Set this in Team."
+      - "Go back to the team list and read it."
+      - "Open the Spending report and read it to the end."
+    expected_outcome: "Marco has his new monthly limit. The rest of the team has the same conditions as before."
+    step_budget: 80
+    check:
+      steps: [launch, {tap: field_email}, {type: "dana@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "681596"},
+              {tap: Sign in}, {tap: tab_more}, {tap: Team}, {tap: Marco Bell}, {tap: field_limit},
+              {type: "1800"}, {tap: Save limit}, {tap: nav_up}, {tap: tab_more},
+              {tap: Spending report}, {swipe: up}, wait]
+      expect:
+        db: cratewise.db
+        query: "select group_concat(name||' '||limit_cents, ', ') from (select * from users order by id);"
+        equals: "Dana Reyes 0, Marco Bell 180000, Priya Shah 90000, Tomas Lind 0, Grace Okafor 120000, Leo Hart 60000"
+    bugs:
+      - id: report-share-counts-cancelled
+        reference: {kind: cross-check, note: "each category has its amount beside its share, and the sum of the goods is above the list"}
+        reference_report:
+          summary: "The category shares of the spending report do not add up to 100%"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Team.
+            - Tap Marco Bell.
+            - Type "1800" into the limit field.
+            - Tap Save limit.
+            - Tap the back arrow.
+            - Tap More.
+            - Tap Spending report.
+          expected: "Coffee has 36.7% of the goods, and all shares add up to 100%."
+          actual: "The report shows \"Coffee: $432.75, 32.5%\", and all shares together are less than 100%."
+          failure_step: "Step 4: Open the Spending report and read it to the end."
+      - id: limit-change-hits-role
+        reference_report:
+          summary: "A new limit for one member is given to all members"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Team.
+            - Tap Marco Bell.
+            - Type "1800" into the limit field.
+            - Tap Save limit.
+            - Tap the back arrow.
+          expected: "Grace Okafor keeps \"Monthly limit: $1,200.00\" and Priya Shah keeps \"Monthly limit: $900.00\"."
+          actual: "The team list shows \"Monthly limit: $1,800.00\" for every member after only the limit of Marco Bell was changed."
+          failure_step: "Step 2: Marco Bell may now spend 1800 dollars per month. Set this in Team."
+  # A second invoice with the same due date is paid too.
+  - id: cw-butter-invoice-is-paid
+    name: Record one payment
+    brief:
+      title: Payments
+      intended_behavior: >-
+        An admin records the payment of an invoice. Unpaid invoices have their due date, the time
+        that is left and a sum.
+    steps:
+      - "Sign in as Dana Reyes (dana@northgate.example). The one-time code arrives in the messages of the app."
+      - "Find the order with butter that Grace Okafor placed on 4 September, and read its total."
+      - "The bank has received this amount. Mark the invoice of that order as paid in Invoices."
+      - "Look through the unpaid invoices to the end, and then look at the paid ones."
+    expected_outcome: "The app has the payment that arrived, and all other invoices are as they were."
+    step_budget: 84
+    check:
+      steps: [launch, {tap: field_email}, {type: "dana@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "681596"},
+              {tap: Sign in}, {tap: tab_orders}, {tap: field_search}, {type: butter},
+              {tap: button_search}, {tap: "CW-1038"}, {tap: tab_more}, {tap: Invoices},
+              {tap: "Mark CW-1038 as paid"}, {tap: tab_more}, {tap: Invoices}, {tap: Show paid},
+              wait]
+      expect:
+        db: cratewise.db
+        query: "select group_concat(order_id, ',') from (select * from invoices where paid=1 order by order_id);"
+        equals: "1021,1022,1023,1024,1026,1027,1028,1030,1031,1032,1033,1034,1038,1041,1043,1044,1046,1047,1048"
+    bugs:
+      - id: due-days-off-across-months
+        reference: {kind: cross-check, note: "the due date, 2 Oct 2026, is on the same row, and today is 16 Sep 2026"}
+        reference_report:
+          summary: "The days until an invoice is due are one too many for a date in October"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Type "butter" into the search field.
+            - Tap Search.
+            - Tap CW-1038.
+            - Tap More.
+            - Tap Invoices.
+          expected: "CW-1036 is due on 2 Oct 2026, 16 days after 16 Sep 2026."
+          actual: "The row of CW-1036 says \"Due in 17 days\"."
+          failure_step: "Step 4: Look through the unpaid invoices to the end, and then look at the paid ones."
+      - id: invoice-paid-pays-same-day
+        reference_report:
+          summary: "Marking one invoice as paid also marks another invoice with the same due date"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Type "butter" into the search field.
+            - Tap Search.
+            - Tap CW-1038.
+            - Tap More.
+            - Tap Invoices.
+            - Tap Mark CW-1038 as paid.
+          expected: "Only CW-1038 moves to the paid invoices; 5 stay unpaid."
+          actual: "After CW-1038 is marked as paid, CW-1039 is gone from the unpaid invoices too, and the other list has \"Paid: 20 invoices\", one too many."
+          failure_step: "Step 3: The bank has received this amount. Mark the invoice of that order as paid in Invoices."
+  # The stock of a package size that nobody bought goes down.
+  - id: cw-milk-for-the-bakery
+    name: Order oat milk and cream
+    brief:
+      title: Stock
+      intended_behavior: >-
+        The catalog gives the stock of each product. Each package size is a product of its own
+        with its own price and stock. Orders lower the stock.
+    steps:
+      - "Sign in as Grace Okafor (grace@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 8 x Oat Milk 1 l and 3 x Cream 1 l in the cart."
+      - "Order them for the Hilltop Bakery, with the suggested shipping and payment."
+      - "Put 2 x Oat Milk 6 x 1 l in the cart. They are for an order of next week."
+    expected_outcome: "The order is placed for the Hilltop Bakery, the cart has the milk for next week, and the stock in the catalog fits what was sold."
+    step_budget: 164
+    check:
+      steps: [launch, {tap: field_email}, {type: "grace@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "835432"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: oat},
+              {tap: button_search}, {tap: Oat Milk 1 l}, {tap: field_quantity}, {type: "8"},
+              {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search}, {type: cream},
+              {tap: button_search}, {tap: Cream 1 l}, {tap: field_quantity}, {type: "3"},
+              {tap: Add to cart}, {tap: tab_cart}, {tap: Check out}, {tap: Hilltop Bakery},
+              {tap: "Next: shipping"}, {tap: "Next: payment"}, {tap: "Next: review"},
+              {tap: Place order}, {tap: tab_catalog}, {tap: field_search}, {type: oat},
+              {tap: button_search}, {tap: Oat Milk 6 x 1 l}, {tap: field_quantity}, {type: "2"},
+              {tap: Add to cart}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' '||stock, ', ') from (select * from products where id in (12,13,15) order by id))||'|'||(select address_label from orders where id=1049)||'|'||(select group_concat(product_id||' x'||quantity) from cart_items where user_id=5);"
+        equals: "Oat Milk 1 l 132, Oat Milk 6 x 1 l 36, Cream 1 l 21|Hilltop Bakery|13 x2"
+    bugs:
+      - id: catalog-shows-previous-price
+        reference: {kind: cross-check, note: "the product screen, one tap later, and the cart show $5.15"}
+        reference_report:
+          summary: "The catalog list shows another price than the product"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "oat" into the search field.
+            - Tap Search.
+            - Tap Oat Milk 1 l.
+            - Type "8" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "cream" into the search field.
+            - Tap Search.
+          expected: "The list shows Cream 1 l for $5.15, like the product itself and the cart."
+          actual: "The list shows Cream 1 l with \"Price: $4.75\"."
+          failure_step: "Step 2: Put 8 x Oat Milk 1 l and 3 x Cream 1 l in the cart."
+      - id: confirmation-shows-default-address
+        reference: {kind: entered, note: "step 3 chooses the Hilltop Bakery, and the review shows it"}
+        reference_report:
+          summary: "The confirmation names another address than the chosen one"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "oat" into the search field.
+            - Tap Search.
+            - Tap Oat Milk 1 l.
+            - Type "8" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "cream" into the search field.
+            - Tap Search.
+            - Tap Cream 1 l.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - "Tap Next: review."
+            - Tap Place order.
+          expected: "The confirmation says that the order goes to Hilltop Bakery."
+          actual: "The confirmation says \"Standard delivery to Main Café\"."
+          failure_step: "Step 3: Order them for the Hilltop Bakery, with the suggested shipping and payment."
+      - id: order-takes-stock-of-other-size
+        reference_report:
+          summary: "An order for one package size also lowers the stock of the other size"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "oat" into the search field.
+            - Tap Search.
+            - Tap Oat Milk 1 l.
+            - Type "8" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "cream" into the search field.
+            - Tap Search.
+            - Tap Cream 1 l.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - "Tap Next: review."
+            - Tap Place order.
+            - Tap Catalog.
+            - Type "oat" into the search field.
+            - Tap Search.
+          expected: "Oat Milk 6 x 1 l was not ordered and stays at 36."
+          actual: "After an order of 8 x Oat Milk 1 l, the other size shows \"28 in stock, 0 in open orders\", and it had 36."
+          failure_step: "Step 4: Put 2 x Oat Milk 6 x 1 l in the cart. They are for an order of next week."
+  # Exactly ten units are at the limit of the discount and do not get it.
+  - id: cw-coffee-for-the-kiosk
+    name: Order larger quantities
+    brief:
+      title: Large lines
+      intended_behavior: >-
+        Large lines of an order are cheaper: a line gets a reduced price as soon as it has the
+        number of units that the product screen names. The cart, the review and the order give the
+        reduction as one amount.
+    steps:
+      - "Sign in as Marco Bell (marco@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 10 x House Blend Coffee 250 g, 12 x Oat Milk 1 l and 4 x Sea Salt 1 kg in the cart."
+      - "Order them for the Riverside Kiosk with Express shipping and an invoice of 30 days."
+      - "Open the new order and read its amounts."
+    expected_outcome: "The order goes where and how it was chosen, and its amounts follow the price rules of the app."
+    step_budget: 176
+    check:
+      steps: [launch, {tap: field_email}, {type: "marco@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "945055"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: house},
+              {tap: button_search}, {tap: House Blend Coffee 250 g}, {tap: field_quantity},
+              {type: "10"}, {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search},
+              {type: oat}, {tap: button_search}, {tap: Oat Milk 1 l}, {tap: field_quantity},
+              {type: "12"}, {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search},
+              {type: salt}, {tap: button_search}, {tap: Sea Salt 1 kg}, {tap: field_quantity},
+              {type: "4"}, {tap: Add to cart}, {tap: tab_cart}, {tap: Check out},
+              {tap: Riverside Kiosk}, {tap: "Next: shipping"}, {tap: Express},
+              {tap: "Next: payment"}, {tap: "Invoice, 30 days"}, {tap: "Next: review"},
+              {tap: Place order}, {tap: View order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select address_label||'|'||shipping||'|'||terms_days||'|'||volume_cents||'|'||total_cents from orders where id=1049;"
+        equals: "Riverside Kiosk|Express|30|594|15123"
+    bugs:
+      - id: confirmation-shows-default-address
+        marker: "Express delivery to Main Café"
+        reference: {kind: entered, note: "step 3 chooses the Riverside Kiosk, and the review shows it"}
+        reference_report:
+          summary: "The confirmation names another address than the chosen one"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "house" into the search field.
+            - Tap Search.
+            - Tap House Blend Coffee 250 g.
+            - Type "10" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "oat" into the search field.
+            - Tap Search.
+            - Tap Oat Milk 1 l.
+            - Type "12" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "salt" into the search field.
+            - Tap Search.
+            - Tap Sea Salt 1 kg.
+            - Type "4" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Riverside Kiosk.
+            - "Tap Next: shipping."
+            - Tap Express.
+            - "Tap Next: payment."
+            - Tap Invoice, 30 days.
+            - "Tap Next: review."
+            - Tap Place order.
+          expected: "The confirmation says that the order goes to Riverside Kiosk."
+          actual: "The confirmation says \"Express delivery to Main Café\"."
+          failure_step: "Step 3: Order them for the Riverside Kiosk with Express shipping and an invoice of 30 days."
+      - id: volume-discount-above-ten
+        reference_report:
+          summary: "A line of exactly 10 units gets no volume discount"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "house" into the search field.
+            - Tap Search.
+            - Tap House Blend Coffee 250 g.
+            - Type "10" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "oat" into the search field.
+            - Tap Search.
+            - Tap Oat Milk 1 l.
+            - Type "12" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "salt" into the search field.
+            - Tap Search.
+            - Tap Sea Salt 1 kg.
+            - Type "4" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+          expected: "The volume discount is $5.94: 5% of $84.50 for 10 units of coffee and 5% of $34.20 for 12 units of milk."
+          actual: "The cart shows \"Volume discount: -$1.71\", which covers the milk only, although the product says \"10 units or more 5% off\"."
+          failure_step: "Step 4: Open the new order and read its amounts."
+  # Only the first product of the order comes back into stock.
+  - id: cw-grace-does-not-need-it
+    name: Cancel an order of a member
+    brief:
+      title: Cancelled orders
+      intended_behavior: >-
+        An order that is waiting to be shipped can be cancelled. Its products are put back into
+        stock, and its invoice is removed.
+    steps:
+      - "Sign in as Dana Reyes (dana@northgate.example). The one-time code arrives in the messages of the app."
+      - "Dana needs yeast. Put 2 x Baker's Yeast 500 g in the cart."
+      - "Grace Okafor does not need her order CW-1047 any more. Cancel it."
+      - "The bakery calls: two are not enough. Put 2 more Baker's Yeast 500 g in the cart."
+    expected_outcome: "The order is cancelled with all that the app says about a cancellation, and the cart has the yeast for Dana."
+    step_budget: 124
+    check:
+      steps: [launch, {tap: field_email}, {type: "dana@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "681596"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: baker},
+              {tap: button_search}, {tap: "Baker's Yeast 500 g"}, {tap: field_quantity},
+              {type: "2"}, {tap: Add to cart}, {tap: tab_orders}, {tap: "CW-1047"}, {swipe: up},
+              {tap: Cancel order}, {tap: "Yes, cancel it"}, {tap: tab_catalog}, {tap: field_search},
+              {type: baker}, {tap: button_search}, {tap: "Baker's Yeast 500 g"},
+              {tap: field_quantity}, {type: "2"}, {tap: Add to cart}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select status from orders where id=1047)||'|'||(select group_concat(name||' '||stock, ', ') from (select * from products where id in (18,20,24) order by id))||'|'||(select group_concat(product_id||' x'||quantity) from cart_items where user_id=1);"
+        equals: "Cancelled|Bread Flour 5 kg 52, Baker's Yeast 500 g 29, Vanilla Extract 250 ml 12|20 x4"
+    bugs:
+      - id: order-list-counts-two-lines
+        reference: {kind: cross-check, note: "the order has a row Units with 8 and lists its three products"}
+        reference_report:
+          summary: "The order list shows too few units for an order with three products"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "baker" into the search field.
+            - Tap Search.
+            - Tap Baker's Yeast 500 g.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Orders.
+          expected: "The row of CW-1047 shows 8 units, like the order itself."
+          actual: "The row of CW-1047 shows \"7 units\"."
+          failure_step: "Step 3: Grace Okafor does not need her order CW-1047 any more. Cancel it."
+      - id: cancel-restocks-first-line-only
+        reference_report:
+          summary: "A cancelled order gives back the stock of its first product only"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "baker" into the search field.
+            - Tap Search.
+            - Tap Baker's Yeast 500 g.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Orders.
+            - Tap CW-1047.
+            - Swipe up.
+            - Tap Cancel order.
+            - Tap Yes, cancel it.
+            - Tap Catalog.
+          expected: "Baker's Yeast goes from 26 to 29 and Vanilla Extract from 11 to 12."
+          actual: "After CW-1047 is cancelled, Baker's Yeast 500 g shows \"26 in stock, 0 in open orders\": the 3 units are no longer ordered and did not come back, although the cancel screen says that all products go back into stock."
+          failure_step: "Step 4: The bakery calls: two are not enough. Put 2 more Baker's Yeast 500 g in the cart."
+  # The fee of the first choice stays.
+  - id: cw-pick-it-up-instead
+    name: Change the shipping method during the checkout
+    brief:
+      title: Shipping methods
+      intended_behavior: >-
+        An order is sent in the standard way, by express, or is picked up. Each method has its own
+        price and number of working days, and the choice is open until the order is placed.
+    steps:
+      - "Sign in as Priya Shah (priya@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 3 x Green Tea 50 bags and 2 x Surface Cleaner 1 l in the cart."
+      - "Start the checkout for the Main Café and choose Express shipping."
+      - "Priya finds out that she passes by the store tomorrow. Before you go on, choose Pickup."
+      - "Place the order with the suggested payment, and then go to Home."
+    expected_outcome: "The order is placed for pickup, and it costs what the app says about this method."
+    step_budget: 144
+    check:
+      steps: [launch, {tap: field_email}, {type: "priya@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "308514"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: green},
+              {tap: button_search}, {tap: Green Tea 50 bags}, {tap: field_quantity}, {type: "3"},
+              {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search}, {type: surface},
+              {tap: button_search}, {tap: Surface Cleaner 1 l}, {tap: field_quantity}, {type: "2"},
+              {tap: Add to cart}, {tap: tab_cart}, {tap: Check out}, {tap: "Next: shipping"},
+              {tap: Express}, {tap: Pickup}, {tap: "Next: payment"}, {tap: "Next: review"},
+              {tap: Place order}, {tap: View order}, {tap: tab_home}, wait]
+      expect:
+        db: cratewise.db
+        query: "select shipping||'|'||shipping_cents||'|'||total_cents from orders where id=1049;"
+        equals: "Pickup|0|3040"
+    bugs:
+      - id: home-spent-skips-today
+        marker: "4 orders in September, $179.20"
+        reference: {kind: cross-check, note: "the number of orders on the same row went up, Home shows the amount before, and the confirmation shows the total of the new order"}
+        reference_report:
+          summary: "The spending on Home does not include the order of today"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "green" into the search field.
+            - Tap Search.
+            - Tap Green Tea 50 bags.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "surface" into the search field.
+            - Tap Search.
+            - Tap Surface Cleaner 1 l.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - Tap Express.
+            - Tap Pickup.
+            - "Tap Next: payment."
+            - "Tap Next: review."
+            - Tap Place order.
+            - Tap View order.
+            - Tap Home.
+          expected: "Home shows the spending before plus the total of the new order."
+          actual: "After the order, Home shows \"4 orders in September, $179.20\"."
+          failure_step: "Step 5: Place the order with the suggested payment, and then go to Home."
+      - id: pickup-keeps-express-fee
+        reference_report:
+          summary: "Pickup costs the Express fee when Express was chosen first"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "green" into the search field.
+            - Tap Search.
+            - Tap Green Tea 50 bags.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "surface" into the search field.
+            - Tap Search.
+            - Tap Surface Cleaner 1 l.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - Tap Express.
+            - Tap Pickup.
+            - "Tap Next: payment."
+            - "Tap Next: review."
+          expected: "Pickup is free, as the shipping step says."
+          actual: "The review shows \"Shipping (Pickup): $18.00\"."
+          failure_step: "Step 5: Place the order with the suggested payment, and then go to Home."
+  # The note of the first order is in the second one.
+  - id: cw-two-orders-in-a-row
+    name: Place two orders for two places
+    brief:
+      title: Notes for the driver
+      intended_behavior: >-
+        An order can carry a note for the driver. Each order has its own address, note, shipping
+        and payment.
+    steps:
+      - "Sign in as Marco Bell (marco@northgate.example). The one-time code arrives in the messages of the app."
+      - "Order 3 x Chai Spice Mix 500 g for the Riverside Kiosk, with the note \"Call Marco first\"."
+      - "Then order 2 x Receipt Rolls 20 rolls for the Main Café, with Express shipping and the suggested payment. This order needs nothing else."
+      - "Open the second order."
+    expected_outcome: "Each of the two orders has exactly what was asked for it."
+    step_budget: 176
+    check:
+      steps: [launch, {tap: field_email}, {type: "marco@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "945055"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: chai},
+              {tap: button_search}, {tap: Chai Spice Mix 500 g}, {tap: field_quantity}, {type: "3"},
+              {tap: Add to cart}, {tap: tab_cart}, {tap: Check out}, {tap: Riverside Kiosk},
+              {tap: field_note}, {type: Call Marco first}, {press: back}, {tap: "Next: shipping"},
+              {tap: "Next: payment"}, {tap: "Next: review"}, {tap: Place order}, {tap: tab_catalog},
+              {tap: field_search}, {type: receipt}, {tap: button_search},
+              {tap: Receipt Rolls 20 rolls}, {tap: field_quantity}, {type: "2"}, {tap: Add to cart},
+              {tap: tab_cart}, {tap: Check out}, {tap: "Next: shipping"}, {tap: Express},
+              {tap: "Next: payment"}, {tap: "Next: review"}, {tap: Place order}, {tap: View order},
+              wait]
+      expect:
+        db: cratewise.db
+        query: "select group_concat(address_label||'|'||note||'|'||lines, '; ') from (select o.address_label, o.note, (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position)) as lines from orders o where o.id>1048 order by o.id);"
+        equals: "Riverside Kiosk|Call Marco first|Chai Spice Mix 500 g x3; Main Café||Receipt Rolls 20 rolls x2"
+    bugs:
+      - id: confirmation-shows-default-address
+        reference: {kind: entered, note: "step 2 chooses the Riverside Kiosk, and the review shows it"}
+        reference_report:
+          summary: "The confirmation names another address than the chosen one"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "chai" into the search field.
+            - Tap Search.
+            - Tap Chai Spice Mix 500 g.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Riverside Kiosk.
+            - Type "Call Marco first" into the Note field.
+            - Press Back.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - "Tap Next: review."
+            - Tap Place order.
+          expected: "The confirmation of the first order says that it goes to Riverside Kiosk."
+          actual: "The confirmation says \"Standard delivery to Main Café\"."
+          failure_step: "Step 2: Order 3 x Chai Spice Mix 500 g for the Riverside Kiosk, with the note \"Call Marco first\"."
+      - id: next-order-copies-note
+        reference_report:
+          summary: "The next order gets the note of the order before it"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "chai" into the search field.
+            - Tap Search.
+            - Tap Chai Spice Mix 500 g.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Riverside Kiosk.
+            - Type "Call Marco first" into the Note field.
+            - Press Back.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - "Tap Next: review."
+            - Tap Place order.
+            - Tap Catalog.
+            - Type "receipt" into the search field.
+            - Tap Search.
+            - Tap Receipt Rolls 20 rolls.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - Tap Express.
+            - "Tap Next: payment."
+            - "Tap Next: review."
+          expected: "The second order has no note."
+          actual: "Nobody typed a note for the second order, but its review and the order itself show \"Note for Main Café: Call Marco first\", the note of the first order."
+          failure_step: "Step 3: Then order 2 x Receipt Rolls 20 rolls for the Main Café, with Express shipping and the suggested payment. This order needs nothing else."
+  # Large quantities are cut down at the next start.
+  - id: cw-cart-over-lunch
+    name: Continue with a cart after a break
+    brief:
+      title: A cart that waits
+      intended_behavior: >-
+        The cart belongs to the person who is signed in and waits until it is ordered.
+    steps:
+      - "Sign in as Marco Bell (marco@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 14 x Cup Lids 100 pieces, 12 x Sea Salt 1 kg and 3 x Paper Towels 12 rolls in the cart."
+      - "Close the app completely and open it again."
+      - "Add 1 x Butter 500 g, and order everything with the suggested address, shipping and payment."
+      - "Open the new order."
+    expected_outcome: "The order has everything that Marco put in the cart before and after the break."
+    step_budget: 192
+    check:
+      steps: [launch, {tap: field_email}, {type: "marco@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "945055"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: lids},
+              {tap: button_search}, {tap: Cup Lids 100 pieces}, {tap: field_quantity}, {type: "14"},
+              {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search}, {type: salt},
+              {tap: button_search}, {tap: Sea Salt 1 kg}, {tap: field_quantity}, {type: "12"},
+              {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search}, {type: towels},
+              {tap: button_search}, {tap: Paper Towels 12 rolls}, {tap: field_quantity},
+              {type: "3"}, {tap: Add to cart}, relaunch, {tap: tab_catalog}, {tap: field_search},
+              {type: butter}, {tap: button_search}, {tap: Butter 500 g}, {tap: Add to cart},
+              {tap: tab_cart}, {tap: Check out}, {tap: "Next: shipping"}, {tap: "Next: payment"},
+              {tap: "Next: review"}, {tap: Place order}, {tap: View order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position)) from orders o where id=1049;"
+        equals: "Cup Lids 100 pieces x14, Sea Salt 1 kg x12, Paper Towels 12 rolls x3, Butter 500 g x1"
+    bugs:
+      - id: catalog-shows-previous-price
+        marker: "Price: $15.40"
+        reference: {kind: cross-check, note: "the product screen, one tap later, and the cart show $16.60"}
+        reference_report:
+          summary: "The catalog list shows another price than the product"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "lids" into the search field.
+            - Tap Search.
+            - Tap Cup Lids 100 pieces.
+            - Type "14" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "salt" into the search field.
+            - Tap Search.
+            - Tap Sea Salt 1 kg.
+            - Type "12" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "towels" into the search field.
+            - Tap Search.
+          expected: "The list shows Paper Towels 12 rolls for $16.60, like the product itself and the cart."
+          actual: "The list shows Paper Towels 12 rolls with \"Price: $15.40\"."
+          failure_step: "Step 2: Put 14 x Cup Lids 100 pieces, 12 x Sea Salt 1 kg and 3 x Paper Towels 12 rolls in the cart."
+      - id: restart-caps-quantities
+        reference_report:
+          summary: "After a restart the cart has at most 9 units of a product"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "lids" into the search field.
+            - Tap Search.
+            - Tap Cup Lids 100 pieces.
+            - Type "14" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "salt" into the search field.
+            - Tap Search.
+            - Tap Sea Salt 1 kg.
+            - Type "12" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "towels" into the search field.
+            - Tap Search.
+            - Tap Paper Towels 12 rolls.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Launch Cratewise again after a force stop.
+            - Tap Catalog.
+            - Type "butter" into the search field.
+            - Tap Search.
+            - Tap Butter 500 g.
+            - Tap Add to cart.
+            - Tap Cart.
+          expected: "The cart keeps 14 Cup Lids and 12 Sea Salt."
+          actual: "After the restart the cart quantities are lower: the order has \"Cup Lids 100 pieces × 9: $50.40\"."
+          failure_step: "Step 3: Close the app completely and open it again."
+  # Only wrong values and rows on screens; the new order is right.
+  - id: cw-what-is-on-its-way
+    name: Repeat an order that is on its way
+    brief:
+      title: Orders by status
+      intended_behavior: >-
+        The list of orders can be narrowed to one status. What a person sees in it depends on the
+        role.
+    steps:
+      - "Sign in as Marco Bell (marco@northgate.example). The one-time code arrives in the messages of the app."
+      - "In Orders, show only the orders that are shipped."
+      - "Open the newest of your orders in this list and put its products in the cart with Order again."
+      - "Look up \"coffee\" in the catalog and read the list."
+      - "Order the cart for the Riverside Kiosk with the suggested shipping and payment."
+    expected_outcome: "A new order for the Riverside Kiosk has the same products and quantities as the shipped one."
+    step_budget: 108
+    check:
+      steps: [launch, {tap: field_email}, {type: "marco@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "945055"},
+              {tap: Sign in}, {tap: tab_orders}, {tap: "Status: all"}, {tap: Shipped},
+              {tap: "CW-1042"}, {tap: Order again}, {tap: tab_catalog}, {tap: field_search},
+              {type: coffee}, {tap: button_search}, {tap: tab_cart}, {tap: Check out},
+              {tap: Riverside Kiosk}, {tap: "Next: shipping"}, {tap: "Next: payment"},
+              {tap: "Next: review"}, {tap: Place order}, {tap: View order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position))||'|'||address_label from orders o where id=1049;"
+        equals: "Oat Milk 6 x 1 l x5, House Blend Coffee 1 kg x3|Riverside Kiosk"
+    bugs:
+      - id: status-filter-shows-team-orders
+        reference: {kind: cross-check, note: "the list without the filter has only orders of Marco Bell, and Price rules says that a member sees only their own orders"}
+        reference_report:
+          summary: "The status filter shows a member the orders of other people"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - "Tap Status: all."
+            - Tap Shipped.
+          expected: "The list shows one order of Marco Bell, because a member sees only their own orders."
+          actual: "The list shows orders of \"Grace Okafor\", Dana Reyes and Priya Shah."
+          failure_step: "Step 2: In Orders, show only the orders that are shipped."
+      - id: catalog-shows-previous-price
+        marker: "Price: $9.25"
+        reference: {kind: cross-check, note: "the product screen shows $9.75 and says that this is the new price"}
+        reference_report:
+          summary: "The catalog list shows another price than the product"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - "Tap Status: all."
+            - Tap Shipped.
+            - Tap CW-1042.
+            - Tap Order again.
+            - Tap Catalog.
+            - Type "coffee" into the search field.
+            - Tap Search.
+          expected: "The list shows Decaf Coffee 250 g for $9.75, the price since 21 August."
+          actual: "The list shows Decaf Coffee 250 g with \"Price: $9.25\"."
+          failure_step: "Step 4: Look up \"coffee\" in the catalog and read the list."
+  # Only wrong texts on screens; the phone number is saved.
+  - id: cw-tomas-looks-around
+    name: Look around as a viewer
+    brief:
+      title: Viewers
+      intended_behavior: >-
+        A viewer follows what the team orders and has in stock. Prices and changes of orders are
+        for the other roles. The own phone number belongs to the account of the viewer.
+    steps:
+      - "Sign in as Tomas Lind (tomas@northgate.example). The one-time code arrives in the messages of the app."
+      - "Look up \"flour\" in the catalog and open Bread Flour 5 kg. Read its stock."
+      - "Go to Orders and open the newest order that contains flour."
+      - "In your account, set your phone number to 555-0188."
+    expected_outcome: "Tomas has the new phone number, and nothing else has changed."
+    step_budget: 100
+    check:
+      steps: [launch, {tap: field_email}, {type: "tomas@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "571973"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: flour},
+              {tap: button_search}, {tap: Bread Flour 5 kg}, {tap: tab_orders}, {tap: field_search},
+              {type: flour}, {tap: button_search}, {tap: "CW-1047"}, {tap: tab_more},
+              {tap: Account}, {tap: field_phone}, {type: "555-0188"}, {tap: Save phone}, wait]
+      expect:
+        db: cratewise.db
+        query: "select phone||'|'||order_updates||'|'||(select count(*) from orders) from users where id=4;"
+        equals: "555-0188|1|28"
+    bugs:
+      - id: viewer-sees-product-price
+        reference: {kind: cross-check, note: "the list one tap before says that the price is hidden, and Price rules says that a viewer sees no prices"}
+        reference_report:
+          summary: "The product screen shows a viewer the price"
+          steps:
+            - Launch Cratewise.
+            - Type "tomas@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "571973" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "flour" into the search field.
+            - Tap Search.
+            - Tap Bread Flour 5 kg.
+          expected: "The product says that the price is hidden, like the list, because a viewer sees no prices."
+          actual: "The product shows \"Price: $12.40\" to Tomas Lind, who is a viewer."
+          failure_step: "Step 2: Look up \"flour\" in the catalog and open Bread Flour 5 kg. Read its stock."
+      - id: order-list-counts-two-lines
+        reference: {kind: cross-check, note: "the order has a row Units with 8 and lists its three products"}
+        reference_report:
+          summary: "The order list shows too few units for an order with three products"
+          steps:
+            - Launch Cratewise.
+            - Type "tomas@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "571973" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "flour" into the search field.
+            - Tap Search.
+            - Tap Bread Flour 5 kg.
+            - Tap Orders.
+          expected: "The row of CW-1047 shows 8 units, like the order itself."
+          actual: "The row of CW-1047 shows \"7 units\"."
+          failure_step: "Step 3: Go to Orders and open the newest order that contains flour."
+  # The PO number is on the review and missing on the order, only because there is a note too.
+  - id: cw-note-and-number
+    name: Order with all details
+    brief:
+      title: Details of an order
+      intended_behavior: >-
+        An order can have a purchase number for the invoice and a note for the driver, and both
+        are part of the stored order.
+    steps:
+      - "Sign in as Grace Okafor (grace@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 3 x Butter 500 g, 3 x Yogurt 1 kg and 3 x Brown Sugar 2 kg in the cart."
+      - "Order them for the Hilltop Bakery with the suggested shipping. Payment is an invoice of 30 days. The PO number is HB-95, and the note is \"Use the cold box\"."
+      - "Open the new order from the list in Orders."
+    expected_outcome: "The new order has every detail that Grace gave in the checkout."
+    step_budget: 200
+    check:
+      steps: [launch, {tap: field_email}, {type: "grace@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "835432"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: butter},
+              {tap: button_search}, {tap: Butter 500 g}, {tap: field_quantity}, {type: "3"},
+              {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search}, {type: yogurt},
+              {tap: button_search}, {tap: Yogurt 1 kg}, {tap: field_quantity}, {type: "3"},
+              {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search}, {type: brown},
+              {tap: button_search}, {tap: Brown Sugar 2 kg}, {tap: field_quantity}, {type: "3"},
+              {tap: Add to cart}, {tap: tab_cart}, {tap: Check out}, {tap: Hilltop Bakery},
+              {tap: field_note}, {type: Use the cold box}, {press: back}, {tap: "Next: shipping"},
+              {tap: "Next: payment"}, {tap: "Invoice, 30 days"}, {tap: field_po_number},
+              {type: "HB-95"}, {press: back}, {tap: "Next: review"}, {tap: Place order},
+              {tap: tab_orders}, {tap: "CW-1049"}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position))||'|'||address_label||'|'||shipping||'|'||terms_days||'|'||po_number||'|'||note from orders o where id=1049;"
+        equals: "Butter 500 g x3, Yogurt 1 kg x3, Brown Sugar 2 kg x3|Hilltop Bakery|Standard|30|HB-95|Use the cold box"
+    bugs:
+      - id: order-list-counts-two-lines
+        marker: "6 units"
+        reference: {kind: entered, note: "step 2 puts 3 + 3 + 3 = 9 units in the cart, and the order has a row Units with 9"}
+        reference_report:
+          summary: "The order list shows too few units for an order with three products"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "butter" into the search field.
+            - Tap Search.
+            - Tap Butter 500 g.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "yogurt" into the search field.
+            - Tap Search.
+            - Tap Yogurt 1 kg.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "brown" into the search field.
+            - Tap Search.
+            - Tap Brown Sugar 2 kg.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - Type "Use the cold box" into the Note field.
+            - Press Back.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Tap Invoice, 30 days.
+            - Type "HB-95" into the PO number field.
+            - Press Back.
+            - "Tap Next: review."
+            - Tap Place order.
+            - Tap Orders.
+          expected: "The row of CW-1049 shows 9 units, like the order itself."
+          actual: "The row of CW-1049 shows \"6 units\"."
+          failure_step: "Step 4: Open the new order from the list in Orders."
+      - id: order-drops-po-number-with-note
+        reference_report:
+          summary: "An order with a note loses its PO number"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "butter" into the search field.
+            - Tap Search.
+            - Tap Butter 500 g.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "yogurt" into the search field.
+            - Tap Search.
+            - Tap Yogurt 1 kg.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "brown" into the search field.
+            - Tap Search.
+            - Tap Brown Sugar 2 kg.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - Type "Use the cold box" into the Note field.
+            - Press Back.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Tap Invoice, 30 days.
+            - Type "HB-95" into the PO number field.
+            - Press Back.
+            - "Tap Next: review."
+            - Tap Place order.
+            - Tap Orders.
+            - Tap CW-1049.
+          expected: "The order shows the PO number HB-95, like the review."
+          actual: "The order shows \"PO number: none\", although HB-95 was typed in the checkout and the review had it."
+          failure_step: "Step 4: Open the new order from the list in Orders."

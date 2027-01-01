@@ -32,19 +32,21 @@ _ON = re.compile(r'QgbFlags\.on\("([^"]+)"\)')
 _HELDOUT_DIR = corpus.heldout_dir()
 
 
+def _spec(app_id: str) -> dict:
+    return yaml.safe_load(corpus.spec_path(app_id).read_text())
+
+
 def _journey_apps() -> list[str]:
-    """Public journey apps, plus the held-out split when one is configured."""
-    return sorted(set(corpus.public_apps()) | set(corpus.heldout_apps()))
+    """Public journey apps, plus the held-out split when one is configured. Without the
+    apps whose source is in this repository: tests/test_app_source.py reads that source."""
+    return sorted(a for a in set(corpus.public_apps()) | set(corpus.heldout_apps())
+                  if not (_spec(a).get("build") or {}).get("source"))
 
 
 def _restore_heldout(monkeypatch, app_id: str) -> None:
     """Re-point QGB_HELDOUT_DIR at the collection-time split for a held-out app."""
     if _HELDOUT_DIR is not None and app_id not in corpus.public_apps():
         monkeypatch.setenv(corpus.HELDOUT_ENV, str(_HELDOUT_DIR))
-
-
-def _spec(app_id: str) -> dict:
-    return yaml.safe_load(corpus.spec_path(app_id).read_text())
 
 
 def _sites(bug: dict) -> list[dict]:

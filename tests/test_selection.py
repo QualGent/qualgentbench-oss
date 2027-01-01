@@ -138,7 +138,7 @@ def test_filters_intersect(tmp_path):
     ({"selection": "nope"}, "Available: .*journey-smoke-v1"),
     ({"selection": "../x"}, "Unknown selection"),
     ({"case_difficulty": "D9"}, "Valid: D1, D2, D3, D4"),
-    ({"tags": "nope"}, "Valid: data-entry"),
+    ({"tags": "nope"}, "Valid: .*data-entry"),
     ({"defect_type": "nope"}, "Valid: wrong-value, .*side-effect"),
 ])
 def test_an_unknown_name_is_refused_with_the_valid_ones(filters, message):

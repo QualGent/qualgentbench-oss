@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every input and every control that a test may need has a stable resource id. -->
+<resources>
+    <item name="tab_home" type="id" />
+    <item name="tab_catalog" type="id" />
+    <item name="tab_cart" type="id" />
+    <item name="tab_orders" type="id" />
+    <item name="tab_more" type="id" />
+    <item name="nav_up" type="id" />
+    <item name="field_email" type="id" />
+    <item name="field_code" type="id" />
+    <item name="field_search" type="id" />
+    <item name="button_search" type="id" />
+    <item name="field_quantity" type="id" />
+    <item name="field_coupon" type="id" />
+    <item name="field_po_number" type="id" />
+    <item name="field_note" type="id" />
+    <item name="field_label" type="id" />
+    <item name="field_street" type="id" />
+    <item name="field_city" type="id" />
+    <item name="field_phone" type="id" />
+    <item name="field_limit" type="id" />
+    <item name="field_stock" type="id" />
+    <item name="field_reorder_level" type="id" />
+    <item name="field_name" type="id" />
+    <item name="switch_order_updates" type="id" />
+    <item name="switch_invoice_reminders" type="id" />
+    <item name="check_in_stock" type="id" />
+</resources>

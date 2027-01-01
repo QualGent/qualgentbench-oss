@@ -1,0 +1,5 @@
+.gradle/
+build/
+local.properties
+# Written by scripts/build_app.py from its template for each build, then removed.
+app/src/main/java/ai/qualgent/bench/cratewise/QgbFlags.kt
