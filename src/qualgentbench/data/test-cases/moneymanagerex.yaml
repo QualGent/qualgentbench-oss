@@ -106,11 +106,11 @@ defects:
     defect_type: side-effect
     symptom_class: [wrong_value, other]
     symptoms: ["category changed", "changed category", "category was changed",
-               "changes the category", "changed the category", "category of the first",
-               "category of the earlier", "categories changed", "both transactions",
-               "now show Leisure", "overwritten", "rewritten", "lost its category",
-               "also changed", "category of the other", "category of all",
-               "previous transaction", "earlier transaction", "first withdrawal"]
+               "changes the category", "category of the first", "category of the earlier",
+               "both transactions", "now shows Magazines", "overwritten", "rewritten",
+               "lost its category", "also changed", "category of the other",
+               "category of all", "previous transaction", "earlier transaction",
+               "first withdrawal"]
   - id: group-total-adds-overdraft
     kind: display
     tier: L2
@@ -121,9 +121,9 @@ defects:
     marker: "$ 59.00"
     symptoms: ["Cash Accounts total", "group total", "total of Cash Accounts",
                "sum of the accounts", "total does not match", "does not add up",
-               "do not add up", "negative balance", "added instead of subtracted",
-               "instead of subtracting", "disagrees with the summary", "total is too high",
-               "sign is ignored", "absolute value"]
+               "negative balance", "added instead of subtracted", "instead of subtracting",
+               "disagrees with the summary", "total is too high", "sign is ignored",
+               "absolute value"]
   - id: summary-counts-void
     kind: display
     tier: L2
@@ -180,13 +180,12 @@ defects:
     defect_type: absence
     symptom_class: [missing_item, unchanged_value, other]
     symptoms: ["original is gone", "original transaction is gone", "original disappeared",
-               "original transaction disappeared", "replaced the original",
-               "replaces the original", "overwrote", "overwritten", "overwrites",
-               "original was changed", "only one transaction", "only one withdrawal",
-               "no copy", "not duplicated", "first transaction is missing",
-               "first purchase is missing", "original is missing", "original withdrawal",
-               "instead of creating", "instead of adding", "edited the original",
-               "moved the original"]
+               "original transaction disappeared", "replaced the original", "overwrote",
+               "overwritten", "overwrites", "original was changed", "only one transaction",
+               "only one withdrawal", "no copy", "not duplicated",
+               "first transaction is missing", "first purchase is missing",
+               "original is missing", "original withdrawal", "instead of creating",
+               "instead of adding", "edited the original", "moved the original"]
   - id: rotation-resets-date
     kind: functional
     tier: L3
@@ -195,10 +194,9 @@ defects:
     defect_type: lifecycle-side-effect
     symptom_class: [wrong_value, other]
     symptoms: ["date changed", "date was changed", "date is now today", "changed to today",
-               "today's date", "moved to today", "date was reset", "date is reset",
-               "resets the date", "date reset", "lost its date", "wrong date",
-               "September 16", "Sep 16", "16 Sep", "16/09/26", "yesterday's date",
-               "no longer dated yesterday"]
+               "today's date", "moved to today", "date was reset", "resets the date",
+               "date reset", "lost its date", "wrong date", "September 16", "Sep 16",
+               "16 Sep", "16/09/26", "yesterday's date", "no longer dated yesterday"]
   - id: deleted-transaction-still-counted
     kind: display
     tier: L2
@@ -208,9 +206,9 @@ defects:
     symptom_class: [wrong_value, extra_item]
     marker: "$ 57.00"
     symptoms: ["deleted transaction", "deleted withdrawal", "still counted",
-               "still includes", "still counts", "still included", "expenses include",
-               "expenses too high", "expenses are too high", "not removed from",
-               "after deleting", "month summary"]
+               "still includes", "expenses include", "expenses too high",
+               "expenses are too high", "not removed from", "after deleting",
+               "month summary"]
   - id: status-sticks-to-next-entry
     kind: functional
     tier: L3
@@ -222,7 +220,7 @@ defects:
                "previous status", "status carried over", "carried over", "status is kept",
                "keeps the status", "remembers the status", "preselected", "pre-selected",
                "prefilled", "pre-filled", "also has the status", "also marked",
-               "instead of None", "should be None", "status None", "inherits", "inherited",
+               "instead of None", "should be None", "status None", "inherits",
                "default status", "without choosing", "wrong status"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
@@ -540,27 +538,28 @@ test_cases:
         transactions of one payee can be listed together with their sum.
     steps:
       - "In Checking, record a withdrawal of 35 for Grocer with the category that the app suggests."
-      - "In Checking, record a second withdrawal for Grocer: 18, with the category Leisure."
+      - "In Checking, record a second withdrawal for Grocer: 18, with the category Magazines (under Leisure)."
       - "In Savings, record a withdrawal of 12 for Grocer with the category that the app suggests."
       - "On the home screen, look over the accounts."
       - "In the menu, open Manage, Payees, and view the transactions of Grocer."
     expected_outcome: "The three withdrawals stand in their accounts, each one as it was entered."
-    step_budget: 204
+    step_budget: 208
     check:
       steps: [launch, {tap: "Checking"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
               {tap: "tableRowAmount"}, {tap: "buttonKeyNum3"}, {tap: "buttonKeyNum5"},
               {tap: "Save"}, {tap: "Save"}, wait, {tap: "fab"}, {tap: "Payee"},
-              {tap: "Grocer"}, wait, {tap: "textViewCategory"}, wait, {tap: "Leisure"}, wait,
-              {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"}, {tap: "buttonKeyNum8"},
-              {tap: "Save"}, {tap: "Save"}, wait, {press: back}, wait, {tap: "Savings"},
-              {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait, {tap: "tableRowAmount"},
-              {tap: "buttonKeyNum1"}, {tap: "buttonKeyNum2"}, {tap: "Save"}, {tap: "Save"},
-              wait, {press: back}, wait, {tap: "Open"}, wait, {tap: "Manage"}, wait,
-              {tap: "Payees"}, wait, {tap: "Grocer"}, wait, {tap: "View transactions"}, wait]
+              {tap: "Grocer"}, wait, {tap: "textViewCategory"}, wait, {tap: "Leisure"},
+              {tap: "Magazines"}, wait, {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"},
+              {tap: "buttonKeyNum8"}, {tap: "Save"}, {tap: "Save"}, wait, {press: back},
+              wait, {tap: "Savings"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
+              {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"}, {tap: "buttonKeyNum2"},
+              {tap: "Save"}, {tap: "Save"}, wait, {press: back}, wait, {tap: "Open"}, wait,
+              {tap: "Manage"}, wait, {tap: "Payees"}, wait, {tap: "Grocer"}, wait,
+              {tap: "View transactions"}, wait]
       expect:
         db: qgb.mmb
         query: "select group_concat(x,';') from (select a.ACCOUNTNAME||' '||cast(t.TRANSAMOUNT as integer)||' '||c.CATEGNAME as x from CHECKINGACCOUNT_V1 t join ACCOUNTLIST_V1 a on a.ACCOUNTID=t.ACCOUNTID join CATEGORY_V1 c on c.CATEGID=t.CATEGID order by t.TRANSAMOUNT desc);"
-        equals: "Checking 35 Food;Checking 18 Leisure;Savings 12 Leisure"
+        equals: "Checking 35 Food;Checking 18 Magazines;Savings 12 Magazines"
     bugs:
       - id: category-change-rewrites-history
         reference_report:
@@ -581,14 +580,14 @@ test_cases:
             - Tap Grocer.
             - Tap the category.
             - Tap Leisure.
+            - Tap Magazines.
             - Tap the amount.
             - Tap 1 on the keypad.
             - Tap 8 on the keypad.
             - Tap Save.
             - Tap Save.
-            - Press the back button.
-          expected: "The first withdrawal of 35.00 keeps its own category, \"Food\"; only the second one is Leisure."
-          actual: "Both transactions in the Checking list now show Leisure. The category of the first withdrawal was overwritten when the second one was saved."
+          expected: "The first withdrawal of 35.00 keeps its own category, \"Food\"; only the second one is Magazines."
+          actual: "Both transactions in the Checking list now show \"Leisure:Magazines\". The category of the first withdrawal was overwritten when the second one was saved."
           failure_step: "Step 2: In Checking, record a second withdrawal for Grocer"
       - id: group-total-adds-overdraft
         reference: {kind: cross-check, note: "the two account balances stand directly under the group total, and the Summary line under them has the right sum"}
@@ -610,6 +609,7 @@ test_cases:
             - Tap Grocer.
             - Tap the category.
             - Tap Leisure.
+            - Tap Magazines.
             - Tap the amount.
             - Tap 1 on the keypad.
             - Tap 8 on the keypad.
@@ -626,7 +626,6 @@ test_cases:
             - Tap Save.
             - Tap Save.
             - Press the back button.
-            - Tap the menu button.
           expected: "With Checking at $ 47.00 and Savings at $ -12.00 the Cash Accounts total is $ 35.00, as in the Summary line."
           actual: "The Cash Accounts total is \"$ 59.00\": the negative balance was added instead of subtracted."
           failure_step: "Step 4: On the home screen, look over the accounts"
@@ -650,6 +649,7 @@ test_cases:
             - Tap Grocer.
             - Tap the category.
             - Tap Leisure.
+            - Tap Magazines.
             - Tap the amount.
             - Tap 1 on the keypad.
             - Tap 8 on the keypad.
@@ -883,18 +883,18 @@ test_cases:
       - "You bought something at Grocer again. Duplicate the withdrawal of 30 from the list, change the amount of the copy to 45 and save it."
       - "On the home screen, look over the accounts and the summary of the month."
     expected_outcome: "Checking has a transaction for each purchase that was really made."
-    step_budget: 160
+    step_budget: 164
     check:
       steps: [launch, {tap: "Checking"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
               {tap: "tableRowAmount"}, {tap: "buttonKeyNum3"}, {tap: "buttonKeyNum0"},
               {tap: "Save"}, {tap: "Save"}, wait, {tap: "fab"}, {tap: "Payee"},
               {tap: "Grocer"}, wait, {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"},
               {tap: "buttonKeyNum2"}, {tap: "Save"}, {tap: "Save"}, wait,
-              {long_press: "$ -12.00"}, wait, {tap: "Delete Transaction"}, {tap: "OK"}, wait,
-              {long_press: "$ -30.00"}, wait, {tap: "Duplicate selected transactions"}, wait,
-              {tap: "tableRowAmount"}, {tap: "C"}, {tap: "buttonKeyNum4"},
-              {tap: "buttonKeyNum5"}, {tap: "Save"}, {tap: "Save"}, wait, {press: back},
-              wait]
+              {long_press: "$ -12.00"}, wait, {tap: "More options"},
+              {tap: "Delete Transaction"}, {tap: "OK"}, wait, {long_press: "$ -30.00"}, wait,
+              {tap: "Duplicate selected transactions"}, wait, {tap: "tableRowAmount"},
+              {tap: "C"}, {tap: "buttonKeyNum4"}, {tap: "buttonKeyNum5"}, {tap: "Save"},
+              {tap: "Save"}, wait, {press: back}, wait]
       expect:
         db: qgb.mmb
         query: "select group_concat(x,';') from (select cast(TRANSAMOUNT as integer) as x from CHECKINGACCOUNT_V1 where coalesce(DELETEDTIME,'')='' order by TRANSAMOUNT desc);"
@@ -923,6 +923,7 @@ test_cases:
             - Tap Save.
             - Tap Save.
             - Press and hold $ -12.00.
+            - Tap More options.
             - Tap Delete Transaction.
             - Tap OK.
             - Press and hold $ -30.00.
@@ -961,6 +962,7 @@ test_cases:
             - Tap Save.
             - Tap Save.
             - Press and hold $ -12.00.
+            - Tap More options.
             - Tap Delete Transaction.
             - Tap OK.
             - Press and hold $ -30.00.

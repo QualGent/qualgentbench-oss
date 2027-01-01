@@ -4,7 +4,7 @@
 cases:
   mmex-v3-groceries-and-magazines:
     category-change-rewrites-history:
-      - {kind: value, step: 2, observed: "Leisure", expected: "Food", description: "The withdrawal of 35.00 was saved with Food, and the Checking list now shows Leisure for it. Saving the second purchase changed the category of the first one."}
+      - {kind: value, step: 2, observed: "Leisure:Magazines", expected: "Food", description: "The withdrawal of 35.00 was saved with Food, and the Checking list now shows Magazines for it. Saving the second purchase changed the category of the first one."}
       - {kind: behaviour, step: 2, observed: "", expected: "", description: "When I save a transaction with a different category, the app also changes the category of an earlier transaction of the same payee."}
       - {kind: terse, step: 2, observed: "", expected: "Food", description: "First withdrawal lost its category."}
     group-total-adds-overdraft:

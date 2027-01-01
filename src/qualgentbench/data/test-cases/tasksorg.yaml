@@ -150,10 +150,10 @@ defects:
     symptom_class: [missing_item, other]
     symptoms: ["lost its subtasks", "lost the subtasks", "lost their subtasks",
                "subtasks are gone", "subtasks are missing", "subtasks disappeared",
-               "subtasks moved", "moved to the copy", "moves the subtasks",
-               "moved the subtasks", "no longer has", "has no subtasks", "no subtasks",
-               "without subtasks", "original is empty", "not copied", "only one of the two",
-               "original has lost", "without its subtasks"]
+               "subtasks moved", "moved to the copy", "moves the subtasks", "no longer has",
+               "has no subtasks", "no subtasks", "without subtasks", "original is empty",
+               "not copied", "only one of the two", "original has lost",
+               "without its subtasks"]
   - id: subtask-completes-siblings
     kind: functional
     tier: L4
@@ -162,10 +162,9 @@ defects:
     defect_type: side-effect
     symptom_class: [missing_item, other, wrong_value]
     symptoms: ["also completed", "completed as well", "completed too", "both subtasks",
-               "other subtask", "Chargers was completed", "Chargers is completed",
-               "completed Chargers", "completes Chargers", "Chargers disappeared",
-               "Chargers is gone", "Chargers is missing", "Chargers is no longer",
-               "marked Chargers", "sibling", "all subtasks"]
+               "other subtask", "Chargers was completed", "completed Chargers",
+               "Chargers disappeared", "Chargers is gone", "Chargers is missing",
+               "Chargers is no longer", "marked Chargers", "sibling", "all subtasks"]
   - id: due-change-drops-repeat
     kind: functional
     tier: L3
@@ -190,8 +189,7 @@ defects:
                "due time is missing", "lost its due time", "lost the due time",
                "lost its time", "time is gone", "time was removed", "time disappeared",
                "time is missing", "time was dropped", "time was cleared", "time was lost",
-               "without a time", "no due time", "no time", "only the date", "time of day",
-               "5 PM is gone"]
+               "without a time", "no due time", "no time", "only the date", "5 PM is gone"]
   - id: repeat-clears-description
     kind: functional
     tier: L3
@@ -204,7 +202,7 @@ defects:
                "description was cleared", "description was deleted", "description was lost",
                "lost its description", "lost the description", "no description",
                "without its description", "empty description", "note is gone",
-               "notes are gone", "description is no longer"]
+               "description is no longer"]
   - id: repeat-count-drops-two
     kind: display
     tier: L2
@@ -238,8 +236,7 @@ defects:
     marker: "There are no tasks here"
     symptoms: ["search finds nothing", "finds nothing", "found nothing",
                "search found nothing", "no results", "no search results", "empty result",
-               "result is empty", "results are empty", "nothing was found",
-               "nothing is found", "does not find", "did not find", "cannot be found",
+               "result is empty", "nothing was found", "does not find", "cannot be found",
                "not found by", "search returns", "search with a space", "two words",
                "space in"]
 

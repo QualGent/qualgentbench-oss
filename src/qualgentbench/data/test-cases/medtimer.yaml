@@ -255,12 +255,11 @@ defects:
     defect_type: state-dependent
     symptom_class: [wrong_value, unchanged_value, other]
     symptoms: ["stock went back", "stock is back", "back to 10", "stock reverted",
-               "stock was reset", "stock is reset", "reset the stock", "resets the stock",
-               "reset its stock", "resets its stock", "before the refill", "refill lost",
-               "old stock", "earlier stock", "previous stock", "original stock",
-               "stock changed", "changed the stock", "stock was lost", "refill was lost",
-               "refill is gone", "lost the refill", "stock dropped", "stock is wrong",
-               "wrong stock"]
+               "stock was reset", "reset the stock", "reset its stock", "before the refill",
+               "refill lost", "old stock", "earlier stock", "previous stock",
+               "original stock", "stock changed", "changed the stock", "stock was lost",
+               "refill was lost", "refill is gone", "lost the refill", "stock dropped",
+               "stock is wrong", "wrong stock"]
   - id: rotation-clears-stock-unit
     kind: functional
     tier: L3
@@ -272,8 +271,7 @@ defects:
                "unit was cleared", "unit was lost", "lost its unit", "lost the unit",
                "no unit", "without the unit", "without a unit", "unit is empty",
                "unit of the stock", "stock unit", "tablets is gone",
-               "no longer says tablets", "no longer shows tablets", "word tablets",
-               "tablets disappeared"]
+               "no longer says tablets", "word tablets", "tablets disappeared"]
   - id: taken-answers-other-reminders
     kind: functional
     tier: L4
@@ -281,11 +279,11 @@ defects:
     origin: seeded-2027
     defect_type: side-effect
     symptom_class: [wrong_value, other, missing_item]
-    symptoms: ["Aspirin was marked", "Aspirin is marked", "marked Aspirin",
-               "Aspirin as taken", "Aspirin is taken", "Aspirin was taken", "Aspirin dose",
-               "Aspirin reminder", "also marked", "also taken", "also answered",
-               "both reminders", "both doses", "other reminder", "all reminders",
-               "every raised", "Aspirin's stock", "Aspirin stock", "stock of Aspirin"]
+    symptoms: ["Aspirin was marked", "marked Aspirin", "Aspirin as taken",
+               "Aspirin is taken", "Aspirin dose", "Aspirin reminder", "also marked",
+               "also taken", "also answered", "both reminders", "both doses",
+               "other reminder", "all reminders", "every raised", "Aspirin's stock",
+               "stock of Aspirin"]
   - id: dosage-edit-hits-all-reminders
     kind: functional
     tier: L3
@@ -305,10 +303,10 @@ defects:
     origin: seeded-2027
     defect_type: absence
     symptom_class: [extra_item, unchanged_value, other, wrong_value]
-    symptoms: ["still listed", "still in the table", "still shown", "still there",
-               "still appears", "still present", "still contains", "deleted dose",
-               "deleted event", "deleted entry", "not removed", "was not deleted", "remains",
-               "remained", "stays in the table"]
+    symptoms: ["still listed", "still in the table", "still there", "still appears",
+               "still present", "still contains", "deleted dose", "deleted event",
+               "deleted entry", "not removed", "was not deleted", "remains",
+               "stays in the table"]
   - id: skip-after-taken-keeps-stock-down
     kind: display
     tier: L3
@@ -317,11 +315,10 @@ defects:
     defect_type: state-dependent
     symptom_class: [wrong_value, unchanged_value]
     marker: "6 left"
-    symptoms: ["stock was not restored", "stock is not restored", "not given back",
-               "not put back", "not returned", "not added back", "stock stays at 6",
-               "still 6", "stock is still reduced", "still deducted", "deducted although",
-               "should be 10", "stock of Ibuprofen", "Ibuprofen's stock", "Ibuprofen stock",
-               "skipped dose"]
+    symptoms: ["stock was not restored", "not given back", "not put back", "not returned",
+               "not added back", "stock stays at 6", "still 6", "stock is still reduced",
+               "still deducted", "deducted although", "should be 10", "stock of Ibuprofen",
+               "Ibuprofen's stock", "skipped dose"]
   - id: refill-drops-fraction
     kind: display
     tier: L2
@@ -341,9 +338,8 @@ defects:
     defect_type: cross-screen
     symptom_class: wrong_value
     marker: "7 ml"
-    symptoms: ["decimal", "decimals", "rounded", "rounded down", "truncated", "cut off",
-               "fraction", "tabular view shows", "table shows", "dosage column",
-               "overview shows"]
+    symptoms: ["decimal", "rounded", "rounded down", "truncated", "cut off", "fraction",
+               "tabular view shows", "table shows", "dosage column", "overview shows"]
   - id: third-reminder-missing-on-card
     kind: display
     tier: L2

@@ -666,6 +666,48 @@ it from repeating `intended_behavior`); the route, oracle and marker are unchang
 step text does not contain the marker (`journey.echo_haystack`). The lint's
 `reference` rule now fails a `stated` note that names no step or expected outcome.
 
+## Hard-type defect cases (15 cases, QUA-3958, epic QUA-3950, audited at authoring 2027-01-01)
+
+Paid pilots showed that the defect type decides the difficulty: a weak model compares every
+value with what it typed, and misses what it did not touch. These cases carry 27 new defects of
+six types (`defect_type:` beside each defect, `origin: seeded-2027`): side effects, derived
+values, screens that disagree, missing or stale items, faults after one earlier action, and
+fields that change on a rotation. The steps are goals, and no step orders a check. The expected
+outcome is a rule and names no value that a defect breaks. `step_budget` is 4 times the route
+length, and at least 40.
+
+| case | brief promise | oracle checked | verdict | fix |
+|---|---|---|---|---|
+| mmex-v3-groceries-and-magazines | each of three withdrawals as it was entered | account, amount and category of every transaction | matches; the seeded save gives the first withdrawal the category of the second | — |
+| mmex-v3-refund-to-follow-up | only the named statuses were set | type, amount and status of every transaction | matches; the seeded second transaction is stored with F | — |
+| mmex-v3-bank-statement | the status is the only later change | amount, day (today or yesterday) and status of every transaction | matches; the seeded rotation stores today | — |
+| mmex-v3-same-purchase-again | one transaction per purchase really made | amounts of the transactions that are not deleted | matches; the seeded build stores 45 only | — |
+| mmex-v3-monthly-subscription | one scheduled withdrawal of 20.00, nothing in Checking | count, amount, monthly and more than 50 days ahead; no transaction | matches on both arms (display defect only) | — |
+| tasks-v3-second-trip | two complete, independent packing lists | the subtasks of each "Pack for" task | matches; the seeded original has only its new subtask. Either task may be the renamed one | — |
+| tasks-v3-passport-first | the due date is set, one thing is completed | due day, completion of Passport and Chargers, parent of Tickets | matches; the seeded build completes Chargers too | — |
+| tasks-v3-evening-watering | today's watering done, the next one planned with the new time | Water plants open, due tomorrow at 17, its description; Call dentist due tomorrow | matches; the seeded task is completed for good | — |
+| tasks-v3-parcel | the task has everything that was entered | open, due today at 17, its description | matches; the seeded due date has no time | — |
+| tasks-v3-holiday-watering | one watering done, ready for the next | Water plants open, due in 2 days, interval 2, its description; the subtask | matches; the seeded description is empty. The count is a display defect, so the oracle leaves it out | — |
+| medtimer-v3-new-pack | everything that is there after the refill | name, refill size, stock from 37 to 38 | matches; the seeded stock is 10. The fraction is a display defect, so the oracle takes 37 and 37.5 | — |
+| medtimer-v3-tablets | stock in tablets, the planned reminders | unit and the active dosages of Aspirin | matches; the seeded unit is empty | — |
+| medtimer-v3-morning | both screens fit what was done | medicine, amount, status and note of every event | matches; the seeded Aspirin event is TAKEN | — |
+| medtimer-v3-dosages | the amounts that the steps name | the dosages of Aspirin and the amount of the logged dose | matches; the seeded reminders both have 3 | — |
+| medtimer-v3-wrong-entry | the table after the changes | screen: no `2.5` in the table; witness `Dosage`, a header only the table has | matches; the seeded table keeps the deleted dose | — |
+
+How each type is expressed. A side effect, a state fault or a lifecycle fault that breaks the
+end state is functional, with a `db:` oracle over every row the route touches. A derived value
+or a disagreement between screens is a display defect whose marker is the wrong string. Absence
+has three forms that need no change of the scorer: functional, when a stored item is missing
+or an item that must be gone is on the last screen (`absent:`); display, when a wrong string
+takes the place of the missing item (`There are no tasks here`, `2 reminders`); and display,
+when a total still counts an item that is gone. A missing string alone cannot be a display
+defect: the clean build shows it, and the brief often names it.
+
+Not expressible today: a wrong sort order and a text that shows twice, because
+`derive_journey._diff` compares the sets of texts per step; and a wrong date in the form
+`9/21/26` or `Sep 21`, because the diff masks dates. Since the clock is pinned (QUA-2781), a
+per-case switch that turns the mask off, and a diff that compares lists, would be enough.
+
 ## Long and compound pilot cases (12 cases, QUA-3954, epic QUA-3950, audited at authoring 2026-12-31)
 
 A pilot batch of harder cases on defects the four apps already declare, so no APK changed.

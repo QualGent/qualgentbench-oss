@@ -287,13 +287,42 @@ EXPANSION_PERSISTENCE = {("favorite-not-saved", "fossify-gallery"),
                          ("edit-not-saved", "birday")}
 
 
+# The hard-type defects (QUA-3958, `origin: seeded-2027`) that joined three apps of the epic.
+HARD_TYPES = {
+    "moneymanagerex": {"display/content": 5, "lifecycle": 1, "persistence": 4},
+    "tasksorg": {"display/content": 2, "lifecycle": 1, "persistence": 5},
+    "medtimer": {"display/content": 3, "lifecycle": 1, "persistence": 5},
+}
+HARD_TYPE_PERSISTENCE = {
+    ("category-change-rewrites-history", "moneymanagerex"),
+    ("monthly-date-drifts", "moneymanagerex"),
+    ("duplicate-replaces-original", "moneymanagerex"),
+    ("status-sticks-to-next-entry", "moneymanagerex"),
+    ("copy-takes-subtasks", "tasksorg"),
+    ("subtask-completes-siblings", "tasksorg"),
+    ("due-change-drops-repeat", "tasksorg"),
+    ("repeat-clears-description", "tasksorg"),
+    ("repeat-count-drops-two", "tasksorg"),
+    ("rename-restores-old-stock", "medtimer"),
+    ("taken-answers-other-reminders", "medtimer"),
+    ("dosage-edit-hits-all-reminders", "medtimer"),
+    ("skip-after-taken-keeps-stock-down", "medtimer"),
+    ("refill-drops-fraction", "medtimer"),
+}
+
+
 def _after_the_expansion() -> tuple[dict[str, int], dict[str, int]]:
     buckets = dict(AFTER_THE_EPIC)
     for row in EXPANSION_APPS.values():
         for bucket, n in row.items():
             buckets[bucket] += n
+    for row in HARD_TYPES.values():
+        for bucket, n in row.items():
+            buckets[bucket] += n
     per_app = {**PER_APP_AFTER_THE_EPIC,
                **{app: sum(row.values()) for app, row in EXPANSION_APPS.items()}}
+    for app, row in HARD_TYPES.items():
+        per_app[app] += sum(row.values())
     return buckets, per_app
 
 
@@ -312,4 +341,4 @@ def test_the_real_corpus_keeps_exactly_the_retain_list_plus_the_positive_control
     kept = {(r["id"], app) for app, rows in mix.load(corpus.PACKAGED).items()
             for r in rows if r["class"] == "persistence"}
     listed = {**RETAIN_LIST, **POSITIVE_CONTROL_ADDITIONS, **RELEASED_FROM_THE_SPLIT}
-    assert kept == set(listed.items()) | EXPANSION_PERSISTENCE
+    assert kept == set(listed.items()) | EXPANSION_PERSISTENCE | HARD_TYPE_PERSISTENCE
