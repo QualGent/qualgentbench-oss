@@ -376,11 +376,12 @@ private fun Page.checkoutAddress() = with(ui) {
     hint("Step 1 of 4")
     val draft = Store.draft(user.id)
     Store.addresses().forEach { a ->
-        option(if (a.isDefault) "${a.label} (default)" else a.label, a.id == draft.addressId) {
+        option(a.label, a.id == draft.addressId) {
             Store.setDraftAddress(user.id, a.id)
             act.refresh()
         }
         hint(a.text)
+        if (a.isDefault) hint("Default address")
     }
     button("Next: shipping") { act.open("checkout_shipping") }
 }
@@ -438,8 +439,8 @@ private fun Page.checkoutReview() = with(ui) {
         row("Deliver to", address.label)
         row("Arrives", Clock.weekday(Store.arrival(draft.shipping)))
         row("Payment", terms(draft.termsDays))
-        row("PO number", draft.poNumber.ifEmpty { "None" })
-        row("Note", draft.note.ifEmpty { "None" })
+        row("PO number", draft.poNumber.ifEmpty { "No PO number" })
+        row("Note", draft.note.ifEmpty { "No note" })
     }
     card {
         var tax = totals.taxCents
@@ -554,12 +555,12 @@ private fun Page.order() = with(ui) {
         row("Deliver to", o.addressLabel)
         row("Payment", terms(o.termsDays))
         Store.invoice(o.id)?.let { row("Invoice", if (it.paid) "Paid" else Store.dueText(it.dueOn)) }
-        row("PO number", o.poNumber.ifEmpty { "None" })
-        row("Note", o.note.ifEmpty { "None" })
+        row("PO number", o.poNumber.ifEmpty { "No PO number" })
+        row("Note", o.note.ifEmpty { "No note" })
     }
     card {
         lines.forEach { row("${it.name} × ${it.quantity}", if (seesPrices) money(it.priceCents * it.quantity) else HIDDEN_PRICE) }
-        row("Units", "${lines.sumOf { it.quantity }}")
+        row("Units", units(lines.sumOf { it.quantity }))
     }
     if (seesPrices) card {
         amounts(Totals(o.itemsCents, o.volumeCents, o.couponCents, o.shippingCents, o.taxCents), o.coupon, o.shipping)
@@ -641,7 +642,7 @@ private fun Page.receipt() = with(ui) {
         row("Buyer", o.buyer)
         row("Delivered to", o.addressLabel)
         row("Address", o.addressText)
-        row("PO number", o.poNumber.ifEmpty { "None" })
+        row("PO number", o.poNumber.ifEmpty { "No PO number" })
     }
     card { Store.lines(o.id).forEach { row("${it.name} × ${it.quantity}", money(it.priceCents * it.quantity)) } }
     card { amounts(Totals(o.itemsCents, o.volumeCents, o.couponCents, o.shippingCents, o.taxCents), o.coupon, o.shipping) }
@@ -654,7 +655,7 @@ private fun Page.invoices() = with(ui) {
     }
     val found = Store.invoices(user, paid)
     card {
-        row(if (paid) "Paid invoices" else "Unpaid invoices", "${found.size}")
+        row(if (paid) "Paid" else "Unpaid", if (found.size == 1) "1 invoice" else "${found.size} invoices")
         row("Sum", money(found.sumOf { it.order.totalCents }), bold = true)
     }
     found.forEach { invoice ->
