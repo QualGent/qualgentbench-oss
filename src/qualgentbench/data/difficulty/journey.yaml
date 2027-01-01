@@ -3,7 +3,7 @@
 # Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
 # You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
 format: 1
-corpus_version: 073d811295cf
+corpus_version: 80334ab27aaf
 cases:
   aegis-audit-log-after-transfer:
     case_difficulty: D2
@@ -204,6 +204,24 @@ cases:
     tags: []
     defect_types: [loud]
     hard_types: 0
+  birday-v2-correct-a-year:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 38, trigger_depth: 14, shows: compare, needs_state: false, defects: 3, typed: 5}
+    tags: [data-entry, multi-defect, derived-value, unpointed]
+    defect_types: [not-saved, outside-knowledge, wrong-value]
+    hard_types: 0
+  birday-v2-new-friend:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 32, trigger_depth: 17, shows: screen, needs_state: false, defects: 2, typed: 5}
+    tags: [data-entry, multi-defect, derived-value, unpointed]
+    defect_types: [outside-knowledge, wrong-value]
+    hard_types: 0
+  birday-v2-new-last-name:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 45, trigger_depth: 20, shows: state, needs_state: true, defects: 3, typed: 6}
+    tags: [long, persistence, data-entry, multi-defect, derived-value, side-effect, unpointed]
+    defect_types: [lifecycle-side-effect, outside-knowledge, wrong-value]
+    hard_types: 1
   cal-complete-task:
     case_difficulty: D1
     structural: {tier: D1, ref_steps: 9, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 1}
@@ -244,8 +262,8 @@ cases:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 9, trigger_depth: 8, shows: state, needs_state: true, defects: 1, typed: 1}
     tags: [persistence]
-    defect_types: [not-saved]
-    hard_types: 0
+    defect_types: [lifecycle-side-effect]
+    hard_types: 1
   cal-search-event:
     case_difficulty: D1
     structural: {tier: D1, ref_steps: 9, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 2}
@@ -258,6 +276,12 @@ cases:
     tags: []
     defect_types: [not-saved]
     hard_types: 0
+  cal-v2-copy-of-planning:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 21, trigger_depth: 12, shows: state, needs_state: true, defects: 1, typed: 2}
+    tags: [persistence, side-effect, unpointed]
+    defect_types: [lifecycle-side-effect]
+    hard_types: 1
   catima-archive-from-card:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 14, trigger_depth: 11, shows: loud, needs_state: false, defects: 1, typed: 2}
@@ -349,6 +373,18 @@ cases:
     tags: [data-entry]
     defect_types: [loud]
     hard_types: 0
+  catima-v2-points-and-copy:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 45, trigger_depth: 27, shows: screen, needs_state: false, defects: 1, typed: 9}
+    tags: [long, data-entry, derived-value, unpointed]
+    defect_types: [wrong-value]
+    hard_types: 0
+  catima-v2-tidy-two-cards:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 46, trigger_depth: 29, shows: state, needs_state: true, defects: 3, typed: 8}
+    tags: [long, persistence, data-entry, multi-defect, side-effect, unpointed]
+    defect_types: [extra-control, lifecycle-side-effect, wrong-value]
+    hard_types: 1
   contacts-create:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 6, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 1}
@@ -796,6 +832,12 @@ cases:
     tags: []
     defect_types: [derived-value]
     hard_types: 1
+  openscale-v2-correct-and-tidy:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 22, trigger_depth: 12, shows: compare, needs_state: false, defects: 1, typed: 1}
+    tags: [side-effect, unpointed]
+    defect_types: [side-effect]
+    hard_types: 1
   orgzly-complete-repeating-task:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 19, trigger_depth: 12, shows: compare, needs_state: false, defects: 1, typed: 1}
@@ -937,6 +979,24 @@ cases:
     tags: [persistence]
     defect_types: [lifecycle-side-effect]
     hard_types: 1
+  stt-v2-cooking-dinner:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 49, trigger_depth: 29, shows: state, needs_state: true, defects: 2, typed: 3}
+    tags: [long, persistence, multi-defect, derived-value, side-effect, unpointed]
+    defect_types: [derived-value, lifecycle-side-effect]
+    hard_types: 2
+  stt-v2-reading-and-email:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 49, trigger_depth: 26, shows: compare, needs_state: false, defects: 1, typed: 3}
+    tags: [long, unpointed]
+    defect_types: [not-saved]
+    hard_types: 0
+  stt-v2-third-activity:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 36, trigger_depth: 16, shows: state, needs_state: true, defects: 2, typed: 3}
+    tags: [persistence, multi-defect, unpointed]
+    defect_types: [lifecycle-side-effect, wrong-value]
+    hard_types: 1
   tasks-add-subtask:
     case_difficulty: D1
     structural: {tier: D1, ref_steps: 7, trigger_depth: 5, shows: loud, needs_state: false, defects: 1, typed: 1}
@@ -1058,6 +1118,24 @@ cases:
     tags: []
     defect_types: [loud]
     hard_types: 0
+  uhabits-v2-notes-for-habits:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 50, trigger_depth: 30, shows: screen, needs_state: false, defects: 3, typed: 8}
+    tags: [long, data-entry, multi-defect, unpointed]
+    defect_types: [wrong-value]
+    hard_types: 0
+  uhabits-v2-running-and-swimming:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 45, trigger_depth: 28, shows: compare, needs_state: false, defects: 3, typed: 9}
+    tags: [long, data-entry, multi-defect, unpointed]
+    defect_types: [extra-control, not-saved, wrong-value]
+    hard_types: 0
+  uhabits-v2-two-questions:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 48, trigger_depth: 24, shows: state, needs_state: true, defects: 3, typed: 5}
+    tags: [long, persistence, data-entry, multi-defect, unpointed]
+    defect_types: [not-saved, wrong-value]
+    hard_types: 0
   uhabits-weekly-frequency:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 14, trigger_depth: 10, shows: screen, needs_state: false, defects: 1, typed: 2}
@@ -1134,7 +1212,7 @@ defects:
   fossify-calendar/all-day-save-crash: {defect_type: loud, defect_type_source: classified}
   fossify-calendar/edit-event-not-saved: {defect_type: not-saved, defect_type_source: classified}
   fossify-calendar/event-editor-title-typo: {defect_type: wrong-value, defect_type_source: classified}
-  fossify-calendar/repeat-lost-on-rotation: {defect_type: not-saved, defect_type_source: classified}
+  fossify-calendar/repeat-lost-on-rotation: {defect_type: lifecycle-side-effect, defect_type_source: classified}
   fossify-calendar/search-results-off-main-thread: {defect_type: loud, defect_type_source: classified}
   fossify-calendar/task-complete-crash: {defect_type: loud, defect_type_source: classified}
   fossify-calendar/task-editor-title-typo: {defect_type: wrong-value, defect_type_source: classified}

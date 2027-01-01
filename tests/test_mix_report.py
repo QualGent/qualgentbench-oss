@@ -222,8 +222,7 @@ AFTER_THE_EPIC = {"crash": 11, "display/content": 17, "persistence": 15, "naviga
 PER_APP_AFTER_THE_EPIC = {"ankidroid": 5, "fossify-calendar": 9, "fossify-contacts": 7,
                           "medtimer": 9, "orgzly": 8, "tasksorg": 4,
                           "openscale": 6, "moneymanagerex": 7}
-OFF_CASE = {"user-delete-wipes-all", "transfer-edit-keeps-old-to-amount",
-            "large-deposit-counted-as-expense"}
+OFF_CASE = {"transfer-edit-keeps-old-to-amount", "large-deposit-counted-as-expense"}
 RETAIN_LIST = {"edit-event-not-saved": "fossify-calendar",
                "phone-number-dropped": "fossify-contacts",
                "subtasks-left-open": "tasksorg",

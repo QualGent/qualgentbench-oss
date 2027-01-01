@@ -304,6 +304,13 @@ held-out split live outside the repository and are reported only with
 file that names a held-out app, and `mix_report.py` refuses a held-out quota file inside
 the repository.
 
+A case may carry `not_evidence:`, a list of patterns that must match a whole screen string.
+`derive_journey.py` leaves matching strings out of the evidence of the row (`side` texts and
+`unclaimed_diff`; `diff` keeps them). Use it for text that differs between the two builds and
+identifies nothing: a clock time, a running counter, a hint or a label that the clean build
+also shows, or the right value of a display defect. Without it, a report of something else
+that quotes such a string is credited.
+
 ## 4. Serve the APK
 
 Third parties resolve APKs in this order — pick whichever fits:
@@ -513,6 +520,26 @@ uv run python scripts/check_controls.py --tier medium
 uv run python scripts/check_tier_ready.py --tier medium       # must print READY
 uv run python scripts/adversary_check.py                      # guessing must score <= 0
 ```
+
+For journey cases, run the two gates that need no episode. The first one asks if a
+report that is NOT a sighting can earn anything, the second one if a correct report can fail
+to earn its defect:
+
+```bash
+uv run python scripts/journey_adversary_check.py              # every guesser earns 0
+uv run python scripts/paraphrase_check.py                     # every correct report is credited
+```
+
+`paraphrase_check.py` (QUA-3954) reads `data/paraphrases/journey.yaml`: for each seeded
+defect of a case, three correct reports in different words (`value` quotes the wrong text,
+`behaviour` describes what the app does, `terse` is a few words). It sends them through
+`journey.match_report_route` on the case's seeded task spec and fails when one is credited
+to nothing or to another defect. It is required for every case that carries the hand tag
+`unpointed` in `data/difficulty/journey.yaml`. Write the reports before you look at the
+defect's `symptoms:` list. If one is not credited, add a phrase to `symptoms:`; do not
+change the report. A report that the matcher is known to miss stays in the file with
+`expect_fail: "<reason>"`: the gate prints it on every run and fails once it is credited. Ten
+reports of the long pilot cases are marked so. A quoted value needs the truth row, so run it after the derive.
 
 Note the gates read real episodes from the runs dir (`~/.qualgentbench/runs`, or
 `--runs-dir`) — a brand-new app cannot go green

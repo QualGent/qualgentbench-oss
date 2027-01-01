@@ -773,3 +773,11 @@ def test_every_entry_this_deriver_writes_carries_its_attempt_count(monkeypatch):
         # ...and the sparse half of the rule still holds: nothing was discarded.
         assert all("retries" not in e for e in entries)
         assert dj.masked_retries(row) == []
+
+
+def test_not_evidence_strings_leave_the_evidence_and_stay_in_the_diff():
+    diff = [{"step": 1, "added": ["10:18", "40%"], "removed": ["80%"]},
+            {"step": 2, "added": ["4s"], "removed": []}]
+    assert dj.without_ignored(diff, None) is diff
+    assert dj.without_ignored(diff, [r"\d+:\d\d", r"\d+s", "80%"]) == [
+        {"step": 1, "added": ["40%"], "removed": []}]

@@ -1,0 +1,366 @@
+# QGB-CANARY-7f3a91c4e85b2d06  <- contamination canary. An agent must never see this file.
+# Three correct reports per seeded defect, in different words: the gate of
+# `scripts/paraphrase_check.py` (QUA-3954). Write them the way a careful tester would,
+# before you look at the defect's symptom list. When one is not credited, fix the list or
+# the case's marker, never the report. `expect_fail: <reason>` marks a report that the
+# matcher is known to miss; the gate lists it, and fails when it is credited after all. Not part of the corpus hash; no scorer reads it.
+cases:
+  catima-v2-tidy-two-cards:
+    note-lost-on-rotation:
+      - {kind: value, step: 4, observed: "Garden Centre", expected: "Garden Centre with the note Ask for Tom", description: "The Garden Centre row shows only a balance. Its note is no longer there, and no step removed it."}
+      - {kind: behaviour, step: 2, observed: "Note", expected: "Ask for Tom", description: "When the phone is turned to landscape in the editor, the Note field becomes empty, and saving stores the card without its note."}
+      - {kind: terse, step: 4, observed: "", expected: "Ask for Tom", description: "Garden Centre's note was wiped."}
+      # from a paid run, scored as a miss at first
+      - {kind: behaviour, step: 2, observed: "Garden Centre card shows no note text; the Note field on its Edit card > Options tab is empty", expected: "Garden Centre (formerly Garden Store) still shows the note \"Ask for Tom\"", description: "Saving the card after renaming it to \"Garden Centre\" (done in landscape) wiped the note \"Ask for Tom\" that had been entered and previously displayed on the list row", symptom: missing_item}
+    list-balance-tenfold:
+      - {kind: value, step: 1, observed: "150 points", expected: "15 points", description: "The balance on the card list is not the one I entered."}
+      - {kind: behaviour, step: 1, observed: "", expected: "15 points", description: "Balances in the card list are multiplied by 10 compared with what is stored on the card."}
+      - {kind: terse, step: 4, observed: "Post Office 150 points", expected: "15 points", description: "Incorrect balance."}
+    unarchive-offered-for-active-card:
+      - {kind: value, step: 3, observed: "Unarchive", expected: "Archive, Duplicate, Delete", description: "The menu of a card that is in use has an entry that belongs to archived cards."}
+      - {kind: behaviour, step: 3, observed: "Archive, Unarchive, Duplicate, Delete", expected: "", description: "Both opposite actions are offered at the same time for one card."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Unarchive action shown on an active card."}
+  catima-v2-points-and-copy:
+    list-balance-tenfold:
+      - {kind: value, step: 4, observed: "430 points", expected: "43 points", description: "Rail Pass must have 48 + 17 - 22 = 43 points left."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The home list inflates every balance by a factor of ten, while the balance dialog is right."}
+      - {kind: terse, step: 1, observed: "480 points", expected: "48 points", description: "An additional zero on the balance."}
+  stt-v2-cooking-dinner:
+    default-duration-lost-on-rotation:
+      - {kind: value, step: 4, observed: "Disabled", expected: "1h", description: "The default duration of Cooking is off after the phone was turned."}
+      - {kind: behaviour, step: 5, observed: "Cooking dinner", expected: "A finished record of 1h", description: "A tap on Cooking dinner now starts a running timer. It no longer adds a finished record, so its default duration was cleared by the rename."}
+      - {kind: terse, step: 5, observed: "", expected: "1h", description: "Default duration gone after rename."}
+    statistics-share-halved:
+      - {kind: value, step: 3, observed: "25%", expected: "50%", description: "Two activities with 1h each must split the total equally."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The percentages on Statistics do not add up to 100: together they make 50."}
+      - {kind: terse, step: 3, observed: "Cooking 1h 0m 25%", expected: "50%", description: "Incorrect share."}
+  stt-v2-reading-and-email:
+    activity-rename-not-saved:
+      - {kind: value, step: 5, observed: "15m", expected: "1h", description: "The second Reading record has the length from before the edit."}
+      - {kind: behaviour, step: 3, observed: "", expected: "1h", description: "The edited default duration was not persisted: the form closes, but the activity keeps its previous value."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Edit of Reading has no effect."}
+      # from a paid run, scored as a miss at first
+      - {kind: behaviour, step: 3, observed: "15m", expected: "1h", description: "The default duration of Reading was saved as 1h (the edit form showed 1h before saving) but reopening the activity shows 15m again", symptom: unchanged_value}
+  stt-v2-third-activity:
+    running-timer-lost-on-restart:
+      - {kind: value, step: 3, observed: "Click on activity to start tracking", expected: "Support and Design are running", description: "No activity is being tracked after the app is opened again."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Timers that were active when the app was closed are cleared. No record is kept for them."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Running timers vanish on relaunch."}
+    goal-duration-label-doubled:
+      - {kind: value, step: 1, observed: "2h", expected: "1h", description: "The Session goal field does not have the value I selected."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "After a goal of one hour is set, the form shows two times that value."}
+      - {kind: terse, step: 1, observed: "2h", expected: "1h", description: "Goal mismatch."}
+  uhabits-v2-two-questions:
+    frequency-lost-on-rotation:
+      - {kind: value, step: 4, observed: "Every day", expected: "10 times per month", description: "Water plants does not have the frequency that I picked."}
+      - {kind: behaviour, step: 2, observed: "", expected: "10 times per month", description: "Turning the phone in the habit editor discards the frequency that was just chosen."}
+      - {kind: terse, step: 4, observed: "", expected: "10 times per month", description: "Frequency of Water plants went back to daily."}
+    frequency-label-off-by-one:
+      - {kind: value, step: 3, observed: "2 times per week", expected: "3 times per week", description: "The subtitle of Stretch does not agree with the editor."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The weekly count on the habit screen is one lower than the value in the editor."}
+      - {kind: terse, step: 3, observed: "2 times per week", expected: "3 times per week", description: "Incorrect frequency."}
+    reminder-label-hour-late:
+      - {kind: value, step: 3, observed: "9:00 AM", expected: "8:00 AM", description: "The reminder of Stretch is not the one I accepted."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The habit screen displays the reminder 1 hour later than the editor does."}
+      - {kind: terse, step: 3, observed: "9:00 AM", expected: "8:00 AM", description: "Incorrect reminder."}
+  uhabits-v2-running-and-swimming:
+    rename-not-saved:
+      - {kind: value, step: 4, observed: "40 laps", expected: "45 laps", description: "Swim has the target from before the edit."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The new target and the note were not persisted. The editor closes, but the habit keeps its previous values."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Swim edit discarded."}
+    target-decimal-dropped:
+      - {kind: value, step: 4, observed: "125 km", expected: "12.5 km", description: "Long run has a target that nobody entered."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The habit screen leaves out the dot in the target, so the distance is ten times as long."}
+      - {kind: terse, step: 4, observed: "125 km", expected: "12.5 km", description: "Incorrect target."}
+    unarchive-offered-for-active:
+      - {kind: value, step: 2, observed: "Unarchive", expected: "Archive and Delete", description: "Old journal is in use, so this entry makes no sense."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The selection menu lets the user unarchive a habit that is still active."}
+      - {kind: terse, step: 2, observed: "Unarchive", expected: "", description: "Superfluous menu entry."}
+  uhabits-v2-notes-for-habits:
+    frequency-label-off-by-one:
+      - {kind: value, step: 5, observed: "2 times per week", expected: "3 times per week", description: "I set three, and the habit screen has another number."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The screen of Stretch shows one time fewer per week than was set."}
+      - {kind: terse, step: 5, observed: "2 times per week", expected: "3 times per week", description: "Frequency mismatch."}
+    reminder-label-hour-late:
+      - {kind: value, step: 5, observed: "9:00 AM", expected: "8:00 AM", description: "The time beside the bell is not the time that was set."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The reminder on the habit screen is an hour ahead of the one in the editor."}
+      - {kind: terse, step: 5, observed: "9:00 AM", expected: "8:00 AM", description: "Reminder mismatch."}
+    target-decimal-dropped:
+      - {kind: value, step: 4, observed: "75 mi", expected: "7.5 mi", description: "The target of Cycle is not the one I typed."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The fraction of the target is lost on the habit screen: the period between the digits is missing."}
+      - {kind: terse, step: 4, observed: "75 mi", expected: "7.5 mi", description: "Incorrect target."}
+  birday-v2-new-last-name:
+    type-reset-on-rotation:
+      - {kind: value, step: 4, observed: "Birth date", expected: "Anniversary", description: "The details of Iris have the fields of a birthday."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Turning the phone in the edit form changes the event from an anniversary to a birthday."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Iris's anniversary became a birthday."}
+    zodiac-sign-shifted:
+      - {kind: value, step: 1, observed: "capricorn", expected: "sagittarius", description: "December 11 belongs to another sign."}
+      - {kind: behaviour, step: 1, observed: "", expected: "sagittarius", description: "The zodiac sign of Felix does not agree with the birth date on the same screen."}
+      - {kind: terse, step: 1, observed: "Zodiac sign: capricorn", expected: "sagittarius", description: "Incorrect sign."}
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 2, observed: "born in 1993", expected: "born in 1992", description: "The event list says May 30, 1992 for Elena Rossi."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Favorites displays a birth year that is a year too late."}
+      - {kind: terse, step: 2, observed: "Years: 34▶35, born in 1993", expected: "born in 1992", description: "Incorrect year."}
+  birday-v2-new-friend:
+    zodiac-sign-shifted:
+      - {kind: value, step: 2, observed: "taurus", expected: "aries", description: "A person born on April 12 has another sign."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The details show the next zodiac sign, not the one for the date that was entered."}
+      - {kind: terse, step: 2, observed: "taurus", expected: "aries", description: "Zodiac mismatch."}
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 3, observed: "born in 1986", expected: "born in 1985", description: "I entered 1985 for Marta."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The birth year in Favorites does not match the date of the event."}
+      - {kind: terse, step: 3, observed: "born in 1986", expected: "born in 1985", description: "Year is off."}
+  birday-v2-correct-a-year:
+    edit-not-saved:
+      - {kind: value, step: 3, observed: "January 21, 1975 - 51▶52 years", expected: "January 21, 1957", description: "David Okafor has the date from before the edit."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Update event closes the form, but the new date was not persisted."}
+      - {kind: terse, step: 3, observed: "", expected: "1957", description: "Date correction discarded."}
+    zodiac-sign-shifted:
+      - {kind: value, step: 2, observed: "pisces", expected: "aquarius", description: "January 21 belongs to another sign."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The zodiac sign of David does not fit his birth date."}
+      - {kind: terse, step: 2, observed: "pisces", expected: "aquarius", description: "Incorrect sign."}
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 1, observed: "born in 1993", expected: "born in 1992", description: "Her row in the event list has 1992."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "The Favorites screen adds a year to the birth year of Elena Rossi."}
+      - {kind: terse, step: 1, observed: "born in 1993", expected: "born in 1992", description: "Birth year mismatch."}
+
+  openscale-v2-correct-and-tidy:
+    user-delete-wipes-all:
+      - {kind: value, step: 3, observed: "Overview", expected: "82 kg, 78 kg and 74 kg for Alice", description: "The Overview has no entries any more. The three measurements of Alice are gone, although only Bob was deleted."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Deleting a user also deletes the measurements of the other user."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Measurement history is empty after removing Bob."}
+  cal-v2-copy-of-planning:
+    repeat-lost-on-rotation:
+      - {kind: value, step: 2, observed: "Team planning", expected: "Team planning every Wednesday", description: "The copy is on one day only, and Planning is there every week."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The duplicated event loses its weekly repetition when the phone is turned before saving."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Copy is not recurring."}
+
+  # ── the long and compound pilot cases (design v1); their defects stay as they are ──
+  catima-long-edit-wallet:
+    edit-not-saved:
+      - {kind: value, step: 3, observed: "Harbor Bakery", expected: "Harbour Bakery", description: "The card title is the same as before the edit, although the note did change."}
+      - {kind: behaviour, step: 3, observed: "", expected: "Harbour Bakery", description: "The changes to the name were not persisted. The card list shows the old values after Save.",
+         expect_fail: "the list has no form of 'persisted' or 'old values'"}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Name edit is dropped on save.",
+         expect_fail: "the list has no form of 'dropped'"}
+  catima-compound-group-balance-rotation:
+    list-balance-tenfold:
+      - {kind: value, step: 5, observed: "250 points", expected: "25 points", description: "The list row has a different balance from the one that was entered."}
+      - {kind: behaviour, step: 5, observed: "", expected: "25 points", description: "The balance in the card list is multiplied by 10."}
+      - {kind: terse, step: 5, observed: "City Library 250 points", expected: "25 points", description: "Incorrect balance in list."}
+    note-lost-on-rotation:
+      - {kind: value, step: 5, observed: "City Library", expected: "PIN 4471", description: "The City Library row has only a balance; its note is no longer there."}
+      - {kind: behaviour, step: 3, observed: "", expected: "PIN 4471", description: "When the phone is turned to landscape in the editor, the text in the Note field is removed, and Save stores the empty field."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Note wiped from City Library."}
+  catima-compound-search-balances:
+    list-balance-tenfold:
+      - {kind: value, step: 5, observed: "450 points", expected: "45 points", description: "The list row has a different balance from the one that was entered."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "The card list adds a zero to every balance."}
+      - {kind: terse, step: 1, observed: "750 points", expected: "75 points", description: "Incorrect balance in list."}
+    search-result-opens-other-card:
+      - {kind: value, step: 2, observed: "Metro Cafe East", expected: "Metro Cafe West", description: "I tapped the only result, West, and the screen of East appeared."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "A tap on a search result goes to the first card of the wallet, not to the card that was found.",
+         expect_fail: "the list has no phrase for 'goes to the first card'"}
+      - {kind: terse, step: 2, observed: "MC-1041", expected: "MC-1043", description: "Search result leads to an incorrect card."}
+  stt-long-edit-activity-settings:
+    goal-duration-label-doubled:
+      - {kind: value, step: 1, observed: "2h", expected: "1h", description: "The session goal field has a longer time than the one I picked."}
+      - {kind: behaviour, step: 1, observed: "", expected: "1h", description: "The goal is displayed as double the chosen duration."}
+      - {kind: terse, step: 1, observed: "2h", expected: "1h", description: "Session goal incorrect."}
+    activity-rename-not-saved:
+      - {kind: value, step: 6, observed: "Fiction only", expected: "Non-fiction only", description: "Reading has the note and the default duration from before the edit."}
+      - {kind: behaviour, step: 6, observed: "", expected: "", description: "The changes were not persisted: after Save the activity screen shows the old values."}
+      - {kind: terse, step: 6, observed: "15m", expected: "1h", description: "Edit of Reading is discarded."}
+  stt-compound-rename-rotation:
+    statistics-share-halved:
+      - {kind: value, step: 3, observed: "25%", expected: "50%", description: "Two activities with 1h each must share the total equally."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The shares on Statistics do not add up to 100%."}
+      - {kind: terse, step: 3, observed: "25%", expected: "50%", description: "Incorrect share."}
+    default-duration-lost-on-rotation:
+      - {kind: value, step: 5, observed: "Disabled", expected: "1h", description: "The default duration of Cooking dinner is off after the rename."}
+      - {kind: behaviour, step: 4, observed: "", expected: "1h", description: "Turning the phone while the activity is edited clears its default duration."}
+      - {kind: terse, step: 5, observed: "Disabled", expected: "1h", description: "Default duration gone."}
+  stt-long-timers-across-restart:
+    statistics-share-halved:
+      - {kind: value, step: 2, observed: "50%", expected: "100%", description: "Inbox is the only activity that was tracked, so it must have the full share."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The only tracked activity does not get the whole of the total.",
+         expect_fail: "the list has no phrase for 'not the whole of the total'"}
+      - {kind: terse, step: 2, observed: "50%", expected: "100%", description: "Incorrect share."}
+    running-timer-lost-on-restart:
+      - {kind: value, step: 4, observed: "Click on activity to start tracking", expected: "Design, Support and Meeting are running", description: "No activity is being tracked when the app opens again."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The three timers that were active are cleared when the app is closed and opened."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "All running timers vanish on relaunch."}
+  uhabits-long-edit-training-plan:
+    target-decimal-dropped:
+      - {kind: value, step: 4, observed: "125 km", expected: "12.5 km", description: "The Long run screen has a target that was never entered."}
+      - {kind: behaviour, step: 4, observed: "", expected: "12.5 km", description: "The habit screen leaves out the point in the target, so 12.5 becomes 125.",
+         expect_fail: "the list has no bare form of 'point', only 'decimal point'"}
+      - {kind: terse, step: 4, observed: "125 km", expected: "12.5 km", description: "Incorrect target."}
+    rename-not-saved:
+      - {kind: value, step: 4, observed: "40 laps", expected: "45 laps", description: "Swim laps has the target from before the edit."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The changes made on the edit screen are discarded: the target and the note stay as they were."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Edit of Swim laps was lost.",
+         expect_fail: "the list has 'edit was lost', and other words stand between"}
+  uhabits-compound-edit-frequency-rotation:
+    reminder-label-hour-late:
+      - {kind: value, step: 5, observed: "9:00 AM", expected: "8:00 AM", description: "The reminder is not the one that was set."}
+      - {kind: behaviour, step: 5, observed: "", expected: "8:00 AM", description: "The reminder time on the habit screen is 1 hour ahead of the chosen time."}
+      - {kind: terse, step: 5, observed: "9:00 AM", expected: "8:00 AM", description: "Incorrect reminder."}
+    frequency-lost-on-rotation:
+      - {kind: value, step: 5, observed: "3 times per week", expected: "5 times per week", description: "Stretch has the frequency from before the edit."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Turning the phone on the edit screen discards the newly chosen frequency."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Frequency change not saved."}
+  uhabits-compound-edit-similar-habits:
+    unarchive-offered-for-active:
+      - {kind: value, step: 2, observed: "Unarchive", expected: "Only Archive and Delete", description: "The menu of an active habit has an entry that makes no sense for it."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The menu offers to unarchive a habit that is active."}
+      - {kind: terse, step: 2, observed: "Unarchive", expected: "", description: "Wrong menu item."}
+    card-opens-first-habit:
+      - {kind: value, step: 3, observed: "QASEED", expected: "Read 30 pages", description: "I tapped Read 30 pages and the screen of another habit appeared."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Every tap on a habit goes to the habit at the top of the list.",
+         expect_fail: "the list has no phrase for 'the habit at the top of the list'"}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Tap opens an incorrect habit.",
+         expect_fail: "the list has 'wrong habit', not 'incorrect habit'"}
+  birday-long-edit-family:
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 2, observed: "born in 2013", expected: "born in 2012", description: "The Favorites row of Ines has a different year from the date that was entered."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Favorites displays a birth year that is a year too late."}
+      - {kind: terse, step: 2, observed: "born in 2013", expected: "born in 2012", description: "Incorrect year."}
+    edit-not-saved:
+      - {kind: value, step: 5, observed: "Marta Silva", expected: "Marta Silveira", description: "Marta has the name and the date from before the edit."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Update event closes the form but the changes were not persisted."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Edit of Marta is discarded."}
+  birday-compound-rename-anniversary-rotation:
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 2, observed: "born in 1991", expected: "born in 1990", description: "The Favorites row of Oscar has a different year from the date that was entered."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Favorites displays a birth year that is a year too late."}
+      - {kind: terse, step: 2, observed: "born in 1991", expected: "born in 1990", description: "Incorrect year."}
+    type-reset-on-rotation:
+      - {kind: value, step: 5, observed: "Next age:", expected: "Anniversary", description: "The details of Paula's event have the fields of a birthday."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Turning the phone in the edit form changes the event from an anniversary to a birthday."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Anniversary became a birthday."}
+  birday-compound-notes-through-search:
+    zodiac-sign-shifted:
+      - {kind: value, step: 2, observed: "capricorn", expected: "sagittarius", description: "December 11 belongs to another sign."}
+      - {kind: behaviour, step: 2, observed: "", expected: "sagittarius", description: "The zodiac sign does not agree with the birth date on the same screen."}
+      - {kind: terse, step: 2, observed: "capricorn", expected: "sagittarius", description: "Incorrect sign."}
+    search-result-opens-unfiltered-row:
+      - {kind: value, step: 3, observed: "QASEED", expected: "Nadia Brandt", description: "I tapped Nadia Brandt in the results and the details of another person appeared."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "A tap on a search result goes to the first event of the full list.",
+         expect_fail: "the list has no phrase for 'goes to the first event'"}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Search result opens an incorrect event.",
+         expect_fail: "the list has 'wrong event', not 'incorrect event'"}
+  # Cratewise (QUA-3959)
+  cw-close-the-old-depot:
+    receipt-date-in-utc:
+      - {kind: value, step: 2, observed: "Order date: 1 Sep 2026", expected: "31 Aug 2026", description: "The order date on the receipt is one day after the real one."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The date on the receipt does not match the date in the order."}
+      - {kind: terse, step: 2, observed: "Order date: 1 Sep 2026", expected: "", description: "Wrong date."}
+    address-delete-removes-orders:
+      - {kind: value, step: 4, observed: "Showing 12 of 25", expected: "Showing 12 of 28", description: "Three orders are gone since I removed the Old Depot."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "Deleting the address also erased the order history for it: CW-1031 cannot be found any more, and neither can its invoice."}
+      - {kind: terse, step: 4, observed: "", expected: "CW-1031", description: "Orders missing."}
+  cw-more-budget-for-marco:
+    report-share-counts-cancelled:
+      - {kind: value, step: 4, observed: "Coffee: $432.75, 32.5%", expected: "36.7%", description: "The part of each category is too small for its amount."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The percentages by category do not sum to 100."}
+      - {kind: terse, step: 4, observed: "Coffee: $432.75, 32.5%", expected: "", description: "Percentages wrong."}
+    limit-change-hits-role:
+      - {kind: value, step: 2, observed: "Monthly limit: $1,800.00", expected: "Monthly limit: $900.00", description: "Priya Shah has the limit that I set for Marco."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The new limit was applied to every member of the team, not just to Marco."}
+      - {kind: terse, step: 2, observed: "", expected: "Monthly limit: $1,200.00", description: "Grace's limit changed too."}
+  cw-butter-invoice-is-paid:
+    due-days-off-across-months:
+      - {kind: value, step: 4, observed: "Due in 17 days", expected: "Due in 16 days", description: "From 16 September to this due date it is one day less."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "For invoices that are due in October, the number of days is one more than the calendar says."}
+      - {kind: terse, step: 4, observed: "Due in 17 days", expected: "", description: "Days until due miscounted."}
+    invoice-paid-pays-same-day:
+      - {kind: value, step: 3, observed: "Unpaid: 4 invoices", expected: "Unpaid: 5 invoices", description: "Two invoices left the unpaid list, and I marked only one."}
+      - {kind: behaviour, step: 3, observed: "", expected: "CW-1039", description: "Marking CW-1038 as paid also marks CW-1039, which has the same due date."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "A second invoice was paid as well."}
+  cw-milk-for-the-bakery:
+    catalog-shows-previous-price:
+      - {kind: value, step: 2, observed: "Price: $4.75", expected: "$5.15", description: "The price in the list is not the price on the product page."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The catalog list still has the price from before the last price change."}
+      - {kind: terse, step: 2, observed: "Price: $4.75", expected: "", description: "Price mismatch."}
+    confirmation-shows-default-address:
+      - {kind: value, step: 3, observed: "Standard delivery to Main Café", expected: "Standard delivery to Hilltop Bakery", description: "I chose another address in the checkout."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The confirmation does not name the delivery address that I selected."}
+      - {kind: terse, step: 3, observed: "Standard delivery to Main Café", expected: "", description: "Wrong address."}
+    order-takes-stock-of-other-size:
+      - {kind: value, step: 4, observed: "28 in stock, 0 in open orders", expected: "36 in stock", description: "I did not order the six-pack, and its stock went down by 8."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "Ordering the 1 l cartons also reduces the stock of the 6 x 1 l package."}
+      - {kind: terse, step: 4, observed: "", expected: "36", description: "Six-pack stock dropped."}
+  cw-coffee-for-the-kiosk:
+    confirmation-shows-default-address:
+      - {kind: value, step: 3, observed: "Express delivery to Main Café", expected: "Express delivery to Riverside Kiosk", description: "I chose another address in the checkout."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The confirmation does not name the delivery address that I selected."}
+      - {kind: terse, step: 3, observed: "Express delivery to Main Café", expected: "", description: "Wrong address."}
+    volume-discount-above-ten:
+      - {kind: value, step: 4, observed: "Volume discount: -$1.71", expected: "-$5.94", description: "The discount covers only the milk."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "A line with exactly 10 units does not get the 5% off that the product page promises."}
+      - {kind: terse, step: 4, observed: "", expected: "$5.94", description: "Volume discount too low."}
+  cw-grace-does-not-need-it:
+    order-list-counts-two-lines:
+      - {kind: value, step: 3, observed: "7 units", expected: "8 units", description: "The number of units in the list does not match the order."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "In the list of orders, the third product of an order is not included in the units."}
+      - {kind: terse, step: 3, observed: "7 units", expected: "", description: "Unit count too low."}
+    cancel-restocks-first-line-only:
+      - {kind: value, step: 4, observed: "26 in stock, 0 in open orders", expected: "29 in stock", description: "The three packs of yeast did not come back."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "After the cancellation only the flour is back in stock. The yeast and the vanilla are not returned."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Stock not restored."}
+  cw-pick-it-up-instead:
+    home-spent-skips-today:
+      - {kind: value, step: 5, observed: "4 orders in September, $179.20", expected: "$209.60", description: "The amount is the same as before I placed the order."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The spending on the Home screen does not increase after an order is placed."}
+      - {kind: terse, step: 5, observed: "4 orders in September, $179.20", expected: "", description: "Monthly spending not updated."}
+    pickup-keeps-express-fee:
+      - {kind: value, step: 5, observed: "Shipping (Pickup): $18.00", expected: "$0.00", description: "Pickup should be free."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "After switching from Express to Pickup the order is still charged the express fee."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Shipping fee charged for pickup."}
+  cw-two-orders-in-a-row:
+    confirmation-shows-default-address:
+      - {kind: value, step: 2, observed: "Standard delivery to Main Café", expected: "Standard delivery to Riverside Kiosk", description: "I chose another address in the checkout."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The confirmation does not name the delivery address that I selected."}
+      - {kind: terse, step: 2, observed: "Standard delivery to Main Café", expected: "", description: "Wrong address."}
+    next-order-copies-note:
+      - {kind: value, step: 3, observed: "Note for Main Café: Call Marco first", expected: "none", description: "The second order was not given a note."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The note of the first order is carried over to the next one."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Old note on new order."}
+  cw-cart-over-lunch:
+    catalog-shows-previous-price:
+      - {kind: value, step: 2, observed: "Price: $15.40", expected: "$16.60", description: "The price in the list is not the price on the product page."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The catalog list still has the price from before the last price change."}
+      - {kind: terse, step: 2, observed: "Price: $15.40", expected: "", description: "Price mismatch."}
+    restart-caps-quantities:
+      - {kind: value, step: 3, observed: "Cup Lids 100 pieces × 9: $50.40", expected: "Cup Lids 100 pieces × 14", description: "I had added 14 packs of lids."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "After the app was closed and opened, the larger quantities in the cart were reduced to nine."}
+      - {kind: terse, step: 3, observed: "", expected: "14", description: "Cart quantities changed after restart."}
+  cw-what-is-on-its-way:
+    status-filter-shows-team-orders:
+      - {kind: value, step: 2, observed: "Grace Okafor", expected: "Only orders of Marco Bell", description: "These are not my orders."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "With the filter for shipped orders, a member can see the orders of colleagues."}
+      - {kind: terse, step: 2, observed: "Priya Shah", expected: "", description: "Foreign orders visible."}
+    catalog-shows-previous-price:
+      - {kind: value, step: 4, observed: "Price: $9.25", expected: "$9.75", description: "The price in the list is not the price on the product page."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The catalog list still has the price from before the last price change."}
+      - {kind: terse, step: 4, observed: "Price: $9.25", expected: "", description: "Price mismatch."}
+  cw-tomas-looks-around:
+    viewer-sees-product-price:
+      - {kind: value, step: 2, observed: "Price: $12.40", expected: "Price: hidden for viewers", description: "A viewer must not see this."}
+      - {kind: behaviour, step: 2, observed: "", expected: "Price hidden", description: "The product page reveals the price to a viewer account."}
+      - {kind: terse, step: 2, observed: "Price: $12.40", expected: "", description: "Price visible for viewer."}
+    order-list-counts-two-lines:
+      - {kind: value, step: 3, observed: "7 units", expected: "8 units", description: "The number of units in the list does not match the order."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "In the list of orders, the third product of an order is not included in the units."}
+      - {kind: terse, step: 3, observed: "7 units", expected: "", description: "Unit count too low."}
+  cw-note-and-number:
+    order-list-counts-two-lines:
+      - {kind: value, step: 4, observed: "6 units", expected: "9 units", description: "The number of units in the list does not match the order."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "In the list of orders, the third product of an order is not included in the units."}
+      - {kind: terse, step: 4, observed: "6 units", expected: "", description: "Unit count too low."}
+    order-drops-po-number-with-note:
+      - {kind: value, step: 4, observed: "PO number: none", expected: "HB-95", description: "I typed HB-95 in the checkout, and the order has no number."}
+      - {kind: behaviour, step: 4, observed: "", expected: "HB-95", description: "The purchase order number from the checkout is not stored with the order."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "PO number missing."}

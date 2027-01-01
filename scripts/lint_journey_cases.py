@@ -77,7 +77,8 @@ episodes, and none of them needs a device to catch:
               truth row), so a report that quotes a correct value is credited; or (b) one
               that is only a number, clock time or duration, or has at most three
               characters (`10:02`, `9:00 AM`, `2h`), the blocking defect's missing
-              strings included. An ERROR on a public case that seeds two or more defects
+              strings included. A display defect's own bare marker passes (b) when the truth
+              row shows it only in the place of another value of its form. An ERROR on a public case that seeds two or more defects
               (cases written since QUA-3956), except the ids in
               `EVIDENCE_BEFORE_RULE`; a warning on every other case.
   visual      a defect that only the picture shows (`visual_element:`, QUA-3959) that has a
@@ -505,6 +506,21 @@ EVIDENCE_BEFORE_RULE = frozenset((
     "uhabits-compound-edit-similar-habits",
 ))
 _SHORT_EVIDENCE_CHARS = 3
+_DIGITS = re.compile(r"\d+")
+
+
+def _stands_in_place(marker: str, row: dict) -> bool:
+    """Is a bare marker (`9:00 AM`, `2h`) the wrong value of a label that holds only a value,
+    so that no longer screen text exists to quote? Read off the row's clean/seeded diff: at
+    every step where the seeded build adds it, the clean build had another value of the same
+    form (the marker with other digits) that the seeded build lost. A clock or a counter
+    fails this at any step where nothing of its form went away."""
+    want = journey._norm(marker)
+    form = re.compile(r"\d+".join(re.escape(p) for p in _DIGITS.split(want)))
+    steps = [d for d in row.get("diff") or []
+             if want in (journey._norm(t) for t in d.get("added") or [])]
+    return bool(steps) and all(
+        any(form.fullmatch(journey._norm(t)) for t in d.get("removed") or []) for d in steps)
 
 
 def rule_generic_evidence(case: dict, defects: dict[str, dict], row: dict | None = None,
@@ -512,7 +528,9 @@ def rule_generic_evidence(case: dict, defects: dict[str, dict], row: dict | None
     """QUA-3956: evidence texts that do not tell this defect from anything else, one finding
     per defect and reason. Needs the case's truth row (the measured texts and the clean
     build's screens); without one there is nothing to check. `echo_texts` are left out:
-    the scorer already asks for more than the text there."""
+    the scorer already asks for more than the text there. One bare text is accepted: the
+    marker that the author gave a display defect, when no clean screen shows it and the
+    truth row proves that it stands in the place of the right value (`_stands_in_place`)."""
     if not row:
         return []
     try:
@@ -537,6 +555,9 @@ def rule_generic_evidence(case: dict, defects: dict[str, dict], row: dict | None
         both = list(dict.fromkeys(usable + [t for t in missing.get(bug_id, []) if journey._evidence(t)]))
         bare = [t for t in both if journey.bare_number(t)
                 or len(journey._evidence(t)) <= _SHORT_EVIDENCE_CHARS]
+        marker = next((s.get("marker") or "" for s in ev["side"] if s["bug"] == bug_id), "")
+        if marker and marker not in on_clean and _stands_in_place(marker, row):
+            bare = [t for t in bare if journey._norm(t) != journey._norm(marker)]
         if on_clean:
             found.append(Finding(level, "genericev", cid,
                                  f"bug {bug_id}: the clean build shows this evidence too: {on_clean}"))
