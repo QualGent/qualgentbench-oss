@@ -541,7 +541,7 @@ test_cases:
       - "In Checking, record a second withdrawal for Grocer: 18, with the category Magazines (under Leisure)."
       - "In Savings, record a withdrawal of 12 for Grocer with the category that the app suggests."
       - "On the home screen, look over the accounts."
-      - "In the menu, open Manage, Payees, and view the transactions of Grocer."
+      - "In the menu, open Entities, Payees, and view the transactions of Grocer."
     expected_outcome: "The three withdrawals stand in their accounts, each one as it was entered."
     step_budget: 208
     check:
@@ -633,7 +633,7 @@ test_cases:
             - Tap View transactions.
           expected: "The three withdrawals of 35.00, 18.00 and 12.00 add up to $ -65.00."
           actual: "The total under the list reads \"3 records, $ -30.00\": the withdrawal of 35.00 is left out of the total."
-          failure_step: "Step 5: In the menu, open Manage, Payees, and view the transactions of Grocer"
+          failure_step: "Step 5: In the menu, open Entities, Payees, and view the transactions of Grocer"
 
   - id: mmex-v3-refund-to-follow-up
     name: Record a refund, a purchase and a cancelled purchase
@@ -691,7 +691,7 @@ test_cases:
             - Tap Save.
             - Tap Save.
           expected: "The withdrawal of 23.00 has the status \"None\", because no status was chosen for it."
-          actual: "The withdrawal of 23.00 is listed with the status Follow-up. The status was carried over from the deposit recorded before it."
+          actual: "The withdrawal \"$ -23.00\" is listed with the status \"Follow-up\". The status was carried over from the deposit recorded before it."
           failure_step: "Step 2: Record a withdrawal of 23 for Grocer"
       - id: summary-counts-void
         reference: {kind: cross-check, note: "the balance of Checking on the same screen leaves the void withdrawal out"}
@@ -794,7 +794,7 @@ test_cases:
             - Tap Save.
             - Rotate the device to portrait.
           expected: "The withdrawal of 25.00 keeps the date it was recorded with, September 15."
-          actual: "The withdrawal of 25.00 is now listed on September 16. Its date changed to today when the phone was turned to landscape in the form."
+          actual: "The withdrawal \"$ -25.00\" is now listed on September 16. Its date changed to today when the phone was turned to landscape in the form."
           failure_step: "Step 3: The bank statement lists the withdrawal of 25"
       - id: reconciled-withdrawal-added
         reference: {kind: cross-check, note: "the start balance is 100.00 and the only reconciled transaction is a withdrawal of 25.00, listed below the balance"}
@@ -898,7 +898,7 @@ test_cases:
             - Tap Save.
             - Press the back button.
           expected: "The list has two withdrawals, the original \"$ -30.00\" and the copy of 45.00."
-          actual: "Only the withdrawal of 45.00 is listed. The original transaction is gone: the copy replaced the original."
+          actual: "Only the withdrawal \"$ -45.00\" is listed. The original transaction is gone: the copy replaced the original."
           failure_step: "Step 3: You bought something at Grocer again"
       - id: deleted-transaction-still-counted
         reference: {kind: cross-check, note: "the list of Checking has no withdrawal of 12.00 any more"}
