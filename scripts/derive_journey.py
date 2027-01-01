@@ -62,13 +62,15 @@ from qualgentbench.bugs import load_suite                          # noqa: E402
 from qualgentbench.episode_runner import (device_clock_pin, isolate_app_under_test,  # noqa: E402
                                            run_device_setup)
 from qualgentbench.submission import Claim, _parse_expect          # noqa: E402
-from qualgentbench.verify.device import (_adb, append_text, dump_stats,   # noqa: E402
+from qualgentbench.verify.device import (_adb, _screencap, append_text, dump_stats,   # noqa: E402
                                          dump_stats_since, dump_vh,
                                          grant_requested_permissions, ime_shown,
                                          relaunch, reset_dump_source, wait_stable)
 from qualgentbench.verify.match import visible_texts               # noqa: E402
 
 ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import visual_proof                                               # noqa: E402
 
 _TEXT_LIMIT = 600
 
@@ -86,14 +88,17 @@ def mask(text: str) -> str:
     return _NUMDATE_RE.sub("<date>", _DATE_RE.sub("<date>", text))
 
 
-async def run_with_dumps(serial: str, bundle: str, steps) -> tuple[rp.ReplayResult, list[list[str]]]:
+async def run_with_dumps(serial: str, bundle: str, steps, shots: dict | None = None) -> tuple[rp.ReplayResult, list[list[str]]]:
     """The replay executor's step loop, recording the screen after every step.
 
     The device sees EXACTLY the calls replay.run_steps makes: a tap step's screen is
     taken from the hierarchy dump the NEXT tap fetches for its own anchor lookup, not
     from an extra dump of our own (an extra dump between two taps once dismissed a
     popup menu and the second tap landed on a card label). Only a step followed by a
-    non-tap step (type, press, swipe, wait) or the last step gets an explicit dump."""
+    non-tap step (type, press, swipe, wait) or the last step gets an explicit dump.
+
+    `shots` maps a 1-based step to the screenshot to take after it, for a defect that only
+    the picture shows (`visual_proof.py`); None for every other case."""
     dumps: list[list[str]] = []
     pending = False
     real_dump = rp.dump_vh
@@ -169,6 +174,9 @@ async def run_with_dumps(serial: str, bundle: str, steps) -> tuple[rp.ReplayResu
                 ran += 1
                 await asyncio.sleep(rp._SETTLE_S)
                 pending = True
+                if shots is not None and ran in shots:
+                    await wait_stable(serial)
+                    shots[ran] = await _screencap(serial)
             except Exception as exc:  # noqa: BLE001
                 return await rp.crash_verdict(serial, bundle, since, rp.ReplayResult(
                     rp.INCONCLUSIVE, f"step {ran + 1}: {exc}", ran)), dumps
@@ -209,7 +217,7 @@ async def evaluate(serial: str, bundle: str, expect, ran: int, since: str = "") 
 
 
 async def one_pass(serial, bundle, claim: Claim, flags, snap, shared, shared_snap,
-                   device_setup, attempts: int = 2):
+                   device_setup, attempts: int = 2, shots: dict | None = None):
     """ONE trial: up to `attempts` runs of the route, each from a fresh reset, stopping
     at the first that is not INCONCLUSIVE.
 
@@ -225,7 +233,8 @@ async def one_pass(serial, bundle, claim: Claim, flags, snap, shared, shared_sna
     for _ in range(attempts):
         await rp._reset(serial, bundle, flags, snap, shared, shared_snap, device_setup=device_setup)
         since = await rp.crash_window(serial)
-        res, dumps = await run_with_dumps(serial, bundle, claim.steps)
+        res, dumps = await run_with_dumps(serial, bundle, claim.steps,
+                                          **({} if shots is None else {"shots": shots}))
         if res.outcome == rp.HOLDS:
             res = await evaluate(serial, bundle, claim.expect, res.steps_run, since)
         # The seeded-site markers are read on EVERY pass here (the gate reads them
@@ -791,6 +800,8 @@ async def derive_app(app_id: str, serial: str, only: set[str] | None, tmp: Path,
         design = journey.case_design(case, defects)
         print(f"\n  [{case['id']}] {len(claim.steps)} steps · bugs {design['bugs'] or '-'} · seeded expects {design['expected']}")
         trials: dict[str, list[Trial]] = {}
+        visual = visual_proof.specs(case)      # {} for every case without a visual defect
+        pictures: dict[str, list[dict[int, bytes]]] = {}
 
         async def run(name: str, flags: list[str]):
             # collect: N trials, each from a fresh reset (one_pass resets; its
@@ -808,8 +819,10 @@ async def derive_app(app_id: str, serial: str, only: set[str] | None, tmp: Path,
             runs: list[Trial] = []
             for i in range(repeat):
                 t0 = time.monotonic()
+                extra = {"shots": {v["step"]: b"" for v in visual.values()}} if visual else {}
                 res, dumps, log = await one_pass(serial, bundle, claim, flags, snap, shared,
-                                                 shared_snap, device_setup)
+                                                 shared_snap, device_setup, **extra)
+                pictures.setdefault(name, []).append(extra.get("shots") or {})
                 runs.append((res, dumps, log))
                 tag = name if repeat == 1 else f"{name} {i + 1}/{repeat}"
                 # The retry is named on the trial's OWN line, while the operator is
@@ -832,6 +845,14 @@ async def derive_app(app_id: str, serial: str, only: set[str] | None, tmp: Path,
                **judge_case(design, trials, witness=witness,
                             action=action_step(claim.steps),
                             exempt=str(case.get(WITNESS_EXEMPT_KEY) or "").strip())}
+        if visual:
+            _, out_density = await _adb(serial, "shell", "wm", "density")
+            density = [int(n) for n in re.findall(rb"density: (\d+)", out_density)]
+            pairs = list(zip(trials["clean"], trials["seeded"]))
+            visual_proof.apply(row, visual, *visual_proof.judge(
+                visual, pictures["clean"], pictures["seeded"],
+                [_trial_diff(c, s) for c, s in pairs], [s[0].fired or [] for _, s in pairs],
+                density[-1] if density else None))
         # Which source served each of this case's hierarchy dumps, over every pass and
         # trial: builtin / u2 / none, plus built-in attempts SIGKILLed on the device.
         # A diagnostic, read by no scorer. The u2 fallback keeps a derive reading when

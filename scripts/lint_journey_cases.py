@@ -80,6 +80,9 @@ episodes, and none of them needs a device to catch:
               strings included. An ERROR on a public case that seeds two or more defects
               (cases written since QUA-3956), except the ids in
               `EVIDENCE_BEFORE_RULE`; a warning on every other case.
+  visual      a defect that only the picture shows (`visual_element:`, QUA-3959) that has a
+              marker, a symptom phrase that does not name the element and the fault, or a
+              case without a usable `visual: {step, region}` (`visual_proof.py`) (error).
   budget      a `step_budget` below 2.5 times the reference route's length
               (`len(check.steps)`): an agent also reads the screen between actions, so a
               tight budget turns a correct run into a truncation (QUA-3951) (warning).
@@ -98,8 +101,13 @@ import argparse
 import re
 import sys
 
+from pathlib import Path
+
 from qualgentbench import journey, reference_reports
 from qualgentbench.submission import route_item, step_problem
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import visual_proof  # noqa: E402
 
 _MIN_WITNESS_CHARS = 3
 # A `step_budget` below this multiple of the reference route's length is a warning.
@@ -478,7 +486,8 @@ def rule_quotable(case: dict, defects: dict[str, dict]) -> list[Finding]:
                     f"{journey._MIN_EVIDENCE_CHARS} characters — no report can quote it; "
                     f"give it a longer screen string or retire it from the case")
             for bug_id, marker, _ in _case_defects(case, defects)
-            if bug_id in display and not journey._evidence(marker)]
+            if bug_id in display and not journey._evidence(marker)
+            and bug_id not in visual_proof.specs(case)]
 
 
 #: The cutoff of `genericev`: the multi-defect cases with a finding that were in the corpus
@@ -558,7 +567,47 @@ def rule_refreport(case: dict, defects: dict[str, dict], row: dict | None = None
                                  f"report a tester would file for it on this case"))
             continue
         for problem in reference_reports.problems(case, defects, row, bug_id, raw, app_name):
+            if (problem == _NO_TRUTH_TEXT and bug_id in visual_proof.specs(case)
+                    and bug_id in ((row or {}).get(visual_proof.KEY) or {})):
+                continue        # a visual defect changes no text; its proof is in the row
             found.append(Finding("error", "refreport", cid, f"bug {bug_id}: {problem}"))
+    return found
+
+
+_NO_TRUTH_TEXT = "the truth row has no text for this defect; derive the case first"
+
+
+def rule_visual(doc: dict) -> list[Finding]:
+    """QUA-3959: a defect that only the picture shows (`visual_proof.py`). It is a display
+    defect with no marker and a `visual_element:` list, the words for the part of the
+    screen that is wrong. A report is credited by the symptom phrases alone, so each of them
+    names the element and says more than that: a general phrase could be sprayed. Each case
+    that seeds it says where the picture differs."""
+    found: list[Finding] = []
+    raw = {str(d.get("id")): d for d in doc.get("defects") or []}
+    defects = journey.load_defects(doc)
+    visual = {d for d, e in raw.items() if "visual_element" in e}
+    for did in sorted(visual):
+        words = [journey.normalise_phrase(str(w)) for w in raw[did]["visual_element"] or []]
+        if defects[did]["kind"] != "display" or defects[did]["marker"] or not words:
+            found.append(Finding("error", "visual", did, "a visual defect is `kind: display`, has no "
+                                 "`marker:` and names its `visual_element:`"))
+        for phrase in defects[did]["symptoms"]:
+            tokens = journey.normalise_phrase(phrase)
+            named = [w for w in words if journey.phrase_in(w, tokens)]
+            if not named or any(tokens == w for w in named):
+                found.append(Finding("error", "visual", did, f"symptom {phrase!r} must name the "
+                                     f"element ({', '.join(raw[did]['visual_element'] or [])}) and the fault"))
+    for case in doc.get("test_cases") or []:
+        cid, specs = str(case.get("id")), visual_proof.specs(case)
+        route = len((case.get("check") or {}).get("steps") or [])
+        for bug in journey.case_bugs(case):
+            if (bug["id"] in visual) != (bug["id"] in specs):
+                found.append(Finding("error", "visual", cid, f"bug {bug['id']}: `visual:` on the case "
+                                     f"and `visual_element:` on the defect go together"))
+        for bug_id, spec in specs.items():
+            found += [Finding("error", "visual", cid, f"bug {bug_id}: {p}")
+                      for p in visual_proof.spec_problems(spec, route)]
     return found
 
 
@@ -676,7 +725,8 @@ def lint_doc(doc: dict, truth: dict | None = None, heldout: bool = False,
     name, which Android's crash dialog carries (rule_refreport)."""
     defects = journey.load_defects(doc)
     findings: list[Finding] = (rule_class(doc) + rule_symptom_class(doc)
-                               + rule_drift(doc, spec_drift_ids) + rule_known(doc))
+                               + rule_drift(doc, spec_drift_ids) + rule_known(doc)
+                               + rule_visual(doc))
     for case in doc.get("test_cases") or []:
         findings += rule_no_oracle(case)
         findings += rule_route(case)
