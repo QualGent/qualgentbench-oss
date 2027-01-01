@@ -279,3 +279,54 @@ test_cases:
           expected: The card shows 90 kg and a BMI recalculated for 90 kg (about 31.1 at 170 cm).
           actual: The card shows 90 kg but its BMI still reads 29.4, the value for the old 85 kg.
           failure_step: 'Step 5: Look at the values now shown for that measurement on its card'
+
+  # ── PILOT, DESIGN V2 (QUA-3954) ────────────────────
+  # The defect changes something that the steps do not touch: another item, or a field or a
+  # setting that was right before. No step names it, and the outcome gives a rule and no value.
+  # Correct reports in three wordings are in data/paraphrases/journey.yaml.
+
+  # PERSISTENCE, side effect. Deleting Bob deletes the measurements of every user.
+  - id: openscale-v2-correct-and-tidy
+    name: Correct a weight and remove a user
+    brief:
+      title: Users and their measurements
+      intended_behavior: >-
+        Several people can use the app, each with a list of measurements. A weight that was
+        entered wrong can be corrected. A user who is removed goes together with the
+        measurements of that user.
+    steps:
+      - "On the Overview, use the edit (pencil) action of the newest measurement and change its weight to 82 kg. Save the measurement."
+      - "Open Settings from the navigation drawer, then User, and delete the user Bob."
+      - "Go back to the Overview, then review the screens you used."
+    expected_outcome: "The newest weight is corrected and Bob is no longer a user. Nothing else has changed."
+    step_budget: 88
+    check:
+      steps: [launch, {tap: "Edit measurement from Aug 29, 2026 7:00 AM"}, {tap: Edit Weight},
+              {tap: Input value}, {tap: Clear}, {type: "82"}, {tap: OK}, {tap: Save measurement},
+              wait, {tap: Open menu}, {tap: Settings}, {tap: User}, wait,
+              {tap: Delete user, row: Bob}, wait, {tap: Delete}, wait, {tap: Back}, wait,
+              {tap: Open menu}, {tap: Overview}, wait]
+      expect:
+        db: openScale.db
+        query: "select (select group_concat(name) from (select name from User order by id))||'|'||coalesce((select group_concat(w) from (select v.floatValue w from MeasurementValue v join Measurement m on v.measurementId=m.id where m.userId=1 and v.typeId=1 order by m.id)),'');"
+        equals: "Alice|74.0,78.0,82.0"
+    bugs:
+      - id: user-delete-wipes-all
+        reference_report:
+          summary: "Deleting one user removes the measurements of all users"
+          steps:
+            - Launch openScale.
+            - Tap Edit measurement from Aug 29, 2026 7:00 AM.
+            - Tap Edit Weight.
+            - Tap Clear.
+            - Type "82" into the value field.
+            - Tap OK.
+            - Tap Save measurement.
+            - Tap Open menu.
+            - Tap Settings.
+            - Tap User.
+            - Tap Delete user.
+            - Tap Delete.
+          expected: "Only Bob and his measurements are removed; the Overview still lists the three measurements of Alice, the newest with \"82 kg\"."
+          actual: "After Bob is deleted, the Overview of Alice has no measurements: the entries for Aug 27, Aug 28 and Aug 29 are gone."
+          failure_step: "Step 3: Go back to the Overview"

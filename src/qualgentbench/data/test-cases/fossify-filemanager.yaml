@@ -703,3 +703,72 @@ test_cases:
           expected: The menu for a selected text file offers no archive extraction action; QGB holds no archives.
           actual: The More options menu of the selection lists "Decompress" although only alpha.txt, a text file, is selected.
           failure_step: 'Step 3: Open the selection''s More options menu, read the actions it offers, and choose Select all.'
+
+  # ── PILOT, DESIGN V2 (QUA-3954) ────────────────────
+  # The defect changes something that the steps do not touch: another item, or a field or a
+  # setting that was right before. No step names it, and the outcome gives a rule and no value.
+  # Correct reports in three wordings are in data/paraphrases/journey.yaml.
+
+  # LIFECYCLE, side effect, + DISPLAY. The restart removes the favorite that was added before it.
+  # The next step adds another one in the same list and says nothing of the first. The file rows
+  # give sizes in the wrong unit, and the folder picker on the route gives the right ones.
+  - id: fm-v2-archive-and-favorites
+    name: Move a file to a new folder and collect favorite folders
+    brief:
+      title: Favorite folders
+      intended_behavior: >-
+        Folders that are used often can be kept as favorites, and Manage favorites in the
+        settings lists them all. Files move between folders with their content unchanged, and
+        every list of files gives their size.
+    steps:
+      - "Open the Download folder, then the QGB folder, and add this folder to favorites from its More options menu."
+      - "Long-press beta.txt and choose Move to from the selection's More options menu. In the folder picker, make a new folder named \"Archive\" with the + button and confirm with OK."
+      - "Close the app completely and open it again."
+      - "From the More options menu open Settings, then Manage favorites, and use the + button to add the Pictures folder as well."
+      - "Review the screens you used."
+    expected_outcome: "beta.txt is in the Archive folder, and both folders are favorites."
+    evidence: ["/storage/emulated/0/Pictures"]
+    step_budget: 104
+    check:
+      steps: [launch, {tap: Download}, {tap: QGB}, {tap: More options}, {tap: Add to favorites},
+              wait, {long_press: "beta.txt"}, {tap: More options}, {tap: Move to},
+              {tap: filepicker_fab}, {tap: folder_name}, {type: Archive}, {tap: OK}, wait,
+              relaunch, wait, {tap: More options}, {tap: Settings}, {tap: Manage favorites}, wait,
+              {tap: Add favorites}, wait, {tap: Pictures}, wait, {tap: OK}, wait]
+      expect:
+        present: "/storage/emulated/0/Download/QGB"
+    bugs:
+      - id: list-size-unit-off
+        marker: ".3 kB"
+        reference: {kind: cross-check, note: "the folder picker on the route lists the same two files with 12 B and 11 B, so file rows that read 12.3 kB and 11.3 kB contradict it"}
+        reference_report:
+          summary: "The file list shows file sizes in the wrong unit"
+          steps:
+            - Launch Fossify File Manager.
+            - Tap Download.
+            - Tap QGB.
+          expected: "The rows of alpha.txt and beta.txt show 12 B and 11 B, as the folder picker does."
+          actual: "The row of beta.txt shows \"11.3 kB\" and the row of alpha.txt shows \"12.3 kB\"."
+          failure_step: "Step 1: Open the Download folder, then the QGB folder"
+      - id: favorites-dropped-on-restart
+        reference_report:
+          summary: "A favorite folder is removed when the app is closed and opened again"
+          steps:
+            - Launch Fossify File Manager.
+            - Tap Download.
+            - Tap QGB.
+            - Tap More options.
+            - Tap Add to favorites.
+            - Press and hold beta.txt.
+            - Tap More options.
+            - Tap Move to.
+            - Tap the + button.
+            - Type "Archive" into the title field.
+            - Tap OK.
+            - Launch the app again after closing it completely.
+            - Tap More options.
+            - Tap Settings.
+            - Tap Manage favorites.
+          expected: "Manage favorites still lists \"/storage/emulated/0/Download/QGB\" after the restart."
+          actual: "The favorite is gone: Manage favorites shows an empty list after the restart, and later only the Pictures folder."
+          failure_step: "Step 4: Open Settings, then Manage favorites"
