@@ -83,7 +83,7 @@ defects:
   - id: user-delete-wipes-all
     kind: functional
     tier: L2
-    class: persistence          # on no case; hunt delete_user reads Measurement rows: another user's are deleted
+    class: persistence          # hunt delete_user reads Measurement rows: another user's are deleted
     symptom_class: [missing_item]
     symptoms: ["alice", "all measurements", "other user", "everything",
                # QUA-3954: other wordings of a correct report
@@ -304,6 +304,8 @@ test_cases:
       - "Open Settings from the navigation drawer, then User, and delete the user Bob."
       - "Go back to the Overview, then review the screens you used."
     expected_outcome: "The newest weight is corrected and Bob is no longer a user. Nothing else has changed."
+    not_evidence: ["App Logo", "Measurement updated.*", "\\+.*", "\\d+(\\.\\d+)?", "<date>",
+                   "BMI", "UP", "Weight", "Show more", "Drag to resize.*"]
     step_budget: 88
     check:
       steps: [launch, {tap: "Edit measurement from Aug 29, 2026 7:00 AM"}, {tap: Edit Weight},
@@ -333,5 +335,5 @@ test_cases:
             - Tap Delete user.
             - Tap Delete.
           expected: "Only Bob and his measurements are removed; the Overview still lists the three measurements of Alice, the newest with \"82 kg\"."
-          actual: "After Bob is deleted, the Overview of Alice has no measurements: the entries for Aug 27, Aug 28 and Aug 29 are gone."
+          actual: "After Bob is deleted, the Overview of Alice shows \"No Measurements Yet\": her measurements of Aug 27, Aug 28 and Aug 29 are gone."
           failure_step: "Step 3: Go back to the Overview"

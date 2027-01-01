@@ -70,8 +70,8 @@ apps:
     - name: s1
       defects:
       - search-two-words-crash
-      - zodiac-sign-shifted
-      - edit-not-saved
+      - astrology-on-anniversary
+      - edit-opens-new-event-form
       death: search-two-words-crash
       checked: false
     - name: s2
@@ -84,18 +84,18 @@ apps:
     - name: s3
       defects:
       - no-year-save-crash
-      - edit-opens-new-event-form
+      - favorite-born-year-off-by-one
       death: no-year-save-crash
       checked: false
     - name: s4
       defects:
-      - favorite-born-year-off-by-one
+      - edit-not-saved
       - notes-save-off-main-thread
       death: notes-save-off-main-thread
       checked: false
     - name: s5
       defects:
-      - astrology-on-anniversary
+      - zodiac-sign-shifted
       - clear-all-blocks-main-thread
       death: clear-all-blocks-main-thread
       checked: false
@@ -105,13 +105,17 @@ apps:
       - edit-not-saved
     - - edit-opens-new-event-form
       - favorite-born-year-off-by-one
+    - - edit-opens-new-event-form
+      - zodiac-sign-shifted
     - - search-result-opens-unfiltered-row
       - astrology-on-anniversary
     - - search-result-opens-unfiltered-row
       - edit-not-saved
     - - search-result-opens-unfiltered-row
+      - favorite-born-year-off-by-one
+    - - search-result-opens-unfiltered-row
       - search-two-words-crash
-    unmeasured_pairs: 88
+    unmeasured_pairs: 84
   catima:
     configurations:
     - name: s1
@@ -152,7 +156,7 @@ apps:
       checked: false
     excluded: []
     blocks: []
-    unmeasured_pairs: 96
+    unmeasured_pairs: 93
   fossify-calendar:
     configurations:
     - name: s1
@@ -393,12 +397,12 @@ apps:
       - measurement-delete-broken
       - edit-skips-derived-recalc
       - overview-title-typo
+      - user-delete-wipes-all
       death: null
       checked: false
-    excluded:
-    - user-delete-wipes-all
+    excluded: []
     blocks: []
-    unmeasured_pairs: 5
+    unmeasured_pairs: 15
   orgzly:
     configurations:
     - name: s1
@@ -452,7 +456,7 @@ apps:
       checked: false
     excluded: []
     blocks: []
-    unmeasured_pairs: 92
+    unmeasured_pairs: 88
   tasksorg:
     configurations:
     - name: s1
@@ -508,4 +512,4 @@ apps:
       - detail-edit-opens-create
     - - rename-not-saved
       - reminder-label-hour-late
-    unmeasured_pairs: 86
+    unmeasured_pairs: 77

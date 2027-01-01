@@ -131,7 +131,7 @@ defects:
     measurement-delete-broken: not-saved
     edit-skips-derived-recalc: derived-value  # the BMI stays at the old weight's value
     overview-title-typo: wrong-value
-    user-delete-wipes-all: side-effect  # on no case
+    user-delete-wipes-all: side-effect
   orgzly:
     repeater-done-loses-recurrence: not-saved  # the move to the next date does not happen
     priority-letter-shifted: wrong-value

@@ -799,6 +799,7 @@ test_cases:
       - "Open Planning from the calendar and use Duplicate event. Change the title of the copy to \"Team planning\", turn the phone to landscape, save the copy, and turn the phone back to portrait."
       - "Review the screens you used."
     expected_outcome: "There are two events, and the copy differs from Planning in its title only."
+    not_evidence: ["OCTOBER", "NOVEMBER", "\\d+ Wednesday"]
     step_budget: 84
     check:
       steps: [launch, {tap: calendar_fab}, {tap: Event}, {tap: event_title}, {type: Planning},
