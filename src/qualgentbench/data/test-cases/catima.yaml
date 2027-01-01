@@ -1214,7 +1214,7 @@ test_cases:
             - Tap Save.
           expected: "The Post Office row reads \"15 points\", the balance that was entered."
           actual: "The Post Office row reads \"150 points\"."
-          failure_step: "Step 1: Add two cards with no barcode"
+          failure_step: "Step 4: Go back to the card list and review the screens you used"
       - id: unarchive-offered-for-active-card
         reference: {kind: cross-check, note: "Post Office is a new card and the same menu offers to archive it, so an action that unarchives it has nothing to act on"}
         reference_report:

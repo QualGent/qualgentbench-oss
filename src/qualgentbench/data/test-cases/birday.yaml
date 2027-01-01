@@ -1409,4 +1409,4 @@ test_cases:
             - Tap Update event.
           expected: "The row of David Okafor shows January 21, 1957."
           actual: "The form closed as if saved, but the row of David Okafor still shows \"January 21, 1975 - 51▶52 years\"."
-          failure_step: "Step 2: Change the date and save with Update event"
+          failure_step: "Step 3: Search for Okafor again"
