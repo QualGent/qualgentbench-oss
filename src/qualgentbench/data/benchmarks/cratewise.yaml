@@ -78,6 +78,8 @@ bugs:
     title: An order also lowers the stock of the other package size of the same product
   - id: phone-save-stops-updates
     title: Saving the phone number switches the order updates off
+  - id: order-drops-po-number-with-note
+    title: An order with a note is stored without its PO number
   # Derived values that are stored.
   - id: volume-discount-above-ten
     title: A line of exactly 10 units gets no volume discount

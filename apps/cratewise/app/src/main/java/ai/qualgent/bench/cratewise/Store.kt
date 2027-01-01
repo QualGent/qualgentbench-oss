@@ -397,11 +397,16 @@ object Store {
         val totals = totals(user.id)
         val address = address(draft.addressId)!!
         val id = db.long("SELECT MAX(id) FROM orders") + 1
+        var poNumber = draft.poNumber
+        if (QgbFlags.on("order-drops-po-number-with-note") && poNumber.isNotEmpty() && draft.note.isNotEmpty()) {
+            QgbFlags.fired("order-drops-po-number-with-note")
+            poNumber = ""
+        }
         val overLimit = user.role == MEMBER && spentThisMonth(user.id) + totals.totalCents > user.limitCents
         db.exec(
             "INSERT INTO orders VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)",
             id, user.id, if (overLimit) WAITING else PROCESSING, Clock.nowMillis(), arrival(draft.shipping).toString(),
-            address.id, address.label, address.text, draft.shipping, draft.termsDays, draft.poNumber, draft.note,
+            address.id, address.label, address.text, draft.shipping, draft.termsDays, poNumber, draft.note,
             if (totals.couponCents > 0) draft.coupon else "", totals.itemsCents, totals.volumeCents,
             totals.couponCents, totals.shippingCents, totals.taxCents, totals.totalCents,
         )

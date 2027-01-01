@@ -712,3 +712,39 @@ as evidence for the functional defect, and a report of the display defect alone 
 both the blocking bug and completion. The first draft of two catima cases had this fault
 (`1 card` for an empty group, `400 points` and `1200 points` beside the marker
 `750 points`), so their side bugs and values were changed and the cases derived again.
+
+## Cratewise (QUA-3959)
+
+24 cases on our own app (docs/custom-app-cratewise.md): 18 with one functional defect, 6 with
+display defects only. Every oracle is a `db:` read of `cratewise.db`, and it reads the rows that
+the route should change together with the rows that it must leave alone, so a side effect breaks
+it. The do-nothing start state breaks each one. No case has a screen witness. The expected
+outcome of a display-only case is about stored data, which is right on both versions, so PASS is
+the right verdict. The references of the side bugs are in the case file.
+
+| case | expected outcome | oracle checked | verdict | fix |
+|---|---|---|---|---|
+| cw-order-without-cups | One new order exists. It is what Marco wanted to have at the moment of the order. | the lines of the new order: name and quantity | matches | — |
+| cw-coupon-for-the-kiosk | The new order has everything that was entered during the checkout, and its amounts follow the price rules of the app. | PO number, note, coupon and total of the new order | matches | — |
+| cw-kiosk-has-a-new-phone | The phone number of the Riverside Kiosk is the only difference in the addresses of the team, and the cloths are ordered. | label, phone and default mark of every address, and the address of the new order | matches | — |
+| cw-close-the-old-depot | Nobody can choose the Old Depot for a new order. Everything else in the app is as it was. | the number of orders and of invoices, and the deleted mark of every address | matches | — |
+| cw-more-budget-for-marco | Marco has his new monthly limit. The rest of the team has the same conditions as before. | name and limit of every user | matches | — |
+| cw-butter-invoice-is-paid | The app has the payment that arrived, and all other invoices are as they were. | the set of paid invoices | matches | — |
+| cw-milk-for-the-bakery | The order is placed for the Hilltop Bakery, and the stock in the catalog fits what was sold. | the stock of three products and the address of the new order | matches | — |
+| cw-priya-has-a-new-phone | Priya's account has the new phone number and is otherwise unchanged. | phone and both message settings of Priya | matches | — |
+| cw-coffee-for-the-kiosk | The order goes where and how it was chosen, and its amounts follow the price rules of the app. | address, shipping, terms, volume discount and total of the new order | matches | — |
+| cw-grace-does-not-need-it | The order is cancelled with all that the app says about a cancellation. | the status of CW-1047 and the stock of its three products | matches | — |
+| cw-pick-it-up-instead | The order is placed for pickup, and it costs what the app says about this method. | shipping method, its cost and the total of the new order | matches | — |
+| cw-two-orders-in-a-row | Each of the two orders has exactly what was asked for it. | address, note and lines of both new orders | matches | — |
+| cw-towels-again | The new order has the products of the old one at the prices that are valid now. | lines, goods and total of the new order | matches | — |
+| cw-express-for-the-bakery | The order is what Grace chose in the checkout. | address, shipping, its cost, terms, PO number and coupon of the new order | matches | — |
+| cw-bakery-moved-next-door | The Hilltop Bakery has its new street. The other details of the address are the old ones. | street, city, phone and default mark of the address | matches | — |
+| cw-cart-over-lunch | The order has everything that Marco put in the cart before and after the break. | the lines of the new order | matches | — |
+| cw-find-the-yeast | The new order repeats the newest yeast order of Grace. | lines and address of the new order | matches | — |
+| cw-browse-the-catalog | The cheapest product of the catalog is in the cart with 5 units. | the cart of Dana | matches | — |
+| cw-first-look-at-the-month | The invoice of CW-1037 is recorded as paid, and no other invoice has changed. | the set of paid invoices | matches | — |
+| cw-what-is-on-its-way | A new order for the Riverside Kiosk has the same products and quantities as the shipped one. | lines and address of the new order | matches | — |
+| cw-tomas-looks-around | Tomas has the new phone number, and nothing else has changed. | phone and order updates of Tomas, and the number of orders | matches | — |
+| cw-evening-orders | Dana gets no more invoice reminders, and her other settings are unchanged. | phone and both message settings of Dana | matches | — |
+| cw-cocoa-for-the-bakery | The order is stored with the products, the address, the shipping, the payment and the PO number that were chosen. | lines, address, shipping, terms, PO number and total of the new order | matches | — |
+| cw-no-napkins-this-week | CW-1045 is cancelled, and the order for the cream is placed with Express shipping. | the status of CW-1045; lines, shipping and address of the new order | matches | — |

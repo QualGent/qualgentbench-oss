@@ -126,6 +126,48 @@ be hard.
 Per hard type: side-effect 7, derived-value 6, cross-screen 5, state-dependent 4, lifecycle 3,
 permission 2, absence 1, loud 3.
 
+## The cases
+
+24 cases. Together they use all 31 defects. The steps are goals, the expected outcome is a rule,
+and neither one names a value that a defect breaks.
+
+| case | user | functional defect | display defects |
+|---|---|---|---|
+| `cw-order-without-cups` | Marco | `cart-remove-resets-next-line` | `order-list-counts-two-lines` |
+| `cw-coupon-for-the-kiosk` | Marco | `coupon-clears-note` | `review-tax-before-coupon`, `confirmation-arrival-counts-weekend` |
+| `cw-kiosk-has-a-new-phone` | Marco | `address-edit-moves-default` | `home-spent-skips-today` |
+| `cw-close-the-old-depot` | Dana | `address-delete-removes-orders` | `receipt-date-in-utc` |
+| `cw-more-budget-for-marco` | Dana | `limit-change-hits-role` | `report-share-counts-cancelled` |
+| `cw-butter-invoice-is-paid` | Dana | `invoice-paid-pays-same-day` | `due-days-off-across-months` |
+| `cw-milk-for-the-bakery` | Grace | `order-takes-stock-of-other-size` | `catalog-shows-previous-price`, `confirmation-shows-default-address` |
+| `cw-priya-has-a-new-phone` | Priya | `phone-save-stops-updates` | `receipt-date-in-utc` |
+| `cw-coffee-for-the-kiosk` | Marco | `volume-discount-above-ten` | `confirmation-shows-default-address` |
+| `cw-grace-does-not-need-it` | Dana | `cancel-restocks-first-line-only` | `order-list-counts-two-lines` |
+| `cw-pick-it-up-instead` | Priya | `pickup-keeps-express-fee` | `home-spent-skips-today` |
+| `cw-two-orders-in-a-row` | Marco | `next-order-copies-note` | `confirmation-shows-default-address` |
+| `cw-towels-again` | Priya | `reorder-keeps-old-price` | `cancelled-order-says-refunded` |
+| `cw-express-for-the-bakery` | Grace | `rotation-resets-shipping` | `review-tax-before-coupon` |
+| `cw-bakery-moved-next-door` | Grace | `rotation-clears-address-phone` | `receipt-date-in-utc` |
+| `cw-cart-over-lunch` | Marco | `restart-caps-quantities` | `catalog-shows-previous-price` |
+| `cw-find-the-yeast` | Grace | `order-search-apostrophe-crash` | — |
+| `cw-browse-the-catalog` | Dana | `show-more-hangs-on-last-page` | — |
+| `cw-first-look-at-the-month` | Dana | — | `report-share-counts-cancelled`, `top-products-sorted-as-text`, `due-days-off-across-months` |
+| `cw-what-is-on-its-way` | Marco | — | `status-filter-shows-team-orders`, `catalog-shows-previous-price` |
+| `cw-tomas-looks-around` | Tomas | — | `viewer-sees-product-price`, `order-list-counts-two-lines` |
+| `cw-evening-orders` | Dana | — | `receipt-date-in-utc`, `due-days-off-across-months` |
+| `cw-cocoa-for-the-bakery` | Priya | — | `confirmation-shows-default-address`, `confirmation-arrival-counts-weekend`, `home-spent-skips-today` |
+| `cw-no-napkins-this-week` | Priya | — | `cancelled-order-says-refunded`, `catalog-shows-previous-price` |
+
+What we learned while we wrote them, before any device time:
+
+- A wrong value must be wrong everywhere on the route. The first data had another product at the
+  wrong price of a defect, and other orders with the wrong number of units. A report that quotes
+  such a value cannot be matched safely, so the data was changed.
+- A list that loses a row pulls the next row onto the screen. That correct row then counts as
+  evidence of the functional defect. The unpaid invoices therefore fit on one screen.
+- Some wrong values are right at an earlier moment, for example the spending on Home before
+  the order. That is the nature of a value that does not change.
+
 ## What the public source gives away
 
 The source is public, so every defect in it can be read by anybody, as with the patches of

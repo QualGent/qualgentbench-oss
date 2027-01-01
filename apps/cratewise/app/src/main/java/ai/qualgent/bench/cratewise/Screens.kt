@@ -306,15 +306,19 @@ private fun Page.product() = with(ui) {
         heading("Stock control")
         row("Reorder level", units(p.reorderLevel))
         hint("The product has low stock at this level or below it.")
-        field("New stock", "stock", R.id.field_stock, "${p.stock}", NUMBER)
+        field("New stock", "stock", R.id.field_stock, "", NUMBER)
         button("Save stock") {
-            value("stock").toIntOrNull()?.let { Store.adjustStock(user, p, it) }
-            say("The stock is saved.")
+            value("stock").toIntOrNull()?.let {
+                Store.adjustStock(user, p, it)
+                say("The stock is saved.")
+            }
         }
-        field("New reorder level", "level", R.id.field_reorder_level, "${p.reorderLevel}", NUMBER)
+        field("New reorder level", "level", R.id.field_reorder_level, "", NUMBER)
         button("Save reorder level") {
-            value("level").toIntOrNull()?.let { Store.setReorderLevel(user, p, it) }
-            say("The reorder level is saved.")
+            value("level").toIntOrNull()?.let {
+                Store.setReorderLevel(user, p, it)
+                say("The reorder level is saved.")
+            }
         }
     }
 }
