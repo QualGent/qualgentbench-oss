@@ -50,6 +50,8 @@ def test_the_source_and_the_spec_name_the_same_defects(app_id, spec):
     calls = [c for text in _sources(spec).values() for c in _CALL.findall(text)]
     assert {i for kind, i in calls if kind == "on"} == declared
     assert {i for kind, i in calls if kind == "fired"} == declared
+    # The graders read the canaries of an app off its spec.
+    assert {b["canary"] for b in spec["bugs"]} == {f'QgbFlags.fired("{i}")' for i in declared}
 
 
 @pytest.mark.parametrize("app_id,spec", _apps(), ids=lambda v: v if isinstance(v, str) else "")

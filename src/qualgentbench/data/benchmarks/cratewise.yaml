@@ -60,78 +60,112 @@ exploration:
       sign_in    a one-time code is sent to an email of the team
       messages   the Messages screen lists what was sent
 
+# `canary:` repeats the call in the source, because the graders read the canaries of an app off its
+# spec. tests/test_app_source.py checks that the source has each call.
 bugs:
   # Side effects: an action changes something that the user did not touch.
   - id: cart-remove-resets-next-line
     title: Removing a product from the cart sets the quantity of the next product to 1
+    canary: 'QgbFlags.fired("cart-remove-resets-next-line")'
   - id: coupon-clears-note
     title: Applying a coupon deletes the note of the order
+    canary: 'QgbFlags.fired("coupon-clears-note")'
   - id: address-edit-moves-default
     title: Saving an address also makes it the default address
+    canary: 'QgbFlags.fired("address-edit-moves-default")'
   - id: address-delete-removes-orders
     title: Deleting an address also deletes the delivered orders that were sent to it
+    canary: 'QgbFlags.fired("address-delete-removes-orders")'
   - id: limit-change-hits-role
     title: A new monthly limit for one member is saved for every member
+    canary: 'QgbFlags.fired("limit-change-hits-role")'
   - id: invoice-paid-pays-same-day
     title: Marking an invoice as paid also marks the other invoices that are due on the same day
+    canary: 'QgbFlags.fired("invoice-paid-pays-same-day")'
   - id: order-takes-stock-of-other-size
     title: An order also lowers the stock of the other package size of the same product
+    canary: 'QgbFlags.fired("order-takes-stock-of-other-size")'
   - id: phone-save-stops-updates
     title: Saving the phone number switches the order updates off
+    canary: 'QgbFlags.fired("phone-save-stops-updates")'
   - id: order-drops-po-number-with-note
     title: An order with a note is stored without its PO number
+    canary: 'QgbFlags.fired("order-drops-po-number-with-note")'
   # Derived values that are stored.
   - id: volume-discount-above-ten
     title: A line of exactly 10 units gets no volume discount
+    canary: 'QgbFlags.fired("volume-discount-above-ten")'
   - id: cancel-restocks-first-line-only
     title: A cancelled order gives back the stock of its first product only
+    canary: 'QgbFlags.fired("cancel-restocks-first-line-only")'
   # State left behind by an earlier action.
   - id: pickup-keeps-express-fee
     title: Pickup after Express keeps the Express fee
+    canary: 'QgbFlags.fired("pickup-keeps-express-fee")'
   - id: next-order-copies-note
     title: The next order starts with the note of the order before it
+    canary: 'QgbFlags.fired("next-order-copies-note")'
   - id: reorder-keeps-old-price
     title: Order again puts the products in the cart at the prices of the old order
+    canary: 'QgbFlags.fired("reorder-keeps-old-price")'
   # Lifecycle.
   - id: rotation-resets-shipping
     title: Turning the phone in the checkout sets the shipping method to Standard
+    canary: 'QgbFlags.fired("rotation-resets-shipping")'
   - id: rotation-clears-address-phone
     title: Turning the phone in the address form empties the phone field
+    canary: 'QgbFlags.fired("rotation-clears-address-phone")'
   - id: restart-caps-quantities
     title: After a restart a cart line has at most 9 units
+    canary: 'QgbFlags.fired("restart-caps-quantities")'
   # Loud ones.
   - id: order-search-apostrophe-crash
     title: Searching the orders for a text with an apostrophe crashes the app
+    canary: 'QgbFlags.fired("order-search-apostrophe-crash")'
   - id: show-more-hangs-on-last-page
     title: Show more freezes the app when it reaches the last page of the catalog
+    canary: 'QgbFlags.fired("show-more-hangs-on-last-page")'
   # Values that a screen shows wrongly, with the stored data right.
   - id: review-tax-before-coupon
     title: The review shows the tax of the goods before the coupon
+    canary: 'QgbFlags.fired("review-tax-before-coupon")'
   - id: due-days-off-across-months
     title: The days until a due date in another month are counted with 31 days per month
+    canary: 'QgbFlags.fired("due-days-off-across-months")'
   - id: order-list-counts-two-lines
     title: The order list counts the units of the first two products only
+    canary: 'QgbFlags.fired("order-list-counts-two-lines")'
   - id: report-share-counts-cancelled
     title: The category shares of the spending report are taken of a sum with cancelled orders
+    canary: 'QgbFlags.fired("report-share-counts-cancelled")'
   - id: top-products-sorted-as-text
     title: The top products of the spending report are sorted by the amount as text
+    canary: 'QgbFlags.fired("top-products-sorted-as-text")'
   - id: catalog-shows-previous-price
     title: The catalog list shows the old price of products whose price changed
+    canary: 'QgbFlags.fired("catalog-shows-previous-price")'
   - id: receipt-date-in-utc
     title: The receipt of an evening order shows the next day
+    canary: 'QgbFlags.fired("receipt-date-in-utc")'
   - id: confirmation-shows-default-address
     title: The confirmation names the default address and not the chosen one
+    canary: 'QgbFlags.fired("confirmation-shows-default-address")'
   - id: confirmation-arrival-counts-weekend
     title: The confirmation counts Saturday and Sunday as working days
+    canary: 'QgbFlags.fired("confirmation-arrival-counts-weekend")'
   - id: home-spent-skips-today
     title: The spending on Home leaves out the orders of today
+    canary: 'QgbFlags.fired("home-spent-skips-today")'
   # Permissions.
   - id: status-filter-shows-team-orders
     title: A status filter shows a member the orders of the whole team
+    canary: 'QgbFlags.fired("status-filter-shows-team-orders")'
   - id: viewer-sees-product-price
     title: The product screen shows a viewer the price
+    canary: 'QgbFlags.fired("viewer-sees-product-price")'
   # A loud one.
   - id: cancelled-order-says-refunded
     title: The screen of a cancelled order says Refunded
+    canary: 'QgbFlags.fired("cancelled-order-says-refunded")'
 
 tasks: []
