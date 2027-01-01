@@ -1,0 +1,136 @@
+# QGB-CANARY-7f3a91c4e85b2d06  <- contamination canary. An agent must never see this file.
+# Three correct reports per defect of the hard-type cases (QUA-3958), in different words, for
+# `scripts/paraphrase_check.py --file`. The format and the rules are those of the gate's own file.
+cases:
+  mmex-v3-groceries-and-magazines:
+    category-change-rewrites-history:
+      - {kind: value, step: 2, observed: "Leisure:Magazines", expected: "Food", description: "The withdrawal of 35.00 was saved with Food, and the Checking list now shows Magazines for it. Saving the second purchase changed the category of the first one."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "When I save a transaction with a different category, the app also changes the category of an earlier transaction of the same payee."}
+      - {kind: terse, step: 2, observed: "", expected: "Food", description: "First withdrawal lost its category."}
+    search-total-skips-last:
+      - {kind: value, step: 5, observed: "3 records, $ -30.00", expected: "3 records, $ -65.00", description: "35 + 18 + 12 is 65."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The total under the list of Grocer's transactions leaves out one of the three withdrawals."}
+      - {kind: terse, step: 5, observed: "$ -30.00", expected: "$ -65.00", description: "Wrong total."}
+  mmex-v3-refund-to-follow-up:
+    status-sticks-to-next-entry:
+      - {kind: value, step: 2, observed: "Follow-up", expected: "None", description: "The withdrawal of 23 is listed as Follow-up, and I never set a status for it."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The form of a new transaction opens with the previous status already selected, so it is stored with it."}
+      - {kind: terse, step: 2, observed: "", expected: "None", description: "Status carried over to the next transaction."}
+    summary-counts-void:
+      - {kind: value, step: 4, observed: "$ 38.00", expected: "$ 23.00", description: "Expenses of the month include the cancelled purchase."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The home summary counts the void withdrawal of 15 as an expense, although the account balance leaves it out."}
+      - {kind: terse, step: 4, observed: "Expenses $ 38.00", expected: "", description: "Void is counted."}
+  mmex-v3-bank-statement:
+    rotation-resets-date:
+      - {kind: value, step: 3, observed: "16", expected: "15", description: "The withdrawal of 25 was entered for September 15 and is now listed on September 16."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "After turning the phone to landscape in the form, the transaction's date was reset to the current day, and saving stored it."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Date changed after rotation."}
+    reconciled-withdrawal-added:
+      - {kind: value, step: 3, observed: "$ 125.00", expected: "$ 75.00", description: "Reconciling an expense of 25 must lower the amount, not raise it."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The Reconciled Balance goes up by the amount of a withdrawal when that withdrawal is set to Reconciled."}
+      - {kind: terse, step: 4, observed: "Reconciled Balance $ 125.00", expected: "$ 75.00", description: "Sign error."}
+  mmex-v3-same-purchase-again:
+    duplicate-replaces-original:
+      - {kind: value, step: 3, observed: "", expected: "$ -30.00", description: "After I saved the copy, the list has only the 45.00 withdrawal. The 30.00 one is missing, so the duplicate replaced the original."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Duplicate does not create a second transaction. Saving the copy overwrites the original transaction."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "The original withdrawal disappeared."}
+    deleted-transaction-still-counted:
+      - {kind: value, step: 4, observed: "$ 57.00", expected: "", description: "The expenses of the month still contain the 12.00 that I deleted."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "Deleting a transaction removes it from the list, but the month summary still includes its amount."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Deleted withdrawal still counted in Expenses."}
+  mmex-v3-monthly-subscription:
+    monthly-date-drifts:
+      - {kind: value, step: 2, observed: "60 days remaining", expected: "61 days remaining", description: "The next payment is on November 15, and a monthly payment of the 16th must stay on the 16th."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Skipping an occurrence adds 30 days, not one month, so the payment does not stay on the same day of the month."}
+      - {kind: terse, step: 2, observed: "15 Nov 2026", expected: "16 Nov 2026", description: "One day early."}
+  mmex-v3-overdrawn-savings:
+    group-total-adds-overdraft:
+      - {kind: value, step: 4, observed: "$ 142.00", expected: "$ 118.00", description: "Cash Accounts is not the sum of 130.00 and -12.00."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The header of the account group treats the negative balance of Savings as positive, so the group total does not match the Summary line."}
+      - {kind: terse, step: 4, observed: "Cash Accounts $ 142.00", expected: "$ 118.00", description: "Incorrect sum."}
+  tasks-v3-second-trip:
+    copy-takes-subtasks:
+      - {kind: value, step: 4, observed: "", expected: "Passport, Chargers", description: "Pack for trip no longer has Passport and Chargers. They are only under the copy."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "Copying a task moves the subtasks to the copy and leaves the original without subtasks."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "The original lost its subtasks."}
+    search-two-words-empty:
+      - {kind: value, step: 3, observed: "There are no tasks here.", expected: "Pack for trip, Pack for Rome", description: "Both tasks exist in the list."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The search does not find a task when the query has a space in it. With one word it works."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "No search results for Pack for."}
+  tasks-v3-passport-first:
+    subtask-completes-siblings:
+      - {kind: value, step: 2, observed: "", expected: "Chargers", description: "I completed only Passport, and Chargers was completed as well."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Ticking off one subtask marks all subtasks of the same parent as done."}
+      - {kind: terse, step: 2, observed: "", expected: "", description: "Chargers disappeared from the list."}
+    far-due-header-day-early:
+      - {kind: value, step: 1, observed: "Due Friday", expected: "Due Saturday", description: "September 19 is a Saturday."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "The list groups Library books under the day before its due date, while the task itself has the right date."}
+      - {kind: terse, step: 4, observed: "Due Friday", expected: "", description: "Header is wrong."}
+  tasks-v3-evening-watering:
+    due-change-drops-repeat:
+      - {kind: value, step: 1, observed: "Does not repeat", expected: "Repeats daily", description: "After I picked 5 PM, the repeat setting of Water plants changed."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Changing the due time removes the recurrence of the task, so completing it does not create the next occurrence."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Water plants no longer repeats."}
+  tasks-v3-parcel:
+    rotation-drops-due-time:
+      - {kind: value, step: 2, observed: "Today", expected: "5 PM", description: "The task had 5 PM as its due time. After turning the phone only the date is left."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Rotating the device in the editor clears the time of the due date, and saving stores the task without a time."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "The due time is gone."}
+    search-two-words-empty:
+      - {kind: value, step: 3, observed: "There are no tasks here.", expected: "Send parcel", description: "The task is in the list."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Searching for the full name of the task finds nothing."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Search result is empty."}
+  tasks-v3-holiday-watering:
+    repeat-clears-description:
+      - {kind: value, step: 3, observed: "", expected: "Balcony first", description: "The description of Water plants is empty after the first completion."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Completing a repeating task deletes its description for the next occurrence."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Description gone."}
+    repeat-count-drops-two:
+      - {kind: value, step: 3, observed: "Repeats every 2 days, occurs 4 times", expected: "Repeats every 2 days, occurs 5 times", description: "One of six was completed."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "A single completion uses up two occurrences of the repeat."}
+      - {kind: terse, step: 3, observed: "occurs 4 times", expected: "occurs 5 times", description: "Wrong count."}
+    far-due-header-day-early:
+      - {kind: value, step: 2, observed: "Due tomorrow", expected: "Due Friday", description: "The next watering is two days away."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The list header names the day before the due date that the task shows when it is opened."}
+      - {kind: terse, step: 4, observed: "Due tomorrow", expected: "", description: "Wrong day in the list."}
+  medtimer-v3-new-pack:
+    rename-restores-old-stock:
+      - {kind: value, step: 3, observed: "Ibuprofen forte (10 left", expected: "Ibuprofen forte (37.5 left", description: "The stock is back at 10 after the rename."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Changing the name of the medicine reset its stock to the value from before the refill."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Refill lost after the rename."}
+    refill-drops-fraction:
+      - {kind: value, step: 2, observed: "37", expected: "37.5", description: "7.5 plus 30 is 37.5."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Refill now rounds the remaining amount down before it adds the refill size."}
+      - {kind: terse, step: 2, observed: "Ibuprofen (37 left", expected: "37.5 left", description: "Half a piece is missing."}
+  medtimer-v3-tablets:
+    rotation-clears-stock-unit:
+      - {kind: value, step: 5, observed: "Aspirin (10 left", expected: "Aspirin (10 tablets left", description: "I set the unit to tablets, and it is not shown any more. The unit disappeared after the rotation."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Rotating the phone on the medicine's screen clears the unit of the stock."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Unit is gone."}
+    third-reminder-missing-on-card:
+      - {kind: value, step: 5, observed: "2 reminders", expected: "3 reminders", description: "Aspirin has three active reminders on its own screen."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The card in the medicine list counts only two reminders, although the medicine has three."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Third reminder not on the card."}
+  medtimer-v3-morning:
+    taken-answers-other-reminders:
+      - {kind: value, step: 1, observed: "", expected: "Reminded", description: "I answered only the Ibuprofen reminder, and the Aspirin reminder is now shown as taken."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "Taking one dose marks every other raised reminder as taken and lowers the stock of Aspirin."}
+      - {kind: terse, step: 1, observed: "", expected: "", description: "Aspirin was also marked as taken."}
+    skip-after-taken-keeps-stock-down:
+      - {kind: value, step: 4, observed: "Ibuprofen (6 left", expected: "Ibuprofen (10 left", description: "No dose was used in the end."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "When a taken dose is changed to skipped, its amount is not added back to the stock."}
+      - {kind: terse, step: 4, observed: "6 left", expected: "10 left", description: "Wrong amount after skipping."}
+  medtimer-v3-dosages:
+    dosage-edit-hits-all-reminders:
+      - {kind: value, step: 5, observed: "3", expected: "1", description: "The second Aspirin reminder was created with a dosage of 1 and has 3 now."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Editing the dosage of one reminder writes the new value to the other reminder of the medicine as well."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Both reminders have the same dosage."}
+    table-dosage-drops-decimals:
+      - {kind: value, step: 4, observed: "7 ml", expected: "7.5 ml", description: "The Overview has the right amount."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The tabular view drops the decimals of the dose."}
+      - {kind: terse, step: 4, observed: "", expected: "7.5 ml", description: "Dosage truncated in the table."}
+  medtimer-v3-wrong-entry:
+    deleted-dose-in-table:
+      - {kind: value, step: 3, observed: "2.5", expected: "", description: "The dose of 2.5 that I deleted on the Overview is still listed in the table."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Deleting a dose hides it on the Overview only; the Analysis table still shows the deleted event."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Deleted dose not removed from Analysis."}

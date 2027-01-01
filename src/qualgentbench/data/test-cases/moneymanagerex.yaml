@@ -48,8 +48,8 @@ app: moneymanagerex
 apk:
   repo: qualgent/qualgentbench-apps
   filename: journey/moneymanagerex-buggy.apk
-  sha256: ddbc51419c366781719dd04c1c3e838af3379582cd4bebceb4fd954bd6c6dae7
-  size_bytes: 60010047
+  sha256: 239a739a48229676ec966b800afafda7a3eeb2c69c3a92d945355dac7c563eca
+  size_bytes: 60010051
 
 defects:
   - id: transfer-credits-only-source
@@ -95,6 +95,133 @@ defects:
     class: content-format          # HomeFragment computes Difference wrong from right totals
     symptom_class: wrong_value
     symptoms: ["difference", "summary", "income minus", "added instead"]
+
+  # Hard-type defects (QUA-3958): side effects, derived values, missing and stale items, state
+  # that leaks. `origin:` and `defect_type:` are corpus metadata; no scorer reads them.
+  - id: category-change-rewrites-history
+    kind: functional
+    tier: L3
+    class: persistence    # the first transaction's CATEGID is overwritten
+    origin: seeded-2027
+    defect_type: side-effect
+    symptom_class: [wrong_value, other]
+    symptoms: ["category changed", "changed category", "category was changed",
+               "changes the category", "category of the first", "category of the earlier",
+               "both transactions", "now shows Magazines", "overwritten", "rewritten",
+               "lost its category", "also changed", "category of the other",
+               "category of all", "previous transaction", "earlier transaction",
+               "first withdrawal"]
+  - id: group-total-adds-overdraft
+    kind: display
+    tier: L2
+    class: content-format    # the balances are right, the group header adds them without their sign
+    origin: seeded-2027
+    defect_type: derived-value
+    symptom_class: wrong_value
+    marker: "$ 142.00"
+    symptoms: ["Cash Accounts total", "group total", "total of Cash Accounts",
+               "sum of the accounts", "total does not match", "does not add up",
+               "negative balance", "added instead of subtracted", "instead of subtracting",
+               "disagrees with the summary", "total is too high", "sign is ignored",
+               "absolute value"]
+  - id: summary-counts-void
+    kind: display
+    tier: L2
+    class: content-format    # the status is stored right, the month summary sums the void row
+    origin: seeded-2027
+    defect_type: cross-screen
+    symptom_class: wrong_value
+    marker: "$ 38.00"
+    symptoms: ["void transaction is counted", "counts the void", "includes the void",
+               "void withdrawal", "voided", "expenses too high", "expenses are too high",
+               "counted in expenses", "included in expenses", "expenses include",
+               "month summary"]
+  - id: reconciled-withdrawal-added
+    kind: display
+    tier: L2
+    class: content-format    # the status is stored right, the balance SQL has the wrong sign
+    origin: seeded-2027
+    defect_type: derived-value
+    symptom_class: wrong_value
+    marker: "$ 125.00"
+    symptoms: ["reconciled balance", "reconciled amount", "added to the reconciled",
+               "goes up", "went up", "increased instead", "higher than", "wrong sign",
+               "reconciled total"]
+  - id: search-total-skips-last
+    kind: display
+    tier: L2
+    class: content-format    # the rows are right, the sum under them leaves one out
+    origin: seeded-2027
+    defect_type: derived-value
+    symptom_class: wrong_value
+    marker: "records, $ -30.00"
+    symptoms: ["total of the records", "total under the list", "total is wrong",
+               "wrong total", "does not add up", "sum is wrong", "total of the results",
+               "missing from the total", "left out of the total", "leaves out",
+               "not the sum", "footer"]
+  - id: monthly-date-drifts
+    kind: display
+    tier: L2
+    class: persistence    # the next occurrence is stored a day early
+    origin: seeded-2027
+    defect_type: derived-value
+    symptom_class: wrong_value
+    marker: "60 days remaining"
+    also_markers: ["15"]
+    symptoms: ["day early", "one day early", "November 15", "Nov 15", "15 November",
+               "15 Nov", "30 days", "day of the month", "same day every month",
+               "shifted by a day", "date drifts", "instead of the 16th", "not the 16th",
+               "on the 15th"]
+  - id: duplicate-replaces-original
+    kind: functional
+    tier: L4
+    class: persistence    # one row is stored where there should be two
+    origin: seeded-2027
+    defect_type: absence
+    symptom_class: [missing_item, unchanged_value, other]
+    symptoms: ["original is gone", "original transaction is gone", "original disappeared",
+               "original transaction disappeared", "replaced the original", "overwrote",
+               "overwritten", "overwrites", "original was changed", "only one transaction",
+               "only one withdrawal", "no copy", "not duplicated",
+               "first transaction is missing", "first purchase is missing",
+               "original is missing", "original withdrawal", "instead of creating",
+               "instead of adding", "edited the original", "moved the original"]
+  - id: rotation-resets-date
+    kind: functional
+    tier: L3
+    class: lifecycle    # the trigger is the rotation; the oracle reads TRANSDATE
+    origin: seeded-2027
+    defect_type: lifecycle-side-effect
+    symptom_class: [wrong_value, other]
+    symptoms: ["date changed", "date was changed", "date is now today", "changed to today",
+               "today's date", "moved to today", "date was reset", "resets the date",
+               "date reset", "lost its date", "wrong date", "September 16", "Sep 16",
+               "16 Sep", "16/09/26", "yesterday's date", "no longer dated yesterday"]
+  - id: deleted-transaction-still-counted
+    kind: display
+    tier: L2
+    class: content-format    # the list and the balances leave the row out, the summary sums it
+    origin: seeded-2027
+    defect_type: absence
+    symptom_class: [wrong_value, extra_item]
+    marker: "$ 57.00"
+    symptoms: ["deleted transaction", "deleted withdrawal", "still counted",
+               "still includes", "expenses include", "expenses too high",
+               "expenses are too high", "not removed from", "after deleting",
+               "month summary"]
+  - id: status-sticks-to-next-entry
+    kind: functional
+    tier: L3
+    class: persistence    # the second row is stored with a status nobody chose
+    origin: seeded-2027
+    defect_type: state-dependent
+    symptom_class: [wrong_value, other]
+    symptoms: ["status was not chosen", "never set a status", "status of the previous",
+               "previous status", "status carried over", "carried over", "status is kept",
+               "keeps the status", "remembers the status", "preselected", "pre-selected",
+               "prefilled", "pre-filled", "also has the status", "also marked",
+               "instead of None", "should be None", "status None", "inherits",
+               "default status", "without choosing", "wrong status"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.
@@ -397,3 +524,543 @@ test_cases:
           expected: The transaction's Notes field shows "Weekly groceries", and its row in the Checking list carries that note.
           actual: 'The Notes field is empty; "Weekly groceries" is not in the Checking list either. The amount is kept: the home screen then shows Checking at $ 75.00, with chart labels 0.0 and 25.0.'
           failure_step: 'Step 9: Check the Notes field'
+
+  # ── hard-type defects (QUA-3958, origin seeded-2027) ───────────────────────────
+  # The steps are goals, and the outcome is a rule: neither names a value that a defect
+  # breaks, nor orders a check. Each defect shows in passing on the route.
+  - id: mmex-v3-groceries-and-magazines
+    name: Record three purchases and look up the payee
+    brief:
+      title: Transactions of one payee
+      intended_behavior: >-
+        Each transaction has its own category. The form proposes the category used most
+        recently for the payee. The account groups on the home screen have a total, and the
+        transactions of one payee can be listed together with their sum.
+    steps:
+      - "In Checking, record a withdrawal of 35 for Grocer with the category that the app suggests."
+      - "In Checking, record a second withdrawal for Grocer: 18, with the category Magazines (under Leisure)."
+      - "In Savings, record a withdrawal of 12 for Grocer with the category that the app suggests."
+      - "On the home screen, look over the accounts."
+      - "In the menu, open Entities, Payees, and view the transactions of Grocer."
+    expected_outcome: "The three withdrawals stand in their accounts, each one as it was entered."
+    step_budget: 208
+    check:
+      steps: [launch, {tap: "Checking"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
+              {tap: "tableRowAmount"}, {tap: "buttonKeyNum3"}, {tap: "buttonKeyNum5"},
+              {tap: "Save"}, {tap: "Save"}, wait, {tap: "fab"}, {tap: "Payee"},
+              {tap: "Grocer"}, wait, {tap: "textViewCategory"}, wait, {tap: "Leisure"},
+              {tap: "Magazines"}, wait, {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"},
+              {tap: "buttonKeyNum8"}, {tap: "Save"}, {tap: "Save"}, wait, {press: back},
+              wait, {tap: "Savings"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
+              {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"}, {tap: "buttonKeyNum2"},
+              {tap: "Save"}, {tap: "Save"}, wait, {press: back}, wait, {tap: "Open"}, wait,
+              {tap: "Entities"}, wait, {tap: "Payees"}, wait, {tap: "Grocer"}, wait,
+              {tap: "View transactions"}, wait]
+      expect:
+        db: qgb.mmb
+        query: "select group_concat(x,';') from (select a.ACCOUNTNAME||' '||cast(t.TRANSAMOUNT as integer)||' '||c.CATEGNAME as x from CHECKINGACCOUNT_V1 t join ACCOUNTLIST_V1 a on a.ACCOUNTID=t.ACCOUNTID join CATEGORY_V1 c on c.CATEGID=t.CATEGID order by t.TRANSAMOUNT desc);"
+        equals: "Checking 35 Food;Checking 18 Magazines;Savings 12 Magazines"
+    bugs:
+      - id: category-change-rewrites-history
+        reference_report:
+          summary: "A new category on a second transaction also changes the category of the first one"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 3 on the keypad.
+            - Tap 5 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the category.
+            - Tap Leisure.
+            - Tap Magazines.
+            - Tap the amount.
+            - Tap 1 on the keypad.
+            - Tap 8 on the keypad.
+            - Tap Save.
+            - Tap Save.
+          expected: "The first withdrawal of 35.00 keeps its own category, \"Food\"; only the second one is Magazines."
+          actual: "Both transactions in the Checking list now show \"Leisure:Magazines\". The category of the first withdrawal was overwritten when the second one was saved."
+          failure_step: "Step 2: In Checking, record a second withdrawal for Grocer"
+      - id: search-total-skips-last
+        reference: {kind: cross-check, note: "the three amounts stand above the total, which also names their number"}
+        reference_report:
+          summary: "The total under the transactions of a payee leaves one of them out"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 3 on the keypad.
+            - Tap 5 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the category.
+            - Tap Leisure.
+            - Tap Magazines.
+            - Tap the amount.
+            - Tap 1 on the keypad.
+            - Tap 8 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press the back button.
+            - Tap Savings.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 1 on the keypad.
+            - Tap 2 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press the back button.
+            - Tap the menu button.
+            - Tap Entities.
+            - Tap Payees.
+            - Tap Grocer.
+            - Tap View transactions.
+          expected: "The three withdrawals of 35.00, 18.00 and 12.00 add up to $ -65.00."
+          actual: "The total under the list reads \"3 records, $ -30.00\": the withdrawal of 35.00 is left out of the total."
+          failure_step: "Step 5: In the menu, open Entities, Payees, and view the transactions of Grocer"
+
+  - id: mmex-v3-refund-to-follow-up
+    name: Record a refund, a purchase and a cancelled purchase
+    brief:
+      title: Status of a transaction
+      intended_behavior: >-
+        Every transaction has a status of its own, chosen on its form. Money of a void
+        transaction counts neither in the balance nor in the overview of the month.
+    steps:
+      - "In Checking, record a deposit of 60 from Grocer with the status Follow-up."
+      - "Record a withdrawal of 23 for Grocer."
+      - "Record another withdrawal for Grocer, 15, with the status Void, because the purchase was cancelled."
+      - "On the home screen, look over the accounts and the summary of the month."
+    expected_outcome: "Checking has the three transactions, and only the statuses named in the steps were set."
+    not_evidence: ["\\$ (22|37)\\.00"]
+    step_budget: 164
+    check:
+      steps: [launch, {tap: "Checking"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
+              {tap: "depositButton"}, {tap: "spinnerStatus"}, {tap: "Follow-up"}, wait,
+              {tap: "tableRowAmount"}, {tap: "buttonKeyNum6"}, {tap: "buttonKeyNum0"},
+              {tap: "Save"}, {tap: "Save"}, wait, {tap: "fab"}, {tap: "Payee"},
+              {tap: "Grocer"}, wait, {tap: "tableRowAmount"}, {tap: "buttonKeyNum2"},
+              {tap: "buttonKeyNum3"}, {tap: "Save"}, {tap: "Save"}, wait, {tap: "fab"},
+              {tap: "Payee"}, {tap: "Grocer"}, wait, {tap: "spinnerStatus"}, {tap: "Void"},
+              wait, {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"}, {tap: "buttonKeyNum5"},
+              {tap: "Save"}, {tap: "Save"}, wait, {press: back}, wait]
+      expect:
+        db: qgb.mmb
+        query: "select group_concat(x,';') from (select TRANSCODE||' '||cast(TRANSAMOUNT as integer)||' '||coalesce(nullif(STATUS,''),'-') as x from CHECKINGACCOUNT_V1 order by TRANSAMOUNT desc);"
+        equals: "Deposit 60 F;Withdrawal 23 -;Withdrawal 15 V"
+    bugs:
+      - id: status-sticks-to-next-entry
+        reference_report:
+          summary: "A new transaction takes the status of the previous one"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap Deposit.
+            - Tap the Status selector.
+            - Tap Follow-up.
+            - Tap the amount.
+            - Tap 6 on the keypad.
+            - Tap 0 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 2 on the keypad.
+            - Tap 3 on the keypad.
+            - Tap Save.
+            - Tap Save.
+          expected: "The withdrawal of 23.00 has the status \"None\", because no status was chosen for it."
+          actual: "The withdrawal \"$ -23.00\" is listed with the status \"Follow-up\". The status was carried over from the deposit recorded before it."
+          failure_step: "Step 2: Record a withdrawal of 23 for Grocer"
+      - id: summary-counts-void
+        reference: {kind: cross-check, note: "the balance of Checking on the same screen leaves the void withdrawal out"}
+        reference_report:
+          summary: "The month summary counts a void withdrawal"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap Deposit.
+            - Tap the Status selector.
+            - Tap Follow-up.
+            - Tap the amount.
+            - Tap 6 on the keypad.
+            - Tap 0 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 2 on the keypad.
+            - Tap 3 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the Status selector.
+            - Tap Void.
+            - Tap the amount.
+            - Tap 1 on the keypad.
+            - Tap 5 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press the back button.
+          expected: "Expenses are $ 23.00: the withdrawal of 15.00 is void, and the balance of Checking leaves it out as well."
+          actual: "Expenses in the month summary read \"$ 38.00\", so the void withdrawal is counted."
+          failure_step: "Step 4: On the home screen, look over the accounts and the summary of the month"
+
+  - id: mmex-v3-bank-statement
+    name: Reconcile a purchase with the bank statement
+    brief:
+      title: Reconciled transactions
+      intended_behavior: >-
+        A transaction can be set to Reconciled on its form. The account has a second balance
+        that sums its reconciled transactions only. All fields of the form keep their
+        content while the phone is turned.
+    steps:
+      - "In Checking, record a withdrawal of 25 for Grocer with the date of yesterday (the form has buttons for the previous and the next day)."
+      - "Record a second withdrawal for Grocer, 14, for today."
+      - "The bank statement lists the withdrawal of 25. Open it, turn the phone to landscape, set its status to Reconciled and save it. Turn the phone back to portrait."
+      - "Go to the home screen and look over the accounts."
+    expected_outcome: "The status of the withdrawal of 25 is the only thing that changed after the two entries."
+    not_evidence: ["15", "(Mon|Tue|Wed), .*"]
+    step_budget: 144
+    check:
+      steps: [launch, {tap: "Checking"}, {tap: "fab"}, {tap: "previousDayButton"},
+              {tap: "Payee"}, {tap: "Grocer"}, wait, {tap: "tableRowAmount"},
+              {tap: "buttonKeyNum2"}, {tap: "buttonKeyNum5"}, {tap: "Save"}, {tap: "Save"},
+              wait, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
+              {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"}, {tap: "buttonKeyNum4"},
+              {tap: "Save"}, {tap: "Save"}, wait, {tap: "$ -25.00"}, wait,
+              {rotate: landscape}, wait, {tap: "spinnerStatus"}, {tap: "Reconciled"}, wait,
+              {tap: "Save"}, wait, {rotate: portrait}, wait, {press: back}, wait]
+      expect:
+        db: qgb.mmb
+        query: "select group_concat(x,';') from (select cast(TRANSAMOUNT as integer)||' '||(case date(TRANSDATE) when date('now','localtime') then 'today' when date('now','localtime','-1 day') then 'yesterday' else 'other' end)||' '||coalesce(nullif(STATUS,''),'-') as x from CHECKINGACCOUNT_V1 order by TRANSAMOUNT desc);"
+        equals: "25 yesterday R;14 today -"
+    bugs:
+      - id: rotation-resets-date
+        reference_report:
+          summary: "The date of a transaction is reset to today's date when the phone is turned"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap the button for the previous day.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 2 on the keypad.
+            - Tap 5 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 1 on the keypad.
+            - Tap 4 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap $ -25.00.
+            - Rotate the device to landscape.
+            - Tap the Status selector.
+            - Tap Reconciled.
+            - Tap Save.
+            - Rotate the device to portrait.
+          expected: "The withdrawal of 25.00 keeps the date it was recorded with, September 15."
+          actual: "The withdrawal \"$ -25.00\" is now listed on September 16. Its date changed to today when the phone was turned to landscape in the form."
+          failure_step: "Step 3: The bank statement lists the withdrawal of 25"
+      - id: reconciled-withdrawal-added
+        reference: {kind: cross-check, note: "the start balance is 100.00 and the only reconciled transaction is a withdrawal of 25.00, listed below the balance"}
+        reference_report:
+          summary: "A reconciled withdrawal raises the reconciled balance"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap the button for the previous day.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 2 on the keypad.
+            - Tap 5 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 1 on the keypad.
+            - Tap 4 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap $ -25.00.
+            - Rotate the device to landscape.
+            - Tap the Status selector.
+            - Tap Reconciled.
+            - Tap Save.
+            - Rotate the device to portrait.
+          expected: "The Reconciled Balance is $ 75.00: the start balance of 100.00 less the reconciled withdrawal of 25.00."
+          actual: "The Reconciled Balance reads \"$ 125.00\". The reconciled withdrawal was added to the reconciled balance."
+          failure_step: "Step 3: The bank statement lists the withdrawal of 25"
+
+  - id: mmex-v3-same-purchase-again
+    name: Repeat a purchase from the list
+    brief:
+      title: Duplicating and deleting transactions
+      intended_behavior: >-
+        A transaction in the list of an account can be duplicated. The copy is a new
+        transaction that opens in the form first. Deleting a transaction takes it out of the
+        list, the balances and the overview of the month.
+    steps:
+      - "In Checking, record two withdrawals for Grocer: 30 and 12."
+      - "The withdrawal of 12 was a mistake. Select it in the list and delete it."
+      - "You bought something at Grocer again. Duplicate the withdrawal of 30 from the list, change the amount of the copy to 45 and save it."
+      - "On the home screen, look over the accounts and the summary of the month."
+    expected_outcome: "Checking has a transaction for each purchase that was really made."
+    not_evidence: ["\\$ -?(25|30|55)\\.00", "\\$ -(57|75)\\.00"]
+    step_budget: 164
+    check:
+      steps: [launch, {tap: "Checking"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
+              {tap: "tableRowAmount"}, {tap: "buttonKeyNum3"}, {tap: "buttonKeyNum0"},
+              {tap: "Save"}, {tap: "Save"}, wait, {tap: "fab"}, {tap: "Payee"},
+              {tap: "Grocer"}, wait, {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"},
+              {tap: "buttonKeyNum2"}, {tap: "Save"}, {tap: "Save"}, wait,
+              {long_press: "$ -12.00"}, wait, {tap: "More options"},
+              {tap: "Delete Transaction"}, {tap: "OK"}, wait, {long_press: "$ -30.00"}, wait,
+              {tap: "Duplicate selected transactions"}, wait, {tap: "tableRowAmount"},
+              {tap: "C"}, {tap: "buttonKeyNum4"}, {tap: "buttonKeyNum5"}, {tap: "Save"},
+              {tap: "Save"}, wait, {press: back}, wait]
+      expect:
+        db: qgb.mmb
+        query: "select group_concat(x,';') from (select cast(TRANSAMOUNT as integer) as x from CHECKINGACCOUNT_V1 where coalesce(DELETEDTIME,'')='' order by TRANSAMOUNT desc);"
+        equals: "45;30"
+    bugs:
+      - id: duplicate-replaces-original
+        reference_report:
+          summary: "Saving a duplicated transaction replaces the original"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 3 on the keypad.
+            - Tap 0 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 1 on the keypad.
+            - Tap 2 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press and hold $ -12.00.
+            - Tap More options.
+            - Tap Delete Transaction.
+            - Tap OK.
+            - Press and hold $ -30.00.
+            - Tap Duplicate selected transactions.
+            - Tap the amount.
+            - Tap C on the keypad.
+            - Tap 4 on the keypad.
+            - Tap 5 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press the back button.
+          expected: "The list has two withdrawals, the original \"$ -30.00\" and the copy of 45.00."
+          actual: "Only the withdrawal \"$ -45.00\" is listed. The original transaction is gone: the copy replaced the original."
+          failure_step: "Step 3: You bought something at Grocer again"
+      - id: deleted-transaction-still-counted
+        reference: {kind: cross-check, note: "the list of Checking has no withdrawal of 12.00 any more"}
+        reference_report:
+          summary: "A deleted withdrawal stays in the month summary"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 3 on the keypad.
+            - Tap 0 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 1 on the keypad.
+            - Tap 2 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press and hold $ -12.00.
+            - Tap More options.
+            - Tap Delete Transaction.
+            - Tap OK.
+            - Press and hold $ -30.00.
+            - Tap Duplicate selected transactions.
+            - Tap the amount.
+            - Tap C on the keypad.
+            - Tap 4 on the keypad.
+            - Tap 5 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press the back button.
+          expected: "Expenses in the month summary are the sum of the withdrawals in the list; the deleted withdrawal of 12.00 is not among them."
+          actual: "Expenses read \"$ 57.00\": the deleted withdrawal is still counted."
+          failure_step: "Step 4: On the home screen, look over the accounts and the summary of the month"
+
+  - id: mmex-v3-monthly-subscription
+    name: Schedule a monthly payment and skip two months
+    brief:
+      title: Scheduled transactions
+      intended_behavior: >-
+        A scheduled transaction has a frequency and the date of its next occurrence.
+        Skipping an occurrence moves that date on by one period and records nothing in the
+        account.
+    steps:
+      - "Open Scheduled Transactions from the menu and add a withdrawal of 20 for Grocer that repeats monthly, starting today."
+      - "The subscription is paused for two months: skip the next occurrence twice."
+      - "Look at the entry in the list."
+    expected_outcome: "Scheduled Transactions lists one withdrawal of 20.00 for Grocer, and nothing was recorded in Checking."
+    step_budget: 108
+    check:
+      steps: [launch, {tap: "Open"}, wait, {tap: "Scheduled Transactions"}, wait,
+              {tap: "fab"}, wait, {tap: "Payee"}, {tap: "Grocer"}, wait,
+              {tap: "tableRowAmount"}, {tap: "buttonKeyNum2"}, {tap: "buttonKeyNum0"},
+              {tap: "Save"}, {tap: "spinnerFrequencies"}, {tap: "Monthly"}, wait,
+              {tap: "Save"}, wait, {tap: "Grocer"}, {tap: "Skip Next Occurrence"},
+              {tap: "OK"}, wait, {tap: "Grocer"}, {tap: "Skip Next Occurrence"}, {tap: "OK"},
+              wait]
+      expect:
+        db: qgb.mmb
+        query: "select count(*)||','||cast(sum(TRANSAMOUNT) as integer)||','||sum(REPEATS%100=3 and date(NEXTOCCURRENCEDATE)>date('now','localtime','+50 days'))||','||(select count(*) from CHECKINGACCOUNT_V1) from BILLSDEPOSITS_V1;"
+        equals: "1,20,1,0"
+    bugs:
+      - id: monthly-date-drifts
+        reference: {kind: cross-check, note: "the first occurrence and the first skipped one are on the 16th, so a monthly payment on the 15th is visibly off"}
+        reference_report:
+          summary: "A monthly scheduled transaction moves to another day of the month"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap the menu button.
+            - Tap Scheduled Transactions.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 2 on the keypad.
+            - Tap 0 on the keypad.
+            - Tap Save.
+            - Tap the frequency.
+            - Tap Monthly.
+            - Tap Save.
+            - Tap Grocer.
+            - Tap Skip Next Occurrence.
+            - Tap OK.
+            - Tap Grocer.
+            - Tap Skip Next Occurrence.
+            - Tap OK.
+          expected: "After two skipped months the next occurrence is on November 16, 61 days from today."
+          actual: "The next occurrence is on November 15, \"60 days remaining\": it came a day early."
+          failure_step: "Step 2: The subscription is paused for two months"
+
+  - id: mmex-v3-overdrawn-savings
+    name: Record a week in which Savings is overdrawn
+    brief:
+      title: Account groups
+      intended_behavior: >-
+        The home screen lists the accounts in groups. Each group has a total, and a summary
+        line adds up all groups. The balance of an account can be negative.
+    steps:
+      - "In Savings, record a deposit of 20 from Grocer."
+      - "In Savings, record a withdrawal of 32 for Grocer, so that the account is overdrawn."
+      - "In Checking, record a deposit of 30 from Grocer."
+      - "On the home screen, look over the accounts."
+    expected_outcome: "Savings lists a deposit of 20.00 and a withdrawal of 32.00, and Checking lists a deposit of 30.00."
+    step_budget: 156
+    check:
+      steps: [launch, {tap: "Savings"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
+              {tap: "depositButton"}, {tap: "tableRowAmount"}, {tap: "buttonKeyNum2"},
+              {tap: "buttonKeyNum0"}, {tap: "Save"}, {tap: "Save"}, wait, {tap: "fab"},
+              {tap: "Payee"}, {tap: "Grocer"}, wait, {tap: "tableRowAmount"},
+              {tap: "buttonKeyNum3"}, {tap: "buttonKeyNum2"}, {tap: "Save"}, {tap: "Save"},
+              wait, {press: back}, wait, {tap: "Checking"}, {tap: "fab"}, {tap: "Payee"},
+              {tap: "Grocer"}, wait, {tap: "depositButton"}, {tap: "tableRowAmount"},
+              {tap: "buttonKeyNum3"}, {tap: "buttonKeyNum0"}, {tap: "Save"}, {tap: "Save"},
+              wait, {press: back}, wait]
+      expect:
+        db: qgb.mmb
+        query: "select group_concat(x,';') from (select a.ACCOUNTNAME||' '||t.TRANSCODE||' '||cast(t.TRANSAMOUNT as integer) as x from CHECKINGACCOUNT_V1 t join ACCOUNTLIST_V1 a on a.ACCOUNTID=t.ACCOUNTID order by t.TRANSAMOUNT);"
+        equals: "Savings Deposit 20;Checking Deposit 30;Savings Withdrawal 32"
+    bugs:
+      - id: group-total-adds-overdraft
+        marker: "$ 142.00"
+        reference: {kind: cross-check, note: "the two account balances stand directly under the group total, and the Summary line under them has the right sum"}
+        reference_report:
+          summary: "The Cash Accounts total adds the overdrawn Savings balance"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Savings.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap Deposit.
+            - Tap the amount.
+            - Tap 2 on the keypad.
+            - Tap 0 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 3 on the keypad.
+            - Tap 2 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press the back button.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap Deposit.
+            - Tap the amount.
+            - Tap 3 on the keypad.
+            - Tap 0 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press the back button.
+          expected: "With Checking at $ 130.00 and Savings at $ -12.00 the Cash Accounts total is $ 118.00, as in the Summary line."
+          actual: "The Cash Accounts total is \"$ 142.00\": the negative balance was added instead of subtracted."
+          failure_step: "Step 4: On the home screen, look over the accounts"
