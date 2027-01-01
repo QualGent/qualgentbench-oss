@@ -460,8 +460,8 @@ private fun Page.checkoutReview() = with(ui) {
         row("Deliver to", address.label)
         row("Arrives", Clock.weekday(Store.arrival(draft.shipping)))
         row("Payment", terms(draft.termsDays))
-        row("PO number", draft.poNumber.ifEmpty { "No PO number" })
-        row("Note", draft.note.ifEmpty { "No note" })
+        row("PO number", draft.poNumber.ifEmpty { "none" })
+        row("Note for ${address.label}", draft.note.ifEmpty { "none" })
     }
     card {
         var tax = totals.taxCents
@@ -567,8 +567,8 @@ private fun Page.order() = with(ui) {
         row("Deliver to", o.addressLabel)
         row("Payment", terms(o.termsDays))
         Store.invoice(o.id)?.let { row("Invoice", if (it.paid) "Paid" else "${Store.dueText(it.dueOn)}, ${Clock.day(it.dueOn)}") }
-        row("PO number", o.poNumber.ifEmpty { "No PO number" })
-        row("Note", o.note.ifEmpty { "No note" })
+        row("PO number", o.poNumber.ifEmpty { "none" })
+        row("Note for ${o.addressLabel}", o.note.ifEmpty { "none" })
     }
     card {
         lines.forEach { text("${it.name} × ${it.quantity}" + if (seesPrices) ": ${money(it.priceCents * it.quantity)}" else "") }
@@ -654,7 +654,7 @@ private fun Page.receipt() = with(ui) {
         row("Buyer", o.buyer)
         row("Delivered to", o.addressLabel)
         row("Address", o.addressText)
-        row("PO number", o.poNumber.ifEmpty { "No PO number" })
+        row("PO number", o.poNumber.ifEmpty { "none" })
     }
     card { Store.lines(o.id).forEach { row("${it.name} × ${it.quantity}", money(it.priceCents * it.quantity)) } }
     card { amounts(Totals(o.itemsCents, o.volumeCents, o.couponCents, o.shippingCents, o.taxCents), o.coupon, o.shipping) }
