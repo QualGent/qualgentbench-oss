@@ -256,6 +256,7 @@ defects:
     symptom_class: [wrong_value, unchanged_value, other]
     symptoms: ["stock went back", "stock is back", "back to 10", "stock reverted",
                "stock was reset", "stock is reset", "reset the stock", "resets the stock",
+               "reset its stock", "resets its stock", "before the refill", "refill lost",
                "old stock", "earlier stock", "previous stock", "original stock",
                "stock changed", "changed the stock", "stock was lost", "refill was lost",
                "refill is gone", "lost the refill", "stock dropped", "stock is wrong",
@@ -293,7 +294,8 @@ defects:
     defect_type: side-effect
     symptom_class: [wrong_value, other]
     symptoms: ["both reminders", "other reminder", "second reminder", "new reminder",
-               "all reminders", "every reminder", "both dosages", "also changed",
+               "all reminders", "every reminder", "both dosages", "second Aspirin reminder",
+               "has 3 now", "is now 3", "is 3 now", "changed to 3", "also changed",
                "changed too", "changed as well", "overwritten", "overwrote", "same dosage",
                "dosage of the other", "dosage of the second"]
   - id: deleted-dose-in-table
@@ -314,7 +316,7 @@ defects:
     origin: seeded-2027
     defect_type: state-dependent
     symptom_class: [wrong_value, unchanged_value]
-    marker: "(6 left"
+    marker: "6 left"
     symptoms: ["stock was not restored", "stock is not restored", "not given back",
                "not put back", "not returned", "not added back", "stock stays at 6",
                "still 6", "stock is still reduced", "still deducted", "deducted although",
@@ -327,8 +329,8 @@ defects:
     origin: seeded-2027
     defect_type: derived-value
     symptom_class: wrong_value
-    marker: "(37 left"
-    symptoms: ["half", "rounded down", "rounded", "fraction", "decimal", "0.5",
+    marker: "37 left"
+    symptoms: ["37.5", "half", "rounded down", "rounded", "fraction", "decimal", "0.5",
                "37 instead of 37.5", "should be 37.5", "wrong sum", "refill result",
                "stock after the refill", "after refilling"]
   - id: table-dosage-drops-decimals
@@ -936,7 +938,7 @@ test_cases:
               {type: "Ibuprofen forte"}, {press: back}, {press: back}, wait]
       expect:
         db: medTimer
-        query: "select 1"
+        query: "select count(*) from Medicine where medicineName='Ibuprofen forte' and amount>=37 and amount<38 and refillSizes like '%30%';"
         equals: "1"
     bugs:
       - id: rename-restores-old-stock
@@ -1012,8 +1014,8 @@ test_cases:
               wait]
       expect:
         db: medTimer
-        query: "select 1"
-        equals: "1"
+        query: "select unit||' '||(select group_concat(a) from (select amount as a from Reminder where medicineRelId=medicineId and active order by amount)) from Medicine where medicineName='Aspirin';"
+        equals: "tablets 1,2,3"
     bugs:
       - id: rotation-clears-stock-unit
         reference_report:
@@ -1094,8 +1096,8 @@ test_cases:
               {press: back}, {press: back}, wait, {tap: "Medicine"}, wait]
       expect:
         db: medTimer
-        query: "select 1"
-        equals: "1"
+        query: "select group_concat(x,';') from (select trim(medicineName||' '||amount||' '||status||' '||notes) as x from ReminderEvent order by medicineName,amount);"
+        equals: "Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED"
     bugs:
       - id: taken-answers-other-reminders
         reference_report:
@@ -1151,8 +1153,8 @@ test_cases:
               wait, {tap: "Medicine"}, wait, {tap: "2 reminders"}, wait]
       expect:
         db: medTimer
-        query: "select 1"
-        equals: "1"
+        query: "select (select group_concat(a) from (select amount as a from Reminder where medicineRelId=(select medicineId from Medicine where medicineName='Aspirin') order by amount))||' / '||(select count(*) from ReminderEvent where medicineName='Ibuprofen' and amount='7.5 ml');"
+        equals: "1,3 / 1"
     bugs:
       - id: dosage-edit-hits-all-reminders
         reference_report:
@@ -1224,16 +1226,14 @@ test_cases:
       - "The dose \"Ibuprofen (2.5)\" was logged by mistake. Delete it on the Overview."
       - "Open the tabular view of Analysis."
     expected_outcome: "The table lists the doses of today as they are after the changes."
+    evidence: ["Dosage"]
     step_budget: 64
     check:
       steps: [launch, {tap: "Reminded", row: "Ibuprofen (4)"}, {tap: "Taken"}, wait,
               {tap: "Reminded", row: "Aspirin (2)"}, {tap: "Skipped"}, wait,
               {tap: "Taken", row: "Ibuprofen (2.5)"}, wait, {tap: "Delete"}, wait,
               {tap: "True"}, wait, {tap: "Analysis"}, {tap: "Tabular view"}, wait]
-      expect:
-        db: medTimer
-        query: "select 1"
-        equals: "1"
+      expect: {absent: "2.5"}
     bugs:
       - id: deleted-dose-in-table
         reference_report:

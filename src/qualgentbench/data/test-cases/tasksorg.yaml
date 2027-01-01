@@ -199,12 +199,12 @@ defects:
     origin: seeded-2027
     defect_type: side-effect
     symptom_class: [missing_item, other, unchanged_value]
-    symptoms: ["description is gone", "description was removed", "description disappeared",
-               "description is empty", "description is missing", "description was cleared",
-               "description was deleted", "description was lost", "lost its description",
-               "lost the description", "no description", "without its description",
-               "empty description", "note is gone", "notes are gone",
-               "description is no longer"]
+    symptoms: ["description", "description is gone", "description was removed",
+               "description disappeared", "description is empty", "description is missing",
+               "description was cleared", "description was deleted", "description was lost",
+               "lost its description", "lost the description", "no description",
+               "without its description", "empty description", "note is gone",
+               "notes are gone", "description is no longer"]
   - id: repeat-count-drops-two
     kind: display
     tier: L2
@@ -236,11 +236,12 @@ defects:
     defect_type: absence
     symptom_class: [missing_item, wrong_value, other]
     marker: "There are no tasks here"
-    symptoms: ["search finds nothing", "search found nothing", "no results",
-               "no search results", "empty result", "result is empty", "results are empty",
-               "nothing was found", "nothing is found", "does not find", "did not find",
-               "cannot be found", "not found by", "search returns", "search with a space",
-               "two words", "space in"]
+    symptoms: ["search finds nothing", "finds nothing", "found nothing",
+               "search found nothing", "no results", "no search results", "empty result",
+               "result is empty", "results are empty", "nothing was found",
+               "nothing is found", "does not find", "did not find", "cannot be found",
+               "not found by", "search returns", "search with a space", "two words",
+               "space in"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.
@@ -531,8 +532,8 @@ test_cases:
               {tap: "Add subtask"}, wait, {type: "Guidebook"}, {tap: "Save"}, wait]
       expect:
         db: database
-        query: "select 1"
-        equals: "1"
+        query: "select group_concat(y,'; ') from (select p.title||': '||(select group_concat(t,', ') from (select c.title as t from tasks c where c.parent=p._id and c.deleted=0 order by c.title)) as y from tasks p where p.title like 'Pack for%' and p.parent=0 order by p.title);"
+        equals: "Pack for Rome: Chargers, Guidebook, Passport; Pack for trip: Adapter, Chargers, Passport"
     bugs:
       - id: copy-takes-subtasks
         reference_report:
@@ -595,8 +596,8 @@ test_cases:
               wait, {type: "Tickets"}, {tap: "Save"}, wait]
       expect:
         db: database
-        query: "select 1"
-        equals: "1"
+        query: "select (select count(*) from tasks where title='Library books' and completed=0 and date(dueDate/1000,'unixepoch','localtime')=date('now','localtime','+3 days'))||','||(select count(*) from tasks where title='Passport' and completed>0)||','||(select count(*) from tasks where title='Chargers' and completed=0)||','||(select count(*) from tasks where title='Tickets' and parent=(select _id from tasks where title='Pack for trip'));"
+        equals: "1,1,1,1"
     bugs:
       - id: subtask-completes-siblings
         reference_report:
@@ -655,8 +656,8 @@ test_cases:
               {tap: "completeBox"}, wait, {tap: "Collapse"}, wait]
       expect:
         db: database
-        query: "select 1"
-        equals: "1"
+        query: "select (select count(*) from tasks where title='Water plants' and completed=0 and notes='Balcony first' and strftime('%Y-%m-%d %H',dueDate/1000,'unixepoch','localtime')=strftime('%Y-%m-%d 17','now','localtime','+1 day'))||','||(select count(*) from tasks where title='Call dentist' and completed=0 and date(dueDate/1000,'unixepoch','localtime')=date('now','localtime','+1 day'));"
+        equals: "1,1"
     bugs:
       - id: due-change-drops-repeat
         reference_report:
@@ -697,7 +698,7 @@ test_cases:
               {tap: "Collapse"}, wait]
       expect:
         db: database
-        query: "select 1"
+        query: "select count(*) from tasks where title='Send parcel' and completed=0 and notes='Ask for a receipt' and strftime('%Y-%m-%d %H',dueDate/1000,'unixepoch','localtime')=strftime('%Y-%m-%d 17','now','localtime');"
         equals: "1"
     bugs:
       - id: rotation-drops-due-time
@@ -772,8 +773,8 @@ test_cases:
               wait]
       expect:
         db: database
-        query: "select 1"
-        equals: "1"
+        query: "select (select count(*) from tasks where title='Water plants' and completed=0 and notes='Balcony first' and recurrence like '%INTERVAL=2%' and date(dueDate/1000,'unixepoch','localtime')=date('now','localtime','+2 days'))||','||(select count(*) from tasks where title='Buy fertilizer' and parent=(select _id from tasks where title='Water plants'));"
+        equals: "1,1"
     bugs:
       - id: repeat-clears-description
         reference_report:

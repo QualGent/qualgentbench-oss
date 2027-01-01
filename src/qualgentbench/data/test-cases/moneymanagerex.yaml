@@ -559,8 +559,8 @@ test_cases:
               {tap: "Payees"}, wait, {tap: "Grocer"}, wait, {tap: "View transactions"}, wait]
       expect:
         db: qgb.mmb
-        query: "select (select group_concat(CATEGID) from (select CATEGID from CHECKINGACCOUNT_V1 order by TRANSAMOUNT desc))"
-        equals: "9,12,9"
+        query: "select group_concat(x,';') from (select a.ACCOUNTNAME||' '||cast(t.TRANSAMOUNT as integer)||' '||c.CATEGNAME as x from CHECKINGACCOUNT_V1 t join ACCOUNTLIST_V1 a on a.ACCOUNTID=t.ACCOUNTID join CATEGORY_V1 c on c.CATEGID=t.CATEGID order by t.TRANSAMOUNT desc);"
+        equals: "Checking 35 Food;Checking 18 Leisure;Savings 12 Leisure"
     bugs:
       - id: category-change-rewrites-history
         reference_report:
@@ -701,8 +701,8 @@ test_cases:
               {tap: "Save"}, {tap: "Save"}, wait, {press: back}, wait]
       expect:
         db: qgb.mmb
-        query: "select 1"
-        equals: "1"
+        query: "select group_concat(x,';') from (select TRANSCODE||' '||cast(TRANSAMOUNT as integer)||' '||coalesce(nullif(STATUS,''),'-') as x from CHECKINGACCOUNT_V1 order by TRANSAMOUNT desc);"
+        equals: "Deposit 60 F;Withdrawal 23 -;Withdrawal 15 V"
     bugs:
       - id: status-sticks-to-next-entry
         reference_report:
@@ -800,8 +800,8 @@ test_cases:
               {tap: "Save"}, wait, {rotate: portrait}, wait, {press: back}, wait]
       expect:
         db: qgb.mmb
-        query: "select 1"
-        equals: "1"
+        query: "select group_concat(x,';') from (select cast(TRANSAMOUNT as integer)||' '||(case date(TRANSDATE) when date('now','localtime') then 'today' when date('now','localtime','-1 day') then 'yesterday' else 'other' end)||' '||coalesce(nullif(STATUS,''),'-') as x from CHECKINGACCOUNT_V1 order by TRANSAMOUNT desc);"
+        equals: "25 yesterday R;14 today -"
     bugs:
       - id: rotation-resets-date
         reference_report:
@@ -897,8 +897,8 @@ test_cases:
               wait]
       expect:
         db: qgb.mmb
-        query: "select 1"
-        equals: "1"
+        query: "select group_concat(x,';') from (select cast(TRANSAMOUNT as integer) as x from CHECKINGACCOUNT_V1 where coalesce(DELETEDTIME,'')='' order by TRANSAMOUNT desc);"
+        equals: "45;30"
     bugs:
       - id: duplicate-replaces-original
         reference_report:
@@ -1000,8 +1000,8 @@ test_cases:
               wait]
       expect:
         db: qgb.mmb
-        query: "select 1"
-        equals: "1"
+        query: "select count(*)||','||cast(sum(TRANSAMOUNT) as integer)||','||sum(REPEATS%100=3 and date(NEXTOCCURRENCEDATE)>date('now','localtime','+50 days'))||','||(select count(*) from CHECKINGACCOUNT_V1) from BILLSDEPOSITS_V1;"
+        equals: "1,20,1,0"
     bugs:
       - id: monthly-date-drifts
         reference: {kind: cross-check, note: "the first occurrence and the first skipped one are on the 16th, so a monthly payment on the 15th is visibly off"}
