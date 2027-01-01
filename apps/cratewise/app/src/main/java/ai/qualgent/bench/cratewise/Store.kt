@@ -242,6 +242,12 @@ object Store {
         log(by, "Set the reorder level of ${product.name} to $level")
     }
 
+    /** Units of a product in the orders that are not shipped yet. */
+    fun openUnits(productId: Long): Int = db.long(
+        "SELECT SUM(l.quantity) FROM order_lines l JOIN orders o ON o.id=l.order_id WHERE l.product_id=? AND o.status IN (?,?)",
+        productId, WAITING, PROCESSING,
+    ).toInt()
+
     private fun takeStock(line: PricedLine) {
         if (QgbFlags.on("order-takes-stock-of-other-size")) {
             val family = product(line.productId)?.family ?: ""
@@ -290,7 +296,7 @@ object Store {
         userId,
     ) { PricedLine(it.long("product_id"), it.text("name"), it.long("price_cents"), it.int("quantity")) }
 
-    fun cartUnits(userId: Long): Int = cart(userId).sumOf { it.quantity }
+    fun cartLines(userId: Long): Int = cart(userId).size
 
     fun addToCart(userId: Long, product: Product, quantity: Int, priceCents: Long = product.priceCents) = change {
         val there = db.long("SELECT quantity FROM cart_items WHERE user_id=? AND product_id=?", userId, product.id)
@@ -521,6 +527,8 @@ object Store {
 
     /** The cost of this month's orders of one person, or of the whole team. */
     fun spentThisMonth(userId: Long? = null): Long = monthOrders(userId).sumOf { cost(it) }
+
+    fun ordersThisMonth(userId: Long?): Int = monthOrders(userId).count { it.status != CANCELLED }
 
     /** The same amount, for the Home screen. */
     fun spentForHome(userId: Long?): Long {

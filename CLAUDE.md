@@ -820,12 +820,18 @@ marker that names a time (`9:00 AM` vs the authored `9:00 AM`).
 (`case_difficulty` D1..D4, tags; OUTSIDE the corpus hash; `--write` again after any case-file
 edit, `tests/test_difficulty.py` fails otherwise). `selection.py` + `scripts/build_selection.py`
 hold the named lists in `data/selections/` (frozen; one corpus version each; held-out ids only
-in the split). `--selection`, `--case-difficulty`, `--tag`, `--cases-file` intersect with
+in the split). `--selection`, `--case-difficulty`, `--tag`, `--defect-type`, `--cases-file` intersect with
 `--app`/`--tier`/`--case`; `list-cases` takes the same filters. A run of less than the whole
 corpus carries `selection_id` (`<name>@<hex>` or `adhoc@<hex>`) on plan.json, board.json,
 `metrics`, the board row key and the set key (`-n<id>`); a full run carries none and keeps
 its keys. A driver that starts one process per case sets `QGB_SELECTION_ID` (`full` or the
 id), or every case becomes its own ad-hoc set.
+**Defect type** (`defect_types.py`, docs/defect-classes.md "Defect type"): how a symptom shows,
+one per defect. A new defect carries `defect_type:` in its case file; the older ones are in
+the reviewed map `data/difficulty/defect-types.yaml`. `tests/test_defect_types.py` names a
+public defect without one. `metrics.defect_types` stamps it on seeded episodes, outside the
+scorer. `scripts/type_mix_report.py` prints the pool, `scripts/type_catch_report.py` the catch
+rate by type.
 
 **Scoping a journey board below an app**: `--case <id>` (repeatable and comma-separated,
 journey mode only; `parse_cases`/`split_cases` in `cli.py`, applied in `lanes.build_plan`).
@@ -1656,7 +1662,12 @@ route (class must match AND a measured string must be quoted; the class alone cr
 nothing, `class-spray` in the adversary check). Since scorer v16 (QUA-3892) the string may be in
 `location`, `observed` or `expected` and the route is tried first, but the defect is always
 the one scorer v15's order names (`journey._text_route`), so only routes move to
-`structured` (docs/scoring.md, "The structured route, tried first"). A report without the
+`structured` (docs/scoring.md, "The structured route, tried first"). **Scorer v17
+(QUA-3956)**, for cases with several defects: a report is credited for every active defect it
+quotes with a claim of its own (`journey.also_matches`, `reports[].also_matched`), a report
+that fits a missed defect is no longer a consequence of a found one, and a grounded echo text
+quoted inside a sentence counts (route `quoted_echo`); docs/scoring.md, "Several defects in
+one case". A report without the
 fields scores exactly as before (docs/scoring.md, "Brief 5"). **v6** (QUA-3888) names the
 absolute workspace and `<ws>/findings.yaml` in the same shared section and asks the agent to
 use that exact path and not list or search the folders above it (`journey.brief(...,

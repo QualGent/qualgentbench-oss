@@ -41,9 +41,13 @@ fun screenOf(name: String): Screen = SCREENS.getValue(name)
 
 private const val PAGE_SIZE = 12
 private const val NUMBER = InputType.TYPE_CLASS_NUMBER
-private const val HIDDEN_PRICE = "Price hidden"
+private const val HIDDEN_PRICE = "hidden for viewers"
 
-private fun units(count: Int) = if (count == 1) "1 unit" else "$count units"
+private fun count(number: Int, noun: String) = if (number == 1) "1 $noun" else "$number ${noun}s"
+
+private fun units(number: Int) = count(number, "unit")
+
+private fun stockText(p: Product) = "${p.stock} in stock, ${Store.openUnits(p.id)} in open orders"
 
 // ── sign-in ───────────────────────────────────────────────────────────────────
 
@@ -92,7 +96,7 @@ private fun Page.home() = with(ui) {
     if (seesPrices) {
         val who = if (isAdmin) null else user.id
         card {
-            row(if (isAdmin) "Team spending in $month" else "Your spending in $month", money(Store.spentForHome(who)), bold = true)
+            text("${count(Store.ordersThisMonth(who), "order")} in $month, ${money(Store.spentForHome(who))}", bold = true)
             if (!isAdmin) row("Your monthly limit", money(user.limitCents))
         }
         val due = Store.invoices(user, paid = false)
@@ -239,7 +243,8 @@ private fun Page.catalog() = with(ui) {
     shown.forEach { p ->
         card(onClick = { act.open("product", "id" to p.id) }) {
             text(p.name, 15f, bold = true)
-            row(if (seesPrices) money(listPrice(p)) else HIDDEN_PRICE, "Stock ${p.stock}")
+            row("Price", if (seesPrices) money(listPrice(p)) else HIDDEN_PRICE)
+            text(stockText(p))
         }
     }
     if (shown.size < found.size) {
@@ -275,7 +280,7 @@ private fun Page.product() = with(ui) {
         }
         else -> row("Price", HIDDEN_PRICE)
     }
-    row("In stock", units(p.stock))
+    text(stockText(p))
     row("In the catalog since", Clock.day(p.addedOn))
     if (user.role != Store.VIEWER) {
         field("Quantity", "quantity", R.id.field_quantity, "1", NUMBER)
@@ -329,7 +334,8 @@ private fun Page.saved() = with(ui) {
     saved.forEach { p ->
         card(onClick = { act.open("product", "id" to p.id) }) {
             text(p.name, 15f, bold = true)
-            row(money(p.priceCents), "Stock ${p.stock}")
+            row("Price", money(p.priceCents))
+            text(stockText(p))
             beside {
                 button("Add one", description = "Add one ${p.name}") { Store.addToCart(user.id, p, 1); act.refresh() }
                 button("Remove", description = "Remove ${p.name}") { Store.unsave(user.id, p.id); act.refresh() }
@@ -349,7 +355,7 @@ private fun Page.cart() = with(ui) {
     lines.forEach { line ->
         card {
             text(line.name, 15f, bold = true)
-            row("${money(line.priceCents)} × ${line.quantity}", money(line.totalCents))
+            row("${line.quantity} at ${money(line.priceCents)} each", money(line.totalCents))
             beside {
                 button("−", description = "One less ${line.name}") {
                     if (line.quantity > 1) Store.setQuantity(user.id, line.productId, line.quantity - 1)
@@ -387,6 +393,7 @@ private fun Page.checkoutAddress() = with(ui) {
         hint(a.text)
         if (a.isDefault) hint("Default address")
     }
+    field("Note for the driver (optional)", "note", R.id.field_note, draft.note) { Store.setDraftNote(user.id, it.trim()) }
     button("Next: shipping") { act.open("checkout_shipping") }
 }
 
@@ -400,7 +407,7 @@ private fun Page.checkoutShipping() = with(ui) {
             Store.setDraftShipping(user.id, method)
             act.refresh()
         }
-        hint("${if (cents == 0L) "Free" else money(cents)} · arrives ${Clock.weekday(Store.arrival(method))}")
+        hint("${if (cents == 0L) "Free" else money(cents)}, ${count(Pricing.workingDays(method), "working day")}: ${Clock.weekday(Store.arrival(method))}")
     }
     button("Next: payment") { act.open("checkout_terms") }
 }
@@ -417,7 +424,17 @@ private fun Page.checkoutTerms() = with(ui) {
         }
     }
     field("PO number (optional)", "po", R.id.field_po_number, draft.poNumber) { Store.setDraftPoNumber(user.id, it.trim()) }
-    field("Note for the driver (optional)", "note", R.id.field_note, draft.note) { Store.setDraftNote(user.id, it.trim()) }
+    heading("Coupon")
+    if (draft.coupon.isEmpty()) {
+        beside {
+            field("", "coupon", R.id.field_coupon, hint = "Coupon code")
+            button("Apply coupon") { fail(Store.applyCoupon(user.id, value("coupon"))) }
+        }
+        error(value("error"))
+    } else {
+        text("${draft.coupon} is applied.")
+        button("Remove coupon") { Store.removeCoupon(user.id); act.refresh() }
+    }
     button("Next: review") { act.open("checkout_review") }
 }
 
@@ -437,7 +454,7 @@ private fun Page.checkoutReview() = with(ui) {
     val totals = Store.totals(user.id)
     val address = Store.address(draft.addressId)!!
     card {
-        lines.forEach { row("${it.name} × ${it.quantity}", money(it.totalCents)) }
+        lines.forEach { row("${it.quantity} × ${it.name}", money(it.totalCents)) }
     }
     card {
         row("Deliver to", address.label)
@@ -453,15 +470,6 @@ private fun Page.checkoutReview() = with(ui) {
             tax = Pricing.share(totals.goodsCents + totals.couponCents, Pricing.TAX_PERCENT)
         }
         amounts(totals, draft.coupon, draft.shipping, tax)
-    }
-    if (draft.coupon.isEmpty()) {
-        beside {
-            field("", "coupon", R.id.field_coupon, hint = "Coupon code")
-            button("Apply coupon") { fail(Store.applyCoupon(user.id, value("coupon"))) }
-        }
-        error(value("error"))
-    } else {
-        button("Remove coupon") { Store.removeCoupon(user.id); act.refresh() }
     }
     button("Place order") {
         val id = Store.placeOrder(user)
@@ -532,9 +540,9 @@ private fun Page.orders() = with(ui) {
     hint(if (found.isEmpty()) "No orders match." else "Showing ${shown.size} of ${found.size}")
     shown.forEach { o ->
         card(onClick = { act.open("order", "id" to o.id) }) {
-            row(o.number, o.status, bold = true)
-            row(o.buyer, Clock.day(o.placedOn))
-            row(units(listUnits(o)), if (seesPrices) money(o.totalCents) else HIDDEN_PRICE)
+            pair(o.number, o.status, bold = true)
+            pair(o.buyer, Clock.day(o.placedOn))
+            text(units(listUnits(o)) + if (seesPrices) ", ${money(o.totalCents)}" else "")
         }
     }
     if (shown.size < found.size) button("Show more") {
@@ -558,12 +566,12 @@ private fun Page.order() = with(ui) {
         if (o.status != Store.CANCELLED) row(if (o.status == Store.DELIVERED) "Arrived" else "Arrives", Clock.weekday(o.arrivesOn))
         row("Deliver to", o.addressLabel)
         row("Payment", terms(o.termsDays))
-        Store.invoice(o.id)?.let { row("Invoice", if (it.paid) "Paid" else Store.dueText(it.dueOn)) }
+        Store.invoice(o.id)?.let { row("Invoice", if (it.paid) "Paid" else "${Store.dueText(it.dueOn)}, ${Clock.day(it.dueOn)}") }
         row("PO number", o.poNumber.ifEmpty { "No PO number" })
         row("Note", o.note.ifEmpty { "No note" })
     }
     card {
-        lines.forEach { row("${it.name} × ${it.quantity}", if (seesPrices) money(it.priceCents * it.quantity) else HIDDEN_PRICE) }
+        lines.forEach { text("${it.name} × ${it.quantity}" + if (seesPrices) ": ${money(it.priceCents * it.quantity)}" else "") }
         row("Units", units(lines.sumOf { it.quantity }))
     }
     if (seesPrices) card {
@@ -613,7 +621,7 @@ private fun Page.refund() = with(ui) {
         units[line.productId] = count
         card {
             text(line.name, 15f, bold = true)
-            row("${line.quantity - line.refunded} of ${line.quantity} can come back", "Chosen: $count")
+            pair("${line.quantity - line.refunded} of ${line.quantity} can come back", "Chosen: $count")
             beside {
                 button("−", description = "One less ${line.name}") { state.putInt(key, maxOf(0, count - 1)); act.refresh() }
                 button("+", description = "One more ${line.name}") { state.putInt(key, minOf(line.quantity - line.refunded, count + 1)); act.refresh() }
@@ -659,14 +667,14 @@ private fun Page.invoices() = with(ui) {
     }
     val found = Store.invoices(user, paid)
     card {
-        row(if (paid) "Paid" else "Unpaid", if (found.size == 1) "1 invoice" else "${found.size} invoices")
+        row(if (paid) "Paid" else "Unpaid", count(found.size, "invoice"))
         row("Sum", money(found.sumOf { it.order.totalCents }), bold = true)
     }
     found.forEach { invoice ->
         card(onClick = { act.open("order", "id" to invoice.order.id) }) {
             row(invoice.order.number, money(invoice.order.totalCents), bold = true)
-            row(invoice.order.buyer, Clock.day(invoice.dueOn))
-            row(if (paid) "Paid" else Store.dueText(invoice.dueOn), "")
+            text(invoice.order.buyer)
+            text("${if (paid) "Paid, was due" else "${Store.dueText(invoice.dueOn)},"} ${Clock.day(invoice.dueOn)}")
             if (isAdmin && !paid) beside {
                 button("Mark as paid", description = "Mark ${invoice.order.number} as paid") { Store.markPaid(user, invoice); act.refresh() }
             }
@@ -679,9 +687,9 @@ private fun Page.invoices() = with(ui) {
 private fun Page.addresses() = with(ui) {
     Store.addresses().forEach { a ->
         card(onClick = { act.open("address", "id" to a.id) }) {
-            row(a.label, if (a.isDefault) "Default" else "", bold = true)
+            pair(a.label, if (a.isDefault) "Default" else "", bold = true)
             text(a.text)
-            text(a.phone.ifEmpty { "No phone" })
+            if (a.phone.isEmpty()) text("No phone") else row("Phone", a.phone)
         }
     }
     button("New address") { act.open("address", "id" to 0L) }
@@ -693,7 +701,7 @@ private fun Page.address() = with(ui) {
     field("Name", "label", R.id.field_label, a?.label ?: "")
     field("Street", "street", R.id.field_street, a?.street ?: "")
     field("City", "city", R.id.field_city, a?.city ?: "")
-    field("Phone", "phone", R.id.field_phone, a?.phone ?: "", InputType.TYPE_CLASS_PHONE)
+    field("Phone", "phone", R.id.field_phone, a?.phone ?: "")
     error(value("error"))
     button("Save address") {
         val (label, street, city, phone) = listOf("label", "street", "city", "phone").map { value(it).trim() }
@@ -723,7 +731,7 @@ private fun Page.addressDelete() = with(ui) {
 private fun Page.team() = with(ui) {
     Store.team().forEach { u ->
         card(onClick = { act.open("member", "id" to u.id) }) {
-            row(u.name, if (u.active) u.role else "Not active", bold = true)
+            pair(u.name, if (u.active) u.role else "Not active", bold = true)
             if (u.role == Store.MEMBER) row("Monthly limit", money(u.limitCents))
             if (u.role != Store.VIEWER) row("Spent in ${Clock.month(Clock.today())}", money(Store.spentThisMonth(u.id)))
         }
@@ -792,7 +800,7 @@ private fun Page.report() = with(ui) {
     heading("By category")
     card {
         report.categories.forEach {
-            row("${it.category} ${it.tenthsOfPercent / 10}.${it.tenthsOfPercent % 10}%", money(it.cents))
+            row(it.category, "${money(it.cents)}, ${it.tenthsOfPercent / 10}.${it.tenthsOfPercent % 10}%")
         }
     }
     heading("Top 5 products")

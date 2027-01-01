@@ -110,10 +110,10 @@ object Seed {
         user(db, 5, "Grace Okafor", "grace@northgate.example", Store.MEMBER, "555-0105", 120000)
         user(db, 6, "Leo Hart", "leo@northgate.example", Store.MEMBER, "555-0106", 60000, active = 0)
 
-        address(db, 1, "Main Café", "12 Harbor Street", "Northgate", "555-0140", 1)
-        address(db, 2, "Riverside Kiosk", "4 Mill Lane", "Easton", "555-0141", 0)
-        address(db, 3, "Hilltop Bakery", "88 Summit Road", "Westbrook", "555-0142", 0)
-        address(db, 4, "Old Depot", "3 Canal Yard", "Easton", "555-0143", 0)
+        address(db, 1, "Main Café", "12 Harbor Street", "Northgate", "555-0140 ext. 2", 1)
+        address(db, 2, "Riverside Kiosk", "4 Mill Lane", "Easton", "555-0141 ext. 3", 0)
+        address(db, 3, "Hilltop Bakery", "88 Summit Road", "Westbrook", "555-0142 ext. 4", 0)
+        address(db, 4, "Old Depot", "3 Canal Yard", "Easton", "555-0143 ext. 5", 0)
 
         products.forEachIndexed { i, p ->
             db.exec(

@@ -139,6 +139,7 @@ def test_filters_intersect(tmp_path):
     ({"selection": "../x"}, "Unknown selection"),
     ({"case_difficulty": "D9"}, "Valid: D1, D2, D3, D4"),
     ({"tags": "nope"}, "Valid: .*data-entry"),
+    ({"defect_type": "nope"}, "Valid: wrong-value, .*side-effect"),
 ])
 def test_an_unknown_name_is_refused_with_the_valid_ones(filters, message):
     with pytest.raises(click.ClickException, match=message):
@@ -193,7 +194,8 @@ def test_run_refuses_a_bad_driver_id_before_any_probe(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("flag,value", [("--selection", "x"), ("--case-difficulty", "D1"),
-                                        ("--tag", "long"), ("--cases-file", "x.txt")])
+                                        ("--tag", "long"), ("--defect-type", "loud"),
+                                        ("--cases-file", "x.txt")])
 def test_resume_refuses_every_new_scope_flag(flag, value, tmp_path):
     got = CliRunner().invoke(cli.main, ["run", "--resume", "r1", flag, value,
                                         "--runs-dir", str(tmp_path)])
@@ -399,7 +401,7 @@ def test_list_cases(named):
     assert {r["task_id"] for r in rows} == {f"{c}~{v}" for c in (A, B) for v in ("clean", "seeded")}
     # The lab's own lister prints these keys; they keep their names.
     assert set(rows[0]) == {"app_id", "case_id", "version", "task_id", "heldout", "platform",
-                            "bugs", "case_difficulty", "tags"}
+                            "bugs", "case_difficulty", "tags", "defect_types", "hard_types"}
     ids = CliRunner().invoke(cli.main, ["list-cases", "--selection", "mini-v1", "--ids"]).output
     assert set(ids.split()) == {A, B}
 
@@ -408,6 +410,23 @@ def test_list_cases_needs_no_label_file(monkeypatch):
     monkeypatch.setattr(difficulty, "labels", dict)
     got = CliRunner().invoke(cli.main, ["list-cases", "--app", "ankidroid", "--json"])
     assert got.exit_code == 0 and json.loads(got.output.splitlines()[0])["case_difficulty"] is None
+
+
+def test_the_defect_type_filter_combines_with_the_others(monkeypatch):
+    labels = difficulty.labels()
+    want = {c for c, e in labels.items() if {"cross-screen", "derived-value"} & set(e["defect_types"])}
+    assert want and _scope(defect_type="cross-screen,Derived-Value").cases == want
+    assert _scope(defect_type="derived-value", app="markor").cases == {"markor-new-note-details"}
+    assert _scope(defect_type="loud", case_difficulty="D1").cases == {
+        c for c, e in labels.items() if e["case_difficulty"] == "D1" and "loud" in e["defect_types"]}
+    scope = config.BenchConfig.model_validate(_cfg_doc(defect_type=["Absence"])).scope
+    assert cli._config_filters(scope, Path(), Filters()).defect_types == ("absence",)
+    assert cli._config_filters(scope, Path(), Filters.of(defect_type="loud")).defect_types == ("loud",)
+    # A label from before defect types is refused, not dropped in silence.
+    labels[A] = {k: v for k, v in labels[A].items() if k != "defect_types"}
+    monkeypatch.setattr(difficulty, "labels", lambda: labels)
+    with pytest.raises(click.ClickException, match=f"without defect types: {A}"):
+        _scope(defect_type="loud")
 
 
 # ── the builder ────────────────────────────────────────────────────────────────
@@ -477,6 +496,55 @@ def test_a_build_that_cannot_be_filled_is_refused(kw, message):
         _build(**kw)
 
 
+KINDS = {**{c: {"loud": 1} for c in {**POOL, **HELD}}, "a-D1-8": {"side-effect": 2, "loud": 1},
+         "b-D3-4": {"side-effect": 1}, "b-D1-2": {"absence": 1}, "c-D1-0": {"absence": 1}}
+
+
+def test_the_types_do_not_change_a_build_without_a_type_quota():
+    plain, private = _build()
+    typed, private2 = _build(kinds=KINDS)
+    mix = typed.pop("mix")
+    assert typed == plain and private2 == private and "type_quotas" not in typed
+    assert mix["cases_per_tier"] == {"D1": 8, "D3": 4}
+    assert sum(mix["defects_per_type"].values()) >= 12
+
+
+@pytest.mark.parametrize("seed", ["s", "t", "u", "v"])
+def test_a_type_quota_is_met_inside_the_tier_quotas(seed):
+    quota = {"side-effect": 2, "absence": 2}
+    one, held = _build(seed=seed, kinds=KINDS, type_quotas=quota)
+    again, _ = _build(seed=seed, kinds=KINDS, type_quotas=quota,
+                      public=dict(reversed(POOL.items())))
+    assert selection.dumps(one) == selection.dumps(again)
+    cases = [*one["public_cases"], *held["cases"]]
+    for t, n in quota.items():
+        assert sum(t in KINDS[c] for c in cases) >= n
+    assert one["mix"]["cases_per_tier"] == {"D1": 8, "D3": 4}
+    assert len(held["cases"]) == len(_build(seed=seed)[1]["cases"])     # the held-out share
+    assert one["mix"]["defects_per_type"]["side-effect"] == 3
+    assert one["type_quotas"] == quota
+
+
+def test_a_type_quota_that_is_already_met_changes_nothing():
+    plain, _ = _build(kinds=KINDS)
+    got, _ = _build(kinds=KINDS, type_quotas={"loud": 1})
+    assert got["selection_id"] == plain["selection_id"]
+
+
+@pytest.mark.parametrize("quotas,message", [
+    ({"absence": 3}, "absence: 3 .* have 2"), ({"nope": 1}, "unknown defect type"),
+    ({"loud": 12, "absence": 2}, "do not fit in the tier quotas")])
+def test_a_type_quota_that_cannot_be_met_is_refused(quotas, message):
+    with pytest.raises(SelectionError, match=message):
+        _build(kinds=KINDS, type_quotas=quotas)
+
+
+def test_the_released_selection_did_not_change():
+    doc = yaml.safe_load(selection.path_of("journey-smoke-v1").read_text())
+    assert doc["selection_id"] == "journey-smoke-v1@c07300dc3886" and "mix" not in doc
+    assert selection.make_id("journey-smoke-v1", doc["public_cases"]) == doc["selection_id"]
+
+
 def _tree(root: Path, app: str, n: int) -> Path:
     (root / "test-cases").mkdir(parents=True)
     (root / "difficulty").mkdir()
@@ -504,6 +572,12 @@ def test_build_write_and_load_with_a_split(tmp_path, monkeypatch, capsys):
     assert builder.main([*args[:4], "other", "--write"]) == 1            # frozen
     assert "never changes" in capsys.readouterr().err
     assert selection.path_of("t-v1").read_text() == text
+
+    # A released file from before `mix` is accepted as the same selection and not rewritten.
+    old = {k: v for k, v in yaml.safe_load(text).items() if k != "mix"}
+    selection.path_of("t-v1").write_text(yaml.safe_dump(old))
+    assert builder.main(args) == 0
+    assert yaml.safe_load(selection.path_of("t-v1").read_text()) == old
 
     # Without the split: the public part, under the same id (the set key says `none`).
     monkeypatch.delenv(corpus.HELDOUT_ENV)

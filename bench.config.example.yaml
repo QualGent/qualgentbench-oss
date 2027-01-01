@@ -26,6 +26,7 @@ scope:
   # selection: journey-smoke-v1
   # case_difficulty: [D3, D4]
   # tags: [long, persistence]
+  # defect_type: [side-effect, derived-value]
   # cases: [medtimer-add-reminder]
   # cases_file: my-cases.txt      # one case id per line, relative to this file
 

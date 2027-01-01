@@ -174,11 +174,11 @@ class MainActivity : Activity() {
 
     private fun tabs(ui: Ui, user: User) = LinearLayout(this).apply {
         setBackgroundColor(CARD)
-        val units = Store.cartUnits(user.id)
+        val lines = Store.cartLines(user.id)
         val tabs = listOfNotNull(
             Triple(R.id.tab_home, "Home", "home"),
             Triple(R.id.tab_catalog, "Catalog", "catalog"),
-            if (user.role == Store.VIEWER) null else Triple(R.id.tab_cart, if (units > 0) "Cart ($units)" else "Cart", "cart"),
+            if (user.role == Store.VIEWER) null else Triple(R.id.tab_cart, if (lines > 0) "Cart ($lines)" else "Cart", "cart"),
             Triple(R.id.tab_orders, "Orders", "orders"),
             Triple(R.id.tab_more, "More", "more"),
         )

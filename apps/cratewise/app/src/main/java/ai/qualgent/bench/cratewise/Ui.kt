@@ -57,8 +57,11 @@ class Ui(val context: Context, val root: LinearLayout, private val state: Bundle
         if (!value.isNullOrEmpty()) text(value, 14f, GREEN, bold = true, top = 6)
     }
 
-    /** A label on the left and its value on the right. */
-    fun row(label: String, value: String, bold: Boolean = false) {
+    /** One text, so that a value never stands without its label. */
+    fun row(label: String, value: String, bold: Boolean = false) = text("$label: $value", bold = bold, top = 3)
+
+    /** Two texts of a list row: one on the left, one on the right. */
+    fun pair(label: String, value: String, bold: Boolean = false) {
         val line = LinearLayout(context)
         line.addView(TextView(context).apply {
             text = label

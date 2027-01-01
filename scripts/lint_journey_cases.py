@@ -71,9 +71,22 @@ episodes, and none of them needs a device to catch:
               starting with an action verb, from app launch, not the summary repeated).
               It also may not name the defect id: it is written in a tester's words.
               Public and held-out alike (error). A defect no case seeds needs none.
+  genericev   an evidence text of a seeded defect that can credit an unrelated report
+              (QUA-3956): (a) a marker, measured text or blocking text that the CLEAN
+              build's recorded screens of the same case show too (`screens.clean` in the
+              truth row), so a report that quotes a correct value is credited; or (b) one
+              that is only a number, clock time or duration, or has at most three
+              characters (`10:02`, `9:00 AM`, `2h`), the blocking defect's missing
+              strings included. An ERROR on a public case that seeds two or more defects
+              (cases written since QUA-3956), except the ids in
+              `EVIDENCE_BEFORE_RULE`; a warning on every other case.
   budget      a `step_budget` below 2.5 times the reference route's length
               (`len(check.steps)`): an agent also reads the screen between actions, so a
               tight budget turns a correct run into a truncation (QUA-3951) (warning).
+  type        a `defect_type:` that is not in `defect_types.TYPES` (QUA-3952) (error); or a
+              new case (two or more defects, or `-v2-`/`-v3-` in its id) with the tag `hard`
+              in the label file that seeds only `wrong-value`, `not-saved` and `loud`
+              defects, which weak models find too (warning).
 
 Exit 1 on any error. `--app a,b` narrows the files. The rules are pure functions over a
 loaded document so `tests/test_lint_journey_cases.py` can drive each one in isolation.
@@ -117,7 +130,7 @@ class Finding:
     def __init__(self, level: str, rule: str, case: str, detail: str) -> None:
         self.level = level          # "error" | "warning"
         self.rule = rule            # leak | brief | no-oracle | route | class | symptom | columns | short
-                                    # | reference | quotable | drift | refreport | budget
+                                    # | reference | quotable | drift | refreport | budget | type
         self.case = case            # the case id (the defect id for `class`)
         self.detail = detail
 
@@ -468,6 +481,63 @@ def rule_quotable(case: dict, defects: dict[str, dict]) -> list[Finding]:
             if bug_id in display and not journey._evidence(marker)]
 
 
+#: The cutoff of `genericev`: the multi-defect cases with a finding that were in the corpus
+#: before the rule (QUA-3956). Their findings are warnings. Do not add a case here: fix its
+#: evidence (`marker:` in its `bugs:` entry, or a route whose screens differ less).
+EVIDENCE_BEFORE_RULE = frozenset((
+    "birday-compound-notes-through-search",
+    "birday-compound-rename-anniversary-rotation",
+    "birday-long-edit-family",
+    "medtimer-review-aspirin",
+    "stt-compound-rename-rotation",
+    "stt-long-edit-activity-settings",
+    "stt-long-timers-across-restart",
+    "uhabits-compound-edit-frequency-rotation",
+    "uhabits-compound-edit-similar-habits",
+))
+_SHORT_EVIDENCE_CHARS = 3
+
+
+def rule_generic_evidence(case: dict, defects: dict[str, dict], row: dict | None = None,
+                          heldout: bool = False, app_name: str = "") -> list[Finding]:
+    """QUA-3956: evidence texts that do not tell this defect from anything else, one finding
+    per defect and reason. Needs the case's truth row (the measured texts and the clean
+    build's screens); without one there is nothing to check. `echo_texts` are left out:
+    the scorer already asks for more than the text there."""
+    if not row:
+        return []
+    try:
+        design = journey.case_design(case, defects)
+    except ValueError:
+        return []
+    ev = journey.case_evidence(case, design, row, journey._oracle(case), app_name)
+    shown = {s["bug"]: [s.get("marker") or "", *s["texts"]] for s in ev["side"]}
+    missing: dict[str, list[str]] = {}
+    if design["blocking"]:
+        shown[design["blocking"]] = list(ev["blocking_texts"])
+        missing[design["blocking"]] = list(ev["absence_texts"])
+    clean = [journey._norm(t) for screen in (row.get("screens") or {}).get("clean") or []
+             for t in screen]
+    cid = str(case.get("id"))
+    new = len(shown) > 1 and not heldout and cid not in EVIDENCE_BEFORE_RULE
+    level = "error" if new else "warning"
+    found: list[Finding] = []
+    for bug_id, texts in shown.items():
+        usable = list(dict.fromkeys(t for t in texts if journey._evidence(t)))
+        on_clean = [t for t in usable if any(journey._word(journey._evidence(t), c) for c in clean)]
+        both = list(dict.fromkeys(usable + [t for t in missing.get(bug_id, []) if journey._evidence(t)]))
+        bare = [t for t in both if journey.bare_number(t)
+                or len(journey._evidence(t)) <= _SHORT_EVIDENCE_CHARS]
+        if on_clean:
+            found.append(Finding(level, "genericev", cid,
+                                 f"bug {bug_id}: the clean build shows this evidence too: {on_clean}"))
+        if bare:
+            found.append(Finding(level, "genericev", cid,
+                                 f"bug {bug_id}: evidence that is only a number, a time or "
+                                 f"at most {_SHORT_EVIDENCE_CHARS} characters: {bare}"))
+    return found
+
+
 def rule_refreport(case: dict, defects: dict[str, dict], row: dict | None = None,
                    app_name: str = "") -> list[Finding]:
     """Every defect a case seeds carries a `reference_report:` on its `bugs:` entry, and
@@ -558,6 +628,35 @@ def rule_drift(doc: dict, spec_drift_ids: set[str] | None = None) -> list[Findin
     return found
 
 
+_NEW_CASE = re.compile(r"-v[23]-")
+
+
+def rule_defect_type(doc: dict, app_id: str, mapped: dict[str, str],
+                     labels: dict[str, dict]) -> list[Finding]:
+    """QUA-3952. ERROR: an authored `defect_type:` outside `defect_types.TYPES`. WARNING: a
+    new case (two or more defects, or `-v2-`/`-v3-` in its id) that a person tagged `hard`
+    in the label file, and that seeds only the types every model finds. `mapped` is the
+    reviewed type map and `labels` the label file's cases, of the case's own data root."""
+    from qualgentbench import defect_types
+    found = [Finding("error", "type", did, f"unknown defect_type {e['defect_type']!r} "
+                                           f"(valid: {', '.join(defect_types.TYPES)})")
+             for did, e in defect_types.entries(doc).items()
+             if e.get("defect_type") is not None and e["defect_type"] not in defect_types.TYPES]
+    if found:
+        return found
+    typed = defect_types.of_doc(app_id, doc, mapped)
+    for case in doc.get("test_cases") or []:
+        cid, ids = str(case.get("id")), [b["id"] for b in journey.case_bugs(case)]
+        kinds = {typed[i][0] if i in typed else None for i in ids}
+        if (ids and (len(ids) >= 2 or _NEW_CASE.search(cid))
+                and "hard" in ((labels.get(cid) or {}).get("tags") or [])
+                and kinds <= set(defect_types.EASY_TYPES)):
+            found.append(Finding("warning", "type", cid,
+                                 f"tagged `hard`, but seeds only {', '.join(sorted(kinds))} "
+                                 f"defects, which weak models find too"))
+    return found
+
+
 def rule_known(doc: dict) -> list[Finding]:
     """The app's `known_behaviours:` list loads (QUA-3541). One finding, the loader's
     own message: a malformed answer-key entry must stop the task build, never score."""
@@ -589,6 +688,8 @@ def lint_doc(doc: dict, truth: dict | None = None, heldout: bool = False,
         findings += rule_budget(case)
         findings += rule_reference(case, defects, heldout=heldout)
         findings += rule_quotable(case, defects)
+        findings += rule_generic_evidence(case, defects, (truth or {}).get(str(case.get("id"))),
+                                          heldout, app_name)
         findings += rule_refreport(case, defects, (truth or {}).get(str(case.get("id"))),
                                    app_name)
     return findings
@@ -598,8 +699,10 @@ def lint_corpus(app_ids: list[str] | None = None) -> dict[str, list[Finding]]:
     """{app_id: findings} for every test-case file, loaded through journey.load_cases —
     the packaged corpus plus, when QGB_HELDOUT_DIR is set, the held-out split (a held-out
     case can leak its defect exactly like a public one)."""
-    from qualgentbench import corpus
+    from qualgentbench import corpus, defect_types, difficulty
     out: dict[str, list[Finding]] = {}
+    beside = {held: (defect_types.load_map(root), (difficulty.load(root) or {}).get("cases") or {})
+              for held, root in ((False, corpus.PACKAGED), (True, corpus.heldout_dir()))}
     for app_id in sorted(set(corpus.public_apps()) | set(corpus.heldout_apps())):
         if app_ids and app_id not in app_ids:
             continue
@@ -618,6 +721,7 @@ def lint_corpus(app_ids: list[str] | None = None) -> dict[str, list[Finding]]:
         out[app_id] = lint_doc(doc, journey.load_truth(app_id),
                                heldout=app_id in set(corpus.heldout_apps()),
                                spec_drift_ids=spec_drift, app_name=app_name)
+        out[app_id] += rule_defect_type(doc, app_id, *beside[corpus.is_heldout(app_id)])
     return out
 
 
