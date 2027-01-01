@@ -752,5 +752,5 @@ that quotes a whole row goes to the display defect whose string is in it. `astro
 tells a tester that an anniversary has no sign (QUA-3549), and that is a pointer.
 `group-card-count-off-by-one` is on none either: a new group shows "1 card" and a group of one
 shows "2 cards", no one marker carries both, and a report of the unmarked string is refused.
-A correct report in other words must earn its defect, so the symptom lists of 17 defects
+A correct report in other words must earn its defect, so the symptom lists of 16 defects
 used here got more wordings, and `scripts/paraphrase_check.py` holds three reports for each.
