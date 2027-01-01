@@ -2394,6 +2394,11 @@ async def run_episode(
         # beside the current one. Journey only: the hash covers the journey corpus.
         from .corpus import episode_stamp
         verifier.metrics.update(episode_stamp(str(task.bug_spec.get("app_id") or "")))
+        # Each defect's type, so a board can be grouped by type without the label file
+        # (QUA-3952). A record beside the score; only when the episode has a defect.
+        from .defect_types import stamp as type_stamp
+        if types := type_stamp(verifier.metrics, str(task.bug_spec.get("app_id") or "")):
+            verifier.metrics["defect_types"] = types
         if opts.selection_id:
             # Only on a subset run, so a full run's result.json keeps its shape.
             verifier.metrics["selection_id"] = opts.selection_id

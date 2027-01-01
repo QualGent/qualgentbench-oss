@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -24,7 +25,7 @@ from typing import Any, Iterable, Mapping
 
 import yaml
 
-from . import corpus, difficulty, journey
+from . import corpus, defect_types, difficulty, journey
 
 FORMAT = 1
 DIRNAME = "selections"
@@ -161,15 +162,19 @@ class Filters:
     case_difficulty: tuple[str, ...] = ()
     tags: tuple[str, ...] = ()
     cases_file: Path | None = None
+    defect_types: tuple[str, ...] = ()
 
     @classmethod
-    def of(cls, selection=None, case_difficulty=None, tags=None, cases_file=None) -> "Filters":
+    def of(cls, selection=None, case_difficulty=None, tags=None, cases_file=None,
+           defect_type=None) -> "Filters":
         return cls(selection or None, tuple(d.upper() for d in _split(case_difficulty)),
                    tuple(t.lower() for t in _split(tags)),
-                   Path(cases_file) if cases_file else None)
+                   Path(cases_file) if cases_file else None,
+                   tuple(t.lower() for t in _split(defect_type)))
 
     def __bool__(self) -> bool:
-        return bool(self.selection or self.case_difficulty or self.tags or self.cases_file)
+        return bool(self.selection or self.case_difficulty or self.tags or self.cases_file
+                    or self.defect_types)
 
 
 @dataclass(frozen=True)
@@ -200,10 +205,13 @@ def read_cases_file(path: Path) -> list[str]:
 
 
 def _labelled(filters: Filters, wanted: set[str]) -> set[str]:
-    """`wanted` narrowed by the difficulty and tag filters."""
+    """`wanted` narrowed by the difficulty, tag and defect type filters."""
     if bad := [d for d in filters.case_difficulty if d not in difficulty.TIERS]:
         raise SelectionError(f"Unknown case difficulty: {', '.join(bad)}\n"
                              f"  Valid: {', '.join(difficulty.TIERS)}")
+    if bad := [t for t in filters.defect_types if t not in defect_types.TYPES]:
+        raise SelectionError(f"Unknown defect type(s): {', '.join(bad)}\n"
+                             f"  Valid: {', '.join(defect_types.TYPES)}")
     labels = difficulty.labels()
     if filters.tags:
         valid = sorted({*difficulty.DERIVED_TAGS,
@@ -218,10 +226,18 @@ def _labelled(filters: Filters, wanted: set[str]) -> set[str]:
             f"{', ...' if len(bare) > 10 else ''}\n"
             f"  Write the labels with scripts/difficulty_report.py (held-out cases: "
             f"--heldout-out), or leave their apps out with --app.")
+    # The same for a label from before defect types existed.
+    if filters.defect_types and (old := sorted(c for c in wanted
+                                               if "defect_types" not in labels[c])):
+        raise SelectionError(f"{len(old)} case(s) in scope have a label without defect types: "
+                             f"{', '.join(old[:10])}{', ...' if len(old) > 10 else ''}\n"
+                             f"  Write the labels again with scripts/difficulty_report.py.")
     return {c for c in wanted
             if (not filters.case_difficulty
                 or labels[c].get("case_difficulty") in filters.case_difficulty)
-            and (not filters.tags or set(filters.tags) & set(labels[c].get("tags") or []))}
+            and (not filters.tags or set(filters.tags) & set(labels[c].get("tags") or []))
+            and (not filters.defect_types
+                 or set(filters.defect_types) & set(labels[c]["defect_types"]))}
 
 
 def resolve(apps: list[dict], all_apps: list[dict], *, explicit: set[str] | None = None,
@@ -250,10 +266,11 @@ def resolve(apps: list[dict], all_apps: list[dict], *, explicit: set[str] | None
         selected = set(sel.public_cases) | heldout_cases(sel)
         wanted &= selected
         parts.append(f"selection={sel.name}")
-    if filters.case_difficulty or filters.tags:
+    if filters.case_difficulty or filters.tags or filters.defect_types:
         wanted = _labelled(filters, wanted)
         parts += [f"{k}={','.join(v)}" for k, v in (("case-difficulty", filters.case_difficulty),
-                                                    ("tag", filters.tags)) if v]
+                                                    ("tag", filters.tags),
+                                                    ("defect-type", filters.defect_types)) if v]
     if not wanted and (explicit is not None or filters):
         raise SelectionError(f"No case matches all the filters ({'; '.join(parts)}).\n"
                              f"  Check them with: qualgent-bench list-cases")
@@ -334,6 +351,76 @@ def pick(quotas: Mapping[str, int], pool: Mapping[str, tuple[str, str]], seed: s
     return out
 
 
+def meet_type_quotas(chosen: set[str], pools: Iterable[Mapping[str, tuple[str, str]]],
+                     quotas: Mapping[str, int], types: Mapping[str, Iterable[str]],
+                     seed: str) -> set[str]:
+    """`chosen` changed until at least `quotas[type]` of its cases have a defect of each
+    type. A case is only ever exchanged for one of the same pool and the same tier, so the
+    tier quotas and the held-out share stay as they are; an exchange inside one app is
+    preferred, so the spread over the apps moves as little as possible. Every exchange
+    lowers the number of missing cases, and ties go by the hash of the seed and the id."""
+    if bad := [t for t in quotas if t not in defect_types.TYPES]:
+        raise SelectionError(f"unknown defect type(s) in the type quotas: {', '.join(bad)}\n"
+                             f"  Valid: {', '.join(defect_types.TYPES)}")
+    pools = [dict(p) for p in pools]
+    # Only the types that a quota names matter here.
+    has = {c: frozenset(types.get(c, ())) & set(quotas) for p in pools for c in p}
+    tiers = {(i, p[c][1]) for i, p in enumerate(pools) for c in chosen if c in p}
+    for t, n in quotas.items():
+        pool = sum(t in has[c] for i, p in enumerate(pools) for c, v in p.items()
+                   if (i, v[1]) in tiers)
+        if n > pool:
+            raise SelectionError(f"{t}: {n} case(s) asked for, but the tiers of the quotas "
+                                 f"have {pool}")
+    chosen = set(chosen)
+    while True:
+        count = Counter(t for c in chosen for t in has[c])
+        missing = {t: n - count[t] for t, n in quotas.items() if count[t] < n}
+        if not missing:
+            return chosen
+        best = None
+        for p in pools:
+            # Cases with the same app, tier and types are equal here, so the first of each
+            # kind by hash stands for all of them.
+            outs: dict[tuple, str] = {}
+            ins: dict[tuple, str] = {}
+            for c in sorted(p, key=lambda c: _order(seed, c)):
+                kind = (*p[c], has[c])
+                if c in chosen:
+                    outs[kind] = c                      # the last one taken goes first
+                elif has[c] & set(missing):
+                    ins.setdefault(kind, c)
+            for (a_in, t_in, h_in), new in ins.items():
+                for (a_out, t_out, h_out), old in outs.items():
+                    if t_in != t_out:
+                        continue
+                    gain = (sum(t in missing for t in h_in - h_out)
+                            - sum(count[t] <= quotas[t] for t in h_out - h_in))
+                    if gain > 0:
+                        rank = (-gain, a_in != a_out, _order(seed, new), _order(seed, old))
+                        if best is None or rank < best[0]:
+                            best = (rank, new, old)
+        if best is None:
+            raise SelectionError(
+                "the type quotas do not fit in the tier quotas; still missing: "
+                + ", ".join(f"{t} {n}" for t, n in missing.items()))
+        chosen = (chosen - {best[2]}) | {best[1]}
+
+
+def realised_mix(cases: Iterable[str], pool: Mapping[str, tuple[str, str]],
+                 kinds: Mapping[str, Mapping[str, int]]) -> dict[str, dict[str, int]]:
+    """What a selection really holds: cases per tier, and seeded defects per type (a defect
+    that two cases seed counts twice)."""
+    cases = list(cases)
+    tiers = Counter(pool[c][1] for c in cases)
+    types: Counter = Counter()
+    for c in cases:
+        types.update(kinds.get(c, {}))
+    return {"cases_per_tier": {t: tiers[t] for t in difficulty.TIERS if tiers[t]},
+            "defects_per_type": {t: types[t] for t in (*defect_types.TYPES, defect_types.UNTYPED)
+                                 if types[t]}}
+
+
 def heldout_quota(n: int, public: int, held: int, share: Fraction | None) -> int:
     """How many of `n` places go to the held-out pool: `share` of them, or the pool's own
     proportion. Rounded to the nearest whole number (a half goes up), then limited to
@@ -347,8 +434,13 @@ def heldout_quota(n: int, public: int, held: int, share: Fraction | None) -> int
 def build(name: str, quotas: Mapping[str, int], seed: str, *,
           public: Mapping[str, tuple[str, str]], heldout: Mapping[str, tuple[str, str]],
           corpus_version: str, heldout_version: str | None = None,
-          heldout_share: Fraction | None = None) -> tuple[dict, dict | None]:
-    """(the public document, the private one or None). A function of its arguments only."""
+          heldout_share: Fraction | None = None,
+          kinds: Mapping[str, Mapping[str, int]] | None = None,
+          type_quotas: Mapping[str, int] | None = None) -> tuple[dict, dict | None]:
+    """(the public document, the private one or None). A function of its arguments only.
+    `kinds`: case id -> {defect type: how many of its defects}, public and held-out. With
+    it the document records the realised mix; the ids never depend on it unless
+    `type_quotas` (type -> least number of cases) is given."""
     if not _NAME_RE.match(name) or name == ADHOC:
         raise SelectionError(f"{name!r} is not a selection name (lower case letters, digits, "
                              f"`.`, `_`, `-`; not `{ADHOC}`)")
@@ -367,6 +459,9 @@ def build(name: str, quotas: Mapping[str, int], seed: str, *,
     held_n = {t: heldout_quota(n, *sizes[t], heldout_share) for t, n in quotas.items()}
     pub = pick({t: n - held_n[t] for t, n in quotas.items()}, public, seed)
     held = pick(held_n, heldout, seed)
+    if type_quotas:
+        kept = meet_type_quotas(pub | held, (public, heldout), type_quotas, kinds or {}, seed)
+        pub, held = kept & set(public), kept & set(heldout)
     doc = {
         "format": FORMAT,
         "name": name,
@@ -374,7 +469,11 @@ def build(name: str, quotas: Mapping[str, int], seed: str, *,
         "corpus_version": corpus_version,
         "seed": seed,
         "quotas": quotas,
+        **({"type_quotas": {t: type_quotas[t] for t in defect_types.TYPES if t in type_quotas}}
+           if type_quotas else {}),
         "heldout": {"count": len(held), "sha256": ids_sha256(held) if held else None},
+        **({"mix": realised_mix(pub | held, {**public, **heldout}, kinds)}
+           if kinds is not None else {}),
         "public_cases": sorted(pub),
     }
     private = ({"format": FORMAT, "name": name, "selection_id": doc["selection_id"],
