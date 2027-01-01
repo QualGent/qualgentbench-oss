@@ -414,9 +414,36 @@ def is_consequence(bug: "BugReport", caught: list["BugReport"], symptoms: list[s
     return bool(own & anchor)
 
 
+def _fits_missed(bug: "BugReport", found_id: str, missed: list[str], spec: dict) -> bool:
+    """Is an unmatched report better explained as a report of a seeded defect nobody was
+    credited for than as an effect of the found defect `found_id` (scorer 17, QUA-3956)?
+    Yes when, for one missed defect, either holds:
+
+    * the report's symptom class is one of that defect's classes and not one of the found
+      defect's;
+    * the report quotes a string measured for that defect (`_measured_strings`, its echo and
+      missing strings included) as a whole quoted value, or as its whole `observed`.
+
+    Such a report keeps no label, so the adjudicator is asked about it. It earns nothing
+    here: the evidence was too weak for `match_report`."""
+    defects = spec.get("defects") or {}
+
+    def classes(d: str) -> list[str]:
+        return (defects.get(d) or {}).get("symptom_classes") or []
+
+    quoted = {_norm(bug.observed), *quoted_values(bug.observed), *quoted_values(bug.description)}
+    for d in missed:
+        if bug.symptom and bug.symptom in classes(d) and bug.symptom not in classes(found_id):
+            return True
+        if quoted & _measured_strings(spec, d, every=True):
+            return True
+    return False
+
+
 def mark_neutral(reports: list["BugReport"], known: list[dict] | None,
                  version: str | None, found: list[str],
-                 defects: dict[str, dict] | None = None) -> None:
+                 defects: dict[str, dict] | None = None,
+                 spec: dict | None = None) -> None:
     """Mark the reports that are neither a find nor a false report (QUA-3541). Runs
     after `match_report`, on the reports it left unmatched, in report order:
 
@@ -431,20 +458,28 @@ def mark_neutral(reports: list["BugReport"], known: list[dict] | None,
       neutral until a report has actually matched a defect, a clean build has nothing
       found and so nothing to be a consequence of, and a blanket list of guesses next to
       one real find still leaves every guess but one counted false. A consequence never
-      adds to `found`, recall or completion."""
+      adds to `found`, recall or completion.
+
+    With `spec` (the scorer passes it), a report that fits a seeded defect nobody was
+    credited for better (`_fits_missed`) is never a consequence. A case with one defect has
+    no such defect once it is found, so the rule can act only on a case that seeds two or
+    more."""
     for b in reports:
         if b.matched is None:
             b.known = match_known(b, known)
     if version != "seeded":
         return
     allowance = list(found)
+    missed = [d for d in (spec or {}).get("active_bugs") or [] if d not in found]
     for b in reports:
         if not allowance:
             break
         if b.matched is not None or b.known is not None:
             continue
         for d in allowance:
-            caught = [r for r in reports if r.matched == d]
+            if missed and _fits_missed(b, d, missed, spec or {}):
+                continue
+            caught = [r for r in reports if d in r.defects]
             symptoms = list(((defects or {}).get(d) or {}).get("symptoms") or [])
             if is_consequence(b, caught, symptoms):
                 b.consequence_of = d
@@ -1123,6 +1158,17 @@ class BugReport:
     #: the `match_report` route, for a neutral one `known` or `consequence`, else None.
     #: A record of the decision, read by no rule.
     route: str | None = None
+    #: Scorer 17 (QUA-3956): the other active defects this report is credited for, each on
+    #: its own evidence (`also_matches`), in the corpus's order. Only with `matched`.
+    also_matched: list[str] = field(default_factory=list)
+    #: The quoted values of `observed` that the DEVICE answered with (`quoted_values`), set
+    #: by `score_record` beside `grounded` and read by the quoted-echo route alone.
+    grounded_quotes: list[str] = field(default_factory=list)
+
+    @property
+    def defects(self) -> list[str]:
+        """Every defect this report is credited for, `matched` first."""
+        return ([self.matched] if self.matched else []) + list(self.also_matched)
 
     @property
     def neutral(self) -> bool:
@@ -1151,6 +1197,9 @@ class BugReport:
                "matched": self.matched, "grounded": self.grounded,
                "known": self.known, "consequence_of": self.consequence_of,
                "route": self.route}
+        # Only for a multi-credit report, so every other report keeps the shape it had.
+        if self.also_matched:
+            out["also_matched"] = list(self.also_matched)
         # Only when the agent wrote some: a report without steps (every one before brief
         # v4) keeps exactly the shape it had, so a rescore of a saved episode does not
         # grow an empty key.
@@ -1454,6 +1503,51 @@ def _quoted_any(field: str, texts: list[str] | None) -> bool:
     return any(q and _word(q, field) for q in (_evidence(t) for t in texts or []))
 
 
+# A value in quotation marks inside a sentence: double, typographic or back quotes, or a
+# single quote pair whose marks are not apostrophes (`didn't`, `Mom's`), as in
+# `_PROSE_QUOTE_RE`.
+_QUOTED_VALUE_RE = re.compile(r"\"([^\"\n]+)\"|“([^”\n]+)”|«([^»\n]+)»|`([^`\n]+)`"
+                              r"|(?<![A-Za-z0-9])['‘]([^\n]+?)['’](?![A-Za-z0-9])")
+# A report that quotes more distinct values than this is a list of screen contents, not a
+# claim about one or two of them: no route that reads quoted values inside a sentence
+# credits it. Six is a wrong and a right value for two defects, plus two labels.
+_MAX_QUOTED_VALUES = 6
+_SENTENCE_RE = re.compile(r"(?<=[.!?;])\s+|\n+")
+_DIGITS_RE = re.compile(r"\d+")
+
+
+def quoted_values(text: str) -> list[str]:
+    """The values `text` puts in quotation marks, normalised (`_evidence`), without
+    repeats, in order."""
+    out: list[str] = []
+    for groups in _QUOTED_VALUE_RE.findall(text or ""):
+        q = _evidence(next(g for g in groups if g))
+        if q and q not in out:
+            out.append(q)
+    return out
+
+
+def _lists_values(bug: "BugReport") -> bool:
+    """Does the report quote more values than `_MAX_QUOTED_VALUES`, over all its fields?"""
+    return len({q for t in (bug.observed, bug.expected, bug.description)
+                for q in quoted_values(t)}) > _MAX_QUOTED_VALUES
+
+
+def _measured_strings(spec: dict, bug_id: str, every: bool = False) -> set[str]:
+    """The normalised strings measured for one defect that prove themselves: a side bug's
+    marker and texts, the blocking bug's `blocking_texts` and `crash_texts`. `every` adds
+    the blocking bug's `echo_texts` and `absence_texts`."""
+    out: list[str] = []
+    for s in spec.get("side") or []:
+        if s.get("bug") == bug_id:
+            out += [s.get("marker") or ""] + list(s.get("texts") or [])
+    if bug_id == spec.get("blocking"):
+        keys = ("blocking_texts", "crash_texts") + (("echo_texts", "absence_texts") if every else ())
+        for k in keys:
+            out += list(spec.get(k) or [])
+    return {e for e in map(_evidence, out) if e}
+
+
 # ── the phrase normaliser (QUA-3830) ──────────────────────────────────────────
 # Symptom phrases, known-behaviour symptoms and the effect words are matched on NORMAL
 # FORMS, never on the spelled-out text. Before this the matcher was token-exact, so every
@@ -1722,10 +1816,12 @@ def _structured_hits(bug: BugReport, spec: dict, active: set, ordered: list[str]
 #: `observed` or, for a missing string, `expected`), `structured` (brief 5's symptom
 #: class and a measured string in `location`, `observed` or `expected`; tried first since
 #: scorer 16), `symptom` (the symptom vocabulary in the description),
-#: `description_quote` (a self-proving quote found in the description), and for a
+#: `description_quote` (a self-proving quote found in the description), `quoted_echo` (a
+#: grounded echo text quoted inside a sentence of `observed`, scorer 17), and for a
 #: neutral report `known` (known clean-build behaviour) or `consequence` (downstream of
 #: a found defect).
-MATCH_ROUTES = ("quote", "structured", "symptom", "description_quote", "known", "consequence")
+MATCH_ROUTES = ("quote", "structured", "symptom", "description_quote", "quoted_echo", "known",
+                "consequence")
 
 
 def match_report(bug: BugReport, spec: dict) -> str | None:
@@ -1795,7 +1891,13 @@ def match_report_route(bug: BugReport, spec: dict) -> tuple[str | None, str | No
         (blocking bug, side bugs in order, then the rest), route `structured`. Only a
         sighted string written in `expected` can reach this case, because any other
         structured evidence is read by one of scorer 15's routes too;
-      * neither: no match.
+      * neither: the quoted-echo route (`_quoted_echo`, scorer 17), which is tried last
+        and so decides only a report every other route left unmatched, route
+        `quoted_echo`;
+      * else no match.
+
+    One defect is returned. A report that quotes several is credited for the others by
+    `also_matches`.
 
     A report without a symptom never has a structured hit, so it is matched and routed
     exactly as in scorer 15."""
@@ -1812,6 +1914,9 @@ def match_report_route(bug: BugReport, spec: dict) -> tuple[str | None, str | No
         return defect, ("structured" if defect in hits else route)
     if hits:
         return hits[0], "structured"
+    echoed = _quoted_echo(bug, spec, active)
+    if echoed is not None:
+        return echoed, "quoted_echo"
     return None, None
 
 
@@ -1866,6 +1971,109 @@ def _text_route(bug: BugReport, spec: dict, active: set,
             or _quoted_any(prose, spec.get("crash_texts"))):
         return blocking, "description_quote"
     return None, None
+
+
+def _quoted_echo(bug: BugReport, spec: dict, active: set) -> str | None:
+    """The blocking bug, when `observed` is a sentence that quotes one of its `echo_texts`
+    (scorer 17, QUA-3956), else None. `echo_texts` are writable blind, so every condition
+    the whole-field route has is kept and two are added:
+
+    * the DEVICE answered with the quoted value (`grounded_quotes`), and the value IS the
+      echo text, not a longer string around it;
+    * the report names a symptom class of the defect (so a report before brief 5 never
+      enters this route);
+    * the report is not a list of values (`_lists_values`)."""
+    blocking = spec.get("blocking")
+    classes = ((spec.get("defects") or {}).get(blocking) or {}).get("symptom_classes") or []
+    if blocking not in active or not bug.symptom or bug.symptom not in classes or _lists_values(bug):
+        return None
+    echoes = {_evidence(t) for t in spec.get("echo_texts") or []}
+    return blocking if any(q in echoes for q in bug.grounded_quotes) else None
+
+
+def bare_number(text: str) -> bool:
+    """Is a screen string only numbers, clock and duration units and punctuation (`12`,
+    `10:02`, `9:00 AM`, `1m 22s`, `25%`)?"""
+    return all(re.fullmatch(r"\d+[hms]?|[ap]m|[hms]", w) for w in _TOKEN_RE.findall(_norm(text)))
+
+
+def _generic_string(text: str) -> bool:
+    """Is a screen string too common to identify a defect on its own: a bare number
+    (`bare_number`), or one word without a digit (`Calendar`)?"""
+    words = _TOKEN_RE.findall(_norm(text))
+    return bare_number(text) or (len(words) == 1 and not _DIGITS_RE.search(words[0]))
+
+
+def also_matches(bug: BugReport, spec: dict, primary: str, device_texts: list[str]) -> list[str]:
+    """The active defects a report credited for `primary` is credited for as well (scorer
+    17, QUA-3956), in the corpus's order. One report often names two wrong values on one
+    screen. Each further defect needs evidence of its own; nothing is credited because
+    another defect was. All of these must hold for it:
+
+      1. CLASS: the report's symptom class, when it gives one, is a class of the defect.
+      2. SIGHTING: one sentence of `observed` or the description quotes, in quotation
+         marks and as the whole quoted value, a string measured for this defect
+         (`_measured_strings`) and for no other active one. The blocking bug's strings are
+         taken from a screen diff, so a generic one (`_generic_string`), or one the
+         clean build showed at another step, does not count.
+      3. CLAIM: the report says what is wrong with that value. Either the same sentence
+         quotes, or `expected` contains, a different value of the same form (the string with
+         other digits: `9:00 AM` and `8:00 AM`), or the same sentence, without its quoted
+         values, has one of the defect's symptom phrases. For the blocking defect the
+         different value must be one only the clean build showed (`absence_texts`): a
+         report of another defect can quote a diff string beside any number (a pilot
+         report of a wrong list balance quoted two correct `Current balance: N points`).
+      4. SHOWN: the device answered with the sighted value and with the different value
+         (`device_texts`), so a made-up neighbour (`9:00 AM` against an invented `10:00
+         AM`) is no claim. A record without screen text therefore earns no second defect.
+      5. NOT A LIST: the report quotes at most `_MAX_QUOTED_VALUES` values.
+
+    A report that copies the screen has sightings without claims, and one that copies
+    several screens is a list, so neither collects defects."""
+    active = list(spec.get("active_bugs") or [])
+    others = [d for d in active if d != primary]
+    if not others or _lists_values(bug):
+        return []
+    strings = {d: _measured_strings(spec, d) for d in active}
+    defects = spec.get("defects") or {}
+    expected = _norm(bug.expected)
+    sentences = []
+    for s in _SENTENCE_RE.split(bug.observed or "") + _SENTENCE_RE.split(bug.description or ""):
+        values = quoted_values(s)
+        if values:
+            sentences.append((values, normalise_phrase(_QUOTED_VALUE_RE.sub(" . ", s))))
+
+
+    def shown(value: str) -> bool:
+        return any(_word(value, t) for t in device_texts)
+
+    clean_only = {_evidence(t) for t in spec.get("absence_texts") or []}
+
+    def claimed(d: str, value: str, values: list[str], prose_normal: str) -> bool:
+        if _DIGITS_RE.search(value):
+            form = r"\d+".join(re.escape(p) for p in _DIGITS_RE.split(value))
+            other = {v for v in values if re.fullmatch(form, v)}
+            other |= set(re.findall(rf"(?<![a-z0-9]){form}(?![a-z0-9])", expected))
+            other.discard(value)
+            if d == spec.get("blocking"):
+                other &= clean_only - strings[d]
+            if any(shown(v) for v in other):
+                return True
+        return any(sym and phrase_in(sym, prose_normal)
+                   for sym in (defects.get(d) or {}).get("symptoms") or [])
+
+    out: list[str] = []
+    for d in others:
+        if bug.symptom and bug.symptom not in ((defects.get(d) or {}).get("symptom_classes") or []):
+            continue
+        own = {t for t in strings[d] if not any(t in strings[o] for o in active if o != d)}
+        if d == spec.get("blocking"):
+            # A string both builds showed, at different steps, is on neither side.
+            own = {t for t in own if not _generic_string(t) and t not in clean_only}
+        if any(claimed(d, v, values, prose)
+               for values, prose in sentences for v in values if v in own and shown(v)):
+            out.append(d)
+    return out
 
 
 # ── the scorer ─────────────────────────────────────────────────────────────────
@@ -2217,6 +2425,8 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
     for b in report.bugs:
         obs = _evidence(b.observed)
         b.grounded = bool(obs) and any(obs in t for t in device_texts)
+        b.grounded_quotes = [q for q in quoted_values(b.observed)
+                             if any(_word(q, t) for t in device_texts)]
         b.matched, b.route = match_report_route(b, spec)
         if b.matched is None and measured_death and not b.grounded:
             # The death was measured by the bench, so the dialog quote stands in for a
@@ -2224,13 +2434,16 @@ def score_record(record, task: BenchmarkTask) -> VerifierResult:
             b.matched, b.route = match_report_route(replace(b, grounded=True), spec)
             if b.matched is not None:
                 facts_used["crash_credit"] = facts_used.get("crash_credit", 0) + 1
+        if b.matched is not None:
+            b.also_matched = also_matches(b, spec, b.matched, device_texts)
     found = []
     for b in report.bugs:
-        if b.matched and b.matched not in found:
-            found.append(b.matched)
+        for d in b.defects:
+            if d not in found:
+                found.append(d)
     missed = [b for b in active if b not in found]
     mark_neutral(report.bugs, spec.get("known_behaviours"), version, found,
-                 spec.get("defects"))
+                 spec.get("defects"), spec)
     for b in report.bugs:
         if b.matched is None:
             b.route = ("known" if b.known is not None
@@ -2865,7 +3078,16 @@ BLOCKER_TIERS = ("L4", "L3")
 #:   fields) no verdict field and no route moved; over 107 saved brief-5/6/7 pilot
 #:   episodes 66 reports moved from `quote` to `structured` and no defect or verdict
 #:   moved (docs/scoring.md, "The structured route, tried first").
-SCORER_VERSION = 16
+#: 17 (QUA-3956), for cases that seed several defects. (a) A report is credited for every
+#:   active defect it quotes with a claim of its own (`also_matches`, recorded per report as
+#:   `also_matched`); before, for one only. `matched` and its route are decided as before.
+#:   (b) An unmatched report that fits a missed defect better (`_fits_missed`) is no longer
+#:   a consequence of a found one: it is a false report, which the adjudicator is asked
+#:   about. (c) A grounded echo text quoted inside a sentence of `observed` credits the
+#:   blocking bug when the report's symptom class fits (`_quoted_echo`, tried last). On a
+#:   case with one defect (a) and (b) cannot act, and (c) needs a brief-5 symptom.
+#:   Movement on the saved sets: docs/scoring.md, "Several defects in one case".
+SCORER_VERSION = 17
 
 
 def _defect_lookup(m: list[dict]) -> rates.DefectLookup:

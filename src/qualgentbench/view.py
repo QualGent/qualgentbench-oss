@@ -976,11 +976,12 @@ def _timeline_html(entries: list[TimelineEntry], img_dir: Path, raw_href: str,
 
 
 def _matched_label(rep: dict) -> str:
-    """What a report was scored as: the defect it matched, or one of the two NEUTRAL
+    """What a report was scored as: the defect it matched (with any others it is
+    credited for, scorer 17, joined by "+"), or one of the two NEUTRAL
     kinds (QUA-3541, `journey.mark_neutral`) named so a reviewer sees why it is not a
     false report, or "—" (a false report)."""
     if rep.get("matched"):
-        return str(rep["matched"])
+        return " + ".join(str(d) for d in [rep["matched"], *(rep.get("also_matched") or [])])
     if rep.get("known"):
         return f"known behaviour: {rep['known']}"
     if rep.get("consequence_of"):
