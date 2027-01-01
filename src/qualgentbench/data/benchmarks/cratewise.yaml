@@ -1,0 +1,135 @@
+# QGB-CANARY-7f3a91c4e85b2d06  <- contamination canary. An agent must NEVER see this file; if this
+# token appears in an episode transcript the episode is void. Do not remove.
+# Cratewise — our own ordering app for a small team (QUA-3959). JOURNEY-ONLY.
+#
+# The app is not an upstream project. Its source is in this repository, in apps/cratewise
+# (`build.source`), and its defects are written in that source behind QgbFlags, so no entry
+# under `bugs:` has a patch. `build_app.py` checks that the source gates and reports each id.
+# The design, the fixed data and the reason why each defect is fair: docs/custom-app-cratewise.md.
+#
+# The fixed data is part of the app, so there is no `device_setup:`. Storage that the oracles
+# read: databases/cratewise.db (SQLite, rollback journal).
+#
+# The `exploration:` block is a stub of working areas (`bugs.has_hunt_area` is False), so a hunt
+# run never plans this app.
+
+app:
+  id: cratewise
+  name: Cratewise
+  package: ai.qualgent.bench.cratewise
+  platform: android
+  difficulty: hard
+
+build:
+  source: apps/cratewise
+  gradle_task: ":app:assembleDebug"
+  apk_glob: "app/build/outputs/apk/debug/*.apk"
+  compile_sdk: 36
+  jdk: 17
+  demo_fired:
+    file: app/src/main/java/ai/qualgent/bench/cratewise/App.kt
+    find: "super.onCreate()"
+
+flags:
+  file: app/src/main/java/ai/qualgent/bench/cratewise/QgbFlags.kt
+  package: ai.qualgent.bench.cratewise
+
+exploration:
+  id: explore-cratewise
+  step_budget: 500
+  title: "Release sign-off — Cratewise"
+  features:
+    - id: sign_in
+      state: ok
+      probe: [code, sign]
+      check:
+        steps: [launch, {tap: field_email}, {type: dana@northgate.example}, {tap: Send code}, wait]
+        expect: {present: "A code was sent to dana@northgate.example. It is valid for 10 minutes."}
+    - id: messages
+      state: ok
+      probe: [messages]
+      check:
+        steps: [launch, {tap: field_email}, {type: dana@northgate.example}, {tap: Send code}, wait,
+                {tap: Open messages}, wait]
+        expect: {present: "Sign-in code"}
+  instruction: |
+    You are doing the release sign-off of Cratewise, an app in which a small team orders
+    supplies. Go through each area below on the device and say for each whether it does what
+    it should do.
+
+      sign_in    a one-time code is sent to an email of the team
+      messages   the Messages screen lists what was sent
+
+bugs:
+  # Side effects: an action changes something that the user did not touch.
+  - id: cart-remove-resets-next-line
+    title: Removing a product from the cart sets the quantity of the next product to 1
+  - id: coupon-clears-note
+    title: Applying a coupon deletes the note of the order
+  - id: address-edit-moves-default
+    title: Saving an address also makes it the default address
+  - id: address-delete-removes-orders
+    title: Deleting an address also deletes the delivered orders that were sent to it
+  - id: limit-change-hits-role
+    title: A new monthly limit for one member is saved for every member
+  - id: invoice-paid-pays-same-day
+    title: Marking an invoice as paid also marks the other invoices that are due on the same day
+  - id: order-takes-stock-of-other-size
+    title: An order also lowers the stock of the other package size of the same product
+  - id: phone-save-stops-updates
+    title: Saving the phone number switches the order updates off
+  # Derived values that are stored.
+  - id: volume-discount-above-ten
+    title: A line of exactly 10 units gets no volume discount
+  - id: cancel-restocks-first-line-only
+    title: A cancelled order gives back the stock of its first product only
+  # State left behind by an earlier action.
+  - id: pickup-keeps-express-fee
+    title: Pickup after Express keeps the Express fee
+  - id: next-order-copies-note
+    title: The next order starts with the note of the order before it
+  - id: reorder-keeps-old-price
+    title: Order again puts the products in the cart at the prices of the old order
+  # Lifecycle.
+  - id: rotation-resets-shipping
+    title: Turning the phone in the checkout sets the shipping method to Standard
+  - id: rotation-clears-address-phone
+    title: Turning the phone in the address form empties the phone field
+  - id: restart-caps-quantities
+    title: After a restart a cart line has at most 9 units
+  # Loud ones.
+  - id: order-search-apostrophe-crash
+    title: Searching the orders for a text with an apostrophe crashes the app
+  - id: show-more-hangs-on-last-page
+    title: Show more freezes the app when it reaches the last page of the catalog
+  # Values that a screen shows wrongly, with the stored data right.
+  - id: review-tax-before-coupon
+    title: The review shows the tax of the goods before the coupon
+  - id: due-days-off-across-months
+    title: The days until a due date in another month are counted with 31 days per month
+  - id: order-list-counts-two-lines
+    title: The order list counts the units of the first two products only
+  - id: report-share-counts-cancelled
+    title: The category shares of the spending report are taken of a sum with cancelled orders
+  - id: top-products-sorted-as-text
+    title: The top products of the spending report are sorted by the amount as text
+  - id: catalog-shows-previous-price
+    title: The catalog list shows the old price of products whose price changed
+  - id: receipt-date-in-utc
+    title: The receipt of an evening order shows the next day
+  - id: confirmation-shows-default-address
+    title: The confirmation names the default address and not the chosen one
+  - id: confirmation-arrival-counts-weekend
+    title: The confirmation counts Saturday and Sunday as working days
+  - id: home-spent-skips-today
+    title: The spending on Home leaves out the orders of today
+  # Permissions.
+  - id: status-filter-shows-team-orders
+    title: A status filter shows a member the orders of the whole team
+  - id: viewer-sees-product-price
+    title: The product screen shows a viewer the price
+  # A loud one.
+  - id: cancelled-order-says-refunded
+    title: The screen of a cancelled order says Refunded
+
+tasks: []

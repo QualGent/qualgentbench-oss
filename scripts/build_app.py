@@ -223,7 +223,35 @@ def _load_spec(app_id: str) -> dict:
     return yaml.safe_load(path.read_text())
 
 
+def _source_dir(build: dict) -> Path | None:
+    """`build.source`: the app's own source inside this repository (docs/adding-an-app.md,
+    "An app whose source is in this repository"). None for an upstream app."""
+    return QGB / str(build["source"]) if build.get("source") else None
+
+
+def _in_source_bugs(spec: dict) -> list[str]:
+    """The bugs that have no patch because the app's own source carries them. Refuses one
+    the source does not gate or does not report (`on` and `fired`)."""
+    ids = [str(b["id"]) for b in spec.get("bugs", []) or []
+           if not (b.get("patch") or b.get("patches"))]
+    source = _source_dir(spec.get("build") or {})
+    if source is None:
+        return []
+    text = "\n".join(p.read_text() for p in sorted(source.rglob("*.kt")) + sorted(source.rglob("*.java"))
+                     if "build" not in p.relative_to(source).parts)
+    for bug_id in ids:
+        for call in ("on", "fired"):
+            if f'QgbFlags.{call}("{bug_id}")' not in text:
+                sys.exit(f"bug {bug_id!r} has no patch, and {source} never calls "
+                         f'QgbFlags.{call}("{bug_id}")')
+    return ids
+
+
 def _clone_if_needed(build: dict, app_dir: Path) -> None:
+    if _source_dir(build) is not None:
+        if not app_dir.exists():
+            sys.exit(f"build.source names {app_dir}, which does not exist")
+        return
     if not app_dir.exists():
         repo = build.get("repo")
         if not repo:
@@ -635,6 +663,21 @@ def _assemble(app_dir: Path, build: dict, java_home: str) -> None:
                    cwd=str(app_dir), env=env, check=True)
 
 
+def _unit_test(spec: dict, build: dict, app_dir: Path, java_home: str) -> None:
+    """The JVM tests of an app whose source is here. `/data/data/<package>` does not exist
+    on the host, so the same shim is written with its two paths under build/qgb."""
+    if _source_dir(build) is None:
+        sys.exit("--unit-test needs an app with `build.source`")
+    shim = _write_flag_shim(spec, app_dir)
+    sandbox = app_dir / "build" / "qgb"
+    try:
+        shim.write_text(shim.read_text().replace(f"/data/data/{spec['app']['package']}", str(sandbox)))
+        _assemble(app_dir, {"gradle_task": ":app:testDebugUnitTest"}, java_home)
+    finally:
+        shim.unlink()
+    print("  unit tests passed")
+
+
 def _emit(app_dir: Path, build: dict, dist: Path, name: str) -> None:
     matches = glob.glob(str(app_dir / build["apk_glob"]))
     if not matches:
@@ -737,6 +780,9 @@ def main() -> None:
     ap.add_argument("--check-toolchain", action="store_true",
                     help="clone/checkout, report whether this machine can build the app "
                          "(SDK platform + JDK), and stop — no patching, no build")
+    ap.add_argument("--unit-test", action="store_true",
+                    help="only for an app with `build.source`: run its JVM tests with a flag "
+                         "shim that reads and writes under build/qgb, and stop")
     args = ap.parse_args()
 
     spec = _load_spec(args.app_id)
@@ -749,8 +795,12 @@ def main() -> None:
     setup = _setup_patches(spec)
     _check_drift_ids(spec)
     drift = _drift_patches(spec)
-    if not patches:
+    in_source = _in_source_bugs(spec)
+    if not patches and not in_source:
         sys.exit(f"{args.app_id}.yaml has no bug patches.")
+    if in_source and args.clean:
+        sys.exit(f"{args.app_id} has no separate clean build: its source carries the defects. The "
+                 f"clean version is the same APK with a flags file that lists no defect.")
 
     # A bug with no task is injected but never scored — the agent can trip over it
     # elsewhere and be marked wrong for reporting it.
@@ -761,7 +811,7 @@ def main() -> None:
         sys.exit(f"{args.app_id}.yaml seeds bugs with no task to find them: "
                  f"{', '.join(untested)} — add a task per bug or drop the patch.")
 
-    app_dir = REPOS / build["dir"]
+    app_dir = _source_dir(build) or REPOS / build["dir"]
     dist = QGB / "dist" / app_id
     _clone_if_needed(build, app_dir)
 
@@ -784,12 +834,16 @@ def main() -> None:
     # 90-second failure with a message that names neither.
     require_toolchain(app_id, build, app_dir, java_home)
 
+    if args.unit_test:
+        _unit_test(spec, build, app_dir, java_home)
+        return
+
     extra = [_demo_fired_patch(spec)] if args.demo_fired else []
     buggy_name = DEMO_APK_NAME if args.demo_fired else "buggy.apk"
     files = sorted({rel for rel, _, _ in (patches + setup + drift + extra)})
     snap = _snapshot(app_dir, files)  # the upstream-clean tree is the baseline
 
-    do_clean = args.clean or not args.buggy
+    do_clean = not in_source and (args.clean or not args.buggy)
     do_buggy = args.buggy or not args.clean
     shim: Path | None = None
     try:
@@ -800,7 +854,8 @@ def main() -> None:
             _assemble(app_dir, build, java_home)
             _emit(app_dir, build, dist, "clean.apk")
         if do_buggy:
-            print(f"Building {app_id} buggy ({len(setup)} setup + {len(patches)} bugs)…")
+            print(f"Building {app_id} buggy ({len(setup)} setup + {len(patches)} bug patches"
+                  f"{f' + {len(in_source)} bugs in its source' if in_source else ''})…")
             _restore(app_dir, snap)
             _apply(app_dir, setup)
             shim = _write_flag_shim(spec, app_dir)

@@ -25,9 +25,13 @@ def _replacements(bug: dict) -> str:
 
 
 def _specs() -> list[tuple[str, dict]]:
+    """Upstream apps. An app whose source is in this repository (`build.source`) carries its
+    defects there, not in patches; tests/test_app_source.py holds it to the same rules."""
     out = []
     for path in sorted(_SPECS.glob("*.yaml")):
-        out.append((path.stem, yaml.safe_load(path.read_text())))
+        spec = yaml.safe_load(path.read_text())
+        if not (spec.get("build") or {}).get("source"):
+            out.append((path.stem, spec))
     return out
 
 
