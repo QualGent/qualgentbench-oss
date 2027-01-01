@@ -62,6 +62,30 @@ apk:
   sha256: 7f73c8de2095780b905b38c5b7a438f689d4f0fc6acb7784359d6b00cc5d0a67
   size_bytes: 19911465
 
+# Real behaviour of the app on the clean build that a careful tester may report (QUA-3954):
+# a report that matches one is neutral. Form and rules: src/qualgentbench/journey.py.
+known_behaviours:
+  - id: series-longest-dash-with-current-one
+    description: >-
+      The detailed statistics of an activity with a single day of records show "-" as the
+      Longest series while the Current series is 1 (upstream).
+    patterns: ['\blongest\b', '\bseries\b']
+    symptoms: ["series", "streak", "longest"]
+  - id: exact-alarm-setting-notice
+    description: >-
+      The Goal section of an activity says that a system setting must be enabled for the app
+      before it can schedule exact alarms, with an Open button (upstream; the permission is
+      off on a fresh install).
+    texts: ["System setting should be enabled for this app in order to schedule exact alarms"]
+    patterns: ['exact alarms?']
+    symptoms: ["alarm", "permission", "system setting", "notification"]
+  - id: instant-record-ends-in-the-future
+    description: >-
+      A tap on an activity with a default duration adds a finished record that starts at the
+      current time, so the record ends in the future (upstream; two paid runs reported it).
+    patterns: ['\b\d{1,2}:\d\d\b']
+    symptoms: ["in the future", "future time", "later than the current time", "after the current time"]
+
 defects:
   # ── CRASH x3 ────────────────────────────────────────────────────────────────────────
   # `kind: functional`, L4: each BLOCKS its case by killing the app. Symptoms are the
@@ -103,7 +127,11 @@ defects:
     tier: L2
     marker: "50%"
     symptoms: ["50%", "50 percent", "half", "only half", "wrong percentage",
-               "percentage is wrong", "should be 100", "not 100", "instead of 100"]
+               "percentage is wrong", "should be 100", "not 100", "instead of 100",
+               # QUA-3954: other wordings of a correct report
+               "incorrect share", "wrong share", "share is wrong", "share is incorrect",
+               "incorrect percentage", "percentage is incorrect", "not add up", "not sum to",
+               "too low"]
   - id: goal-duration-label-doubled
     kind: display
     class: content-format    # a stored 1 h session goal (3600 s) is right; the goal field draws "2h"
@@ -111,7 +139,9 @@ defects:
     tier: L2
     marker: "2h"
     symptoms: ["2h", "2 hours", "two hours", "doubled", "twice", "wrong goal",
-               "goal is wrong", "instead of 1h", "not 1h"]
+               "goal is wrong", "instead of 1h", "not 1h",
+               # QUA-3954: other wordings of a correct report
+               "two times", "incorrect goal", "goal is incorrect", "goal mismatch"]
   - id: new-activity-offers-archive
     kind: display
     class: widget-inventory    # an EXTRA control: Archive on the screen of an activity that is not saved yet
@@ -129,7 +159,16 @@ defects:
     tier: L3
     symptoms: ["old name", "not renamed", "not saved", "did not save", "unchanged",
                "still shows", "still called", "name did not change", "kept its name",
-               "rename failed", "lost the rename", "still reading"]
+               "rename failed", "lost the rename", "still reading",
+               # QUA-3954: other wordings of a correct report
+               "not persisted", "not applied", "not stored", "not kept", "not updated",
+               "no effect", "not take effect", "discarded", "ignored", "edit was lost",
+               "change was lost", "edit is dropped", "change is dropped", "reverted",
+               "old value", "previous value", "before the edit", "still has",
+               "keeps showing", "keeps its old", "original value", "not reflected",
+               "not stick", "not changed", "old duration", "instead of 1h",
+               "instead of 1 hour", "not 1h", "15m again", "old duration again",
+               "back to 15m"]
 
   # ── NAVIGATION x1 ───────────────────────────────────────────────────────────────────
   - id: category-card-opens-first
@@ -152,7 +191,14 @@ defects:
     tier: L3
     symptoms: ["disabled", "reset", "reverted", "lost", "forgot", "changed back",
                "not 15m", "no default duration", "default duration was lost",
-               "after rotating", "after rotation", "after turning"]
+               "after rotating", "after rotation", "after turning",
+               # QUA-3954: other wordings of a correct report
+               "duration is gone", "duration gone", "duration is off",
+               "duration was removed", "duration was dropped", "duration is missing",
+               "starts a timer", "starts a running timer", "after the rotation",
+               "not survive", "phone was turned", "turning the phone",
+               "duration was cleared", "clears its default duration",
+               "no longer adds a finished record"]
   - id: running-timer-lost-on-restart
     kind: functional
     class: lifecycle    # the timer runs until the route's `relaunch`; the restarted app has dropped it
@@ -160,7 +206,12 @@ defects:
     tier: L3
     symptoms: ["timer is gone", "timer disappeared", "timer stopped", "no longer running",
                "not running", "stopped running", "lost the timer", "timer was lost",
-               "after restart", "after reopening", "not tracking"]
+               "after restart", "after reopening", "not tracking",
+               # QUA-3954: other wordings of a correct report
+               "timers are cleared", "timers vanish", "timers were reset",
+               "timers were dropped", "not being tracked", "no activity is being tracked",
+               "no timer is running", "are cleared", "timers have stopped",
+               "timers have been stopped", "not survive", "not running anymore"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The name-error update runs on a worker thread instead of the main thread, with the
@@ -1102,14 +1153,260 @@ test_cases:
           actual: 'After reopening, every timer is gone: Timers shows only "Click on activity to start tracking" and no timer is running. A tap on Support then starts a new timer.'
           failure_step: 'Step 4: Close the app completely and open it again'
 
-# ── Drift flags (QUA-3490) ───────────────────────────────────────────────────────────
-# Benign UI changes compiled into the journey APK beside the defects (the patches are in
-# the benchmark spec's `drift:`). NOT defects: no case lists one under `bugs:`, nothing
-# that scores reads them, and the brief does not change (its steps still name the
-# drift-off UI). A memory track switches them on per stage (`journey.journey_tasks(...,
-# drift=...)`); `rewrite:` is how the harness-only replay route walks the drifted UI.
-# `scripts/derive_journey.py <app> --drift all --repeat 3` proves every affected case
-# reaches the same verdict with them on (data/truth/drift-<app>.json).
+  # ── PILOT, DESIGN V2 (QUA-3954) ────────────────────
+  # The difficulty comes from removed pointers, not from length. The steps say what to do and
+  # never what to check, and the expected outcome gives a rule and no value. Each defect is one
+  # declared above, so no APK changes. It shows on a screen, a field or an item that the route
+  # passes and that no step names, or its right value must be worked out. Correct reports in
+  # three wordings per defect are in data/paraphrases/journey.yaml (scripts/paraphrase_check.py).
+
+  # LIFECYCLE + DISPLAY. The rotated edit screen drops the default duration while the step asks
+  # only for a new name; the next tap then starts a timer. Statistics draws both shares at half
+  # their size.
+  - id: stt-v2-cooking-dinner
+    name: Track two activities and rename one of them
+    brief:
+      title: Renaming an activity that has records
+      intended_behavior: >-
+        A new name for an activity leaves its other settings and its records alone, however the
+        phone is held. An activity with a default duration records a finished session of that
+        length at once, with no timer to stop.
+    steps:
+      - "Add two activities on the Timers screen, each with a default duration of 1h (under More): \"Cooking\" and \"Stretching\"."
+      - "Tap Cooking once and Stretching once. Each tap adds a finished record."
+      - "Open Statistics, open the detailed statistics of Stretching from there, and go back."
+      - "Go back to Timers and long-press Cooking to edit it. Tap the name field and change the name to \"Cooking dinner\", turn the phone to landscape and back to portrait, and save."
+      - "Tap Cooking dinner once."
+      - "Open Records, then review the screens you used."
+    expected_outcome: "The new name is saved, and it is the only change to the two activities."
+    not_evidence: ["\\d{1,2}:\\d\\d", "(\\d+h )?(\\d+m )?\\d+s", "(today|session) .*",
+                   "Click on (activity to start|card to stop) tracking", "Long click to edit",
+                   "50%", "More", "1h", "Activities with default duration.*", "Categories",
+                   "Goal", "Default duration"]
+    step_budget: 196
+    check:
+      steps: [launch, {tap: Add}, {tap: etChangeRecordTypeName}, {type: Cooking}, {tap: More},
+              {tap: Disabled}, {tap: "1h"}, {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Stretching}, {tap: Disabled},
+              {tap: "1h"}, {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait, {tap: Cooking},
+              wait, {tap: Stretching}, wait, {tap: Statistics}, wait, {tap: Stretching}, wait,
+              {press: back}, wait, {tap: Timers}, wait, {long_press: Cooking}, wait,
+              {tap: etChangeRecordTypeName}, {type: Cooking dinner}, {rotate: landscape}, wait,
+              {rotate: portrait}, wait, {tap: Color}, {tap: SAVE}, wait, {tap: Cooking dinner},
+              wait, {tap: Records}, wait]
+      expect:
+        db: simpleTimeTrackerDB
+        query: "select group_concat(trim(name)||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),''), ';') from (select * from recordTypes where trim(name) in ('Cooking','Cooking dinner','Stretching') order by trim(name)) t;"
+        equals: "Cooking dinner|3600|60,60;Stretching|3600|60"
+    bugs:
+      - id: statistics-share-halved
+        marker: "25%"
+        reference: {kind: cross-check, note: "the same screen shows 1h for each of the two activities and a total of 2h, which is 50% each, so a share of 25% contradicts the times beside it"}
+        reference_report:
+          summary: "Statistics shows each activity's share as half of what it is"
+          steps:
+            - Launch Simple Time Tracker.
+            - Tap Add.
+            - Type "Cooking" into the name field.
+            - Tap More.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Stretching" into the name field.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Cooking.
+            - Tap Stretching.
+            - Tap Statistics.
+          expected: "Cooking and Stretching each have 1h of the 2h in Total tracked, so each share is 50%."
+          actual: "The rows of Cooking and Stretching each show \"25%\"."
+          failure_step: "Step 3: Open Statistics"
+      - id: default-duration-lost-on-rotation
+        reference_report:
+          summary: "Renaming an activity while the phone is rotated resets its default duration"
+          steps:
+            - Launch Simple Time Tracker.
+            - Tap Add.
+            - Type "Cooking" into the name field.
+            - Tap More.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Stretching" into the name field.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Cooking.
+            - Tap Stretching.
+            - Tap Statistics.
+            - Tap Stretching.
+            - Press Back.
+            - Tap Timers.
+            - Press and hold Cooking.
+            - Type "Cooking dinner" into the name field.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Cooking dinner.
+          expected: "Cooking dinner keeps its default duration of 1h, and a tap adds a finished record of 1h."
+          actual: "The default duration was lost after rotation: the field reads \"Disabled\", and a tap on Cooking dinner starts a timer and adds no finished record."
+          failure_step: "Step 4: Rename Cooking and turn the phone to landscape and back"
+
+  # PERSISTENCE. The edit screen closes as if saved and the activity keeps the old
+  # default duration. The first sign is the length of the next record, which no step mentions.
+  - id: stt-v2-reading-and-email
+    name: Change how long a reading session is
+    brief:
+      title: Sessions of a fixed length
+      intended_behavior: >-
+        An activity with a default duration records a finished session of that length at once,
+        with no timer to stop. The length that is set in the activity is the length of the
+        sessions it records. A comment belongs to the one record it was written on.
+    steps:
+      - "Add two activities on the Timers screen, each with a default duration of 15m (under More): \"Reading\" and \"Email\"."
+      - "Tap Reading once and Email once. Each tap adds a finished record."
+      - "Long-press Reading to edit it. Set its default duration to 1h and save."
+      - "Tap Reading once more."
+      - "Open Records, tap the Email record and open Comment. Tap the comment field, write \"Inbox zero\" and save the record."
+      - "Go back to Timers, then review the screens you used."
+    expected_outcome: "The activities and their records agree with everything that was entered."
+    not_evidence: ["\\d{1,2}:\\d\\d", "(\\d+h )?(\\d+m )?\\d+s", "(today|session) .*",
+                   "Click on (activity to start|card to stop) tracking", "Long click to edit"]
+    step_budget: 196
+    check:
+      steps: [launch, {tap: Add}, {tap: etChangeRecordTypeName}, {type: Reading}, {tap: More},
+              {tap: Disabled}, {tap: "15m"}, {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Email}, {tap: Disabled},
+              {tap: "15m"}, {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait, {tap: Reading},
+              wait, {tap: Email}, wait, {long_press: Reading}, wait, {tap: "15m"}, {tap: "1h"},
+              {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait, {tap: Reading}, wait,
+              {tap: Records}, wait, {tap: Email}, wait, {tap: Comment},
+              {tap: etChangeRecordCommentField}, {type: Inbox zero}, {tap: Comment}, {tap: SAVE},
+              wait, {tap: Timers}, wait]
+      expect:
+        db: simpleTimeTrackerDB
+        query: "select group_concat(trim(name)||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),'')||'|'||(select count(*) from records r where r.type_id=t.id and trim(r.comment)='Inbox zero'), ';') from (select * from recordTypes where trim(name) in ('Reading','Email') order by trim(name)) t;"
+        equals: "Email|900|15|1;Reading|3600|15,60|0"
+    bugs:
+      - id: activity-rename-not-saved
+        reference_report:
+          summary: "A new default duration for an activity is not saved"
+          steps:
+            - Launch Simple Time Tracker.
+            - Tap Add.
+            - Type "Reading" into the name field.
+            - Tap More.
+            - Tap Disabled.
+            - Tap 15m.
+            - Tap SAVE.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Email" into the name field.
+            - Tap Disabled.
+            - Tap 15m.
+            - Tap SAVE.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Reading.
+            - Tap Email.
+            - Press and hold Reading.
+            - Tap 15m.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Reading.
+            - Tap Records.
+          expected: "After the edit Reading has a default duration of 1h, and the next tap adds a record that is 1h 0m long."
+          actual: "The edit was not saved although the screen closed normally: the new Reading record runs from 10:03 to 10:18 and is \"15m\" long, as before."
+          failure_step: "Step 5: Open Records"
+
+  # LIFECYCLE + DISPLAY. The timers that ran before the app was closed are gone, and the steps go
+  # on with another activity. The goal field shows twice the time picked.
+  - id: stt-v2-third-activity
+    name: Start two timers, reopen the app and add a third activity
+    brief:
+      title: Activities and running timers
+      intended_behavior: >-
+        The app keeps its activities and whatever the user has begun with them, also when it is
+        not on the screen. Several activities can run side by side, and the list of activities
+        can grow while they do.
+    steps:
+      - "Add \"Support\" on the Timers screen, with a session goal of 1h (under More), and then \"Design\" with no other settings."
+      - "Tap Support, then tap Design."
+      - "Close the app completely and open it again."
+      - "Add a third activity named \"Meeting\" and tap it."
+      - "Open Records, go back to Timers, then review the screens you used."
+    expected_outcome: "The three activities are set up as entered, and closing the app has changed nothing."
+    not_evidence: ["\\d{1,2}:\\d\\d", "(\\d+h )?(\\d+m )?\\d+s", "(today|session) .*",
+                   "Click on (activity to start|card to stop) tracking", "Long click to edit",
+                   "Support", "Design"]
+    step_budget: 144
+    check:
+      steps: [launch, {tap: Add}, {tap: etChangeRecordTypeName}, {type: Support}, {tap: More},
+              {tap: Goal}, {tap: Disabled}, {tap: "1h"}, {tap: SAVE}, wait, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Design}, {tap: Color},
+              {tap: SAVE}, wait, {tap: Support}, wait, {tap: Design}, wait, relaunch, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Meeting}, {tap: Color},
+              {tap: SAVE}, wait, {tap: Meeting}, wait, {tap: Records}, wait, {tap: Timers}, wait]
+      expect:
+        db: simpleTimeTrackerDB
+        query: "select group_concat(trim(name)||'|'||instantDuration||'|'||(select count(*) from runningRecords q where q.id=t.id)||'|'||(select count(*) from records r where r.type_id=t.id), ';') from (select * from recordTypes where trim(name) in ('Support','Design','Meeting') order by trim(name)) t;"
+        equals: "Design|0|1|0;Meeting|0|1|0;Support|0|1|0"
+    bugs:
+      - id: goal-duration-label-doubled
+        reference: {kind: entered, note: "the route picks 1h for the session goal of Support, so a goal field reading 2h is visibly not what was entered"}
+        reference_report:
+          summary: "The session goal is shown as twice the time that was picked"
+          steps:
+            - Launch Simple Time Tracker.
+            - Tap Add.
+            - Type "Support" into the name field.
+            - Tap More.
+            - Tap Goal.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+          expected: "The Session goal of Support reads \"1h\", the time that was picked."
+          actual: "The Session goal of Support reads \"2h\"."
+          failure_step: "Step 1: Add Support with a session goal of 1h"
+      - id: running-timer-lost-on-restart
+        reference_report:
+          summary: "Running timers disappear when the app is closed and opened again"
+          steps:
+            - Launch Simple Time Tracker.
+            - Tap Add.
+            - Type "Support" into the name field.
+            - Tap More.
+            - Tap Goal.
+            - Tap Disabled.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Design" into the name field.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Support.
+            - Tap Design.
+            - Launch the app again after closing it completely.
+          expected: "The timers of Support and Design are still running after the app is opened again."
+          actual: "No timer is running after reopening: Timers shows only \"Click on activity to start tracking\", with Support and Design as idle activities."
+          failure_step: "Step 3: Close the app completely and open it again"
+
 drift:
   - id: stt-drift-records-tab-label
     kind: relabel

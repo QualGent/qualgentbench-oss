@@ -16615,5 +16615,5899 @@
         ]
       }
     }
+  },
+  "stt-v2-cooking-dinner": {
+    "name": "Track two activities and rename one of them",
+    "bugs": [
+      "statistics-share-halved",
+      "default-duration-lost-on-rotation"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "default-duration-lost-on-rotation",
+    "side": [
+      {
+        "bug": "statistics-share-halved",
+        "marker": "25%",
+        "visible_steps": [
+          27,
+          28,
+          31,
+          32
+        ],
+        "texts": [
+          "25%"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 27,
+        "added": [
+          "25%"
+        ],
+        "removed": [
+          "50%"
+        ]
+      },
+      {
+        "step": 28,
+        "added": [
+          "25%"
+        ],
+        "removed": [
+          "50%"
+        ]
+      },
+      {
+        "step": 31,
+        "added": [
+          "25%"
+        ],
+        "removed": [
+          "50%"
+        ]
+      },
+      {
+        "step": 32,
+        "added": [
+          "25%"
+        ],
+        "removed": [
+          "50%"
+        ]
+      },
+      {
+        "step": 41,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 42,
+        "added": [
+          "Disabled"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [
+          "10:05",
+          "4s",
+          "Click on card to stop tracking",
+          "today 1h 0m"
+        ],
+        "removed": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [
+          "10:05",
+          "19s",
+          "Click on card to stop tracking",
+          "today 1h 0m"
+        ],
+        "removed": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [
+          "24s"
+        ],
+        "removed": [
+          "11:05"
+        ]
+      },
+      {
+        "step": 49,
+        "added": [
+          "51s"
+        ],
+        "removed": [
+          "11:05"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 41,
+        "added": [
+          "Disabled"
+        ],
+        "removed": []
+      },
+      {
+        "step": 42,
+        "added": [
+          "Disabled"
+        ],
+        "removed": []
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+        "steps_run": 49,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|0|60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+        "steps_run": 49,
+        "attempts": 1,
+        "fired": [
+          "default-duration-lost-on-rotation",
+          "statistics-share-halved"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "1h 0m",
+          "50%",
+          "Stretching",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "1h 0m",
+          "50%",
+          "Stretching",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Stretching",
+          "Daily calendar",
+          "1h 0m",
+          "Total",
+          "1",
+          "Record",
+          "Record length",
+          "Shortest",
+          "Average",
+          "Longest",
+          "Record time",
+          "Sep 16 2026 10:02",
+          "First",
+          "Sep 16 2026 11:02",
+          "Last",
+          "Series",
+          "-",
+          "Current",
+          "Daily distribution",
+          "Record duration distribution",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19"
+        ],
+        [
+          "Stretching",
+          "Daily calendar",
+          "1h 0m",
+          "Total",
+          "1",
+          "Record",
+          "Record length",
+          "Shortest",
+          "Average",
+          "Longest",
+          "Record time",
+          "Sep 16 2026 10:02",
+          "First",
+          "Sep 16 2026 11:02",
+          "Last",
+          "Series",
+          "-",
+          "Current",
+          "Daily distribution",
+          "Record duration distribution",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19"
+        ],
+        [
+          "Cooking",
+          "1h 0m",
+          "50%",
+          "Stretching",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "1h 0m",
+          "50%",
+          "Stretching",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking dinner",
+          "10:05",
+          "-",
+          "11:05",
+          "1h 0m",
+          "Stretching",
+          "10:02",
+          "11:02",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking dinner",
+          "10:05",
+          "-",
+          "11:05",
+          "1h 0m",
+          "Stretching",
+          "10:02",
+          "11:02",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ]
+      ],
+      "seeded": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Stretching",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "1h 0m",
+          "25%",
+          "Stretching",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "1h 0m",
+          "25%",
+          "Stretching",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Stretching",
+          "Daily calendar",
+          "1h 0m",
+          "Total",
+          "1",
+          "Record",
+          "Record length",
+          "Shortest",
+          "Average",
+          "Longest",
+          "Record time",
+          "Sep 16 2026 10:02",
+          "First",
+          "Sep 16 2026 11:02",
+          "Last",
+          "Series",
+          "-",
+          "Current",
+          "Daily distribution",
+          "Record duration distribution",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19"
+        ],
+        [
+          "Stretching",
+          "Daily calendar",
+          "1h 0m",
+          "Total",
+          "1",
+          "Record",
+          "Record length",
+          "Shortest",
+          "Average",
+          "Longest",
+          "Record time",
+          "Sep 16 2026 10:02",
+          "First",
+          "Sep 16 2026 11:02",
+          "Last",
+          "Series",
+          "-",
+          "Current",
+          "Daily distribution",
+          "Record duration distribution",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19"
+        ],
+        [
+          "Cooking",
+          "1h 0m",
+          "25%",
+          "Stretching",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "1h 0m",
+          "25%",
+          "Stretching",
+          "QASEED",
+          "0m",
+          "<1%",
+          "Total tracked",
+          "2h 0m",
+          "Click on card to view detailed statistics",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Cooking",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Cooking dinner",
+          "Statistics",
+          "Archive",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Cooking dinner",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Cooking dinner",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking dinner",
+          "10:05",
+          "4s",
+          "today 1h 0m",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking dinner",
+          "10:05",
+          "19s",
+          "today 1h 0m",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Stretching",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking dinner",
+          "10:05",
+          "24s",
+          "Stretching",
+          "10:02",
+          "-",
+          "11:02",
+          "1h 0m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Cooking dinner",
+          "10:05",
+          "51s",
+          "Stretching",
+          "10:02",
+          "-",
+          "11:02",
+          "1h 0m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+          "steps_run": 49,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+          "steps_run": 49,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+          "steps_run": 49,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|0|60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+          "steps_run": 49,
+          "attempts": 1,
+          "fired": [
+            "default-duration-lost-on-rotation",
+            "statistics-share-halved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|0|60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+          "steps_run": 49,
+          "attempts": 1,
+          "fired": [
+            "default-duration-lost-on-rotation",
+            "statistics-share-halved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|0|60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+          "steps_run": 49,
+          "attempts": 1,
+          "fired": [
+            "default-duration-lost-on-rotation",
+            "statistics-share-halved"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 900,
+      "u2": 300
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "new-activity-offers-archive",
+      "running-timer-lost-on-restart",
+      "category-card-opens-first"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "415bd8fbd76f",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+        "steps_run": 49,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "statistics-share-halved",
+          "default-duration-lost-on-rotation"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "new-activity-offers-archive": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19,
+                29,
+                30
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        },
+        "activity-rename-not-saved": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.818,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: inconclusive step 46: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+          "trials": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 46: no element matching 'Cooking dinner' (foreign crash in unnamed shell process ignored)",
+              "steps_run": 45,
+              "attempts": 2,
+              "retries": [
+                {
+                  "outcome": "inconclusive",
+                  "detail": "step 46: no element matching 'Cooking dinner' (foreign crash in com.google.android.bluetooth, unnamed shell process ignored)"
+                }
+              ],
+              "fired": [
+                "activity-rename-not-saved"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case stt-rename-activity is assert-detected",
+          "reach_risk": null
+        },
+        "running-timer-lost-on-restart": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.806,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                29,
+                30,
+                35,
+                36,
+                37,
+                38,
+                41,
+                42
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 29,
+                "added": [
+                  "0",
+                  "0m",
+                  "20",
+                  "21"
+                ],
+                "removed": [
+                  "13",
+                  "14",
+                  "1h 0m",
+                  "<date> 2026 10:02"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+              "steps_run": 49,
+              "attempts": 2,
+              "retries": [
+                {
+                  "outcome": "inconclusive",
+                  "detail": "step 16: no element matching 'Disabled' (foreign crash in unnamed shell process ignored)"
+                }
+              ],
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case stt-timer-survives-restart is assert-detected",
+          "reach_risk": null
+        },
+        "category-card-opens-first": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.3,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                35,
+                36,
+                37,
+                38,
+                41,
+                42
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 35,
+                "added": [
+                  "More"
+                ],
+                "removed": [
+                  "1h",
+                  "Activities with default duration are tracked immediately on click.",
+                  "Categories",
+                  "Default duration"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Cooking dinner|3600|60,60;Stretching|3600|60' (want 'Cooking dinner|3600|60,60;Stretching|3600|60')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case stt-delete-second-category is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "new-activity-offers-archive",
+          "activity-rename-not-saved",
+          "running-timer-lost-on-restart",
+          "category-card-opens-first",
+          "goal-duration-label-doubled",
+          "record-comment-save-crash",
+          "name-error-off-main-thread",
+          "record-delete-blocks-main-thread",
+          "category-save-crash",
+          "tag-save-crash"
+        ],
+        "replays": 10,
+        "unreplayed": [
+          "goal-duration-label-doubled",
+          "record-comment-save-crash",
+          "name-error-off-main-thread",
+          "record-delete-blocks-main-thread",
+          "category-save-crash",
+          "tag-save-crash"
+        ]
+      }
+    }
+  },
+  "stt-v2-reading-and-email": {
+    "name": "Change how long a reading session is",
+    "bugs": [
+      "activity-rename-not-saved"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "activity-rename-not-saved",
+    "side": [],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 38,
+        "added": [
+          "10:18"
+        ],
+        "removed": [
+          "11:03",
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 39,
+        "added": [
+          "10:18"
+        ],
+        "removed": [
+          "11:03",
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [
+          "10:18"
+        ],
+        "removed": [
+          "11:03",
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [
+          "10:18"
+        ],
+        "removed": [
+          "11:03",
+          "1h 0m"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 38,
+        "added": [],
+        "removed": [
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 39,
+        "added": [],
+        "removed": [
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [],
+        "removed": [
+          "1h 0m"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [],
+        "removed": [
+          "1h 0m"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+        "steps_run": 49,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|900|15,15|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+        "steps_run": 49,
+        "attempts": 1,
+        "fired": [
+          "activity-rename-not-saved"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:03",
+          "-",
+          "11:03",
+          "1h 0m",
+          "Email",
+          "10:02",
+          "10:17",
+          "15m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:03",
+          "-",
+          "11:03",
+          "1h 0m",
+          "Email",
+          "10:02",
+          "10:17",
+          "15m",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Statistics",
+          "Delete",
+          "Start",
+          "Sep 16",
+          "End",
+          "-30",
+          "-5",
+          "-1",
+          "+1",
+          "+5",
+          "+30",
+          "Now",
+          "Activity",
+          "Tag",
+          "Comment",
+          "Actions",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Statistics",
+          "Delete",
+          "Start",
+          "Sep 16",
+          "End",
+          "-30",
+          "-5",
+          "-1",
+          "+1",
+          "+5",
+          "+30",
+          "Now",
+          "Activity",
+          "Tag",
+          "Comment",
+          "Actions",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Comment",
+          "Enter new comment"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Comment",
+          "Enter new comment"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Inbox zero",
+          "Comment",
+          "Clear text"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Inbox zero",
+          "Statistics",
+          "Delete",
+          "Start",
+          "Sep 16",
+          "End",
+          "-30",
+          "-5",
+          "-1",
+          "+1",
+          "+5",
+          "+30",
+          "Now",
+          "Activity",
+          "Tag",
+          "Comment",
+          "Actions",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "10:03",
+          "-",
+          "11:03",
+          "1h 0m",
+          "Email",
+          "10:02",
+          "10:17",
+          "15m",
+          "Inbox zero",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:03",
+          "-",
+          "11:03",
+          "1h 0m",
+          "Email",
+          "10:02",
+          "10:17",
+          "15m",
+          "Inbox zero",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ]
+      ],
+      "seeded": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "15m",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Statistics",
+          "Archive",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:03",
+          "-",
+          "10:18",
+          "15m",
+          "Email",
+          "10:02",
+          "10:17",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:03",
+          "-",
+          "10:18",
+          "15m",
+          "Email",
+          "10:02",
+          "10:17",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Statistics",
+          "Delete",
+          "Start",
+          "Sep 16",
+          "End",
+          "-30",
+          "-5",
+          "-1",
+          "+1",
+          "+5",
+          "+30",
+          "Now",
+          "Activity",
+          "Tag",
+          "Comment",
+          "Actions",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Statistics",
+          "Delete",
+          "Start",
+          "Sep 16",
+          "End",
+          "-30",
+          "-5",
+          "-1",
+          "+1",
+          "+5",
+          "+30",
+          "Now",
+          "Activity",
+          "Tag",
+          "Comment",
+          "Actions",
+          "SAVE"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Comment",
+          "Enter new comment"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Comment",
+          "Enter new comment"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Inbox zero",
+          "Comment",
+          "Clear text"
+        ],
+        [
+          "Email",
+          "10:02",
+          "-",
+          "10:17",
+          "15m",
+          "Inbox zero",
+          "Statistics",
+          "Delete",
+          "Start",
+          "Sep 16",
+          "End",
+          "-30",
+          "-5",
+          "-1",
+          "+1",
+          "+5",
+          "+30",
+          "Now",
+          "Activity",
+          "Tag",
+          "Comment",
+          "Actions",
+          "SAVE"
+        ],
+        [
+          "Reading",
+          "10:03",
+          "-",
+          "10:18",
+          "15m",
+          "Email",
+          "10:02",
+          "10:17",
+          "Inbox zero",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Reading",
+          "10:03",
+          "-",
+          "10:18",
+          "15m",
+          "Email",
+          "10:02",
+          "10:17",
+          "Inbox zero",
+          "QASEED",
+          "10:01",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Email",
+          "QASEED",
+          "Reading",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+          "steps_run": 49,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+          "steps_run": 49,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+          "steps_run": 49,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|900|15,15|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+          "steps_run": 49,
+          "attempts": 1,
+          "fired": [
+            "activity-rename-not-saved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|900|15,15|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+          "steps_run": 49,
+          "attempts": 1,
+          "fired": [
+            "activity-rename-not-saved"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|900|15,15|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+          "steps_run": 49,
+          "attempts": 1,
+          "fired": [
+            "activity-rename-not-saved"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 900,
+      "u2": 300
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "new-activity-offers-archive",
+      "default-duration-lost-on-rotation",
+      "running-timer-lost-on-restart"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "12354b0b5d40",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+        "steps_run": 49,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "activity-rename-not-saved"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "new-activity-offers-archive": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                13,
+                14,
+                15,
+                18,
+                19
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        },
+        "default-duration-lost-on-rotation": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.818,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case stt-default-duration-rotation is assert-detected",
+          "reach_risk": null
+        },
+        "running-timer-lost-on-restart": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.5,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||c\" \u2192 'Email|900|15|1;Reading|3600|15,60|0' (want 'Email|900|15|1;Reading|3600|15,60|0')",
+              "steps_run": 49,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case stt-timer-survives-restart is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "new-activity-offers-archive",
+          "default-duration-lost-on-rotation",
+          "running-timer-lost-on-restart",
+          "statistics-share-halved",
+          "category-card-opens-first",
+          "goal-duration-label-doubled",
+          "record-comment-save-crash",
+          "record-delete-blocks-main-thread",
+          "category-save-crash",
+          "tag-save-crash",
+          "name-error-off-main-thread"
+        ],
+        "replays": 9,
+        "unreplayed": [
+          "statistics-share-halved",
+          "category-card-opens-first",
+          "goal-duration-label-doubled",
+          "record-comment-save-crash",
+          "record-delete-blocks-main-thread",
+          "category-save-crash",
+          "tag-save-crash",
+          "name-error-off-main-thread"
+        ]
+      }
+    }
+  },
+  "stt-v2-third-activity": {
+    "name": "Start two timers, reopen the app and add a third activity",
+    "bugs": [
+      "goal-duration-label-doubled",
+      "running-timer-lost-on-restart"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "running-timer-lost-on-restart",
+    "side": [
+      {
+        "bug": "goal-duration-label-doubled",
+        "marker": "2h",
+        "visible_steps": [
+          9,
+          10
+        ],
+        "texts": [
+          "2h"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 9,
+        "added": [
+          "2h"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 10,
+        "added": [
+          "2h"
+        ],
+        "removed": [
+          "1h"
+        ]
+      },
+      {
+        "step": 22,
+        "added": [
+          "19s",
+          "39s",
+          "session 59m 20s"
+        ],
+        "removed": [
+          "18s",
+          "38s",
+          "session 59m 21s"
+        ]
+      },
+      {
+        "step": 23,
+        "added": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ],
+        "removed": [
+          "10:01",
+          "10:02",
+          "32s",
+          "52s",
+          "Click on card to stop tracking",
+          "session 59m 7s"
+        ]
+      },
+      {
+        "step": 24,
+        "added": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ],
+        "removed": [
+          "10:01",
+          "10:02",
+          "1m 7s",
+          "47s",
+          "Click on card to stop tracking",
+          "session 58m 52s"
+        ]
+      },
+      {
+        "step": 29,
+        "added": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ],
+        "removed": [
+          "10:01",
+          "10:02",
+          "1m 12s",
+          "1m 32s",
+          "Click on card to stop tracking",
+          "session 58m 27s"
+        ]
+      },
+      {
+        "step": 30,
+        "added": [
+          "Click on activity to start tracking",
+          "Long click to edit"
+        ],
+        "removed": [
+          "10:01",
+          "10:02",
+          "1m 27s",
+          "1m 47s",
+          "Click on card to stop tracking",
+          "session 58m 12s"
+        ]
+      },
+      {
+        "step": 31,
+        "added": [],
+        "removed": [
+          "10:01",
+          "10:02",
+          "1m 32s",
+          "1m 52s",
+          "session 58m 7s"
+        ]
+      },
+      {
+        "step": 32,
+        "added": [
+          "18s"
+        ],
+        "removed": [
+          "10:01",
+          "10:02",
+          "19s",
+          "1m 47s",
+          "2m 7s",
+          "session 57m 52s"
+        ]
+      },
+      {
+        "step": 33,
+        "added": [],
+        "removed": [
+          "10:02",
+          "1m 52s",
+          "2m 12s",
+          "Design",
+          "Support"
+        ]
+      },
+      {
+        "step": 34,
+        "added": [],
+        "removed": [
+          "10:02",
+          "2m 27s",
+          "2m 7s",
+          "Design",
+          "Support"
+        ]
+      },
+      {
+        "step": 35,
+        "added": [],
+        "removed": [
+          "10:01",
+          "10:02",
+          "2m 11s",
+          "2m 31s",
+          "session 57m 28s"
+        ]
+      },
+      {
+        "step": 36,
+        "added": [
+          "1m 8s"
+        ],
+        "removed": [
+          "10:01",
+          "10:02",
+          "1m 9s",
+          "2m 37s",
+          "2m 57s",
+          "session 57m 2s"
+        ]
+      }
+    ],
+    "unclaimed_diff": [],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+        "steps_run": 36,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|0|0;Meeting|0|1|0;Support|0|0|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+        "steps_run": 36,
+        "attempts": 1,
+        "fired": [
+          "goal-duration-label-doubled",
+          "running-timer-lost-on-restart"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Support",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Support",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Support",
+          "Goal",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "Disabled",
+          "Day",
+          "Week",
+          "Month",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Support",
+          "Goal",
+          "1",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "1h",
+          "GOAL",
+          "LIMIT",
+          "Day",
+          "Disabled",
+          "Week",
+          "Month",
+          "SAVE",
+          "System setting should be enabled for this app in order to schedule exact alarms",
+          "OPEN"
+        ],
+        [
+          "Support",
+          "Goal",
+          "1",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "1h",
+          "GOAL",
+          "LIMIT",
+          "Day",
+          "Disabled",
+          "Week",
+          "Month",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Design",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Design",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:01",
+          "session 59m 55s",
+          "4s",
+          "Click on card to stop tracking",
+          "Design",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:01",
+          "session 59m 40s",
+          "19s",
+          "Click on card to stop tracking",
+          "Design",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:02",
+          "4s",
+          "Support",
+          "10:01",
+          "session 59m 35s",
+          "24s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:02",
+          "18s",
+          "Support",
+          "10:01",
+          "session 59m 21s",
+          "38s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:02",
+          "32s",
+          "Support",
+          "10:01",
+          "session 59m 7s",
+          "52s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:02",
+          "47s",
+          "Support",
+          "10:01",
+          "session 58m 52s",
+          "1m 7s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Meeting",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Meeting",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Design",
+          "10:02",
+          "1m 12s",
+          "Support",
+          "10:01",
+          "session 58m 27s",
+          "1m 32s",
+          "Click on card to stop tracking",
+          "Meeting",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:02",
+          "1m 27s",
+          "Support",
+          "10:01",
+          "session 58m 12s",
+          "1m 47s",
+          "Click on card to stop tracking",
+          "Meeting",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "4s",
+          "Design",
+          "10:02",
+          "1m 32s",
+          "Support",
+          "10:01",
+          "session 58m 7s",
+          "1m 52s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "19s",
+          "Design",
+          "10:02",
+          "1m 47s",
+          "Support",
+          "10:01",
+          "session 57m 52s",
+          "2m 7s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "24s",
+          "Design",
+          "10:02",
+          "1m 52s",
+          "Support",
+          "10:01",
+          "2m 12s",
+          "QASEED",
+          "-",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "39s",
+          "Design",
+          "10:02",
+          "2m 7s",
+          "Support",
+          "10:01",
+          "2m 27s",
+          "QASEED",
+          "-",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "43s",
+          "Design",
+          "10:02",
+          "2m 11s",
+          "Support",
+          "10:01",
+          "session 57m 28s",
+          "2m 31s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "1m 9s",
+          "Design",
+          "10:02",
+          "2m 37s",
+          "Support",
+          "10:01",
+          "session 57m 2s",
+          "2m 57s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ]
+      ],
+      "seeded": [
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Support",
+          "Clear text",
+          "Color",
+          "Icon",
+          "More"
+        ],
+        [
+          "Support",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Support",
+          "Goal",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "Disabled",
+          "Day",
+          "Week",
+          "Month",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Support",
+          "Goal",
+          "1",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "2h",
+          "GOAL",
+          "LIMIT",
+          "Day",
+          "Disabled",
+          "Week",
+          "Month",
+          "SAVE",
+          "System setting should be enabled for this app in order to schedule exact alarms",
+          "OPEN"
+        ],
+        [
+          "Support",
+          "Goal",
+          "1",
+          "Notification will be shown after reaching the goal",
+          "Session",
+          "Duration",
+          "2h",
+          "GOAL",
+          "LIMIT",
+          "Day",
+          "Disabled",
+          "Week",
+          "Month",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Design",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Design",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:01",
+          "session 59m 55s",
+          "4s",
+          "Click on card to stop tracking",
+          "Design",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Support",
+          "10:01",
+          "session 59m 40s",
+          "19s",
+          "Click on card to stop tracking",
+          "Design",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:02",
+          "4s",
+          "Support",
+          "10:01",
+          "session 59m 35s",
+          "24s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Design",
+          "10:02",
+          "19s",
+          "Support",
+          "10:01",
+          "session 59m 20s",
+          "39s",
+          "Click on card to stop tracking",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Meeting",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Meeting",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Design",
+          "Meeting",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "4s",
+          "Click on card to stop tracking",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "18s",
+          "Click on card to stop tracking",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "24s",
+          "QASEED",
+          "10:01",
+          "-",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "39s",
+          "QASEED",
+          "10:01",
+          "-",
+          "0m",
+          "Click on record to edit",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "Sep",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "43s",
+          "Click on card to stop tracking",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Meeting",
+          "10:03",
+          "1m 8s",
+          "Click on card to stop tracking",
+          "Design",
+          "QASEED",
+          "Support",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+          "steps_run": 36,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+          "steps_run": 36,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+          "steps_run": 36,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|0|0;Meeting|0|1|0;Support|0|0|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+          "steps_run": 36,
+          "attempts": 1,
+          "fired": [
+            "goal-duration-label-doubled",
+            "running-timer-lost-on-restart"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|0|0;Meeting|0|1|0;Support|0|0|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+          "steps_run": 36,
+          "attempts": 1,
+          "fired": [
+            "goal-duration-label-doubled",
+            "running-timer-lost-on-restart"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|0|0;Meeting|0|1|0;Support|0|0|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+          "steps_run": 36,
+          "attempts": 1,
+          "fired": [
+            "goal-duration-label-doubled",
+            "running-timer-lost-on-restart"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 684,
+      "u2": 228
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "new-activity-offers-archive",
+      "activity-rename-not-saved",
+      "default-duration-lost-on-rotation"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "efa47f086512",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+        "steps_run": 36,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "goal-duration-label-doubled",
+          "running-timer-lost-on-restart"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "new-activity-offers-archive": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+              "steps_run": 36,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                13,
+                14,
+                15,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                13,
+                14,
+                15,
+                25,
+                26,
+                27
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+              "steps_run": 36,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                13,
+                14,
+                15,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                13,
+                14,
+                15,
+                25,
+                26,
+                27
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+              "steps_run": 36,
+              "attempts": 1,
+              "fired": [
+                "new-activity-offers-archive"
+              ],
+              "diff_steps": [
+                2,
+                3,
+                4,
+                5,
+                13,
+                14,
+                15,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36
+              ],
+              "marker_steps": [
+                2,
+                3,
+                4,
+                5,
+                13,
+                14,
+                15,
+                25,
+                26,
+                27
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Archive"
+                ],
+                "removed": []
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        },
+        "activity-rename-not-saved": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.882,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+              "steps_run": 36,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                21,
+                22,
+                23,
+                24,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 21,
+                "added": [
+                  "3s"
+                ],
+                "removed": [
+                  "4s"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+              "steps_run": 36,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "3s",
+                  "session 59m 56s"
+                ],
+                "removed": [
+                  "4s",
+                  "session 59m 55s"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+              "steps_run": 36,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                19,
+                23,
+                24,
+                29,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "5s",
+                  "session 59m 54s"
+                ],
+                "removed": [
+                  "4s",
+                  "session 59m 55s"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case stt-rename-activity is assert-detected",
+          "reach_risk": null
+        },
+        "default-duration-lost-on-rotation": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.818,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+              "steps_run": 36,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                19,
+                29
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "5s",
+                  "session 59m 54s"
+                ],
+                "removed": [
+                  "4s",
+                  "session 59m 55s"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+              "steps_run": 36,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                19,
+                20,
+                24,
+                29,
+                30
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "5s",
+                  "session 59m 54s"
+                ],
+                "removed": [
+                  "4s",
+                  "session 59m 55s"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||instantDuration||'|'||(\" \u2192 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0' (want 'Design|0|1|0;Meeting|0|1|0;Support|0|1|0')",
+              "steps_run": 36,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                19,
+                23,
+                24,
+                29
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "5s",
+                  "session 59m 54s"
+                ],
+                "removed": [
+                  "4s",
+                  "session 59m 55s"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case stt-default-duration-rotation is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "new-activity-offers-archive",
+          "activity-rename-not-saved",
+          "default-duration-lost-on-rotation",
+          "statistics-share-halved",
+          "category-card-opens-first",
+          "record-comment-save-crash",
+          "name-error-off-main-thread",
+          "record-delete-blocks-main-thread",
+          "category-save-crash",
+          "tag-save-crash"
+        ],
+        "replays": 9,
+        "unreplayed": [
+          "statistics-share-halved",
+          "category-card-opens-first",
+          "record-comment-save-crash",
+          "name-error-off-main-thread",
+          "record-delete-blocks-main-thread",
+          "category-save-crash",
+          "tag-save-crash"
+        ]
+      }
+    }
   }
 }

@@ -3669,5 +3669,1477 @@
         ]
       }
     }
+  },
+  "openscale-v2-correct-and-tidy": {
+    "name": "Correct a weight and remove a user",
+    "bugs": [
+      "user-delete-wipes-all"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "user-delete-wipes-all",
+    "side": [],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 8,
+        "added": [
+          "App Logo",
+          "Measurement updated (<date>)"
+        ],
+        "removed": []
+      },
+      {
+        "step": 21,
+        "added": [
+          "Add Measurement",
+          "Add your first measurement to start tracking your progress.",
+          "No Measurements Yet"
+        ],
+        "removed": [
+          "+1.4",
+          "+4 kg",
+          "2131165220",
+          "2131165222",
+          "2131165236",
+          "2131165243",
+          "2131165244",
+          "2131165252",
+          "2131165253",
+          "2131165254",
+          "2131165255",
+          "27",
+          "28.4",
+          "78 kg",
+          "82 kg",
+          "<date>",
+          "BMI",
+          "Delete measurement from <date>",
+          "Drag to resize the chart, or tap to collapse it",
+          "Edit measurement from <date>",
+          "Show more",
+          "UP",
+          "Weight"
+        ]
+      },
+      {
+        "step": 22,
+        "added": [
+          "Add Measurement",
+          "Add your first measurement to start tracking your progress.",
+          "No Measurements Yet"
+        ],
+        "removed": [
+          "+1.4",
+          "+4 kg",
+          "2131165220",
+          "2131165222",
+          "2131165236",
+          "2131165243",
+          "2131165244",
+          "2131165252",
+          "2131165253",
+          "2131165254",
+          "2131165255",
+          "27",
+          "28.4",
+          "78 kg",
+          "82 kg",
+          "<date>",
+          "BMI",
+          "Delete measurement from <date>",
+          "Drag to resize the chart, or tap to collapse it",
+          "Edit measurement from <date>",
+          "Show more",
+          "UP",
+          "Weight"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 21,
+        "added": [
+          "Add Measurement",
+          "Add your first measurement to start tracking your progress.",
+          "No Measurements Yet"
+        ],
+        "removed": [
+          "78 kg",
+          "82 kg",
+          "Delete measurement from <date>",
+          "Edit measurement from <date>"
+        ]
+      },
+      {
+        "step": 22,
+        "added": [
+          "Add Measurement",
+          "Add your first measurement to start tracking your progress.",
+          "No Measurements Yet"
+        ],
+        "removed": [
+          "78 kg",
+          "82 kg",
+          "Delete measurement from <date>",
+          "Edit measurement from <date>"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+        "steps_run": 22,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|' (want 'Alice|74.0,78.0,82.0')",
+        "steps_run": 22,
+        "attempts": 1,
+        "fired": [
+          "user-delete-wipes-all"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "2131165254",
+          "2131165220",
+          "2131165236",
+          "2131165253",
+          "2131165244",
+          "2131165243",
+          "2131165222",
+          "2131165252",
+          "2131165255",
+          "Drag to resize the chart, or tap to collapse it",
+          "Aug 29, 2026 7:00 AM",
+          "Delete measurement from Aug 29, 2026 7:00 AM",
+          "Edit measurement from Aug 29, 2026 7:00 AM",
+          "Weight",
+          "UP",
+          "+7 kg",
+          "85 kg",
+          "BMI",
+          "+2.4",
+          "29.4",
+          "Show more",
+          "Aug 28, 2026 7:00 AM",
+          "Delete measurement from Aug 28, 2026 7:00 AM",
+          "Edit measurement from Aug 28, 2026 7:00 AM",
+          "+4 kg",
+          "78 kg",
+          "+1.4",
+          "27",
+          "Aug 27, 2026 7:00 AM",
+          "Delete measurement from Aug 27, 2026 7:00 AM",
+          "Edit measurement from Aug 27, 2026 7:00 AM",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data"
+        ],
+        [
+          "2131165254",
+          "Weight",
+          "85 kg",
+          "Increase Weight",
+          "Decrease Weight",
+          "Edit Weight",
+          "2131165220",
+          "BMI",
+          "29.4",
+          "2131165236",
+          "Body Fat",
+          "-",
+          "Increase Body Fat",
+          "Decrease Body Fat",
+          "Edit Body Fat",
+          "2131165253",
+          "Water",
+          "Increase Water",
+          "Decrease Water",
+          "Edit Water",
+          "2131165244",
+          "Muscle",
+          "Increase Muscle",
+          "Decrease Muscle",
+          "Edit Muscle",
+          "2131165243",
+          "LBM",
+          "Increase LBM",
+          "Decrease LBM",
+          "Edit LBM",
+          "2131165222",
+          "Bone",
+          "Increase Bone",
+          "Decrease Bone",
+          "Edit Bone",
+          "2131165252",
+          "Waist",
+          "Increase Waist",
+          "Decrease Waist",
+          "Edit Waist",
+          "2131165255",
+          "WHR",
+          "2131165256",
+          "WHtR",
+          "2131165238",
+          "Hips",
+          "Increase Hips",
+          "Decrease Hips",
+          "Edit Hips",
+          "2131165251",
+          "Visceral Fat",
+          "Increase Visceral Fat",
+          "Decrease Visceral Fat",
+          "Edit Visceral Fat",
+          "2131165233",
+          "Chest",
+          "Increase Chest",
+          "Edit Chest",
+          "Back",
+          "Edit Measurement",
+          "Delete measurement from Aug 29, 2026",
+          "Save measurement"
+        ],
+        [
+          "2131165254",
+          "Edit Weight",
+          "85.00",
+          "Input value",
+          "kg",
+          "Increase",
+          "Decrease",
+          "Clear",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "2131165254",
+          "Edit Weight",
+          "85.00",
+          "Input value",
+          "kg",
+          "Increase",
+          "Decrease",
+          "Clear",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "2131165254",
+          "Edit Weight",
+          "Input value",
+          "kg",
+          "Increase",
+          "Decrease",
+          "Clear",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "2131165254",
+          "Edit Weight",
+          "82",
+          "Input value",
+          "kg",
+          "Increase",
+          "Decrease",
+          "Clear",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "2131165254",
+          "Weight",
+          "82 kg",
+          "Increase Weight",
+          "Decrease Weight",
+          "Edit Weight",
+          "2131165220",
+          "BMI",
+          "29.4",
+          "2131165236",
+          "Body Fat",
+          "-",
+          "Increase Body Fat",
+          "Decrease Body Fat",
+          "Edit Body Fat",
+          "2131165253",
+          "Water",
+          "Increase Water",
+          "Decrease Water",
+          "Edit Water",
+          "2131165244",
+          "Muscle",
+          "Increase Muscle",
+          "Decrease Muscle",
+          "Edit Muscle",
+          "2131165243",
+          "LBM",
+          "Increase LBM",
+          "Decrease LBM",
+          "Edit LBM",
+          "2131165222",
+          "Bone",
+          "Increase Bone",
+          "Decrease Bone",
+          "Edit Bone",
+          "2131165252",
+          "Waist",
+          "Increase Waist",
+          "Decrease Waist",
+          "Edit Waist",
+          "2131165255",
+          "WHR",
+          "2131165256",
+          "WHtR",
+          "2131165238",
+          "Hips",
+          "Increase Hips",
+          "Decrease Hips",
+          "Edit Hips",
+          "2131165251",
+          "Visceral Fat",
+          "Increase Visceral Fat",
+          "Decrease Visceral Fat",
+          "Edit Visceral Fat",
+          "2131165233",
+          "Chest",
+          "Increase Chest",
+          "Edit Chest",
+          "Back",
+          "Edit Measurement",
+          "Delete measurement from Aug 29, 2026",
+          "Save measurement"
+        ],
+        [
+          "2131165254",
+          "2131165220",
+          "2131165236",
+          "2131165253",
+          "2131165244",
+          "2131165243",
+          "2131165222",
+          "2131165252",
+          "2131165255",
+          "Drag to resize the chart, or tap to collapse it",
+          "Aug 29, 2026 7:00 AM",
+          "Delete measurement from Aug 29, 2026 7:00 AM",
+          "Edit measurement from Aug 29, 2026 7:00 AM",
+          "Weight",
+          "UP",
+          "+4 kg",
+          "82 kg",
+          "BMI",
+          "+1.4",
+          "28.4",
+          "Show more",
+          "Aug 28, 2026 7:00 AM",
+          "Delete measurement from Aug 28, 2026 7:00 AM",
+          "Edit measurement from Aug 28, 2026 7:00 AM",
+          "78 kg",
+          "27",
+          "Aug 27, 2026 7:00 AM",
+          "Delete measurement from Aug 27, 2026 7:00 AM",
+          "Edit measurement from Aug 27, 2026 7:00 AM",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data"
+        ],
+        [
+          "2131165254",
+          "2131165220",
+          "2131165236",
+          "2131165253",
+          "2131165244",
+          "2131165243",
+          "2131165222",
+          "2131165252",
+          "2131165255",
+          "Drag to resize the chart, or tap to collapse it",
+          "Aug 29, 2026 7:00 AM",
+          "Delete measurement from Aug 29, 2026 7:00 AM",
+          "Edit measurement from Aug 29, 2026 7:00 AM",
+          "Weight",
+          "UP",
+          "+4 kg",
+          "82 kg",
+          "BMI",
+          "+1.4",
+          "28.4",
+          "Show more",
+          "Aug 28, 2026 7:00 AM",
+          "Delete measurement from Aug 28, 2026 7:00 AM",
+          "Edit measurement from Aug 28, 2026 7:00 AM",
+          "78 kg",
+          "27",
+          "Aug 27, 2026 7:00 AM",
+          "Delete measurement from Aug 27, 2026 7:00 AM",
+          "Edit measurement from Aug 27, 2026 7:00 AM",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data"
+        ],
+        [
+          "Close navigation menu",
+          "App Logo",
+          "openScale",
+          "Overview",
+          "Charts",
+          "Table",
+          "Statistics",
+          "Insights",
+          "Settings"
+        ],
+        [
+          "General",
+          "User",
+          "Measurement Types",
+          "Bluetooth",
+          "Chart",
+          "Data Management",
+          "About",
+          "Open menu",
+          "Settings"
+        ],
+        [
+          "Filled.AccountCircle",
+          "Alice",
+          "Age: 36, Gender: Male",
+          "Edit user",
+          "Delete user",
+          "Bob",
+          "Age: 41, Gender: Male",
+          "Back",
+          "Users",
+          "Add new user"
+        ],
+        [
+          "Filled.AccountCircle",
+          "Alice",
+          "Age: 36, Gender: Male",
+          "Edit user",
+          "Delete user",
+          "Bob",
+          "Age: 41, Gender: Male",
+          "Back",
+          "Users",
+          "Add new user"
+        ],
+        [
+          "Delete user Bob?",
+          "All data for this user will be permanently deleted. This action cannot be undone.",
+          "Cancel",
+          "Delete"
+        ],
+        [
+          "Delete user Bob?",
+          "All data for this user will be permanently deleted. This action cannot be undone.",
+          "Cancel",
+          "Delete"
+        ],
+        [
+          "Filled.AccountCircle",
+          "Alice",
+          "Age: 36, Gender: Male",
+          "Edit user",
+          "Delete user",
+          "Back",
+          "Users",
+          "Add new user"
+        ],
+        [
+          "Filled.AccountCircle",
+          "Alice",
+          "Age: 36, Gender: Male",
+          "Edit user",
+          "Delete user",
+          "Back",
+          "Users",
+          "Add new user"
+        ],
+        [
+          "General",
+          "User",
+          "Measurement Types",
+          "Bluetooth",
+          "Chart",
+          "Data Management",
+          "About",
+          "Open menu",
+          "Settings"
+        ],
+        [
+          "General",
+          "User",
+          "Measurement Types",
+          "Bluetooth",
+          "Chart",
+          "Data Management",
+          "About",
+          "Open menu",
+          "Settings"
+        ],
+        [
+          "Close navigation menu",
+          "App Logo",
+          "openScale",
+          "Overview",
+          "Charts",
+          "Table",
+          "Statistics",
+          "Insights",
+          "Settings"
+        ],
+        [
+          "2131165254",
+          "2131165220",
+          "2131165236",
+          "2131165253",
+          "2131165244",
+          "2131165243",
+          "2131165222",
+          "2131165252",
+          "2131165255",
+          "Drag to resize the chart, or tap to collapse it",
+          "Aug 29, 2026 7:00 AM",
+          "Delete measurement from Aug 29, 2026 7:00 AM",
+          "Edit measurement from Aug 29, 2026 7:00 AM",
+          "Weight",
+          "UP",
+          "+4 kg",
+          "82 kg",
+          "BMI",
+          "+1.4",
+          "28.4",
+          "Show more",
+          "Aug 28, 2026 7:00 AM",
+          "Delete measurement from Aug 28, 2026 7:00 AM",
+          "Edit measurement from Aug 28, 2026 7:00 AM",
+          "78 kg",
+          "27",
+          "Aug 27, 2026 7:00 AM",
+          "Delete measurement from Aug 27, 2026 7:00 AM",
+          "Edit measurement from Aug 27, 2026 7:00 AM",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data"
+        ],
+        [
+          "2131165254",
+          "2131165220",
+          "2131165236",
+          "2131165253",
+          "2131165244",
+          "2131165243",
+          "2131165222",
+          "2131165252",
+          "2131165255",
+          "Drag to resize the chart, or tap to collapse it",
+          "Aug 29, 2026 7:00 AM",
+          "Delete measurement from Aug 29, 2026 7:00 AM",
+          "Edit measurement from Aug 29, 2026 7:00 AM",
+          "Weight",
+          "UP",
+          "+4 kg",
+          "82 kg",
+          "BMI",
+          "+1.4",
+          "28.4",
+          "Show more",
+          "Aug 28, 2026 7:00 AM",
+          "Delete measurement from Aug 28, 2026 7:00 AM",
+          "Edit measurement from Aug 28, 2026 7:00 AM",
+          "78 kg",
+          "27",
+          "Aug 27, 2026 7:00 AM",
+          "Delete measurement from Aug 27, 2026 7:00 AM",
+          "Edit measurement from Aug 27, 2026 7:00 AM",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data"
+        ]
+      ],
+      "seeded": [
+        [
+          "2131165254",
+          "2131165220",
+          "2131165236",
+          "2131165253",
+          "2131165244",
+          "2131165243",
+          "2131165222",
+          "2131165252",
+          "2131165255",
+          "Drag to resize the chart, or tap to collapse it",
+          "Aug 29, 2026 7:00 AM",
+          "Delete measurement from Aug 29, 2026 7:00 AM",
+          "Edit measurement from Aug 29, 2026 7:00 AM",
+          "Weight",
+          "UP",
+          "+7 kg",
+          "85 kg",
+          "BMI",
+          "+2.4",
+          "29.4",
+          "Show more",
+          "Aug 28, 2026 7:00 AM",
+          "Delete measurement from Aug 28, 2026 7:00 AM",
+          "Edit measurement from Aug 28, 2026 7:00 AM",
+          "+4 kg",
+          "78 kg",
+          "+1.4",
+          "27",
+          "Aug 27, 2026 7:00 AM",
+          "Delete measurement from Aug 27, 2026 7:00 AM",
+          "Edit measurement from Aug 27, 2026 7:00 AM",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data"
+        ],
+        [
+          "2131165254",
+          "Weight",
+          "85 kg",
+          "Increase Weight",
+          "Decrease Weight",
+          "Edit Weight",
+          "2131165220",
+          "BMI",
+          "29.4",
+          "2131165236",
+          "Body Fat",
+          "-",
+          "Increase Body Fat",
+          "Decrease Body Fat",
+          "Edit Body Fat",
+          "2131165253",
+          "Water",
+          "Increase Water",
+          "Decrease Water",
+          "Edit Water",
+          "2131165244",
+          "Muscle",
+          "Increase Muscle",
+          "Decrease Muscle",
+          "Edit Muscle",
+          "2131165243",
+          "LBM",
+          "Increase LBM",
+          "Decrease LBM",
+          "Edit LBM",
+          "2131165222",
+          "Bone",
+          "Increase Bone",
+          "Decrease Bone",
+          "Edit Bone",
+          "2131165252",
+          "Waist",
+          "Increase Waist",
+          "Decrease Waist",
+          "Edit Waist",
+          "2131165255",
+          "WHR",
+          "2131165256",
+          "WHtR",
+          "2131165238",
+          "Hips",
+          "Increase Hips",
+          "Decrease Hips",
+          "Edit Hips",
+          "2131165251",
+          "Visceral Fat",
+          "Increase Visceral Fat",
+          "Decrease Visceral Fat",
+          "Edit Visceral Fat",
+          "2131165233",
+          "Chest",
+          "Increase Chest",
+          "Edit Chest",
+          "Back",
+          "Edit Measurement",
+          "Delete measurement from Aug 29, 2026",
+          "Save measurement"
+        ],
+        [
+          "2131165254",
+          "Edit Weight",
+          "85.00",
+          "Input value",
+          "kg",
+          "Increase",
+          "Decrease",
+          "Clear",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "2131165254",
+          "Edit Weight",
+          "85.00",
+          "Input value",
+          "kg",
+          "Increase",
+          "Decrease",
+          "Clear",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "2131165254",
+          "Edit Weight",
+          "Input value",
+          "kg",
+          "Increase",
+          "Decrease",
+          "Clear",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "2131165254",
+          "Edit Weight",
+          "82",
+          "Input value",
+          "kg",
+          "Increase",
+          "Decrease",
+          "Clear",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "2131165254",
+          "Weight",
+          "82 kg",
+          "Increase Weight",
+          "Decrease Weight",
+          "Edit Weight",
+          "2131165220",
+          "BMI",
+          "29.4",
+          "2131165236",
+          "Body Fat",
+          "-",
+          "Increase Body Fat",
+          "Decrease Body Fat",
+          "Edit Body Fat",
+          "2131165253",
+          "Water",
+          "Increase Water",
+          "Decrease Water",
+          "Edit Water",
+          "2131165244",
+          "Muscle",
+          "Increase Muscle",
+          "Decrease Muscle",
+          "Edit Muscle",
+          "2131165243",
+          "LBM",
+          "Increase LBM",
+          "Decrease LBM",
+          "Edit LBM",
+          "2131165222",
+          "Bone",
+          "Increase Bone",
+          "Decrease Bone",
+          "Edit Bone",
+          "2131165252",
+          "Waist",
+          "Increase Waist",
+          "Decrease Waist",
+          "Edit Waist",
+          "2131165255",
+          "WHR",
+          "2131165256",
+          "WHtR",
+          "2131165238",
+          "Hips",
+          "Increase Hips",
+          "Decrease Hips",
+          "Edit Hips",
+          "2131165251",
+          "Visceral Fat",
+          "Increase Visceral Fat",
+          "Decrease Visceral Fat",
+          "Edit Visceral Fat",
+          "2131165233",
+          "Chest",
+          "Increase Chest",
+          "Edit Chest",
+          "Back",
+          "Edit Measurement",
+          "Delete measurement from Aug 29, 2026",
+          "Save measurement"
+        ],
+        [
+          "2131165254",
+          "2131165220",
+          "2131165236",
+          "2131165253",
+          "2131165244",
+          "2131165243",
+          "2131165222",
+          "2131165252",
+          "2131165255",
+          "Drag to resize the chart, or tap to collapse it",
+          "Aug 29, 2026 7:00 AM",
+          "Delete measurement from Aug 29, 2026 7:00 AM",
+          "Edit measurement from Aug 29, 2026 7:00 AM",
+          "Weight",
+          "UP",
+          "+4 kg",
+          "82 kg",
+          "BMI",
+          "+1.4",
+          "28.4",
+          "Show more",
+          "Aug 28, 2026 7:00 AM",
+          "Delete measurement from Aug 28, 2026 7:00 AM",
+          "Edit measurement from Aug 28, 2026 7:00 AM",
+          "78 kg",
+          "27",
+          "Aug 27, 2026 7:00 AM",
+          "Delete measurement from Aug 27, 2026 7:00 AM",
+          "Edit measurement from Aug 27, 2026 7:00 AM",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data",
+          "App Logo",
+          "Measurement updated (Aug 29, 2026 7:00 AM)"
+        ],
+        [
+          "2131165254",
+          "2131165220",
+          "2131165236",
+          "2131165253",
+          "2131165244",
+          "2131165243",
+          "2131165222",
+          "2131165252",
+          "2131165255",
+          "Drag to resize the chart, or tap to collapse it",
+          "Aug 29, 2026 7:00 AM",
+          "Delete measurement from Aug 29, 2026 7:00 AM",
+          "Edit measurement from Aug 29, 2026 7:00 AM",
+          "Weight",
+          "UP",
+          "+4 kg",
+          "82 kg",
+          "BMI",
+          "+1.4",
+          "28.4",
+          "Show more",
+          "Aug 28, 2026 7:00 AM",
+          "Delete measurement from Aug 28, 2026 7:00 AM",
+          "Edit measurement from Aug 28, 2026 7:00 AM",
+          "78 kg",
+          "27",
+          "Aug 27, 2026 7:00 AM",
+          "Delete measurement from Aug 27, 2026 7:00 AM",
+          "Edit measurement from Aug 27, 2026 7:00 AM",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data"
+        ],
+        [
+          "Close navigation menu",
+          "App Logo",
+          "openScale",
+          "Overview",
+          "Charts",
+          "Table",
+          "Statistics",
+          "Insights",
+          "Settings"
+        ],
+        [
+          "General",
+          "User",
+          "Measurement Types",
+          "Bluetooth",
+          "Chart",
+          "Data Management",
+          "About",
+          "Open menu",
+          "Settings"
+        ],
+        [
+          "Filled.AccountCircle",
+          "Alice",
+          "Age: 36, Gender: Male",
+          "Edit user",
+          "Delete user",
+          "Bob",
+          "Age: 41, Gender: Male",
+          "Back",
+          "Users",
+          "Add new user"
+        ],
+        [
+          "Filled.AccountCircle",
+          "Alice",
+          "Age: 36, Gender: Male",
+          "Edit user",
+          "Delete user",
+          "Bob",
+          "Age: 41, Gender: Male",
+          "Back",
+          "Users",
+          "Add new user"
+        ],
+        [
+          "Delete user Bob?",
+          "All data for this user will be permanently deleted. This action cannot be undone.",
+          "Cancel",
+          "Delete"
+        ],
+        [
+          "Delete user Bob?",
+          "All data for this user will be permanently deleted. This action cannot be undone.",
+          "Cancel",
+          "Delete"
+        ],
+        [
+          "Filled.AccountCircle",
+          "Alice",
+          "Age: 36, Gender: Male",
+          "Edit user",
+          "Delete user",
+          "Back",
+          "Users",
+          "Add new user"
+        ],
+        [
+          "Filled.AccountCircle",
+          "Alice",
+          "Age: 36, Gender: Male",
+          "Edit user",
+          "Delete user",
+          "Back",
+          "Users",
+          "Add new user"
+        ],
+        [
+          "General",
+          "User",
+          "Measurement Types",
+          "Bluetooth",
+          "Chart",
+          "Data Management",
+          "About",
+          "Open menu",
+          "Settings"
+        ],
+        [
+          "General",
+          "User",
+          "Measurement Types",
+          "Bluetooth",
+          "Chart",
+          "Data Management",
+          "About",
+          "Open menu",
+          "Settings"
+        ],
+        [
+          "Close navigation menu",
+          "App Logo",
+          "openScale",
+          "Overview",
+          "Charts",
+          "Table",
+          "Statistics",
+          "Insights",
+          "Settings"
+        ],
+        [
+          "No Measurements Yet",
+          "Add your first measurement to start tracking your progress.",
+          "Add Measurement",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data"
+        ],
+        [
+          "No Measurements Yet",
+          "Add your first measurement to start tracking your progress.",
+          "Add Measurement",
+          "Open menu",
+          "Overview",
+          "Setup Bluetooth scale",
+          "Add new measurement",
+          "Filter chart data"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+          "steps_run": 22,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+          "steps_run": 22,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+          "steps_run": 22,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|' (want 'Alice|74.0,78.0,82.0')",
+          "steps_run": 22,
+          "attempts": 1,
+          "fired": [
+            "user-delete-wipes-all"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|' (want 'Alice|74.0,78.0,82.0')",
+          "steps_run": 22,
+          "attempts": 1,
+          "fired": [
+            "user-delete-wipes-all"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|' (want 'Alice|74.0,78.0,82.0')",
+          "steps_run": 22,
+          "attempts": 1,
+          "fired": [
+            "user-delete-wipes-all"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin": 6,
+      "builtin_killed": 396,
+      "u2": 132
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "user-age-off-by-one",
+      "edit-skips-derived-recalc",
+      "overview-title-typo"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "b11aa7724e2a",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+        "steps_run": 22,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "user-delete-wipes-all"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "user-age-off-by-one": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "user-age-off-by-one"
+              ],
+              "diff_steps": [
+                8,
+                12,
+                13,
+                16,
+                17
+              ],
+              "marker_steps": [
+                12,
+                13,
+                16,
+                17
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [],
+                "removed": [
+                  "App Logo",
+                  "Measurement updated (<date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "user-age-off-by-one"
+              ],
+              "diff_steps": [
+                8,
+                12,
+                13,
+                16,
+                17
+              ],
+              "marker_steps": [
+                12,
+                13,
+                16,
+                17
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [],
+                "removed": [
+                  "App Logo",
+                  "Measurement updated (<date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "user-age-off-by-one"
+              ],
+              "diff_steps": [
+                12,
+                13,
+                16,
+                17
+              ],
+              "marker_steps": [
+                12,
+                13,
+                16,
+                17
+              ],
+              "diff_first": {
+                "step": 12,
+                "added": [
+                  "Age: 37, Gender: Male",
+                  "Age: 42, Gender: Male"
+                ],
+                "removed": [
+                  "Age: 36, Gender: Male",
+                  "Age: 41, Gender: Male"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        },
+        "overview-title-typo": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "overview-title-typo"
+              ],
+              "diff_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 1,
+                "added": [
+                  "Overveiw"
+                ],
+                "removed": [
+                  "Overview"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "overview-title-typo"
+              ],
+              "diff_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 1,
+                "added": [
+                  "Overveiw"
+                ],
+                "removed": [
+                  "Overview"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "overview-title-typo"
+              ],
+              "diff_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 1,
+                "added": [
+                  "Overveiw"
+                ],
+                "removed": [
+                  "Overview"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        },
+        "edit-skips-derived-recalc": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.812,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "edit-skips-derived-recalc"
+              ],
+              "diff_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "+2.4",
+                  "29.4"
+                ],
+                "removed": [
+                  "28.4"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "edit-skips-derived-recalc"
+              ],
+              "diff_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "+2.4",
+                  "29.4"
+                ],
+                "removed": [
+                  "28.4",
+                  "App Logo",
+                  "Measurement updated (<date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "edit-skips-derived-recalc"
+              ],
+              "diff_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "+2.4",
+                  "29.4"
+                ],
+                "removed": [
+                  "28.4"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class persistence",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "user-age-off-by-one",
+          "overview-title-typo",
+          "edit-skips-derived-recalc",
+          "measurement-delete-broken",
+          "stats-average-drops-latest"
+        ],
+        "replays": 9,
+        "unreplayed": [
+          "measurement-delete-broken",
+          "stats-average-drops-latest"
+        ]
+      }
+    }
   }
 }

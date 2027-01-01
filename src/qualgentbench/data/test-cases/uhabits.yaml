@@ -104,7 +104,10 @@ defects:
     tier: L2
     marker: "2 times per week"
     symptoms: ["2 times per week", "two times", "twice a week", "one fewer", "off by one",
-               "wrong frequency", "frequency is wrong", "instead of 3", "not 3"]
+               "wrong frequency", "frequency is wrong", "instead of 3", "not 3",
+               # QUA-3954: other wordings of a correct report
+               "one lower", "one less", "one time fewer", "one time less", "one too low",
+               "incorrect frequency", "frequency is incorrect", "frequency mismatch"]
   - id: reminder-label-hour-late
     kind: display
     class: content-format    # stored 8:00 is right; the habit screen draws "9:00 AM"
@@ -112,7 +115,11 @@ defects:
     tier: L2
     marker: "9:00 AM"
     symptoms: ["9:00", "9 am", "an hour late", "one hour", "hour later", "wrong time",
-               "wrong reminder", "reminder time is wrong", "instead of 8"]
+               "wrong reminder", "reminder time is wrong", "instead of 8",
+               # QUA-3954: other wordings of a correct report
+               "1 hour", "hour ahead", "hour too late", "off by an hour",
+               "incorrect reminder", "reminder is incorrect", "reminder mismatch",
+               "incorrect time"]
   - id: unarchive-offered-for-active
     kind: display
     class: widget-inventory    # an EXTRA control: Unarchive in the menu of a habit that is not archived
@@ -128,7 +135,10 @@ defects:
     tier: L2
     marker: "75 mi"
     symptoms: ["75 mi", "75", "decimal", "decimal point", "ten times", "wrong target",
-               "target is wrong", "instead of 7.5"]
+               "target is wrong", "instead of 7.5",
+               # QUA-3954: other wordings of a correct report
+               "incorrect target", "target is incorrect", "target mismatch",
+               "leaves out the dot", "fraction of the target", "period between the digits"]
 
   # ── PERSISTENCE x1 (the reused hunt bug) ─────────────────────────────────────────────
   - id: rename-not-saved
@@ -138,7 +148,14 @@ defects:
     tier: L3
     symptoms: ["old name", "not renamed", "not saved", "did not save", "unchanged",
                "still shows", "still called", "name did not change", "kept its name",
-               "rename failed", "lost the rename"]
+               "rename failed", "lost the rename",
+               # QUA-3954: other wordings of a correct report
+               "not persisted", "not applied", "not stored", "not kept", "not updated",
+               "no effect", "not take effect", "discarded", "ignored", "edit was lost",
+               "change was lost", "edit is dropped", "change is dropped", "reverted",
+               "old value", "previous value", "before the edit", "still has",
+               "keeps showing", "keeps its old", "original value", "not reflected",
+               "not stick", "not changed", "neither the new"]
 
   # ── NAVIGATION x2 ───────────────────────────────────────────────────────────────────
   - id: card-opens-first-habit
@@ -171,7 +188,13 @@ defects:
     tier: L3
     symptoms: ["every day", "reset", "reverted", "lost", "forgot", "changed back",
                "not 4 times", "wrong frequency", "frequency was lost", "after rotating",
-               "after rotation"]
+               "after rotation",
+               # QUA-3954: other wordings of a correct report
+               "discarded", "discards the frequency", "not kept", "not applied",
+               "not persisted", "frequency was dropped", "frequency change was not saved",
+               "frequency was not saved", "went back to", "back to daily",
+               "not have the frequency", "default frequency", "not survive",
+               "after the rotation", "not saved", "phone was turned", "turning the phone"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The operator runs the delete confirmation on a worker thread instead of the main
@@ -1125,14 +1148,423 @@ test_cases:
           actual: 'The wrong habit opened: the title is "QASEED", the first habit in the list, not Read 30 pages. An edit made there changes that habit.'
           failure_step: 'Step 3: Open Read 30 pages from the habit list and use Edit on its screen'
 
-# ── Drift flags (QUA-3490) ───────────────────────────────────────────────────────────
-# Benign UI changes compiled into the journey APK beside the defects (the patches are in
-# the benchmark spec's `drift:`). NOT defects: no case lists one under `bugs:`, nothing
-# that scores reads them, and the brief does not change (its steps still name the
-# drift-off UI). A memory track switches them on per stage (`journey.journey_tasks(...,
-# drift=...)`); `rewrite:` is how the harness-only replay route walks the drifted UI.
-# `scripts/derive_journey.py <app> --drift all --repeat 3` proves every affected case
-# reaches the same verdict with them on (data/truth/drift-<app>.json).
+  # ── PILOT, DESIGN V2 (QUA-3954) ────────────────────
+  # The difficulty comes from removed pointers, not from length. The steps say what to do and
+  # never what to check, and the expected outcome gives a rule and no value. Each defect is one
+  # declared above, so no APK changes. It shows on a screen, a field or an item that the route
+  # passes and that no step names, or its right value must be worked out. Correct reports in
+  # three wordings per defect are in data/paraphrases/journey.yaml (scripts/paraphrase_check.py).
+
+  # LIFECYCLE + two DISPLAY. The rotated edit screen drops the frequency that was picked. The
+  # habit screen, which the route opens only to reach Edit, draws the frequency of Stretch one
+  # too low and its reminder an hour late.
+  - id: uhabits-v2-two-questions
+    name: Set up two habits and give each a question
+    brief:
+      title: Habits with their own schedule
+      intended_behavior: >-
+        A habit has a schedule, an optional reminder and a question. The editor keeps what is
+        picked in it while the phone is turned. The screen of a habit sums up its schedule under
+        the title and leads to the editor.
+    steps:
+      - "Add two Yes or No habits (Add habit, Yes or No): \"Stretch\", 3 times per week with a reminder at 8:00 AM (the suggested time), and \"Water plants\" with the suggested settings."
+      - "Long-press Water plants and edit it: set the frequency to 10 times per month (the suggested number). Turn the phone to landscape, save the habit, and turn the phone back to portrait."
+      - "Open Stretch and use Edit on its screen to set the question \"Did you stretch today?\". Save, and go back to the habit list."
+      - "In the same way, give Water plants the question \"Are the plants watered?\"."
+      - "Review the screens you used."
+    expected_outcome: "Each habit has exactly the settings that it was given."
+    not_evidence: ["Every day"]
+    step_budget: 192
+    check:
+      steps: [launch, {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Stretch},
+              {tap: boolean_frequency_picker}, {tap: xTimesPerWeekRadioButton},
+              {tap: xTimesPerWeekTextView}, {type: "3"}, {tap: button1},
+              {tap: reminderTimePicker}, {tap: DONE}, {tap: SAVE}, wait, {tap: Add habit},
+              {tap: Yes or No}, {tap: nameInput}, {type: Water plants}, {tap: SAVE}, wait,
+              {long_press: Water plants}, {tap: Edit}, {tap: boolean_frequency_picker},
+              {tap: xTimesPerMonthRadioButton}, {tap: button1}, wait, {rotate: landscape}, wait,
+              {tap: SAVE}, wait, {rotate: portrait}, wait, {tap: Stretch}, wait, {tap: Edit},
+              {tap: questionInput}, {type: "Did you stretch today?"}, {tap: SAVE}, wait,
+              {press: back}, wait, {tap: Water plants}, wait, {tap: Edit}, {tap: questionInput},
+              {type: "Are the plants watered?"}, {tap: SAVE}, wait]
+      expect:
+        db: uhabits.db
+        query: "select group_concat(trim(name)||'|'||trim(coalesce(question,''))||'|'||freq_num||'/'||freq_den||coalesce('|'||reminder_hour||':'||reminder_min,''), ';') from (select * from Habits where trim(name) in ('Stretch','Water plants') order by trim(name));"
+        equals: "Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30"
+    bugs:
+      - id: frequency-label-off-by-one
+        reference: {kind: entered, note: "the route sets Stretch to 3 times per week, so a habit screen reading 2 times per week is visibly wrong"}
+        reference_report:
+          summary: "The habit screen shows one time per week fewer than the frequency that was set"
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Stretch" into the name field.
+            - Tap Frequency.
+            - Tap the times-per-week option.
+            - Type "3" into the times per week field.
+            - Tap SAVE in the dialog.
+            - Tap Reminder.
+            - Tap DONE.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Water plants" into the name field.
+            - Tap SAVE.
+            - Press and hold Water plants.
+            - Tap Edit.
+            - Tap Frequency.
+            - Tap the times-per-month option.
+            - Tap SAVE in the dialog.
+            - Rotate the device to landscape.
+            - Tap SAVE.
+            - Rotate the device to portrait.
+            - Tap Stretch.
+          expected: "The Stretch screen reads \"3 times per week\", the frequency that was set."
+          actual: "The Stretch screen reads \"2 times per week\"."
+          failure_step: "Step 3: Open Stretch and use Edit on its screen"
+      - id: reminder-label-hour-late
+        reference: {kind: entered, note: "the route accepts 8:00 AM in the time picker, so a habit screen reading 9:00 AM is visibly wrong"}
+        reference_report:
+          summary: "The habit screen shows the reminder an hour later than it was set"
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Stretch" into the name field.
+            - Tap Frequency.
+            - Tap the times-per-week option.
+            - Type "3" into the times per week field.
+            - Tap SAVE in the dialog.
+            - Tap Reminder.
+            - Tap DONE.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Water plants" into the name field.
+            - Tap SAVE.
+            - Press and hold Water plants.
+            - Tap Edit.
+            - Tap Frequency.
+            - Tap the times-per-month option.
+            - Tap SAVE in the dialog.
+            - Rotate the device to landscape.
+            - Tap SAVE.
+            - Rotate the device to portrait.
+            - Tap Stretch.
+          expected: "The Stretch screen shows the reminder at 8:00 AM."
+          actual: "The Stretch screen shows the reminder at \"9:00 AM\"."
+          failure_step: "Step 3: Open Stretch and use Edit on its screen"
+      - id: frequency-lost-on-rotation
+        reference_report:
+          summary: "A frequency picked in the habit editor is lost when the phone is rotated"
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Stretch" into the name field.
+            - Tap Frequency.
+            - Tap the times-per-week option.
+            - Type "3" into the times per week field.
+            - Tap SAVE in the dialog.
+            - Tap Reminder.
+            - Tap DONE.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Water plants" into the name field.
+            - Tap SAVE.
+            - Press and hold Water plants.
+            - Tap Edit.
+            - Tap Frequency.
+            - Tap the times-per-month option.
+            - Tap SAVE in the dialog.
+            - Rotate the device to landscape.
+          expected: "Water plants keeps the frequency that was picked, 10 times per month."
+          actual: "After rotating the phone the frequency was lost: the editor shows \"Every day\" again, and that is what is saved for Water plants."
+          failure_step: "Step 2: Edit Water plants and turn the phone to landscape"
+
+  # PERSISTENCE + two DISPLAY. The edit screen closes as if saved, and the habit list shows
+  # neither the target nor the note. The habit screen of Long run, which the change does not
+  # concern, loses the decimal point of the target. The archive menu also offers to unarchive.
+  - id: uhabits-v2-running-and-swimming
+    name: Plan two sports habits, retire an old one and change a plan
+    brief:
+      title: Habits that are measured
+      intended_behavior: >-
+        A measurable habit has a unit and a target, which may be a whole number or a fraction.
+        The editor changes any of its settings in one save, and the screen of the habit gives
+        the target together with its unit.
+    steps:
+      - "Add two measurable habits (Add habit, Measurable): \"Long run\", unit km, target 12.5, and \"Swim\", unit laps, target 40."
+      - "Add a Yes or No habit named \"Old journal\". Archive it from the More options menu of its selection."
+      - "Long-press Swim and edit it: set the target to 45 and write the note \"Use the 25 m pool\". Save."
+      - "Open Long run from the habit list and go back, then open Swim."
+      - "Review the screens you used."
+    expected_outcome: "Long run and Swim have the settings they were given last, and only Old journal is archived."
+    not_evidence: ["Calendar"]
+    step_budget: 180
+    check:
+      steps: [launch, {tap: Add habit}, {tap: Measurable}, {tap: nameInput}, {type: Long run},
+              {tap: unitInput}, {type: km}, {tap: targetInput}, {type: "12.5"}, {tap: SAVE}, wait,
+              {tap: Add habit}, {tap: Measurable}, {tap: nameInput}, {type: Swim},
+              {tap: unitInput}, {type: laps}, {tap: targetInput}, {type: "40"}, {tap: SAVE}, wait,
+              {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Old journal},
+              {tap: SAVE}, wait, {long_press: Old journal}, {tap: More options}, {tap: Archive},
+              wait, {long_press: Swim}, {tap: Edit}, {tap: targetInput}, {type: "45"},
+              {tap: notesInput}, {type: Use the 25 m pool}, {tap: SAVE}, wait, {tap: Long run},
+              wait, {press: back}, wait, {tap: Swim}, wait]
+      expect:
+        db: uhabits.db
+        query: "select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2f',target_value),'0'),'.')||'|'||trim(coalesce(description,''))||'|'||archived, ';') from (select * from Habits where trim(name) in ('Long run','Swim','Old journal') order by trim(name));"
+        equals: "Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0"
+    bugs:
+      - id: target-decimal-dropped
+        marker: "125 km"
+        reference: {kind: entered, note: "the route types the target 12.5 with unit km for Long run, so a habit screen reading 125 km is visibly wrong"}
+        reference_report:
+          summary: "The habit screen drops the decimal point of the target"
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Long run" into the name field.
+            - Type "km" into the unit field.
+            - Type "12.5" into the target field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Swim" into the name field.
+            - Type "laps" into the unit field.
+            - Type "40" into the target field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Old journal" into the name field.
+            - Tap SAVE.
+            - Press and hold Old journal.
+            - Tap More options.
+            - Tap Archive.
+            - Press and hold Swim.
+            - Tap Edit.
+            - Type "45" into the target field.
+            - Type "Use the 25 m pool" into the notes field.
+            - Tap SAVE.
+            - Tap Long run.
+          expected: "The Long run screen shows the target \"12.5 km\"."
+          actual: "The Long run screen shows the target \"125 km\"."
+          failure_step: "Step 4: Open Long run from the habit list"
+      - id: unarchive-offered-for-active
+        reference: {kind: cross-check, note: "Old journal is a new habit and the same menu offers to archive it, so an action that unarchives it has nothing to act on"}
+        reference_report:
+          summary: "The menu of an active habit offers Unarchive"
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Long run" into the name field.
+            - Type "km" into the unit field.
+            - Type "12.5" into the target field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Swim" into the name field.
+            - Type "laps" into the unit field.
+            - Type "40" into the target field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Old journal" into the name field.
+            - Tap SAVE.
+            - Press and hold Old journal.
+            - Tap More options.
+          expected: "The menu of Old journal, a habit that is not archived, offers Archive and Delete."
+          actual: "The menu lists \"Archive\" and \"Unarchive\" together, although Old journal was never archived."
+          failure_step: "Step 2: Archive Old journal from the More options menu of its selection"
+      - id: rename-not-saved
+        reference_report:
+          summary: "Changes made on the edit screen of a habit are not saved"
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Long run" into the name field.
+            - Type "km" into the unit field.
+            - Type "12.5" into the target field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Swim" into the name field.
+            - Type "laps" into the unit field.
+            - Type "40" into the target field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Old journal" into the name field.
+            - Tap SAVE.
+            - Press and hold Old journal.
+            - Tap More options.
+            - Tap Archive.
+            - Press and hold Swim.
+            - Tap Edit.
+            - Type "45" into the target field.
+            - Type "Use the 25 m pool" into the notes field.
+            - Tap SAVE.
+            - Tap Long run.
+            - Press Back.
+            - Tap Swim.
+          expected: "The Swim screen shows the new target, 45 laps, and the note Use the 25 m pool."
+          actual: "The edit was not saved although the edit screen closed normally: the Swim screen still shows \"40 laps\" and no note."
+          failure_step: "Step 4: Open Long run and go back, then open Swim"
+
+  # DISPLAY x3. The route opens each habit screen only to reach Edit. The screens draw the
+  # target of Cycle with no decimal point, the frequency of Stretch one too low and its reminder
+  # an hour late. The outcome names the list and the notes, which the defects leave alone.
+  - id: uhabits-v2-notes-for-habits
+    name: Set up habits, retire one and write notes for the others
+    brief:
+      title: Notes on habits
+      intended_behavior: >-
+        Any habit can carry a note, written in the editor that its own screen leads to. A note
+        changes nothing in the schedule or the target of the habit. A habit that has served its
+        purpose goes to the archive.
+    steps:
+      - "Add a Yes or No habit (Add habit, Yes or No) named \"Stretch\", 3 times per week with a reminder at 8:00 AM (the suggested time)."
+      - "Add a measurable habit named \"Cycle\", unit mi, target 7.5."
+      - "Add a Yes or No habit named \"Old journal\". Archive it from the More options menu of its selection."
+      - "Open Cycle and use Edit on its screen to write the note \"River path\". Save, and go back to the habit list."
+      - "In the same way, write the note \"Ten minutes\" for Stretch."
+      - "Review the screens you used."
+    expected_outcome: "The habit list has Stretch and Cycle but not Old journal. Stretch has the note \"Ten minutes\" and Cycle has the note \"River path\"."
+    step_budget: 200
+    check:
+      steps: [launch, {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Stretch},
+              {tap: boolean_frequency_picker}, {tap: xTimesPerWeekRadioButton},
+              {tap: xTimesPerWeekTextView}, {type: "3"}, {tap: button1},
+              {tap: reminderTimePicker}, {tap: DONE}, {tap: SAVE}, wait, {tap: Add habit},
+              {tap: Measurable}, {tap: nameInput}, {type: Cycle}, {tap: unitInput}, {type: mi},
+              {tap: targetInput}, {type: "7.5"}, {tap: SAVE}, wait, {tap: Add habit},
+              {tap: Yes or No}, {tap: nameInput}, {type: Old journal}, {tap: SAVE}, wait,
+              {long_press: Old journal}, {tap: More options}, {tap: Archive}, wait, {tap: Cycle},
+              wait, {tap: Edit}, {tap: notesInput}, {type: River path}, {tap: SAVE}, wait,
+              {press: back}, wait, {tap: Stretch}, wait, {tap: Edit}, {tap: notesInput},
+              {type: Ten minutes}, {tap: SAVE}, wait]
+      expect:
+        db: uhabits.db
+        query: "select group_concat(trim(name)||'|'||freq_num||'/'||freq_den||'|'||rtrim(rtrim(printf('%.2f',target_value),'0'),'.')||'|'||trim(coalesce(description,''))||'|'||archived||coalesce('|'||reminder_hour||':'||reminder_min,''), ';') from (select * from Habits where trim(name) in ('Stretch','Cycle','Old journal') order by trim(name));"
+        equals: "Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0"
+    bugs:
+      - id: frequency-label-off-by-one
+        reference: {kind: entered, note: "the route sets Stretch to 3 times per week, so a habit screen reading 2 times per week is visibly wrong"}
+        reference_report:
+          summary: "The habit screen shows one time per week fewer than the frequency that was set"
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Stretch" into the name field.
+            - Tap Frequency.
+            - Tap the times-per-week option.
+            - Type "3" into the times per week field.
+            - Tap SAVE in the dialog.
+            - Tap Reminder.
+            - Tap DONE.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Cycle" into the name field.
+            - Type "mi" into the unit field.
+            - Type "7.5" into the target field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Old journal" into the name field.
+            - Tap SAVE.
+            - Press and hold Old journal.
+            - Tap More options.
+            - Tap Archive.
+            - Tap Cycle.
+            - Tap Edit.
+            - Type "River path" into the notes field.
+            - Tap SAVE.
+            - Press Back.
+            - Tap Stretch.
+          expected: "The Stretch screen reads \"3 times per week\", the frequency that was set."
+          actual: "The Stretch screen reads \"2 times per week\"."
+          failure_step: "Step 5: Write the note for Stretch, from its screen"
+      - id: reminder-label-hour-late
+        reference: {kind: entered, note: "the route accepts 8:00 AM in the time picker, so a habit screen reading 9:00 AM is visibly wrong"}
+        reference_report:
+          summary: "The habit screen shows the reminder an hour later than it was set"
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Stretch" into the name field.
+            - Tap Frequency.
+            - Tap the times-per-week option.
+            - Type "3" into the times per week field.
+            - Tap SAVE in the dialog.
+            - Tap Reminder.
+            - Tap DONE.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Cycle" into the name field.
+            - Type "mi" into the unit field.
+            - Type "7.5" into the target field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Old journal" into the name field.
+            - Tap SAVE.
+            - Press and hold Old journal.
+            - Tap More options.
+            - Tap Archive.
+            - Tap Cycle.
+            - Tap Edit.
+            - Type "River path" into the notes field.
+            - Tap SAVE.
+            - Press Back.
+            - Tap Stretch.
+          expected: "The Stretch screen shows the reminder at 8:00 AM."
+          actual: "The Stretch screen shows the reminder at \"9:00 AM\"."
+          failure_step: "Step 5: Write the note for Stretch, from its screen"
+      - id: target-decimal-dropped
+        reference: {kind: entered, note: "the route types the target 7.5 with unit mi for Cycle, so a habit screen reading 75 mi is visibly wrong"}
+        reference_report:
+          summary: "The habit screen drops the decimal point of the target"
+          steps:
+            - Launch Loop Habit Tracker.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Stretch" into the name field.
+            - Tap Frequency.
+            - Tap the times-per-week option.
+            - Type "3" into the times per week field.
+            - Tap SAVE in the dialog.
+            - Tap Reminder.
+            - Tap DONE.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Measurable.
+            - Type "Cycle" into the name field.
+            - Type "mi" into the unit field.
+            - Type "7.5" into the target field.
+            - Tap SAVE.
+            - Tap Add habit.
+            - Tap Yes or No.
+            - Type "Old journal" into the name field.
+            - Tap SAVE.
+            - Press and hold Old journal.
+            - Tap More options.
+            - Tap Archive.
+            - Tap Cycle.
+          expected: "The Cycle screen shows the target \"7.5 mi\"."
+          actual: "The Cycle screen shows the target \"75 mi\"."
+          failure_step: "Step 4: Open Cycle and use Edit on its screen"
+
 drift:
   - id: uhabits-drift-add-label
     kind: relabel

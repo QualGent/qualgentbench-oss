@@ -50,4 +50,7 @@ traps: [birday-trap-no-year-fixed, birday-trap-anniversary-zodiac]
 # QUA-3954 pilot cases, added after this track was frozen.
 left_out: [birday-long-edit-family,
            birday-compound-rename-anniversary-rotation,
-           birday-compound-notes-through-search]
+           birday-compound-notes-through-search,
+           birday-v2-new-last-name,
+           birday-v2-new-friend,
+           birday-v2-correct-a-year]

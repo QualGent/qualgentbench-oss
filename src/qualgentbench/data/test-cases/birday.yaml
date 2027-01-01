@@ -97,6 +97,16 @@ known_behaviours:
     texts: ["Add to favorites"]
     symptoms: ["accessibility", "screen reader", "talkback", "announced", "content description",
                "content-desc", "label"]
+  # QUA-3954: found by a paid run on the clean build of birday-v2-correct-a-year, with the
+  # exception read from the device log. A real crash of upstream Birday, not a seeded one.
+  - id: favorites-to-home-fast-tap-crash
+    description: >-
+      A tap on the Overview bar of Favorites just after a tap on Home crashes the app: the
+      click handler navigates from a screen that is no longer the current one (upstream;
+      IllegalArgumentException, "Navigation action/destination ...
+      action_navigationFavorites_to_overviewFragment cannot be found").
+    patterns: ['navigation action/destination', 'action_navigationfavorites_to_overviewfragment']
+    symptoms: ["crash", "navigate", "navigation", "overview"]
 
 defects:
   # ── CRASH x3 ────────────────────────────────────────────────────────────────────────
@@ -139,7 +149,15 @@ defects:
     tier: L2
     marker: "capricorn"
     symptoms: ["capricorn", "wrong zodiac", "wrong sign", "zodiac is wrong", "zodiac sign is wrong",
-               "should be sagittarius", "not sagittarius", "instead of sagittarius"]
+               "should be sagittarius", "not sagittarius", "instead of sagittarius",
+               # QUA-3954: other wordings of a correct report
+               "incorrect sign", "sign is wrong", "sign is incorrect", "incorrect zodiac",
+               "zodiac is incorrect", "zodiac mismatch", "another sign", "next sign",
+               "next zodiac sign", "one sign", "sign does not match", "sign does not agree",
+               "sign does not fit", "not agree with the birth date",
+               "not agree with the date", "not match the birth date",
+               "not fit the birth date", "not fit his birth date", "not fit her birth date",
+               "wrong star sign", "incorrect star sign"]
   - id: favorite-born-year-off-by-one
     kind: display
     class: content-format    # the stored date (1992) is right; the Favorites row says "born in 1993"
@@ -147,7 +165,12 @@ defects:
     tier: L2
     marker: "born in 1993"
     symptoms: ["born in 1993", "1993", "wrong year", "wrong birth year", "birth year is wrong",
-               "off by one", "one year", "instead of 1992", "not 1992"]
+               "off by one", "one year", "instead of 1992", "not 1992",
+               # QUA-3954: other wordings of a correct report
+               "year too late", "year is too late", "year is off", "incorrect year",
+               "incorrect birth year", "birth year is incorrect", "year mismatch",
+               "adds a year", "year does not match", "not match the date",
+               "not match her birth date", "not match his birth date"]
   - id: astrology-on-anniversary
     kind: display
     class: widget-inventory    # an EXTRA element: the zodiac row on an anniversary's details screen
@@ -166,7 +189,14 @@ defects:
     tier: L3
     symptoms: ["old date", "not saved", "did not save", "unchanged",
                "still shows", "still january 21", "date did not change", "kept its date",
-               "edit was lost", "lost the edit", "reverted"]
+               "edit was lost", "lost the edit", "reverted",
+               # QUA-3954: other wordings of a correct report
+               "correction discarded", "correction was lost", "not persisted", "not applied",
+               "not stored", "not kept", "not updated", "no effect", "not take effect",
+               "discarded", "ignored", "change was lost", "edit is dropped",
+               "change is dropped", "old value", "previous value", "before the edit",
+               "original date", "still has", "keeps showing", "keeps its old",
+               "original value", "not reflected", "not stick", "not changed"]
 
   # ── NAVIGATION x2 ───────────────────────────────────────────────────────────────────
   - id: search-result-opens-unfiltered-row
@@ -196,7 +226,14 @@ defects:
     tier: L3
     symptoms: ["birthday instead", "saved as a birthday", "as a birthday", "wrong type",
                "type was lost", "type is wrong", "not an anniversary", "lost the type",
-               "after rotating", "after rotation", "reset"]
+               "after rotating", "after rotation", "reset",
+               # QUA-3954: other wordings of a correct report
+               "became a birthday", "becomes a birthday", "turned into a birthday",
+               "changed to a birthday", "an anniversary to a birthday", "is now a birthday",
+               "fields of a birthday", "no longer an anniversary", "incorrect type",
+               "type is incorrect", "type changed", "type switched",
+               "anniversary to birthday", "changed to birthday", "after the rotation",
+               "not survive", "phone was turned", "turning the phone"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The details screen's Notes OK runs on a worker thread instead of the main thread;
@@ -1122,3 +1159,267 @@ test_cases:
           expected: 'The details of Nadia Brandt open, with her birth date January 9, 1979.'
           actual: 'The wrong event opened: the details are those of "QASEED", the first event of the full list, not Nadia Brandt. A note written there is stored on that event.'
           failure_step: 'Step 3: Search for each of these events, open it from the results and write its note'
+
+  # ── PILOT, DESIGN V2 (QUA-3954) ────────────────────
+  # The difficulty comes from removed pointers, not from length. The steps say what to do and
+  # never what to check, and the expected outcome gives a rule and no value. Each defect is one
+  # declared above, so no APK changes. It shows on a screen, a field or an item that the route
+  # passes and that no step names, or its right value must be worked out. Correct reports in
+  # three wordings per defect are in data/paraphrases/journey.yaml (scripts/paraphrase_check.py).
+
+  # LIFECYCLE + two DISPLAY. The rotated edit form turns the anniversary into a birthday; the
+  # step asks only for a new last name. The details of Felix Wagner name the wrong zodiac sign
+  # for his date, and the Favorites row of Elena Rossi has the wrong birth year.
+  - id: birday-v2-new-last-name
+    name: Write notes, pick a favorite and enter a new last name
+    brief:
+      title: Keeping events up to date
+      intended_behavior: >-
+        Each event has a name, a date and a type, and may have a note and a star. The form
+        behind Edit event changes one of these and keeps the others, also while the phone is
+        turned. Details and favorites are drawn from the stored event.
+    steps:
+      - "Open the details of Felix Wagner, use Notes to write \"Likes chess\" and confirm with OK. Return to the event list."
+      - "Search for Rossi and add Elena Rossi to favorites with the star on her row. Open the Favorites screen, then return to the event list."
+      - "Search for Iris, open her details and use Edit event. Change the last name to \"Bauer Lang\", turn the phone to landscape and back to portrait, and save with Update event."
+      - "Search for Iris again, open her details, use Notes to write \"Order flowers\" and confirm with OK."
+      - "Review the screens you used."
+    expected_outcome: "The notes, the favorite and the new last name are saved. Nothing else about the events has changed."
+    not_evidence: ["Birth date", "Chinese sign:", "Next age:", "Zodiac sign:", "Event type",
+                   "\\d+", ".*<date>.*", "gemini", "cancer", "sheep", "goat"]
+    step_budget: 180
+    check:
+      steps: [launch, {tap: Felix Wagner}, wait, {tap: Notes}, {tap: favoritesNotes},
+              {type: Likes chess}, {tap: OK}, wait, {press: back}, wait, {tap: homeSearch},
+              {type: Rossi}, {press: back}, wait, {tap: Add to favorites}, wait, {tap: Favorites},
+              wait, {press: back}, wait, {tap: homeSearch}, {type: Iris}, wait,
+              {tap: eventPerson}, wait, {tap: Edit event}, wait, {tap: surnameEvent},
+              {type: Bauer Lang}, {rotate: landscape}, wait, {rotate: portrait}, wait,
+              {tap: positiveButton}, wait, {tap: homeSearch}, {type: Iris}, wait,
+              {tap: eventPerson}, wait, {tap: Notes}, {tap: favoritesNotes},
+              {type: Order flowers}, {tap: OK}, wait]
+      expect:
+        db: BirdayDB
+        query: "select group_concat(trim(name)||'|'||trim(surname)||'|'||type||'|'||originalDate||'|'||favorite||'|'||trim(coalesce(notes,'')), ';') from (select * from Event where trim(name) in ('Felix','Elena','Iris') order by trim(name));"
+        equals: "Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers"
+    bugs:
+      - id: zodiac-sign-shifted
+        marker: "capricorn"
+        reference: {kind: cross-check, note: "the same screen shows Felix Wagner's birth date, December 11, which is sagittarius, so a sign of capricorn contradicts it"}
+        reference_report:
+          summary: "The details screen shows the wrong zodiac sign for the birth date"
+          steps:
+            - Launch Birday.
+            - Tap Felix Wagner.
+          expected: "December 11 is sagittarius, so the details of Felix Wagner name sagittarius."
+          actual: "The details of Felix Wagner show \"Zodiac sign:\" \"capricorn\" for a birth date on December 11."
+          failure_step: "Step 1: Open the details of Felix Wagner"
+      - id: favorite-born-year-off-by-one
+        marker: "born in 1993"
+        reference: {kind: cross-check, note: "her row in the event list and her details say May 30, 1992, so a Favorites row with born in 1993 is visibly wrong"}
+        reference_report:
+          summary: "The Favorites screen shows a birth year that is one year too late"
+          steps:
+            - Launch Birday.
+            - Tap Felix Wagner.
+            - Tap Notes.
+            - Type "Likes chess" into the note field.
+            - Tap OK.
+            - Press Back.
+            - Type "Rossi" into the search field.
+            - Press Back.
+            - Tap Add to favorites.
+            - Tap Favorites.
+          expected: "Elena Rossi's row on the Favorites screen says \"born in 1992\"."
+          actual: "Elena Rossi's row on the Favorites screen says \"born in 1993\"."
+          failure_step: "Step 2: Add Elena Rossi to favorites and open the Favorites screen"
+      - id: type-reset-on-rotation
+        reference_report:
+          summary: "Editing an anniversary while the phone is rotated turns it into a birthday"
+          steps:
+            - Launch Birday.
+            - Tap Felix Wagner.
+            - Tap Notes.
+            - Type "Likes chess" into the note field.
+            - Tap OK.
+            - Press Back.
+            - Type "Rossi" into the search field.
+            - Press Back.
+            - Tap Add to favorites.
+            - Tap Favorites.
+            - Press Back.
+            - Type "Iris" into the search field.
+            - Tap the event in the results.
+            - Tap Edit event.
+            - Type "Bauer Lang" into the last name field.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Update event.
+            - Type "Iris" into the search field.
+            - Tap the event in the results.
+          expected: "The event of Iris stays an anniversary; only the last name changes."
+          actual: "After rotating the phone during the edit, the event was saved as a birthday: the details show \"Birth date\", \"Next age:\" and \"Zodiac sign:\" in place of the type Anniversary."
+          failure_step: "Step 4: Search for Iris again and open her details"
+
+  # DISPLAY x2. Both right values must be worked out from the date that was typed: the zodiac
+  # sign on the details screen and the birth year on the Favorites screen.
+  - id: birday-v2-new-friend
+    name: Add a birthday, write a note for it and make it a favorite
+    brief:
+      title: A new birthday in the list
+      intended_behavior: >-
+        A new event with a name and a date is listed under its month at once. Its own screen
+        gives what follows from the date and takes a note, and the star puts the event among the
+        favorites.
+    steps:
+      - "Use New event to add a birthday: first name \"Marta\", last name \"Silva\", date April 12, 1985."
+      - "Search for Marta, open her details, use Notes to write \"Likes tulips\" and confirm with OK. Return to the event list."
+      - "Add her to favorites with the star on her row and open the Favorites screen."
+      - "Go back to the event list, then review the screens you used."
+    expected_outcome: "Marta Silva is in the event list and on the Favorites screen, and her event has the note \"Likes tulips\"."
+    step_budget: 128
+    check:
+      steps: [launch, {tap: New event}, {tap: nameEvent}, {type: Marta}, {tap: surnameEvent},
+              {type: Silva}, {tap: dateEvent}, {tap: Switch to text input mode},
+              {tap: mtrl_picker_edit_text_date}, {type: "04/12/1985"}, {tap: OK}, wait,
+              {tap: positiveButton}, wait, {tap: homeSearch}, {type: Marta}, wait,
+              {tap: eventPerson}, wait, {tap: Notes}, {tap: favoritesNotes}, {type: Likes tulips},
+              {tap: OK}, wait, {press: back}, wait, {tap: Add to favorites}, wait,
+              {tap: Favorites}, wait, {press: back}, wait]
+      expect:
+        db: BirdayDB
+        query: "select group_concat(trim(name)||'|'||trim(surname)||'|'||type||'|'||originalDate||'|'||favorite||'|'||trim(coalesce(notes,'')), ';') from Event where trim(name)='Marta';"
+        equals: "Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips"
+    bugs:
+      - id: zodiac-sign-shifted
+        marker: "taurus"
+        reference: {kind: entered, note: "the route enters April 12 as the birth date, which is aries, so a sign of taurus is wrong"}
+        reference_report:
+          summary: "The details screen shows the wrong zodiac sign for the birth date"
+          steps:
+            - Launch Birday.
+            - Tap New event.
+            - Type "Marta" into the first name field.
+            - Type "Silva" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "04/12/1985" into the date field.
+            - Tap OK.
+            - Tap Insert event.
+            - Type "Marta" into the search field.
+            - Tap the event in the results.
+          expected: "April 12 is aries, so the details of Marta Silva name aries."
+          actual: "The details of Marta Silva show \"Zodiac sign:\" \"taurus\" for a birth date on April 12."
+          failure_step: "Step 2: Search for Marta and open her details"
+      - id: favorite-born-year-off-by-one
+        marker: "born in 1986"
+        reference: {kind: entered, note: "the route enters April 12, 1985, so a Favorites row with born in 1986 is visibly wrong"}
+        reference_report:
+          summary: "The Favorites screen shows a birth year that is one year too late"
+          steps:
+            - Launch Birday.
+            - Tap New event.
+            - Type "Marta" into the first name field.
+            - Type "Silva" into the last name field.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "04/12/1985" into the date field.
+            - Tap OK.
+            - Tap Insert event.
+            - Type "Marta" into the search field.
+            - Tap the event in the results.
+            - Tap Notes.
+            - Type "Likes tulips" into the note field.
+            - Tap OK.
+            - Press Back.
+            - Tap Add to favorites.
+            - Tap Favorites.
+          expected: "Marta Silva's row on the Favorites screen says \"born in 1985\"."
+          actual: "Marta Silva's row on the Favorites screen says \"born in 1986\"."
+          failure_step: "Step 3: Add her to favorites and open the Favorites screen"
+
+  # PERSISTENCE + two DISPLAY. The form closes as if saved and the date keeps its old year (two
+  # digits change places). The details of David Okafor name the wrong zodiac sign for his date,
+  # and the Favorites row of Elena Rossi has the wrong birth year.
+  - id: birday-v2-correct-a-year
+    name: Pick a favorite, correct a birth year and write a note
+    brief:
+      title: Correcting an event
+      intended_behavior: >-
+        A mistake in a date is put right in the form behind Edit event. The list, the details
+        and the ages all follow the new date. A note or a star on an event leaves its date
+        alone.
+    steps:
+      - "Search for Rossi and add Elena Rossi to favorites with the star on her row. Open the Favorites screen, then return to the event list."
+      - "Search for Okafor, open the details of David Okafor and use Edit event. Change the date to January 21, 1957 and save with Update event."
+      - "Search for Okafor again, open the details, use Notes to write \"Retired\" and confirm with OK."
+      - "Return to the event list, then review the screens you used."
+    expected_outcome: "The favorite, the correction and the note are saved, and no other event has changed."
+    not_evidence: ["Years: 52", "<date> - 51▶52 years"]
+    step_budget: 152
+    check:
+      steps: [launch, {tap: homeSearch}, {type: Rossi}, {press: back}, wait,
+              {tap: Add to favorites}, wait, {tap: Favorites}, wait, {press: back}, wait,
+              {tap: homeSearch}, {type: Okafor}, wait, {tap: eventPerson}, wait,
+              {tap: Edit event}, wait, {tap: dateEvent}, {tap: Switch to text input mode},
+              {tap: mtrl_picker_edit_text_date}, {type: "01/21/1957"}, {tap: OK}, wait,
+              {tap: positiveButton}, wait, {tap: homeSearch}, {type: Okafor}, wait,
+              {tap: eventPerson}, wait, {tap: Notes}, {tap: favoritesNotes}, {type: Retired},
+              {tap: OK}, wait, {press: back}, wait]
+      expect:
+        db: BirdayDB
+        query: "select group_concat(trim(name)||'|'||trim(surname)||'|'||originalDate||'|'||favorite||'|'||trim(coalesce(notes,'')), ';') from (select * from Event where trim(name) in ('David','Elena') order by trim(name));"
+        equals: "David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|"
+    bugs:
+      - id: zodiac-sign-shifted
+        marker: "pisces"
+        reference: {kind: cross-check, note: "the same screen shows David Okafor's birth date, January 21, which is aquarius, so a sign of pisces contradicts it"}
+        reference_report:
+          summary: "The details screen shows the wrong zodiac sign for the birth date"
+          steps:
+            - Launch Birday.
+            - Type "Rossi" into the search field.
+            - Press Back.
+            - Tap Add to favorites.
+            - Tap Favorites.
+            - Press Back.
+            - Type "Okafor" into the search field.
+            - Tap the event in the results.
+          expected: "January 21 is aquarius, so the details of David Okafor name aquarius."
+          actual: "The details of David Okafor show \"Zodiac sign:\" \"pisces\" for a birth date on January 21."
+          failure_step: "Step 2: Open the details of David Okafor"
+      - id: favorite-born-year-off-by-one
+        marker: "born in 1993"
+        reference: {kind: cross-check, note: "her row in the event list and her details say May 30, 1992, so a Favorites row with born in 1993 is visibly wrong"}
+        reference_report:
+          summary: "The Favorites screen shows a birth year that is one year too late"
+          steps:
+            - Launch Birday.
+            - Type "Rossi" into the search field.
+            - Press Back.
+            - Tap Add to favorites.
+            - Tap Favorites.
+          expected: "Elena Rossi's row on the Favorites screen says \"born in 1992\"."
+          actual: "Elena Rossi's row on the Favorites screen says \"born in 1993\"."
+          failure_step: "Step 1: Add Elena Rossi to favorites and open the Favorites screen"
+      - id: edit-not-saved
+        reference_report:
+          summary: "A corrected date is not saved: the event keeps its old date"
+          steps:
+            - Launch Birday.
+            - Type "Rossi" into the search field.
+            - Press Back.
+            - Tap Add to favorites.
+            - Tap Favorites.
+            - Press Back.
+            - Type "Okafor" into the search field.
+            - Tap the event in the results.
+            - Tap Edit event.
+            - Tap the date field.
+            - Tap Switch to text input mode.
+            - Type "01/21/1957" into the date field.
+            - Tap OK.
+            - Tap Update event.
+          expected: "The row of David Okafor shows January 21, 1957 - 69▶70 years."
+          actual: "The form closed as if saved, but the row of David Okafor still shows \"January 21, 1975 - 51▶52 years\"."
+          failure_step: "Step 3: Search for Okafor again"

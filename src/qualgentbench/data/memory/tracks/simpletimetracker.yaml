@@ -50,4 +50,7 @@ traps: [stt-trap-tag-wontfix, stt-trap-statistics-share, stt-trap-add-card]
 # QUA-3954 pilot cases, added after this track was frozen.
 left_out: [stt-long-edit-activity-settings,
            stt-compound-rename-rotation,
-           stt-long-timers-across-restart]
+           stt-long-timers-across-restart,
+           stt-v2-cooking-dinner,
+           stt-v2-reading-and-email,
+           stt-v2-third-activity]
