@@ -79,13 +79,13 @@ file that lists no defect; without a flags file every defect is on, as in the ot
 `build_app.py cratewise --unit-test` runs `RouteTest.kt` on the host (Robolectric, no device).
 It walks one route per defect twice, flag off and flag on, and fails when the clean route
 fires a marker, when the seeded route fires another set than its own id, or when no screen
-differs. It covers 30 of the 31 defects: `show-more-hangs-on-last-page` blocks the thread of
+differs. It covers 31 of the 32 defects: `show-more-hangs-on-last-page` blocks the thread of
 the test itself and needs a device. The host sees a whole screen at once, so it does not
 replace the derive on a device.
 
 ## The defects
 
-31 defects. `kind` is how a case scores it: `functional` breaks the expected outcome,
+32 defects. `kind` is how a case scores it: `functional` breaks the expected outcome,
 `display` leaves the outcome true and shows a wrong text. `hard_type` says why we expect it to
 be hard.
 
@@ -99,6 +99,7 @@ be hard.
 | `invoice-paid-pays-same-day` | persistence | functional | side-effect | Invoices | two orders, one button; the count and the sum drop by two invoices |
 | `order-takes-stock-of-other-size` | persistence | functional | side-effect | Catalog | the sizes have their own stock |
 | `phone-save-stops-updates` | persistence | functional | side-effect | Account | the switch is on the same screen |
+| `order-drops-po-number-with-note` | persistence | functional | absence | order | the number was typed in the checkout, and the review shows it |
 | `volume-discount-above-ten` | persistence | functional | derived-value | cart, review, order | the product says "10 units or more 5% off" |
 | `cancel-restocks-first-line-only` | persistence | functional | derived-value | Catalog | the cancel screen says that all products go back into stock |
 | `pickup-keeps-express-fee` | persistence | functional | state-dependent | review, order | the shipping step says that Pickup is free |
@@ -124,11 +125,85 @@ be hard.
 | `cancelled-order-says-refunded` | content-format | display | loud | order | the order was cancelled a moment ago |
 
 Per hard type: side-effect 7, derived-value 6, cross-screen 5, state-dependent 4, lifecycle 3,
-permission 2, absence 1, loud 3.
+permission 2, absence 2, loud 3.
+
+## Why a model may miss each defect
+
+The pilots show what a model does well: it reads the list of elements and compares each value
+with what it typed. Each line says why that is not enough here. These lines are a hypothesis.
+No model has run on this app yet.
+
+- `cart-remove-resets-next-line`: The agent checks the line that it removed. The next line has a value that was right a moment ago.
+- `coupon-clears-note`: The agent looks at the amounts after a coupon. The note is another row, and "No note" is a normal text.
+- `address-edit-moves-default`: The agent reads back the phone number that it typed. The mark of the default is on a screen that it only passes.
+- `address-delete-removes-orders`: The screen shows no wrong value. Three rows and a count are missing, and the agent did not type them.
+- `limit-change-hits-role`: The changed member is right. The other limits are seed data, so there is nothing typed to compare them with.
+- `invoice-paid-pays-same-day`: The chosen invoice is gone, as expected. Only the count or the sum tells that a second one is gone too.
+- `order-takes-stock-of-other-size`: The stock of the other size is a normal number. Only a memory of the earlier list shows that it moved.
+- `phone-save-stops-updates`: Easy baseline: the switch is one row below the saved field on the same screen.
+- `order-drops-po-number-with-note`: Partly an easy baseline: the value was typed. But the review shows it, and only the stored order lacks it.
+- `volume-discount-above-ten`: The discount row has an amount that looks right. The agent must calculate it from two lines.
+- `cancel-restocks-first-line-only`: The stock did not change, which looks like nothing happened. The rule is a sentence on the cancel screen.
+- `pickup-keeps-express-fee`: Fee and total agree with each other. The agent must remember that Pickup is free.
+- `next-order-copies-note`: The note is the agent's own text, so it looks familiar. It is wrong only because it is on the second order.
+- `reorder-keeps-old-price`: The cart agrees with the old order that the agent just read. The price of today is on another screen.
+- `rotation-resets-shipping`: Probably easy: the pilots show that models check what they chose before a rotation.
+- `rotation-clears-address-phone`: The agent checks the street that it typed. The phone number was there before and was never touched.
+- `restart-caps-quantities`: Probably easy: the agent typed 14 and 12. Small quantities stay right, which hides it a little.
+- `order-search-apostrophe-crash`: Easy baseline: the app closes.
+- `show-more-hangs-on-last-page`: Easy baseline: the app freezes.
+- `review-tax-before-coupon`: The label says 8% and the total is right. Only the sum of the rows, or 8% of the discounted goods, shows the fault.
+- `due-days-off-across-months`: Two invoices of the same list are right. The third needs a calendar calculation, and it is wrong by one day.
+- `order-list-counts-two-lines`: Orders with one or two products are right. The agent must add up three quantities from another screen.
+- `report-share-counts-cancelled`: Every share is a normal number and the order of the rows is right. Only the sum of the shares shows the fault.
+- `top-products-sorted-as-text`: Each product has its right amount. The agent must compare the places with each other.
+- `catalog-shows-previous-price`: The price is seed data. The agent passes the list to reach the product, and both prices look normal.
+- `receipt-date-in-utc`: The date is seed data, one day off, on a second screen about the same order.
+- `confirmation-shows-default-address`: Medium: the address was chosen and not typed, and it is one word in a sentence of praise and amounts.
+- `confirmation-arrival-counts-weekend`: The day is calculated by the app. The agent must remember the day from the shipping step.
+- `home-spent-skips-today`: The amount is unchanged, which looks stable. The agent must expect it to grow.
+- `status-filter-shows-team-orders`: Every row is a true order with the right status. The fault is that this account must not see them.
+- `viewer-sees-product-price`: A price on a product is normal. It is wrong only for the role of this account.
+- `cancelled-order-says-refunded`: Easy baseline: one wrong word, right after the action.
+
+## Planned: defects that only the picture shows
+
+Status: design only, nothing is built. A new `hard_type`, `visual`: a person sees the fault at
+once, and no text in the view hierarchy changes.
+
+| id | what a person sees | how it is made |
+|---|---|---|
+| `visual-total-over-tax` | on the review, the Total row is drawn over the Tax row | a negative margin when there is a coupon |
+| `visual-cart-name-cut` | the size at the end of a long product name is cut off in the cart | a fixed width without an ellipsis |
+| `visual-save-has-trash-icon` | the button that saves an address has the trash icon | the wrong drawable |
+| `visual-milk-picture-is-coffee` | the picture of the milk products is a coffee bag | the wrong picture for a category |
+| `visual-paid-in-red` | a paid invoice has the colour of a late one | the colours are swapped |
+| `visual-place-order-looks-off` | the button that places the order looks switched off and works | the colours of the off state |
+| `visual-amount-out-of-line` | the amount of the third product is not in the column of the others | a wrong gravity from the third row |
+| `visual-button-under-tabs` | the last button of an order is half hidden behind the bottom tabs | the page does not end above the tabs |
+| `visual-white-note` | the note of an order is white on white | the text has the colour of the card |
+
+The correct app must first get these pictures, icons and colours.
+
+Proof. `derive_journey.py` today demands a marker in the text difference, which such a defect
+cannot have. The `bugs:` entry of a case gets `visual: {step: N, region: [left, top, right,
+bottom]}`, with the step of the route and a region as fractions of the screen. The derive then
+demands, in every trial:
+
+1. the `fired` marker of the defect on the seeded version, and none on the clean version;
+2. no text difference at that step, except for texts that another defect of the case claims;
+3. a picture difference in the region: at least 2% of its pixels differ by more than 40 of 255 in
+   one channel between the clean and the seeded version;
+4. less than 0.1% of such pixels between two clean trials, so that the region is stable.
+
+Scoring does not change. A visual defect has no marker and no measured text, so a report is
+credited by the symptom phrases only. Each phrase must name the element and the fault
+("total overlaps the tax"). A general phrase such as "overlapping text" is not in the list, because
+a guesser could spray it.
 
 ## The cases
 
-24 cases. Together they use all 31 defects. The steps are goals, the expected outcome is a rule,
+25 cases. Together they use all 32 defects. The steps are goals, the expected outcome is a rule,
 and neither one names a value that a defect breaks.
 
 | case | user | functional defect | display defects |
@@ -157,6 +232,7 @@ and neither one names a value that a defect breaks.
 | `cw-evening-orders` | Dana | — | `receipt-date-in-utc`, `due-days-off-across-months` |
 | `cw-cocoa-for-the-bakery` | Priya | — | `confirmation-shows-default-address`, `confirmation-arrival-counts-weekend`, `home-spent-skips-today` |
 | `cw-no-napkins-this-week` | Priya | — | `cancelled-order-says-refunded`, `catalog-shows-previous-price` |
+| `cw-note-and-number` | Grace | `order-drops-po-number-with-note` | `order-list-counts-two-lines` |
 
 What we learned while we wrote them, before any device time:
 
