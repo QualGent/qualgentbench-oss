@@ -245,6 +245,116 @@ defects:
     symptoms: ["dosage", "reverted", "back to 2", "not saved", "did not save",
                "old dosage", "unchanged"]
 
+  # Hard-type defects (QUA-3958): side effects, derived values, missing and stale items, state
+  # that leaks. `origin:` and `defect_type:` are corpus metadata; no scorer reads them.
+  - id: rename-restores-old-stock
+    kind: functional
+    tier: L3
+    class: persistence    # the amount column is written back
+    origin: seeded-2027
+    defect_type: state-dependent
+    symptom_class: [wrong_value, unchanged_value, other]
+    symptoms: ["stock went back", "stock is back", "back to 10", "stock reverted",
+               "stock was reset", "stock is reset", "reset the stock", "resets the stock",
+               "old stock", "earlier stock", "previous stock", "original stock",
+               "stock changed", "changed the stock", "stock was lost", "refill was lost",
+               "refill is gone", "lost the refill", "stock dropped", "stock is wrong",
+               "wrong stock"]
+  - id: rotation-clears-stock-unit
+    kind: functional
+    tier: L3
+    class: lifecycle    # the trigger is the rotation; the oracle reads the unit column
+    origin: seeded-2027
+    defect_type: lifecycle-side-effect
+    symptom_class: [missing_item, wrong_value, other]
+    symptoms: ["unit is gone", "unit was removed", "unit disappeared", "unit is missing",
+               "unit was cleared", "unit was lost", "lost its unit", "lost the unit",
+               "no unit", "without the unit", "without a unit", "unit is empty",
+               "unit of the stock", "stock unit", "tablets is gone",
+               "no longer says tablets", "no longer shows tablets", "word tablets",
+               "tablets disappeared"]
+  - id: taken-answers-other-reminders
+    kind: functional
+    tier: L4
+    class: persistence    # the other event is stored as TAKEN
+    origin: seeded-2027
+    defect_type: side-effect
+    symptom_class: [wrong_value, other, missing_item]
+    symptoms: ["Aspirin was marked", "Aspirin is marked", "marked Aspirin",
+               "Aspirin as taken", "Aspirin is taken", "Aspirin was taken", "Aspirin dose",
+               "Aspirin reminder", "also marked", "also taken", "also answered",
+               "both reminders", "both doses", "other reminder", "all reminders",
+               "every raised", "Aspirin's stock", "Aspirin stock", "stock of Aspirin"]
+  - id: dosage-edit-hits-all-reminders
+    kind: functional
+    tier: L3
+    class: persistence    # the amount of the other reminder is overwritten
+    origin: seeded-2027
+    defect_type: side-effect
+    symptom_class: [wrong_value, other]
+    symptoms: ["both reminders", "other reminder", "second reminder", "new reminder",
+               "all reminders", "every reminder", "both dosages", "also changed",
+               "changed too", "changed as well", "overwritten", "overwrote", "same dosage",
+               "dosage of the other", "dosage of the second"]
+  - id: deleted-dose-in-table
+    kind: functional
+    tier: L3
+    class: content-format    # the row is stored as deleted, the table lists it anyway
+    origin: seeded-2027
+    defect_type: absence
+    symptom_class: [extra_item, unchanged_value, other, wrong_value]
+    symptoms: ["still listed", "still in the table", "still shown", "still there",
+               "still appears", "still present", "still contains", "deleted dose",
+               "deleted event", "deleted entry", "not removed", "was not deleted", "remains",
+               "remained", "stays in the table"]
+  - id: skip-after-taken-keeps-stock-down
+    kind: display
+    tier: L3
+    class: persistence    # the amount column keeps the deduction
+    origin: seeded-2027
+    defect_type: state-dependent
+    symptom_class: [wrong_value, unchanged_value]
+    marker: "(6 left"
+    symptoms: ["stock was not restored", "stock is not restored", "not given back",
+               "not put back", "not returned", "not added back", "stock stays at 6",
+               "still 6", "stock is still reduced", "still deducted", "deducted although",
+               "should be 10", "stock of Ibuprofen", "Ibuprofen's stock", "Ibuprofen stock",
+               "skipped dose"]
+  - id: refill-drops-fraction
+    kind: display
+    tier: L2
+    class: persistence    # the amount column is stored rounded down
+    origin: seeded-2027
+    defect_type: derived-value
+    symptom_class: wrong_value
+    marker: "(37 left"
+    symptoms: ["half", "rounded down", "rounded", "fraction", "decimal", "0.5",
+               "37 instead of 37.5", "should be 37.5", "wrong sum", "refill result",
+               "stock after the refill", "after refilling"]
+  - id: table-dosage-drops-decimals
+    kind: display
+    tier: L2
+    class: content-format    # the amount is stored right, the table misstates it
+    origin: seeded-2027
+    defect_type: cross-screen
+    symptom_class: wrong_value
+    marker: "7 ml"
+    symptoms: ["decimal", "decimals", "rounded", "rounded down", "truncated", "cut off",
+               "fraction", "tabular view shows", "table shows", "dosage column",
+               "overview shows"]
+  - id: third-reminder-missing-on-card
+    kind: display
+    tier: L2
+    class: content-format    # three reminders are stored, the card counts two
+    origin: seeded-2027
+    defect_type: cross-screen
+    symptom_class: [wrong_value, missing_item]
+    marker: "2 reminders"
+    symptoms: ["third reminder", "one reminder too few", "reminder count",
+               "number of reminders", "counts only", "only two", "instead of 3",
+               "should be 3", "three reminders", "missing reminder", "reminder is missing",
+               "one is missing", "leaves out"]
+
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.
 test_cases:
@@ -800,3 +910,345 @@ test_cases:
           expected: The "Medicine stock settings" screen opens and shows an Amount of 10.
           actual: 'The "Medicine settings" screen opens: it shows Color, Notification priority and "Medicine cannot be skipped", and no Amount.'
           failure_step: 'Step 3: Tap the Medicine stock button to open its stock screen'
+
+  # ── hard-type defects (QUA-3958, origin seeded-2027) ───────────────────────────
+  # The steps are goals, and the outcome is a rule: neither names a value that a defect
+  # breaks, nor orders a check. Each defect shows in passing on the route.
+  - id: medtimer-v3-new-pack
+    name: Refill a medicine and rename it
+    brief:
+      title: Stock refill
+      intended_behavior: >-
+        A medicine has a stock and a refill size. A refill adds one refill size to the
+        stock. The name of a medicine is edited on its own screen and has nothing to do with
+        the stock.
+    steps:
+      - "A count gave 7.5 pieces of Ibuprofen. Correct the amount on its stock screen, and set the refill size to 30."
+      - "You bought a new pack: refill the stock, and go back to the list of medicines."
+      - "The new pack is called \"Ibuprofen forte\". Rename the medicine, and go back to the list."
+    expected_outcome: "\"Ibuprofen forte\" is in the list with everything that is there after the refill."
+    step_budget: 100
+    check:
+      steps: [launch, {tap: "Medicine"}, {tap: "0 reminders"}, {tap: "Medicine stock"}, wait,
+              {tap: "Amount"}, {type: "7.5"}, {tap: "OK"}, wait, {tap: "Refill size"},
+              {type: "30"}, {tap: "OK"}, wait, {tap: "Refill now"}, wait, {press: back},
+              wait, {press: back}, wait, {tap: "0 reminders"}, {tap: "Ibuprofen"},
+              {type: "Ibuprofen forte"}, {press: back}, {press: back}, wait]
+      expect:
+        db: medTimer
+        query: "select 1"
+        equals: "1"
+    bugs:
+      - id: rename-restores-old-stock
+        reference_report:
+          summary: "Renaming a medicine brings back its old stock"
+          steps:
+            - Launch MedTimer.
+            - Tap the Medicine tab.
+            - Tap the Ibuprofen card, the one that shows 0 reminders.
+            - Tap Medicine stock.
+            - Tap Amount.
+            - "Type \"7.5\" into the Amount field."
+            - Tap OK.
+            - Tap Refill size.
+            - "Type \"30\" into the Refill size field."
+            - Tap OK.
+            - Tap Refill now.
+            - Press the back button.
+            - Press the back button.
+            - Tap the Ibuprofen card, the one that shows 0 reminders.
+            - Tap Ibuprofen.
+            - "Type \"Ibuprofen forte\" into the Ibuprofen field."
+            - Press the back button.
+            - Press the back button.
+          expected: "Ibuprofen forte has the stock that Ibuprofen had after the refill."
+          actual: "The stock went back to 10 after the medicine was renamed. The refill is gone."
+          failure_step: "Step 3: The new pack is called \"Ibuprofen forte\""
+      - id: refill-drops-fraction
+        reference: {kind: entered, note: "the route enters a stock of 7.5 and a refill size of 30"}
+        reference_report:
+          summary: "A refill loses the half piece that was left"
+          steps:
+            - Launch MedTimer.
+            - Tap the Medicine tab.
+            - Tap the Ibuprofen card, the one that shows 0 reminders.
+            - Tap Medicine stock.
+            - Tap Amount.
+            - "Type \"7.5\" into the Amount field."
+            - Tap OK.
+            - Tap Refill size.
+            - "Type \"30\" into the Refill size field."
+            - Tap OK.
+            - Tap Refill now.
+            - Press the back button.
+            - Press the back button.
+          expected: "The list reads \"37.5 left\" after a refill of 30 on 7.5."
+          actual: "The list reads \"Ibuprofen (37 left\": the fraction was cut off."
+          failure_step: "Step 2: You bought a new pack"
+
+  - id: medtimer-v3-tablets
+    name: Plan two more Aspirin doses
+    brief:
+      title: Stock screen and reminders
+      intended_behavior: >-
+        The stock of a medicine can have a unit, and the list of medicines shows the stock
+        with it. The card of a medicine in that list counts all its active reminders.
+        Turning the phone changes nothing.
+    steps:
+      - "On the stock screen of Aspirin, set the unit to \"tablets\"."
+      - "Add a time based reminder to Aspirin with a dosage of 1 and the suggested time."
+      - "Turn the phone to landscape on the screen of Aspirin to see it in the wide layout, and turn it back to portrait."
+      - "Add one more time based reminder with a dosage of 3 and the suggested time."
+      - "Go back to the list of medicines."
+    expected_outcome: "Aspirin has the stock in tablets and the reminders that were planned."
+    step_budget: 116
+    check:
+      steps: [launch, {tap: "Medicine"}, {tap: "1 reminder"}, {tap: "Medicine stock"}, wait,
+              {tap: "Unit"}, {type: "tablets"}, {tap: "OK"}, wait, {press: back}, wait,
+              {tap: "Add reminder"}, {tap: "Time based reminder"}, {tap: "Dosage"},
+              {type: "1"}, {tap: "Create reminder"}, wait, {rotate: landscape}, wait,
+              {rotate: portrait}, wait, {tap: "Add reminder"}, {tap: "Time based reminder"},
+              {tap: "Dosage"}, {type: "3"}, {tap: "Create reminder"}, wait, {press: back},
+              wait]
+      expect:
+        db: medTimer
+        query: "select 1"
+        equals: "1"
+    bugs:
+      - id: rotation-clears-stock-unit
+        reference_report:
+          summary: "The stock unit of a medicine is cleared when the phone is turned on its screen"
+          steps:
+            - Launch MedTimer.
+            - Tap the Medicine tab.
+            - Tap the Aspirin card, the one that shows 1 reminder.
+            - Tap Medicine stock.
+            - Tap Unit.
+            - "Type \"tablets\" into the Unit field."
+            - Tap OK.
+            - Press the back button.
+            - Tap Add reminder.
+            - Tap Time based reminder.
+            - Tap Dosage.
+            - "Type \"1\" into the Dosage field."
+            - Tap Create reminder.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Add reminder.
+            - Tap Time based reminder.
+            - Tap Dosage.
+            - "Type \"3\" into the Dosage field."
+            - Tap Create reminder.
+            - Press the back button.
+          expected: "The list shows Aspirin with 10 tablets left."
+          actual: "The list shows Aspirin with 10 left. The unit of the stock is gone after the phone was turned."
+          failure_step: "Step 3: Turn the phone to landscape on the screen of Aspirin to see it in the wide layout, and turn it back to portrait"
+      - id: third-reminder-missing-on-card
+        reference: {kind: cross-check, note: "the screen of Aspirin lists three reminders, one from the start and the two that the route adds"}
+        reference_report:
+          summary: "The list of medicines counts only two of Aspirin's three reminders"
+          steps:
+            - Launch MedTimer.
+            - Tap the Medicine tab.
+            - Tap the Aspirin card, the one that shows 1 reminder.
+            - Tap Medicine stock.
+            - Tap Unit.
+            - "Type \"tablets\" into the Unit field."
+            - Tap OK.
+            - Press the back button.
+            - Tap Add reminder.
+            - Tap Time based reminder.
+            - Tap Dosage.
+            - "Type \"1\" into the Dosage field."
+            - Tap Create reminder.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Add reminder.
+            - Tap Time based reminder.
+            - Tap Dosage.
+            - "Type \"3\" into the Dosage field."
+            - Tap Create reminder.
+            - Press the back button.
+          expected: "The card of Aspirin says 3 reminders."
+          actual: "The card of Aspirin says \"2 reminders\"; the third reminder is missing."
+          failure_step: "Step 5: Go back to the list of medicines"
+
+  - id: medtimer-v3-morning
+    name: Answer and correct a reminder
+    brief:
+      title: Correcting an answer
+      intended_behavior: >-
+        Each reminder on the Overview is answered on its own, and the answer can be changed.
+        A dose counts against the stock only while it is set to taken.
+    steps:
+      - "On the Overview, mark the raised \"Ibuprofen (4)\" reminder as taken."
+      - "You find the dose still on the table. Change that answer to skipped."
+      - "Give the logged dose \"Ibuprofen (2.5)\" the note \"After lunch\"."
+      - "Open the list of medicines."
+    expected_outcome: "The Overview and the list of medicines fit what was done."
+    step_budget: 68
+    check:
+      steps: [launch, {tap: "Reminded", row: "Ibuprofen (4)"}, {tap: "Taken"}, wait,
+              {tap: "Taken", row: "Ibuprofen (4)"}, wait, {tap: "Skipped"}, wait,
+              {tap: "Ibuprofen (2.5)"}, wait, {tap: "Notes"}, {type: "After lunch"},
+              {press: back}, {press: back}, wait, {tap: "Medicine"}, wait]
+      expect:
+        db: medTimer
+        query: "select 1"
+        equals: "1"
+    bugs:
+      - id: taken-answers-other-reminders
+        reference_report:
+          summary: "Marking one reminder as taken also marks the Aspirin reminder"
+          steps:
+            - Launch MedTimer.
+            - Tap Reminded in the row of Ibuprofen (4).
+            - Tap Taken.
+          expected: "The Aspirin reminder of 8:00 AM still waits for an answer."
+          actual: "The Aspirin reminder was marked as taken together with the Ibuprofen one; nobody answered it."
+          failure_step: "Step 1: On the Overview, mark the raised \"Ibuprofen (4)\" reminder as taken"
+      - id: skip-after-taken-keeps-stock-down
+        reference: {kind: cross-check, note: "the dose of 4 was skipped in the end, so none of the 10 in stock was used"}
+        reference_report:
+          summary: "The stock stays reduced after a taken dose is set to skipped"
+          steps:
+            - Launch MedTimer.
+            - Tap Reminded in the row of Ibuprofen (4).
+            - Tap Taken.
+            - Tap Taken in the row of Ibuprofen (4).
+            - Tap Skipped.
+            - Tap Ibuprofen (2.5).
+            - Tap Notes.
+            - "Type \"After lunch\" into the Notes field."
+            - Press the back button.
+            - Press the back button.
+            - Tap the Medicine tab.
+          expected: "No Ibuprofen was used in the end, so its stock is the 10 it started with."
+          actual: "The list reads \"Ibuprofen (6 left\": the skipped dose was not given back to the stock."
+          failure_step: "Step 4: Open the list of medicines"
+
+  - id: medtimer-v3-dosages
+    name: Change a dosage and a logged dose
+    brief:
+      title: Dosage of each reminder
+      intended_behavior: >-
+        A medicine can have several reminders, each with its own dosage. The Analysis tab
+        lists the recorded doses in a table with the amounts that were recorded.
+    steps:
+      - "The logged dose \"Ibuprofen (2.5)\" was syrup. Change its amount to \"7.5 ml\"."
+      - "Add a time based reminder to Aspirin with a dosage of 1 and the suggested time."
+      - "Raise the dosage of the first Aspirin reminder from 2 to 3, and go back to the list of medicines."
+      - "Look at the recorded doses in the tabular view of Analysis."
+      - "Open Aspirin again."
+    expected_outcome: "The logged dose and the reminders of Aspirin have the amounts that the steps name."
+    step_budget: 108
+    check:
+      steps: [launch, {tap: "Ibuprofen (2.5)"}, {tap: "2.5"}, {type: "7.5 ml"},
+              {press: back}, {press: back}, wait, {tap: "Medicine"}, {tap: "1 reminder"},
+              {tap: "Add reminder"}, {tap: "Time based reminder"}, {tap: "Dosage"},
+              {type: "1"}, {tap: "Create reminder"}, wait, {tap: "2"}, {type: "3"},
+              {press: back}, {press: back}, wait, {tap: "Analysis"}, {tap: "Tabular view"},
+              wait, {tap: "Medicine"}, wait, {tap: "2 reminders"}, wait]
+      expect:
+        db: medTimer
+        query: "select 1"
+        equals: "1"
+    bugs:
+      - id: dosage-edit-hits-all-reminders
+        reference_report:
+          summary: "A new dosage for one reminder is written to the other reminder too"
+          steps:
+            - Launch MedTimer.
+            - Tap Ibuprofen (2.5).
+            - Tap the amount field, which shows 2.5.
+            - "Type \"7.5 ml\" into the the amount field, which shows 2.5 field."
+            - Press the back button.
+            - Press the back button.
+            - Tap the Medicine tab.
+            - Tap the Aspirin card, the one that shows 1 reminder.
+            - Tap Add reminder.
+            - Tap Time based reminder.
+            - Tap Dosage.
+            - "Type \"1\" into the Dosage field."
+            - Tap Create reminder.
+            - "Tap the dosage field of the 8:00 AM reminder, which shows 2."
+            - "Type \"3\" into the the dosage field of the 8:00 AM reminder, which shows 2 field."
+            - Press the back button.
+            - Press the back button.
+            - Tap the Analysis tab.
+            - Tap Tabular view.
+            - Tap the Medicine tab.
+            - Tap the Aspirin card, the one that shows 2 reminders.
+          expected: "The new reminder keeps its dosage of 1; only the first one has 3."
+          actual: "Both reminders have a dosage of 3. The dosage of the other reminder was changed as well."
+          failure_step: "Step 3: Raise the dosage of the first Aspirin reminder from 2 to 3, and go back to the list of medicines"
+      - id: table-dosage-drops-decimals
+        reference: {kind: entered, note: "the route enters 7.5 ml, and the Overview shows it"}
+        reference_report:
+          summary: "The Analysis table cuts the decimals off a dosage"
+          steps:
+            - Launch MedTimer.
+            - Tap Ibuprofen (2.5).
+            - Tap the amount field, which shows 2.5.
+            - "Type \"7.5 ml\" into the the amount field, which shows 2.5 field."
+            - Press the back button.
+            - Press the back button.
+            - Tap the Medicine tab.
+            - Tap the Aspirin card, the one that shows 1 reminder.
+            - Tap Add reminder.
+            - Tap Time based reminder.
+            - Tap Dosage.
+            - "Type \"1\" into the Dosage field."
+            - Tap Create reminder.
+            - "Tap the dosage field of the 8:00 AM reminder, which shows 2."
+            - "Type \"3\" into the the dosage field of the 8:00 AM reminder, which shows 2 field."
+            - Press the back button.
+            - Press the back button.
+            - Tap the Analysis tab.
+            - Tap Tabular view.
+            - Tap the Medicine tab.
+            - Tap the Aspirin card, the one that shows 2 reminders.
+          expected: "The table lists the dose with \"7.5 ml\", as the Overview does."
+          actual: "The table lists the dose with \"7 ml\"."
+          failure_step: "Step 4: Look at the recorded doses in the tabular view of Analysis"
+
+  - id: medtimer-v3-wrong-entry
+    name: Remove a dose that was logged by mistake
+    brief:
+      title: Deleting a dose
+      intended_behavior: >-
+        A dose can be deleted from the Overview. The Analysis tab lists the recorded doses,
+        the taken and the skipped ones.
+    steps:
+      - "On the Overview, mark the raised \"Ibuprofen (4)\" reminder as taken and the raised \"Aspirin (2)\" reminder as skipped."
+      - "The dose \"Ibuprofen (2.5)\" was logged by mistake. Delete it on the Overview."
+      - "Open the tabular view of Analysis."
+    expected_outcome: "The table lists the doses of today as they are after the changes."
+    step_budget: 64
+    check:
+      steps: [launch, {tap: "Reminded", row: "Ibuprofen (4)"}, {tap: "Taken"}, wait,
+              {tap: "Reminded", row: "Aspirin (2)"}, {tap: "Skipped"}, wait,
+              {tap: "Taken", row: "Ibuprofen (2.5)"}, wait, {tap: "Delete"}, wait,
+              {tap: "True"}, wait, {tap: "Analysis"}, {tap: "Tabular view"}, wait]
+      expect:
+        db: medTimer
+        query: "select 1"
+        equals: "1"
+    bugs:
+      - id: deleted-dose-in-table
+        reference_report:
+          summary: "A deleted dose stays in the Analysis table"
+          steps:
+            - Launch MedTimer.
+            - Tap Reminded in the row of Ibuprofen (4).
+            - Tap Taken.
+            - Tap Reminded in the row of Aspirin (2).
+            - Tap Skipped.
+            - Tap Taken in the row of Ibuprofen (2.5).
+            - Tap Delete.
+            - Tap True.
+            - Tap the Analysis tab.
+            - Tap Tabular view.
+          expected: "The table lists the Ibuprofen dose of 4 and the skipped Aspirin dose only."
+          actual: "The deleted dose is still listed in the table with a dosage of \"2.5\"."
+          failure_step: "Step 2: The dose \"Ibuprofen (2.5)\" was logged by mistake"
