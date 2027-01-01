@@ -1081,7 +1081,16 @@ except the cases in `EVIDENCE_BEFORE_RULE`, and a warning elsewhere.
 
 **Evidence.**
 
-@@EVIDENCE@@
+- 2,811-episode regression set (no symptom fields; 29 episodes with two defects), scorer 16
+  against 17 on the same corpus: no verdict field and no report label moved.
+- 338 saved brief-5/6/7 pilot episodes, 18 of them with two defects: nothing moved.
+- The two 24-episode pilots of cases with several defects: 2 episodes moved, each a miss
+  that became a catch. Design v1: 20 to 21 of 23 (the edit that was not saved, by
+  `quoted_echo`; before, a consequence), and that case is now completed. Design v2: 22 to 23
+  of 34 (the second label, by `also_matched`). No false report was added or removed, and no
+  clean episode moved.
+- `journey_adversary_check.py` (public corpus, with the held-out split, and the design-v2
+  cases) and `quality_adversary_check.py`: every guesser earns 0.
 
 ### Brief 6: the full path of the findings file (QUA-3888)
 
