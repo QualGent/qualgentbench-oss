@@ -71,6 +71,15 @@ episodes, and none of them needs a device to catch:
               starting with an action verb, from app launch, not the summary repeated).
               It also may not name the defect id: it is written in a tester's words.
               Public and held-out alike (error). A defect no case seeds needs none.
+  genericev   an evidence text of a seeded defect that can credit an unrelated report
+              (QUA-3956): (a) a marker, measured text or blocking text that the CLEAN
+              build's recorded screens of the same case show too (`screens.clean` in the
+              truth row), so a report that quotes a correct value is credited; or (b) one
+              that is only a number, clock time or duration, or has at most three
+              characters (`10:02`, `9:00 AM`, `2h`), the blocking defect's missing
+              strings included. An ERROR on a public case that seeds two or more defects
+              (cases written since QUA-3956), except the ids in
+              `EVIDENCE_BEFORE_RULE`; a warning on every other case.
   budget      a `step_budget` below 2.5 times the reference route's length
               (`len(check.steps)`): an agent also reads the screen between actions, so a
               tight budget turns a correct run into a truncation (QUA-3951) (warning).
@@ -468,6 +477,63 @@ def rule_quotable(case: dict, defects: dict[str, dict]) -> list[Finding]:
             if bug_id in display and not journey._evidence(marker)]
 
 
+#: The cutoff of `genericev`: the multi-defect cases with a finding that were in the corpus
+#: before the rule (QUA-3956). Their findings are warnings. Do not add a case here: fix its
+#: evidence (`marker:` in its `bugs:` entry, or a route whose screens differ less).
+EVIDENCE_BEFORE_RULE = frozenset((
+    "birday-compound-notes-through-search",
+    "birday-compound-rename-anniversary-rotation",
+    "birday-long-edit-family",
+    "medtimer-review-aspirin",
+    "stt-compound-rename-rotation",
+    "stt-long-edit-activity-settings",
+    "stt-long-timers-across-restart",
+    "uhabits-compound-edit-frequency-rotation",
+    "uhabits-compound-edit-similar-habits",
+))
+_SHORT_EVIDENCE_CHARS = 3
+
+
+def rule_generic_evidence(case: dict, defects: dict[str, dict], row: dict | None = None,
+                          heldout: bool = False, app_name: str = "") -> list[Finding]:
+    """QUA-3956: evidence texts that do not tell this defect from anything else, one finding
+    per defect and reason. Needs the case's truth row (the measured texts and the clean
+    build's screens); without one there is nothing to check. `echo_texts` are left out:
+    the scorer already asks for more than the text there."""
+    if not row:
+        return []
+    try:
+        design = journey.case_design(case, defects)
+    except ValueError:
+        return []
+    ev = journey.case_evidence(case, design, row, journey._oracle(case), app_name)
+    shown = {s["bug"]: [s.get("marker") or "", *s["texts"]] for s in ev["side"]}
+    missing: dict[str, list[str]] = {}
+    if design["blocking"]:
+        shown[design["blocking"]] = list(ev["blocking_texts"])
+        missing[design["blocking"]] = list(ev["absence_texts"])
+    clean = [journey._norm(t) for screen in (row.get("screens") or {}).get("clean") or []
+             for t in screen]
+    cid = str(case.get("id"))
+    new = len(shown) > 1 and not heldout and cid not in EVIDENCE_BEFORE_RULE
+    level = "error" if new else "warning"
+    found: list[Finding] = []
+    for bug_id, texts in shown.items():
+        usable = list(dict.fromkeys(t for t in texts if journey._evidence(t)))
+        on_clean = [t for t in usable if any(journey._word(journey._evidence(t), c) for c in clean)]
+        both = list(dict.fromkeys(usable + [t for t in missing.get(bug_id, []) if journey._evidence(t)]))
+        bare = [t for t in both if journey.bare_number(t)
+                or len(journey._evidence(t)) <= _SHORT_EVIDENCE_CHARS]
+        if on_clean:
+            found.append(Finding(level, "genericev", cid,
+                                 f"bug {bug_id}: the clean build shows this evidence too: {on_clean}"))
+        if bare:
+            found.append(Finding(level, "genericev", cid,
+                                 f"bug {bug_id}: evidence that is only a number, a time or "
+                                 f"at most {_SHORT_EVIDENCE_CHARS} characters: {bare}"))
+    return found
+
+
 def rule_refreport(case: dict, defects: dict[str, dict], row: dict | None = None,
                    app_name: str = "") -> list[Finding]:
     """Every defect a case seeds carries a `reference_report:` on its `bugs:` entry, and
@@ -589,6 +655,8 @@ def lint_doc(doc: dict, truth: dict | None = None, heldout: bool = False,
         findings += rule_budget(case)
         findings += rule_reference(case, defects, heldout=heldout)
         findings += rule_quotable(case, defects)
+        findings += rule_generic_evidence(case, defects, (truth or {}).get(str(case.get("id"))),
+                                          heldout, app_name)
         findings += rule_refreport(case, defects, (truth or {}).get(str(case.get("id"))),
                                    app_name)
     return findings

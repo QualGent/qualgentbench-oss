@@ -1009,6 +1009,89 @@ release, which every bug-quality result names, and bug quality's own rules did n
   to scorer v15's. Every guesser, `class-spray` included, still earns 0; the honest
   controls are unchanged.
 
+### Several defects in one case (scorer v17, QUA-3956)
+
+Until December 2026 nearly every case seeded one defect. Cases with two to four defects
+showed two errors. A report that quoted two wrong labels on one screen was credited for
+one defect and the other was scored as missed. And a correct report of defect A that
+matched nothing was closed as a consequence of an unrelated defect B, which also kept it
+from the adjudicator.
+
+**Credit for more than one defect** (`journey.also_matches`). The report's first defect
+(`matched`) and its `route` are decided exactly as in scorer 16. A report that has one is
+then credited for each other active defect for which all of these hold:
+
+1. **Class.** The report's `symptom`, when it gives one, is a class of that defect.
+2. **Sighting.** One sentence of `observed` or the description quotes, in quotation marks
+   and as the whole quoted value, a string measured for that defect and for no other active
+   one. For the blocking defect, whose strings come from a screen diff, a bare number, a
+   single word, or a string the clean build showed at another step does not count.
+3. **Claim.** The report says what is wrong with that value: the same sentence quotes, or
+   `expected` contains, a different value of the same form (`9:00 AM` and `8:00 AM`), or the
+   same sentence has one of the defect's symptom phrases outside its quoted values. For
+   the blocking defect the different value must be one only the clean build showed.
+4. **Shown.** The device answered with both values (the same record text that grounding reads).
+5. **Not a list.** The report quotes at most six distinct values (`_MAX_QUOTED_VALUES`).
+
+The further defects are in `metrics.reports[].also_matched` (absent when there is none).
+Nothing is credited because another defect was. What this means for the other numbers:
+
+| Number | A report credited for several defects |
+|---|---|
+| `bugs_found`, recall, completion | every credited defect counts |
+| `false_reports` | never counted: it has a match |
+| known behaviour, consequence | never: both labels are for unmatched reports only |
+| `grounded` | as before, on the whole `observed` field |
+| precision | defects found / (defects found + false reports), as before |
+| report quality | judged once, on `matched`; a defect that only an `also_matched` names has no report of its own there |
+
+Limits, on purpose: values written without quotation marks, right values the device never
+showed, and records without screen text give no second defect.
+
+**Consequence** (`journey._fits_missed`). An unmatched report is not a consequence of a
+found defect when it fits a seeded defect nobody was credited for better: its class is a
+class of the missed defect and not of the found one, or it quotes (as a whole quoted value)
+a string measured for the missed defect, echo and missing strings included. It then has no
+label: it counts as a false report, like any report the rules cannot match, and the
+adjudicator is asked about it. A consequence never counted, so on such an episode
+`false_reports` can rise by one; the episode already had a missed defect, and a clean build
+has no consequences, so neither `passed` nor the clean false-alarm rate can move.
+
+**Echo text inside a sentence** (`journey._quoted_echo`, route `quoted_echo`). `echo_texts`
+counted only when the whole `observed` field was device text. An echo text that `observed`
+quotes inside a sentence (`Note field shows "Fiction only" after saving`) now counts too,
+when the quoted value is the echo text itself, the device answered with it, the report's
+symptom class is one of the blocking defect's, and the report is not a list. It is tried
+last, so it decides only a report that every other route left unmatched. A report without a
+symptom (before brief 5) never enters it.
+
+**What can move.** With one active defect the first two rules cannot act. The third can turn
+an unmatched brief-5 report into a match, on a seeded build only.
+
+**Guessers** (`scripts/journey_adversary_check.py`). `sentence-spray` (type-then-quote with
+its strings in quoted sentences) earns 0. Five `dump-*` agents read the screens and copy up
+to every measured string into single reports with no claim: each such report can still be
+credited for one defect, as in scorer 16, and none collects a second. Without the list
+limit, or without the "shown" condition, they do.
+
+**Lint** (`genericev` in `scripts/lint_journey_cases.py`). Evidence that is also on the clean
+build's recorded screens, or that is only a number, a time or at most three characters, can
+credit an unrelated report. It is an error on a public case that seeds two or more defects,
+except the cases in `EVIDENCE_BEFORE_RULE`, and a warning elsewhere.
+
+**Evidence.**
+
+- 2,811-episode regression set (no symptom fields; 29 episodes with two defects), scorer 16
+  against 17 on the same corpus: no verdict field and no report label moved.
+- 338 saved brief-5/6/7 pilot episodes, 18 of them with two defects: nothing moved.
+- The two 24-episode pilots of cases with several defects: 2 episodes moved, each a miss
+  that became a catch. Design v1: 20 to 21 of 23 (the edit that was not saved, by
+  `quoted_echo`; before, a consequence), and that case is now completed. Design v2: 22 to 23
+  of 34 (the second label, by `also_matched`). No false report was added or removed, and no
+  clean episode moved.
+- `journey_adversary_check.py` (public corpus, with the held-out split, and the design-v2
+  cases) and `quality_adversary_check.py`: every guesser earns 0.
+
 ### Brief 6: the full path of the findings file (QUA-3888)
 
 Brief version 6 changes one sentence of the journey brief's report section, on both arms
