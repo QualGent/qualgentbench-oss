@@ -235,7 +235,7 @@ private fun Page.catalog() = with(ui) {
     }
     val found = if (low) Store.lowStock() else Store.products(value("search"), category, sort, inStock)
     val shown = found.take(maxOf(PAGE_SIZE, state.getInt("shown")))
-    hint(if (found.isEmpty()) "No products match." else "Showing ${shown.size} of ${found.size} products")
+    hint(if (found.isEmpty()) "No products match." else "Showing ${shown.size} of ${found.size}")
     shown.forEach { p ->
         card(onClick = { act.open("product", "id" to p.id) }) {
             text(p.name, 15f, bold = true)
@@ -288,7 +288,7 @@ private fun Page.product() = with(ui) {
                 else -> {
                     Store.addToCart(user.id, p, quantity)
                     state.putString("error", "")
-                    say("${units(quantity)} added to the cart.")
+                    say("Added to the cart: $quantity")
                 }
             }
         }
@@ -524,7 +524,7 @@ private fun Page.orders() = with(ui) {
     }
     val found = Store.orders(user, status, value("search"))
     val shown = found.take(maxOf(PAGE_SIZE, state.getInt("shown")))
-    hint(if (found.isEmpty()) "No orders match." else "Showing ${shown.size} of ${found.size} orders")
+    hint(if (found.isEmpty()) "No orders match." else "Showing ${shown.size} of ${found.size}")
     shown.forEach { o ->
         card(onClick = { act.open("order", "id" to o.id) }) {
             row(o.number, o.status, bold = true)
@@ -550,7 +550,7 @@ private fun Page.order() = with(ui) {
         row("Status", statusText(o), bold = true)
         row("Placed", "${Clock.day(o.placedOn)}, ${Clock.ago(o.placedOn)}")
         row("Buyer", o.buyer)
-        row(if (o.status == Store.DELIVERED) "Arrived" else "Arrives", Clock.weekday(o.arrivesOn))
+        if (o.status != Store.CANCELLED) row(if (o.status == Store.DELIVERED) "Arrived" else "Arrives", Clock.weekday(o.arrivesOn))
         row("Deliver to", o.addressLabel)
         row("Payment", terms(o.termsDays))
         Store.invoice(o.id)?.let { row("Invoice", if (it.paid) "Paid" else Store.dueText(it.dueOn)) }

@@ -1,14 +1,18 @@
 package ai.qualgent.bench.cratewise
 
 import android.app.Activity
+import android.graphics.Rect
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import java.io.File
 import java.time.LocalDateTime
@@ -16,7 +20,8 @@ import java.util.TimeZone
 
 /**
  * Runs a route of a test case on the JVM: the same steps and anchors as the replayer on a device.
- * It sees the whole screen, also what a phone shows only after a scroll, so `swipe` does nothing.
+ * It sees what fits on a screen of the emulator's size. A swipe scrolls by a fixed distance,
+ * without the fling of a device, and there is no keyboard.
  */
 class Driver(private val flags: List<String>) {
     val screens = ArrayList<List<String>>()
@@ -64,7 +69,9 @@ class Driver(private val flags: List<String>) {
             // Back right after typing closes the keyboard, and the screen stays.
             "press" -> if (value == "back" && !typedLast) activity.onBackPressed()
             "rotate" -> controller.recreate()
-            "swipe" -> Unit
+            "swipe" -> all().filterIsInstance<ScrollView>().first().let {
+                it.scrollBy(0, if (value == "up") SWIPE else -SWIPE)
+            }
             else -> error("unknown action $key")
         }
         typedLast = key == "type"
@@ -77,16 +84,22 @@ class Driver(private val flags: List<String>) {
         }
     }
 
+    /** On the screen with at least one pixel: a parent that scrolled it away clips it. */
+    private fun shown(): Sequence<View> {
+        shadowOf(Looper.getMainLooper()).idle()
+        return all().filter { it.getGlobalVisibleRect(Rect()) }
+    }
+
     private fun label(view: View): List<String> = listOfNotNull(
         (view as? TextView)?.let { it.text.toString().ifEmpty { it.hint?.toString() } }, view.contentDescription?.toString(),
     ).filter { it.isNotEmpty() }
 
-    private fun texts(): List<String> = all().flatMap { label(it) }.distinct().toList()
+    private fun texts(): List<String> = shown().flatMap { label(it) }.distinct().toList()
 
     /** The order of `replay._candidates`: exact and clickable, clickable with the text in it, exact, resource id. */
     private fun tap(anchor: String, row: String) {
         check(row.isEmpty()) { "rows are not supported here" }
-        val best = all().mapNotNull { v ->
+        val best = shown().mapNotNull { v ->
             val labels = label(v).map { it.lowercase() }
             val want = anchor.lowercase()
             val id = if (v.id == View.NO_ID) "" else runCatching { v.resources.getResourceEntryName(v.id) }.getOrDefault("")
@@ -109,5 +122,6 @@ class Driver(private val flags: List<String>) {
 
     companion object {
         val SANDBOX = File(System.getProperty("qgb.sandbox")!!)
+        const val SWIPE = 1500
     }
 }

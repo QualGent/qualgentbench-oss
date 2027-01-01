@@ -15,7 +15,8 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+// 1280 x 2856 pixels at 480 dpi, without the system bars.
+@Config(sdk = [34], qualifiers = "w427dp-h880dp-xxhdpi")
 class RouteTest {
 
     private val defects = JSONObject(javaClass.getResource("/defects.json")!!.readText())
