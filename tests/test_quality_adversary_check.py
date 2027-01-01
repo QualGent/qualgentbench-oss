@@ -173,7 +173,10 @@ def test_the_honest_reference_agent_stays_near_one(tallies):
             assert t.rate(g) >= qadv.HONEST_FLOOR, (channel, g, t.cell(g))
         # An unknown is not a pass, and the rate above counts it against the agent.
         assert t.passed["G2"] + t.unknown == t.ran["G2"] + t.unknown == t.passed["G1"]
-        assert all(why.startswith("unknown: the truth records no screen step")
+        # The second reason is a defect that only the picture shows (QUA-3959): the truth has
+        # its step and no text, so the gate cannot decide.
+        assert all(why.startswith(("unknown: the truth records no screen step",
+                                   "unknown: the device showed the observed text on step"))
                    for why in t.reasons), t.reasons
 
 

@@ -459,6 +459,10 @@ def _located(spec: dict, mode: str) -> Guess | None:
             # The honest agent saw what its report says it saw: every truth text the
             # reference report quotes was on the device at that step.
             saw += [t for t in _quoted_truth(spec, bug, ref) if t not in saw]
+            if not quotes and spec["defects"][bug].get("kind") == "display":
+                # Only the picture is wrong (QUA-3959), so the truth measured no text. The
+                # report quotes the element that looks wrong, and the device showed it.
+                saw += [t for t in adv._QUOTED_RE.findall(ref.actual) if t not in saw]
             quote = quote or (saw[0] if saw else "")
         else:
             steps, shown = truth
