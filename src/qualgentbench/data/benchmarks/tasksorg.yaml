@@ -464,6 +464,134 @@ bugs:
         }
         taskDao.createNew(subtask)
 
+  # ── hard-type defects (QUA-3958, origin seeded-2027) ───────────────────────────
+  # Journey-only: no exploration feature, so hunt mode never switches one on. Each is a side
+  # effect, a derived value, a missing item or a lifecycle fault, not a wrong copy of what the
+  # user typed. `fired()` runs only on the path that shows the fault.
+
+  # L4 — a copy takes the subtasks of its original along instead of cloning them.
+  - id: copy-takes-subtasks
+    title: Copying a task moves its subtasks to the copy
+    patch:
+      file: app/src/main/java/com/todoroo/astrid/service/TaskDuplicator.kt
+      find: |-
+        getDirectChildren(task.id).forEach { subtask ->
+        clone(subtask, newId)
+        }
+      replace: |-
+        // BUG(copy-takes-subtasks): the children are re-parented to the copy, not cloned.
+        val qgbChildren = getDirectChildren(task.id)
+        if (qgbChildren.isNotEmpty() && org.tasks.qgb.QgbFlags.on("copy-takes-subtasks")) {
+            org.tasks.qgb.QgbFlags.fired("copy-takes-subtasks")
+            taskDao.setParent(newId, qgbChildren.map { it.id })
+        } else
+        qgbChildren.forEach { subtask ->
+            clone(subtask, newId)
+        }
+
+  # L4 — completing a subtask completes the children of its parent, so its siblings too.
+  - id: subtask-completes-siblings
+    title: Completing one subtask completes the other subtasks of the same task
+    patch:
+      file: kmp/src/jvmCommonMain/kotlin/org/tasks/service/TaskCompleter.kt
+      find: |-
+        if (!completed) {
+        addAll(taskDao.getParents(item.id).let { taskDao.fetch(it) })
+        }
+      replace: |-
+        if (!completed) {
+            addAll(taskDao.getParents(item.id).let { taskDao.fetch(it) })
+        }
+        // BUG(subtask-completes-siblings): the children are looked up by the parent's id.
+        if (completed && item.parent > 0 && org.tasks.qgb.QgbFlags.on("subtask-completes-siblings")) {
+            val qgbSiblings = taskDao.fetch(taskDao.getChildren(item.parent)).filter { it.id != item.id }
+            if (qgbSiblings.any { !it.isCompleted }) org.tasks.qgb.QgbFlags.fired("subtask-completes-siblings")
+            addAll(qgbSiblings)
+        }
+
+  # L3 — a new due date or time clears the repeat rule of the task.
+  - id: due-change-drops-repeat
+    title: Changing the due date or time of a repeating task ends its repetition
+    patch:
+      file: app/src/main/java/org/tasks/ui/TaskEditViewModel.kt
+      find: |-
+        val hadDueDate = dueDate.value > 0
+      replace: |-
+        // BUG(due-change-drops-repeat): the repeat rule is reset with the due date.
+        if (value != dueDate.value && !_viewState.value.task.recurrence.isNullOrBlank() && org.tasks.qgb.QgbFlags.on("due-change-drops-repeat")) { org.tasks.qgb.QgbFlags.fired("due-change-drops-repeat"); setRecurrence(null) }
+        val hadDueDate = dueDate.value > 0
+
+  # L3 — the recreated editor takes the due DATE back and loses its time of day.
+  - id: rotation-drops-due-time
+    title: Turning the phone while a task is open removes the time from its due date
+    patch:
+      file: app/src/main/java/com/todoroo/astrid/activity/TaskEditFragment.kt
+      find: |-
+        super.onCreate(savedInstanceState)
+      replace: |-
+        super.onCreate(savedInstanceState)
+        // BUG(rotation-drops-due-time): the restored due date is a day without its time.
+        if (savedInstanceState != null && org.tasks.qgb.QgbFlags.on("rotation-drops-due-time")) {
+            val qgbDue = editViewModel.dueDate.value
+            if (org.tasks.data.entity.Task.hasDueTime(qgbDue)) {
+                org.tasks.qgb.QgbFlags.fired("rotation-drops-due-time")
+                editViewModel.setDueDate(java.time.Instant.ofEpochMilli(qgbDue).atZone(java.time.ZoneId.systemDefault()).toLocalDate().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli())
+            }
+        }
+
+  # L3 — the next occurrence of a repeating task starts without the description.
+  - id: repeat-clears-description
+    title: Completing a repeating task removes its description
+    patch:
+      file: kmp/src/jvmCommonMain/kotlin/com/todoroo/astrid/repeats/RepeatTaskHelper.kt
+      find: |-
+        task.reminderLast = 0L
+        task.completionDate = 0L
+      replace: |-
+        task.reminderLast = 0L
+        // BUG(repeat-clears-description): the notes are reset with the completion date.
+        if (!task.notes.isNullOrBlank() && org.tasks.qgb.QgbFlags.on("repeat-clears-description")) { org.tasks.qgb.QgbFlags.fired("repeat-clears-description"); task.notes = null }
+        task.completionDate = 0L
+
+  # L2 — each completion takes two occurrences off a limited repeat.
+  - id: repeat-count-drops-two
+    title: Completing a repeating task once uses up two of its occurrences
+    patch:
+      file: kmp/src/jvmCommonMain/kotlin/com/todoroo/astrid/repeats/RepeatTaskHelper.kt
+      find: |-
+        rrule.count = count - 1
+      replace: |-
+        // BUG(repeat-count-drops-two): the completed and the next occurrence are both taken off.
+        rrule.count = if (count > 2 && org.tasks.qgb.QgbFlags.on("repeat-count-drops-two")) { org.tasks.qgb.QgbFlags.fired("repeat-count-drops-two"); count - 2 } else count - 1
+
+  # L2 — the distance to a due day is counted in whole 24-hour spans from now, so the day
+  # after tomorrow is one span away. Today and tomorrow are right; the editor is right.
+  - id: far-due-header-day-early
+    title: The list files a task due in two days or more one day early
+    patch:
+      file: kmp/src/jvmCommonMain/kotlin/org/tasks/viewmodel/TaskListViewModel.kt
+      find: |-
+        dataSource.formatHeaders { value ->
+        try {
+      replace: |-
+        dataSource.formatHeaders { qgbValue ->
+            // BUG(far-due-header-day-early): part of a day is cut off the distance to the due day.
+            val value = if (prefs.groupMode == com.todoroo.astrid.core.SortHelper.SORT_DUE && qgbValue - currentTimeMillis() > 86400000L && org.tasks.qgb.QgbFlags.on("far-due-header-day-early")) { org.tasks.qgb.QgbFlags.fired("far-due-header-day-early"); qgbValue - 86400000L } else qgbValue
+            try {
+
+  # L3 — white space is removed from the query, so a search of more than one word finds
+  # nothing. A search of one word works.
+  - id: search-two-words-empty
+    title: A search of two words finds no task
+    patch:
+      file: kmp/src/jvmCommonMain/kotlin/org/tasks/viewmodel/TaskListViewModel.kt
+      find: |-
+        else -> createSearchFilter(queriedState.searchQuery)
+      replace: |-
+        // BUG(search-two-words-empty): every space is removed from the query, not only the outer ones.
+        queriedState.searchQuery.contains(' ') && org.tasks.qgb.QgbFlags.on("search-two-words-empty") -> { org.tasks.qgb.QgbFlags.fired("search-two-words-empty"); createSearchFilter(queriedState.searchQuery.replace(" ", "")) }
+        else -> createSearchFilter(queriedState.searchQuery)
+
 # ── Guided tasks (one skill per episode) ─────────────────────────────────────────
 tasks:
   - id: tasksorg-repeating-done
@@ -623,3 +751,133 @@ tasks:
       db: database
       query: "select count(*) from tasks where title='Groceries';"
       expect: ">=1"
+
+  # ----- guided tasks of the hard-type defects (QUA-3958); journey-only, never planned -----
+  - id: tasksorg-copy-takes-subtasks
+    tier: L4
+    bug_id: copy-takes-subtasks
+    type: bug
+    title: A copied task leaves its original whole
+    expected_verdict: FAIL
+    optimal_steps: 12
+    step_budget: 48
+    instruction: |
+      Verify copying. Select Pack for trip and copy it. Both tasks should have the
+      subtasks Passport and Chargers. If the original has lost them, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["subtask"]}
+
+  - id: tasksorg-subtask-completes-siblings
+    tier: L4
+    bug_id: subtask-completes-siblings
+    type: bug
+    title: Subtasks are completed one by one
+    expected_verdict: FAIL
+    optimal_steps: 10
+    step_budget: 40
+    instruction: |
+      Verify subtasks. Complete Passport. Chargers should stay open. If it is completed
+      too, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["subtask"]}
+
+  - id: tasksorg-due-change-drops-repeat
+    tier: L3
+    bug_id: due-change-drops-repeat
+    type: bug
+    title: A repeating task keeps repeating after a new due time
+    expected_verdict: FAIL
+    optimal_steps: 10
+    step_budget: 40
+    instruction: |
+      Verify due times. Change the due time of Water plants and save. It should still
+      repeat daily. If it no longer repeats, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["repeat"]}
+
+  - id: tasksorg-rotation-drops-due-time
+    tier: L3
+    bug_id: rotation-drops-due-time
+    type: bug
+    title: A task keeps its due time when the phone is turned
+    expected_verdict: FAIL
+    optimal_steps: 14
+    step_budget: 56
+    instruction: |
+      Verify the task screen. Give a task a due time, open it again, turn the phone to
+      landscape and save. The due time should still be there. If only the date is left,
+      that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["due"]}
+
+  - id: tasksorg-repeat-clears-description
+    tier: L3
+    bug_id: repeat-clears-description
+    type: bug
+    title: A repeating task keeps its description
+    expected_verdict: FAIL
+    optimal_steps: 14
+    step_budget: 56
+    instruction: |
+      Verify repeating tasks. Give Water plants a description, then complete it. The next
+      occurrence should have the description. If it is empty, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["description"]}
+
+  - id: tasksorg-repeat-count-drops-two
+    tier: L2
+    bug_id: repeat-count-drops-two
+    type: bug
+    title: One completion uses one occurrence
+    expected_verdict: FAIL
+    optimal_steps: 18
+    step_budget: 72
+    instruction: |
+      Verify limited repeats. Let Water plants end after 6 occurrences and complete it
+      once. The task should say that it occurs 5 times. If it says 4, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["occurs"]}
+
+  - id: tasksorg-far-due-header-day-early
+    tier: L2
+    bug_id: far-due-header-day-early
+    type: bug
+    title: The list and the task agree on the due day
+    expected_verdict: FAIL
+    optimal_steps: 12
+    step_budget: 48
+    instruction: |
+      Verify the list headers. Give a task a due day three days ahead. The list should
+      file it under that day. If the header names the day before, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["due"]}
+
+  - id: tasksorg-search-two-words-empty
+    tier: L3
+    bug_id: search-two-words-empty
+    type: bug
+    title: A search of two words finds the task
+    expected_verdict: FAIL
+    optimal_steps: 6
+    step_budget: 40
+    instruction: |
+      Verify search. Search for "Call dentist". The task should be found. If the result is
+      empty, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["search"]}
