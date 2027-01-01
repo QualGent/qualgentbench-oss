@@ -6867,13 +6867,13 @@
     "passes": {
       "clean": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(title||'|'||repeat_interval, ';') from (\" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+        "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
         "steps_run": 21,
         "attempts": 1
       },
       "seeded": {
         "outcome": "violated",
-        "detail": "db \"select group_concat(title||'|'||repeat_interval, ';') from (\" \u2192 'Planning|604800;Team planning|0' (want 'Planning|604800;Team planning|604800')",
+        "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|0' (want 'Planning|604800;Team planning|604800')",
         "steps_run": 21,
         "attempts": 1,
         "fired": [
@@ -7639,19 +7639,19 @@
       "clean": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(title||'|'||repeat_interval, ';') from (\" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+          "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
           "steps_run": 21,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(title||'|'||repeat_interval, ';') from (\" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+          "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
           "steps_run": 21,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(title||'|'||repeat_interval, ';') from (\" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+          "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
           "steps_run": 21,
           "attempts": 1
         }
@@ -7659,7 +7659,7 @@
       "seeded": [
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(title||'|'||repeat_interval, ';') from (\" \u2192 'Planning|604800;Team planning|0' (want 'Planning|604800;Team planning|604800')",
+          "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|0' (want 'Planning|604800;Team planning|604800')",
           "steps_run": 21,
           "attempts": 1,
           "fired": [
@@ -7668,7 +7668,7 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(title||'|'||repeat_interval, ';') from (\" \u2192 'Planning|604800;Team planning|0' (want 'Planning|604800;Team planning|604800')",
+          "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|0' (want 'Planning|604800;Team planning|604800')",
           "steps_run": 21,
           "attempts": 1,
           "fired": [
@@ -7677,7 +7677,7 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(title||'|'||repeat_interval, ';') from (\" \u2192 'Planning|604800;Team planning|0' (want 'Planning|604800;Team planning|604800')",
+          "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|0' (want 'Planning|604800;Team planning|604800')",
           "steps_run": 21,
           "attempts": 1,
           "fired": [
@@ -7709,6 +7709,243 @@
       "builtin_killed": 381,
       "u2": 127
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "event-editor-title-typo",
+      "edit-event-not-saved",
+      "task-editor-title-typo"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "8db35bc84aff",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+        "steps_run": 21,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "repeat-lost-on-rotation"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "event-editor-title-typo": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+              "steps_run": 21,
+              "attempts": 1,
+              "fired": [
+                "event-editor-title-typo"
+              ],
+              "diff_steps": [
+                3,
+                4,
+                5,
+                7
+              ],
+              "marker_steps": [
+                3,
+                4,
+                5,
+                7
+              ],
+              "diff_first": {
+                "step": 3,
+                "added": [
+                  "New Evnet"
+                ],
+                "removed": [
+                  "New Event"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+              "steps_run": 21,
+              "attempts": 1,
+              "fired": [
+                "event-editor-title-typo"
+              ],
+              "diff_steps": [
+                3,
+                4,
+                5,
+                7
+              ],
+              "marker_steps": [
+                3,
+                4,
+                5,
+                7
+              ],
+              "diff_first": {
+                "step": 3,
+                "added": [
+                  "New Evnet"
+                ],
+                "removed": [
+                  "New Event"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+              "steps_run": 21,
+              "attempts": 1,
+              "fired": [
+                "event-editor-title-typo"
+              ],
+              "diff_steps": [
+                3,
+                4,
+                5,
+                7
+              ],
+              "marker_steps": [
+                3,
+                4,
+                5,
+                7
+              ],
+              "diff_first": {
+                "step": 3,
+                "added": [
+                  "New Evnet"
+                ],
+                "removed": [
+                  "New Event"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        },
+        "task-editor-title-typo": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.667,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+              "steps_run": 21,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+              "steps_run": 21,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+              "steps_run": 21,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        },
+        "edit-event-not-saved": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.533,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+              "steps_run": 21,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+              "steps_run": 21,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(title)||'|'||repeat_interval, ';') \" \u2192 'Planning|604800;Team planning|604800' (want 'Planning|604800;Team planning|604800')",
+              "steps_run": 21,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case cal-edit-event is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "event-editor-title-typo",
+          "task-editor-title-typo",
+          "edit-event-not-saved",
+          "view-switch-stuck-on-year",
+          "task-row-opens-event-editor",
+          "task-complete-crash",
+          "all-day-save-crash",
+          "search-results-off-main-thread"
+        ],
+        "replays": 9,
+        "unreplayed": [
+          "view-switch-stuck-on-year",
+          "task-row-opens-event-editor",
+          "task-complete-crash",
+          "all-day-save-crash",
+          "search-results-off-main-thread"
+        ]
+      }
+    }
   }
 }

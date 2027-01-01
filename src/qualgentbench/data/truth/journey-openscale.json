@@ -4770,6 +4770,376 @@
       "builtin_killed": 396,
       "u2": 132
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "user-age-off-by-one",
+      "edit-skips-derived-recalc",
+      "overview-title-typo"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "b11aa7724e2a",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+        "steps_run": 22,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "user-delete-wipes-all"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "user-age-off-by-one": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "user-age-off-by-one"
+              ],
+              "diff_steps": [
+                8,
+                12,
+                13,
+                16,
+                17
+              ],
+              "marker_steps": [
+                12,
+                13,
+                16,
+                17
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [],
+                "removed": [
+                  "App Logo",
+                  "Measurement updated (<date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "user-age-off-by-one"
+              ],
+              "diff_steps": [
+                8,
+                12,
+                13,
+                16,
+                17
+              ],
+              "marker_steps": [
+                12,
+                13,
+                16,
+                17
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [],
+                "removed": [
+                  "App Logo",
+                  "Measurement updated (<date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "user-age-off-by-one"
+              ],
+              "diff_steps": [
+                12,
+                13,
+                16,
+                17
+              ],
+              "marker_steps": [
+                12,
+                13,
+                16,
+                17
+              ],
+              "diff_first": {
+                "step": 12,
+                "added": [
+                  "Age: 37, Gender: Male",
+                  "Age: 42, Gender: Male"
+                ],
+                "removed": [
+                  "Age: 36, Gender: Male",
+                  "Age: 41, Gender: Male"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        },
+        "overview-title-typo": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "overview-title-typo"
+              ],
+              "diff_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 1,
+                "added": [
+                  "Overveiw"
+                ],
+                "removed": [
+                  "Overview"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "overview-title-typo"
+              ],
+              "diff_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 1,
+                "added": [
+                  "Overveiw"
+                ],
+                "removed": [
+                  "Overview"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "overview-title-typo"
+              ],
+              "diff_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                1,
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 1,
+                "added": [
+                  "Overveiw"
+                ],
+                "removed": [
+                  "Overview"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        },
+        "edit-skips-derived-recalc": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.812,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "edit-skips-derived-recalc"
+              ],
+              "diff_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "+2.4",
+                  "29.4"
+                ],
+                "removed": [
+                  "28.4"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "edit-skips-derived-recalc"
+              ],
+              "diff_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "+2.4",
+                  "29.4"
+                ],
+                "removed": [
+                  "28.4",
+                  "App Logo",
+                  "Measurement updated (<date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(name) from (select name from Use' \u2192 'Alice|74.0,78.0,82.0' (want 'Alice|74.0,78.0,82.0')",
+              "steps_run": 22,
+              "attempts": 1,
+              "fired": [
+                "edit-skips-derived-recalc"
+              ],
+              "diff_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "marker_steps": [
+                8,
+                9,
+                21,
+                22
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "+2.4",
+                  "29.4"
+                ],
+                "removed": [
+                  "28.4"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class persistence",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "user-age-off-by-one",
+          "overview-title-typo",
+          "edit-skips-derived-recalc",
+          "measurement-delete-broken",
+          "stats-average-drops-latest"
+        ],
+        "replays": 9,
+        "unreplayed": [
+          "measurement-delete-broken",
+          "stats-average-drops-latest"
+        ]
+      }
+    }
   }
 }

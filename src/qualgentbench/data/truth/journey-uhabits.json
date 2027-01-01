@@ -15286,13 +15286,13 @@
     "passes": {
       "clean": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+        "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
         "steps_run": 48,
         "attempts": 1
       },
       "seeded": {
         "outcome": "violated",
-        "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+        "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
         "steps_run": 48,
         "attempts": 1,
         "fired": [
@@ -16674,19 +16674,19 @@
       "clean": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
           "steps_run": 48,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
           "steps_run": 48,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
           "steps_run": 48,
           "attempts": 1
         }
@@ -16694,7 +16694,7 @@
       "seeded": [
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
           "steps_run": 48,
           "attempts": 1,
           "fired": [
@@ -16705,7 +16705,7 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
           "steps_run": 48,
           "attempts": 1,
           "fired": [
@@ -16716,7 +16716,7 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
           "steps_run": 48,
           "attempts": 1,
           "fired": [
@@ -16749,7 +16749,464 @@
       "builtin_killed": 882,
       "u2": 294
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "unarchive-offered-for-active",
+      "target-decimal-dropped"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "d9e02e5c75ac",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+        "steps_run": 48,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "frequency-lost-on-rotation"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [
+        "color-pick-crash",
+        "delete-confirm-off-main-thread",
+        "measurable-target-decimal-crash",
+        "unarchive-crash"
+      ],
+      "candidates": {
+        "detail-edit-opens-create": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.867,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: inconclusive step 42: no element matching 'Water plants' (foreign crash in unnamed shell process ignored)",
+          "trials": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 42: no element matching 'Water plants' (foreign crash in unnamed shell process ignored)",
+              "steps_run": 41,
+              "attempts": 2,
+              "retries": [
+                {
+                  "outcome": "inconclusive",
+                  "detail": "step 42: no element matching 'Water plants' (foreign crash in unnamed shell process ignored)"
+                }
+              ],
+              "fired": [
+                "detail-edit-opens-create"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-edit-from-detail is assert-detected",
+          "reach_risk": null
+        },
+        "rename-not-saved": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch||3/7|8:0;Water plants||1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch||3/7|8:0;Water plants||1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "rename-not-saved"
+              ],
+              "diff_steps": [
+                38,
+                39,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 38,
+                "added": [],
+                "removed": [
+                  "Did you stretch today?"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-rename-from-list is assert-detected",
+          "reach_risk": null
+        },
+        "card-opens-first-habit": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.81,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch||3/7|8:0;Water plants||10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch||3/7|8:0;Water plants||10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 33,
+                "added": [
+                  "Every day",
+                  "Off",
+                  "QASEED"
+                ],
+                "removed": [
+                  "3 times per week",
+                  "8:00 AM",
+                  "Stretch"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-open-second-habit is assert-detected",
+          "reach_risk": null
+        },
+        "target-decimal-dropped": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.4,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        },
+        "unarchive-offered-for-active": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                29
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 29,
+                "added": [
+                  "Habit changed"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        },
+        "measurable-target-decimal-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-create-measurable is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "unarchive-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                19
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "Habit created"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-unarchive-habit is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "color-pick-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-change-color is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "delete-confirm-off-main-thread": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                29
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 29,
+                "added": [
+                  "Habit changed"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-delete-habit is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "detail-edit-opens-create",
+          "rename-not-saved",
+          "card-opens-first-habit",
+          "target-decimal-dropped",
+          "unarchive-offered-for-active",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ],
+        "replays": 21,
+        "unreplayed": []
+      }
+    }
   },
   "uhabits-v2-running-and-swimming": {
     "name": "Plan two sports habits, retire an old one and change a plan",
@@ -16815,8 +17272,7 @@
       {
         "step": 44,
         "added": [
-          "40 laps",
-          "Calendar"
+          "40 laps"
         ],
         "removed": [
           "45 laps",
@@ -16826,8 +17282,7 @@
       {
         "step": 45,
         "added": [
-          "40 laps",
-          "Calendar"
+          "40 laps"
         ],
         "removed": [
           "45 laps",
@@ -16860,13 +17315,13 @@
     "passes": {
       "clean": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+        "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
         "steps_run": 45,
         "attempts": 1
       },
       "seeded": {
         "outcome": "violated",
-        "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+        "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
         "steps_run": 45,
         "attempts": 1,
         "fired": [
@@ -17560,7 +18015,8 @@
           "Score",
           "Week",
           "History",
-          "Day"
+          "Day",
+          "Calendar"
         ],
         [
           "Navigate up",
@@ -17578,7 +18034,8 @@
           "Score",
           "Week",
           "History",
-          "Day"
+          "Day",
+          "Calendar"
         ]
       ],
       "seeded": [
@@ -18291,19 +18748,19 @@
       "clean": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
           "steps_run": 45,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
           "steps_run": 45,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
           "steps_run": 45,
           "attempts": 1
         }
@@ -18311,7 +18768,7 @@
       "seeded": [
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
           "steps_run": 45,
           "attempts": 1,
           "fired": [
@@ -18322,7 +18779,7 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
           "steps_run": 45,
           "attempts": 1,
           "fired": [
@@ -18333,7 +18790,7 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
           "steps_run": 45,
           "attempts": 1,
           "fired": [
@@ -18366,7 +18823,251 @@
       "builtin_killed": 828,
       "u2": 276
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "card-opens-first-habit",
+      "detail-edit-opens-create",
+      "frequency-lost-on-rotation"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "19122fc65b08",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+        "steps_run": 45,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "target-decimal-dropped",
+          "unarchive-offered-for-active",
+          "rename-not-saved"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "card-opens-first-habit": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                40,
+                41,
+                44,
+                45
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 40,
+                "added": [
+                  "+0%",
+                  "0",
+                  "0%",
+                  "Month"
+                ],
+                "removed": [
+                  "12.5 km",
+                  "Day",
+                  "Long run",
+                  "Target"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                40,
+                41,
+                44,
+                45
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 40,
+                "added": [
+                  "+0%",
+                  "0",
+                  "0%",
+                  "Month"
+                ],
+                "removed": [
+                  "12.5 km",
+                  "Day",
+                  "Long run",
+                  "Target"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                40,
+                41,
+                44,
+                45
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 40,
+                "added": [
+                  "+0%",
+                  "0",
+                  "0%",
+                  "Month"
+                ],
+                "removed": [
+                  "12.5 km",
+                  "Day",
+                  "Long run",
+                  "Target"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-open-second-habit is assert-detected",
+          "reach_risk": null
+        },
+        "detail-edit-opens-create": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.75,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-edit-from-detail is assert-detected",
+          "reach_risk": null
+        },
+        "frequency-lost-on-rotation": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.75,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-frequency-survives-rotation is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "card-opens-first-habit",
+          "detail-edit-opens-create",
+          "frequency-lost-on-rotation",
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "color-pick-crash",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "delete-confirm-off-main-thread"
+        ],
+        "replays": 9,
+        "unreplayed": [
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "color-pick-crash",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "delete-confirm-off-main-thread"
+        ]
+      }
+    }
   },
   "uhabits-v2-notes-for-habits": {
     "name": "Set up habits, retire one and write notes for the others",
@@ -18507,13 +19208,13 @@
     "passes": {
       "clean": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(name||'|'||freq_num||'/'||freq_den||'|'|\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+        "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
         "steps_run": 50,
         "attempts": 1
       },
       "seeded": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(name||'|'||freq_num||'/'||freq_den||'|'|\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+        "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
         "steps_run": 50,
         "attempts": 1,
         "fired": [
@@ -19098,7 +19799,8 @@
           "Score",
           "Week",
           "History",
-          "Day"
+          "Day",
+          "Calendar"
         ],
         [
           "Navigate up",
@@ -19116,7 +19818,8 @@
           "Score",
           "Week",
           "History",
-          "Day"
+          "Day",
+          "Calendar"
         ],
         [
           "Habits",
@@ -19848,7 +20551,8 @@
           "Score",
           "Week",
           "History",
-          "Day"
+          "Day",
+          "Calendar"
         ],
         [
           "Navigate up",
@@ -19866,7 +20570,8 @@
           "Score",
           "Week",
           "History",
-          "Day"
+          "Day",
+          "Calendar"
         ],
         [
           "Habits",
@@ -20029,19 +20734,19 @@
       "clean": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||freq_num||'/'||freq_den||'|'|\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
           "steps_run": 50,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||freq_num||'/'||freq_den||'|'|\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
           "steps_run": 50,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||freq_num||'/'||freq_den||'|'|\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
           "steps_run": 50,
           "attempts": 1
         }
@@ -20049,7 +20754,7 @@
       "seeded": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||freq_num||'/'||freq_den||'|'|\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
           "steps_run": 50,
           "attempts": 1,
           "fired": [
@@ -20060,7 +20765,7 @@
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||freq_num||'/'||freq_den||'|'|\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
           "steps_run": 50,
           "attempts": 1,
           "fired": [
@@ -20071,7 +20776,7 @@
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||freq_num||'/'||freq_den||'|'|\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
           "steps_run": 50,
           "attempts": 1,
           "fired": [
@@ -20104,6 +20809,464 @@
       "builtin_killed": 918,
       "u2": 306
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "unarchive-offered-for-active",
+      "frequency-lost-on-rotation"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "f3454f1975c3",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+        "steps_run": 50,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "target-decimal-dropped"
+        ],
+        "expected": "PASS",
+        "measured": "PASS",
+        "seeded_outcome": "holds",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [
+        "color-pick-crash",
+        "delete-confirm-off-main-thread",
+        "unarchive-crash"
+      ],
+      "candidates": {
+        "unarchive-offered-for-active": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                32
+              ],
+              "marker_steps": [
+                32
+              ],
+              "diff_first": {
+                "step": 32,
+                "added": [
+                  "Unarchive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                32
+              ],
+              "marker_steps": [
+                32
+              ],
+              "diff_first": {
+                "step": 32,
+                "added": [
+                  "Unarchive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                32
+              ],
+              "marker_steps": [
+                32
+              ],
+              "diff_first": {
+                "step": 32,
+                "added": [
+                  "Unarchive"
+                ],
+                "removed": []
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        },
+        "rename-not-saved": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5||0;Old journal|1/1|0||1;Stretch|3/7|0||0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5||0;Old journal|1/1|0||1;Stretch|3/7|0||0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "rename-not-saved"
+              ],
+              "diff_steps": [
+                40,
+                41,
+                49,
+                50
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 40,
+                "added": [],
+                "removed": [
+                  "River path"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-rename-from-list is assert-detected",
+          "reach_risk": null
+        },
+        "card-opens-first-habit": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5||0;Old journal|1/1|0||1;Stretch|3/7|0||0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5||0;Old journal|1/1|0||1;Stretch|3/7|0||0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 35,
+                "added": [
+                  "+0%",
+                  "0",
+                  "0%",
+                  "Month"
+                ],
+                "removed": [
+                  "7.5 mi",
+                  "Cycle",
+                  "Day",
+                  "Target"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-open-second-habit is assert-detected",
+          "reach_risk": null
+        },
+        "detail-edit-opens-create": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.75,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: inconclusive step 44: no element matching 'Stretch' (foreign crash in unnamed shell process ignored)",
+          "trials": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 44: no element matching 'Stretch' (foreign crash in unnamed shell process ignored)",
+              "steps_run": 43,
+              "attempts": 2,
+              "retries": [
+                {
+                  "outcome": "inconclusive",
+                  "detail": "step 44: no element matching 'Stretch' (foreign crash in unnamed shell process ignored)"
+                }
+              ],
+              "fired": [
+                "detail-edit-opens-create"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-edit-from-detail is assert-detected",
+          "reach_risk": null
+        },
+        "frequency-lost-on-rotation": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.75,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-frequency-survives-rotation is assert-detected",
+          "reach_risk": null
+        },
+        "measurable-target-decimal-crash": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: crashed step 35: org.isoron.uhabits crashed \u2014 java.lang.NumberFormatException: For input string: \"7.5\" \u2014 java.lang.NumberFormatException@org.isoron.uhabits.activities.habits.edit.EditHabitActivity.save(EditHabitActivity.kt) > org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate$lambda$12(EditHabitActivity.kt) > org.isoron.uhabits.activities.habits.edit.EditHabitActivity.$r8$lambda(Unknown Source) \u2014 fired: measurable-target-decimal-crash",
+          "trials": [
+            {
+              "outcome": "crashed",
+              "detail": "step 35: org.isoron.uhabits crashed \u2014 java.lang.NumberFormatException: For input string: \"7.5\" \u2014 java.lang.NumberFormatException@org.isoron.uhabits.activities.habits.edit.EditHabitActivity.save(EditHabitActivity.kt) > org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate$lambda$12(EditHabitActivity.kt) > org.isoron.uhabits.activities.habits.edit.EditHabitActivity.$r8$lambda(Unknown Source) \u2014 fired: measurable-target-decimal-crash",
+              "steps_run": 34,
+              "attempts": 1,
+              "fired": [
+                "measurable-target-decimal-crash"
+              ],
+              "diff_steps": [
+                23,
+                24,
+                29,
+                30,
+                31,
+                33,
+                34
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 23,
+                "added": [],
+                "removed": [
+                  "Cycle"
+                ]
+              }
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-create-measurable is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "unarchive-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-unarchive-habit is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "color-pick-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-change-color is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "delete-confirm-off-main-thread": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-delete-habit is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "unarchive-offered-for-active",
+          "rename-not-saved",
+          "card-opens-first-habit",
+          "detail-edit-opens-create",
+          "frequency-lost-on-rotation",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ],
+        "replays": 19,
+        "unreplayed": []
+      }
+    }
   }
 }
