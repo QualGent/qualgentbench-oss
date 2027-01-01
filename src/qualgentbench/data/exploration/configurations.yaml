@@ -362,34 +362,43 @@ apps:
       defects:
       - stock-left-display-low
       - medicine-list-empty-reminders-crash
+      - new-reminder-clears-stock-unit
+      - refill-drops-fraction
       death: medicine-list-empty-reminders-crash
       checked: false
     - name: s2
       defects:
       - reminder-time-display-shifted
       - overview-action-blocks-main-thread
+      - taken-answers-other-reminders
+      - table-dosage-drops-decimals
       death: overview-action-blocks-main-thread
       checked: false
     - name: s3
       defects:
       - analysis-table-freezes-on-open
       - stock-button-opens-settings
+      - dosage-edit-hits-all-reminders
+      - third-reminder-missing-on-card
       death: analysis-table-freezes-on-open
       checked: false
     - name: s4
       defects:
       - new-reminder-time-crash
       - reminder-amount-edit-lost
+      - deleted-dose-in-table
       death: new-reminder-time-crash
       checked: false
     - name: s5
       defects:
       - dose-edit-save-crash
+      - rename-restores-old-stock
+      - skip-after-taken-keeps-stock-down
       death: dose-edit-save-crash
       checked: false
     excluded: []
     blocks: []
-    unmeasured_pairs: 43
+    unmeasured_pairs: 269
   moneymanagerex:
     configurations:
     - name: s1
@@ -399,13 +408,23 @@ apps:
       - withdrawal-notes-dropped
       - summary-income-label-typo
       - difference-adds-expenses
+      - category-change-rewrites-history
+      - group-total-adds-overdraft
+      - summary-counts-void
+      - reconciled-withdrawal-added
+      - search-total-skips-last
+      - monthly-date-drifts
+      - duplicate-replaces-original
+      - rotation-resets-date
+      - deleted-transaction-still-counted
+      - status-sticks-to-next-entry
       death: null
       checked: false
     excluded:
     - transfer-edit-keeps-old-to-amount
     - large-deposit-counted-as-expense
     blocks: []
-    unmeasured_pairs: 5
+    unmeasured_pairs: 187
   openscale:
     configurations:
     - name: s1
@@ -485,17 +504,25 @@ apps:
       defects:
       - subtasks-left-open
       - repeat-complete-crash
+      - copy-takes-subtasks
+      - due-change-drops-repeat
+      - repeat-clears-description
+      - far-due-header-day-early
       death: repeat-complete-crash
       checked: false
     - name: s2
       defects:
       - due-section-shifted
       - subtask-filed-before-written
+      - subtask-completes-siblings
+      - rotation-drops-due-time
+      - repeat-count-drops-two
+      - search-two-words-empty
       death: subtask-filed-before-written
       checked: false
     excluded: []
     blocks: []
-    unmeasured_pairs: 0
+    unmeasured_pairs: 108
   uhabits:
     configurations:
     - name: s1

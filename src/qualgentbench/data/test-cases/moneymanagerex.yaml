@@ -119,6 +119,7 @@ defects:
     defect_type: derived-value
     symptom_class: wrong_value
     marker: "$ 142.00"
+    also_markers: ["$ 112.00"]
     symptoms: ["Cash Accounts total", "group total", "total of Cash Accounts",
                "sum of the accounts", "total does not match", "does not add up",
                "negative balance", "added instead of subtracted", "instead of subtracting",

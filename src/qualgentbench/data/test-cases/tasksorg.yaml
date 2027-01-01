@@ -565,9 +565,18 @@ test_cases:
             - "Type \"Pack for\" into the Search in the bottom bar field."
             - Tap the back arrow of the search.
             - Tap Pack for trip.
+            - Tap Pack for trip.
+            - "Type \"Pack for Rome\" into the Pack for trip field."
+            - Tap Save.
+            - Launch the app again after closing it.
+            - Tap Pack for trip.
+            - Tap Add subtask.
+            - "Type \"Adapter\" into the Add subtask field."
+            - Tap Save.
+            - Tap Pack for Rome.
           expected: "\"Pack for trip\" and its copy both have the subtasks Passport and Chargers."
-          actual: "Only one of the two tasks named \"Pack for trip\" has the subtasks. They were moved to the copy, and the original has no subtasks."
-          failure_step: "Step 3: Rename one of the two tasks to \"Pack for Rome\""
+          actual: "Only one of the two lists has the subtasks. They were moved to the copy, and the original, now \"Pack for Rome\", has no subtasks."
+          failure_step: "Step 4: Add the subtask \"Adapter\" to \"Pack for trip\" and the subtask \"Guidebook\" to \"Pack for Rome\""
       - id: search-two-words-empty
         reference: {kind: cross-check, note: "the list shows both tasks with those words before and after the search"}
         reference_report:

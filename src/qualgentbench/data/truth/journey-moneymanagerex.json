@@ -14822,6 +14822,7 @@
           39
         ],
         "texts": [
+          "$ 112.00",
           "$ 142.00"
         ]
       }
@@ -14858,22 +14859,7 @@
         "removed": []
       }
     ],
-    "unclaimed_diff": [
-      {
-        "step": 24,
-        "added": [
-          "$ 112.00"
-        ],
-        "removed": []
-      },
-      {
-        "step": 25,
-        "added": [
-          "$ 112.00"
-        ],
-        "removed": []
-      }
-    ],
+    "unclaimed_diff": [],
     "passes": {
       "clean": {
         "outcome": "holds",

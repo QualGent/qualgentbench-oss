@@ -103,9 +103,9 @@ cases:
       - {kind: behaviour, step: 2, observed: "", expected: "", description: "Refill now rounds the remaining amount down before it adds the refill size."}
       - {kind: terse, step: 2, observed: "Ibuprofen (37 left", expected: "37.5 left", description: "Half a piece is missing."}
   medtimer-v3-tablets:
-    rotation-clears-stock-unit:
-      - {kind: value, step: 5, observed: "Aspirin (10 left", expected: "Aspirin (10 tablets left", description: "I set the unit to tablets, and it is not shown any more. The unit disappeared after the rotation."}
-      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Rotating the phone on the medicine's screen clears the unit of the stock."}
+    new-reminder-clears-stock-unit:
+      - {kind: value, step: 4, observed: "Aspirin (10 left", expected: "Aspirin (10 tablets left", description: "I set the unit to tablets, and it is not shown any more. The unit disappeared after I added the reminders."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Adding a reminder to a medicine clears the unit of its stock."}
       - {kind: terse, step: 5, observed: "", expected: "", description: "Unit is gone."}
     third-reminder-missing-on-card:
       - {kind: value, step: 5, observed: "2 reminders", expected: "3 reminders", description: "Aspirin has three active reminders on its own screen."}

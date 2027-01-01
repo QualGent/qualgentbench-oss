@@ -290,7 +290,7 @@ EXPANSION_PERSISTENCE = {("favorite-not-saved", "fossify-gallery"),
 HARD_TYPES = {
     "moneymanagerex": {"display/content": 5, "lifecycle": 1, "persistence": 4},
     "tasksorg": {"display/content": 2, "lifecycle": 1, "persistence": 5},
-    "medtimer": {"display/content": 3, "lifecycle": 1, "persistence": 5},
+    "medtimer": {"display/content": 3, "persistence": 6},
 }
 HARD_TYPE_PERSISTENCE = {
     ("category-change-rewrites-history", "moneymanagerex"),
@@ -303,6 +303,7 @@ HARD_TYPE_PERSISTENCE = {
     ("repeat-clears-description", "tasksorg"),
     ("repeat-count-drops-two", "tasksorg"),
     ("rename-restores-old-stock", "medtimer"),
+    ("new-reminder-clears-stock-unit", "medtimer"),
     ("taken-answers-other-reminders", "medtimer"),
     ("dosage-edit-hits-all-reminders", "medtimer"),
     ("skip-after-taken-keeps-stock-down", "medtimer"),

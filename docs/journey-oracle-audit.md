@@ -709,6 +709,15 @@ Not expressible today: a wrong sort order and a text that shows twice, because
 `9/21/26` or `Sep 21`, because the diff masks dates. Since the clock is pinned (QUA-2781), a
 per-case switch that turns the mask off, and a diff that compares lists, would be enough.
 
+One limit of the truth file. `derive_journey` gives a step of the diff either to the display
+defects or to the functional defect, not to both. When both show on the same screens, or when
+the functional one shows only a short number or a masked date, the row has no step for the
+functional defect. This is so for seven of the new ones (rotation-resets-date,
+duplicate-replaces-original, subtask-completes-siblings, rotation-drops-due-time,
+repeat-clears-description, new-reminder-clears-stock-unit, dosage-edit-hits-all-reminders).
+Detection and credit are not affected (the verdict is a `db:` oracle); the report quality gate
+"located" answers unknown for them.
+
 ## Long and compound pilot cases (12 cases, QUA-3954, epic QUA-3950, audited at authoring 2026-12-31)
 
 A pilot batch of harder cases on defects the four apps already declare, so no APK changed.

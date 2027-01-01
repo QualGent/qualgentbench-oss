@@ -355,7 +355,7 @@
       "kind": "journey",
       "note": "the committed block names these bytes; awaiting an owner upload (publish_apk.py --write --upload --yes)"
     },
-    "5c9f5f8867b21e0d3313766971a5437e7c3b1513aabd5c45301da141fc1a75c8": {
+    "6ac63d30ebc11fcab9f05aa42515f956eec1b60e71231292ba995d0ca3a6e3b5": {
       "app": "medtimer",
       "filename": "journey/medtimer-buggy.apk",
       "kind": "journey",

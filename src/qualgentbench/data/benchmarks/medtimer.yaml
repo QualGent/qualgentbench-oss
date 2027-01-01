@@ -709,18 +709,18 @@ bugs:
               return qgbBuilt
           }
 
-  # L3 — saving while the screen is recreated drops the unit of the stock: the amount stays,
-  # "tablets" goes.
-  - id: rotation-clears-stock-unit
-    title: Turning the phone on a medicine's screen removes the unit of its stock
+  # L3 — when the list of reminders has grown, the medicine is saved again from a copy that
+  # has no unit: the amount of the stock stays, "tablets" goes. Without a unit nothing changes.
+  - id: new-reminder-clears-stock-unit
+    title: Adding a reminder removes the unit of the medicine's stock
     patch:
       file: feature/ui/src/main/java/com/futsch1/medtimer/feature/ui/medicine/EditMedicineFragment.kt
       find: |-
         return qgbBuilt
       replace: |-
-        // BUG(rotation-clears-stock-unit): the save on a configuration change has no unit.
-        if (qgbBuilt != null && qgbBuilt.unit.isNotEmpty() && activity?.isChangingConfigurations == true && com.futsch1.medtimer.core.common.QgbFlags.on("rotation-clears-stock-unit")) {
-            com.futsch1.medtimer.core.common.QgbFlags.fired("rotation-clears-stock-unit")
+        // BUG(new-reminder-clears-stock-unit): the copy that is saved with new reminders has no unit.
+        if (qgbBuilt != null && qgbBuilt.unit.isNotEmpty() && adapter.itemCount > qgbBuilt.reminders.size && com.futsch1.medtimer.core.common.QgbFlags.on("new-reminder-clears-stock-unit")) {
+            com.futsch1.medtimer.core.common.QgbFlags.fired("new-reminder-clears-stock-unit")
             return qgbBuilt.copy(unit = "")
         }
         return qgbBuilt
@@ -1093,18 +1093,18 @@ tasks:
     flow_steps:
       - {id: check, screen_keywords: ["stock"]}
 
-  - id: medtimer-rotation-clears-stock-unit
+  - id: medtimer-new-reminder-clears-stock-unit
     tier: L3
-    bug_id: rotation-clears-stock-unit
+    bug_id: new-reminder-clears-stock-unit
     type: bug
-    title: The stock unit survives turning the phone
+    title: The stock unit stays when a reminder is added
     expected_verdict: FAIL
     optimal_steps: 16
     step_budget: 64
     instruction: |
-      Verify the medicine screen. Give Aspirin's stock the unit tablets, turn the phone on
-      Aspirin's screen and go back to the list. The list should still say tablets. If the
-      unit is gone, that is a bug.
+      Verify the medicine screen. Give Aspirin's stock the unit tablets, add a reminder to
+      Aspirin and go back to the list. The list should still say tablets. If the unit is
+      gone, that is a bug.
 
       Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
     flow_steps:
