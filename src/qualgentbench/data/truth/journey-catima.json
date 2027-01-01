@@ -15189,29 +15189,25 @@
     "side": [
       {
         "bug": "list-balance-tenfold",
-        "marker": "0 points",
+        "marker": "150 points",
         "visible_steps": [
-          14,
-          15,
-          28,
-          29,
-          41,
-          42,
-          48,
-          49
+          26,
+          27,
+          38,
+          39,
+          45,
+          46
         ],
         "texts": [
-          "150 points",
-          "450 points",
-          "650 points"
+          "150 points"
         ]
       },
       {
         "bug": "unarchive-offered-for-active-card",
         "marker": "Unarchive",
         "visible_steps": [
-          44,
-          45
+          41,
+          42
         ],
         "texts": [
           "Unarchive"
@@ -15222,89 +15218,52 @@
     "problems": [],
     "diff": [
       {
-        "step": 14,
+        "step": 26,
         "added": [
-          "450 points"
+          "150 points"
         ],
         "removed": [
-          "45 points"
+          "15 points"
         ]
       },
       {
-        "step": 15,
+        "step": 27,
         "added": [
-          "450 points"
+          "150 points"
         ],
         "removed": [
-          "45 points"
+          "15 points"
         ]
       },
       {
-        "step": 28,
+        "step": 38,
         "added": [
-          "150 points",
-          "450 points"
+          "150 points"
         ],
         "removed": [
           "15 points",
-          "45 points"
-        ]
-      },
-      {
-        "step": 29,
-        "added": [
-          "150 points",
-          "450 points"
-        ],
-        "removed": [
-          "15 points",
-          "45 points"
-        ]
-      },
-      {
-        "step": 35,
-        "added": [
-          "Note"
-        ],
-        "removed": [
           "Ask for Tom"
         ]
       },
       {
-        "step": 36,
+        "step": 39,
         "added": [
-          "Note"
+          "150 points"
         ],
         "removed": [
+          "15 points",
           "Ask for Tom"
         ]
       },
       {
         "step": 41,
         "added": [
-          "150 points",
-          "650 points"
+          "Unarchive"
         ],
-        "removed": [
-          "15 points",
-          "65 points",
-          "Ask for Tom"
-        ]
+        "removed": []
       },
       {
         "step": 42,
-        "added": [
-          "150 points",
-          "650 points"
-        ],
-        "removed": [
-          "15 points",
-          "65 points",
-          "Ask for Tom"
-        ]
-      },
-      {
-        "step": 44,
         "added": [
           "Unarchive"
         ],
@@ -15313,66 +15272,36 @@
       {
         "step": 45,
         "added": [
-          "Unarchive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 48,
-        "added": [
-          "150 points",
-          "650 points"
+          "150 points"
         ],
         "removed": [
           "15 points",
-          "65 points",
           "Ask for Tom"
         ]
       },
       {
-        "step": 49,
+        "step": 46,
         "added": [
-          "150 points",
-          "650 points"
+          "150 points"
         ],
         "removed": [
           "15 points",
-          "65 points",
           "Ask for Tom"
         ]
       }
     ],
-    "unclaimed_diff": [
-      {
-        "step": 35,
-        "added": [
-          "Note"
-        ],
-        "removed": [
-          "Ask for Tom"
-        ]
-      },
-      {
-        "step": 36,
-        "added": [
-          "Note"
-        ],
-        "removed": [
-          "Ask for Tom"
-        ]
-      }
-    ],
+    "unclaimed_diff": [],
     "passes": {
       "clean": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
-        "steps_run": 49,
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1')",
+        "steps_run": 46,
         "attempts": 1
       },
       "seeded": {
         "outcome": "violated",
-        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store||65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
-        "steps_run": 49,
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Centre||0|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1')",
+        "steps_run": 46,
         "attempts": 1,
         "fired": [
           "list-balance-tenfold",
@@ -15436,6 +15365,7 @@
           "Save"
         ],
         [
+          "Field must not be empty",
           "Navigate up",
           "Add card",
           "Card",
@@ -15449,8 +15379,7 @@
           "No barcode",
           "ISO-8859-1",
           "Edit barcode",
-          "Save",
-          "Field must not be empty"
+          "Save"
         ],
         [
           "Navigate up",
@@ -15511,34 +15440,6 @@
           "Save"
         ],
         [
-          "Navigate up",
-          "Add card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "0",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Add card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "45",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
           "Catima Debug",
           "Search",
           "Display options",
@@ -15546,7 +15447,6 @@
           "More options",
           "Garden Store",
           "Ask for Tom",
-          "45 points",
           "QASEED",
           "Add"
         ],
@@ -15558,7 +15458,6 @@
           "More options",
           "Garden Store",
           "Ask for Tom",
-          "45 points",
           "QASEED",
           "Add"
         ],
@@ -15606,7 +15505,6 @@
           "Save"
         ],
         [
-          "Field must not be empty",
           "Navigate up",
           "Add card",
           "Card",
@@ -15620,7 +15518,8 @@
           "No barcode",
           "ISO-8859-1",
           "Edit barcode",
-          "Save"
+          "Save",
+          "Field must not be empty"
         ],
         [
           "Navigate up",
@@ -15716,7 +15615,6 @@
           "More options",
           "Garden Store",
           "Ask for Tom",
-          "45 points",
           "Post Office",
           "Box 315",
           "15 points",
@@ -15731,7 +15629,6 @@
           "More options",
           "Garden Store",
           "Ask for Tom",
-          "45 points",
           "Post Office",
           "Box 315",
           "15 points",
@@ -15769,73 +15666,63 @@
           "Card",
           "Options",
           "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "45",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Edit card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "45",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Edit card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "65",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Edit card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "65",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Edit card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "65",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
+          "Thumbnail",
           "Garden Store",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Centre",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Centre",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Centre",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Garden Centre",
           "Share",
           "Add to favorites",
           "Overflow menu",
@@ -15844,7 +15731,7 @@
         ],
         [
           "Navigate up",
-          "Garden Store",
+          "Garden Centre",
           "Share",
           "Add to favorites",
           "Overflow menu",
@@ -15853,7 +15740,7 @@
         ],
         [
           "Navigate up",
-          "Garden Store",
+          "Garden Centre",
           "Share",
           "Add to favorites",
           "Overflow menu",
@@ -15862,7 +15749,7 @@
         ],
         [
           "Navigate up",
-          "Garden Store",
+          "Garden Centre",
           "Share",
           "Add to favorites",
           "Overflow menu",
@@ -15875,9 +15762,8 @@
           "Display options",
           "Sort",
           "More options",
-          "Garden Store",
+          "Garden Centre",
           "Ask for Tom",
-          "65 points",
           "Post Office",
           "Box 315",
           "15 points",
@@ -15890,9 +15776,8 @@
           "Display options",
           "Sort",
           "More options",
-          "Garden Store",
+          "Garden Centre",
           "Ask for Tom",
-          "65 points",
           "Post Office",
           "Box 315",
           "15 points",
@@ -15942,9 +15827,8 @@
           "Display options",
           "Sort",
           "More options",
-          "Garden Store",
+          "Garden Centre",
           "Ask for Tom",
-          "65 points",
           "QASEED",
           "Card archived",
           "Post Office",
@@ -15958,9 +15842,8 @@
           "Display options",
           "Sort",
           "More options",
-          "Garden Store",
+          "Garden Centre",
           "Ask for Tom",
-          "65 points",
           "QASEED",
           "Card archived",
           "Post Office",
@@ -16023,6 +15906,7 @@
           "Save"
         ],
         [
+          "Field must not be empty",
           "Navigate up",
           "Add card",
           "Card",
@@ -16036,8 +15920,7 @@
           "No barcode",
           "ISO-8859-1",
           "Edit barcode",
-          "Save",
-          "Field must not be empty"
+          "Save"
         ],
         [
           "Navigate up",
@@ -16098,34 +15981,6 @@
           "Save"
         ],
         [
-          "Navigate up",
-          "Add card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "0",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Add card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "45",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
           "Catima Debug",
           "Search",
           "Display options",
@@ -16133,7 +15988,6 @@
           "More options",
           "Garden Store",
           "Ask for Tom",
-          "450 points",
           "QASEED",
           "Add"
         ],
@@ -16145,7 +15999,6 @@
           "More options",
           "Garden Store",
           "Ask for Tom",
-          "450 points",
           "QASEED",
           "Add"
         ],
@@ -16193,7 +16046,6 @@
           "Save"
         ],
         [
-          "Field must not be empty",
           "Navigate up",
           "Add card",
           "Card",
@@ -16207,7 +16059,8 @@
           "No barcode",
           "ISO-8859-1",
           "Edit barcode",
-          "Save"
+          "Save",
+          "Field must not be empty"
         ],
         [
           "Navigate up",
@@ -16303,7 +16156,6 @@
           "More options",
           "Garden Store",
           "Ask for Tom",
-          "450 points",
           "Post Office",
           "Box 315",
           "150 points",
@@ -16318,7 +16170,6 @@
           "More options",
           "Garden Store",
           "Ask for Tom",
-          "450 points",
           "Post Office",
           "Box 315",
           "150 points",
@@ -16356,73 +16207,63 @@
           "Card",
           "Options",
           "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "45",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Edit card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "45",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Edit card",
-          "Card",
-          "Options",
-          "Photos",
-          "Ask for Tom",
-          "Points",
-          "Show dropdown menu",
-          "65",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Edit card",
-          "Card",
-          "Options",
-          "Photos",
-          "Note",
-          "Points",
-          "Show dropdown menu",
-          "65",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
-          "Edit card",
-          "Card",
-          "Options",
-          "Photos",
-          "Note",
-          "Points",
-          "Show dropdown menu",
-          "65",
-          "Any date",
-          "Never",
-          "Save"
-        ],
-        [
-          "Navigate up",
+          "Thumbnail",
           "Garden Store",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Centre",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Centre",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Centre",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Garden Centre",
           "Share",
           "Add to favorites",
           "Overflow menu",
@@ -16431,7 +16272,7 @@
         ],
         [
           "Navigate up",
-          "Garden Store",
+          "Garden Centre",
           "Share",
           "Add to favorites",
           "Overflow menu",
@@ -16440,7 +16281,7 @@
         ],
         [
           "Navigate up",
-          "Garden Store",
+          "Garden Centre",
           "Share",
           "Add to favorites",
           "Overflow menu",
@@ -16449,7 +16290,7 @@
         ],
         [
           "Navigate up",
-          "Garden Store",
+          "Garden Centre",
           "Share",
           "Add to favorites",
           "Overflow menu",
@@ -16462,8 +16303,7 @@
           "Display options",
           "Sort",
           "More options",
-          "Garden Store",
-          "650 points",
+          "Garden Centre",
           "Post Office",
           "Box 315",
           "150 points",
@@ -16476,8 +16316,7 @@
           "Display options",
           "Sort",
           "More options",
-          "Garden Store",
-          "650 points",
+          "Garden Centre",
           "Post Office",
           "Box 315",
           "150 points",
@@ -16529,8 +16368,7 @@
           "Display options",
           "Sort",
           "More options",
-          "Garden Store",
-          "650 points",
+          "Garden Centre",
           "QASEED",
           "Card archived",
           "Post Office",
@@ -16544,8 +16382,7 @@
           "Display options",
           "Sort",
           "More options",
-          "Garden Store",
-          "650 points",
+          "Garden Centre",
           "QASEED",
           "Card archived",
           "Post Office",
@@ -16559,28 +16396,28 @@
       "clean": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
-          "steps_run": 49,
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 46,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
-          "steps_run": 49,
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 46,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
-          "steps_run": 49,
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 46,
           "attempts": 1
         }
       ],
       "seeded": [
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store||65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
-          "steps_run": 49,
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Centre||0|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 46,
           "attempts": 1,
           "fired": [
             "list-balance-tenfold",
@@ -16590,8 +16427,8 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store||65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
-          "steps_run": 49,
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Centre||0|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 46,
           "attempts": 1,
           "fired": [
             "list-balance-tenfold",
@@ -16601,8 +16438,8 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store||65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
-          "steps_run": 49,
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Centre||0|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 46,
           "attempts": 1,
           "fired": [
             "list-balance-tenfold",
@@ -16631,8 +16468,8 @@
       }
     },
     "dump_stats": {
-      "builtin_killed": 900,
-      "u2": 300
+      "builtin_killed": 846,
+      "u2": 282
     },
     "device_clock": "2026-09-16T10:00:00-05:00"
   },
