@@ -713,15 +713,15 @@ both the blocking bug and completion. The first draft of two catima cases had th
 (`1 card` for an empty group, `400 points` and `1200 points` beside the marker
 `750 points`), so their side bugs and values were changed and the cases derived again.
 
-## Unpointed pilot cases, design v2 (16 cases, QUA-3954, epic QUA-3950, audited at authoring 2026-12-31)
+## Unpointed pilot cases, design v2 (14 cases, QUA-3954, epic QUA-3950, audited at authoring 2026-12-31)
 
 A paid test of the long cases above showed that length is not difficulty: the weakest model
 caught 21 of 23 defects, because each case text gave the value that the defect breaks or
 ordered the check of it. These cases remove the pointers. No step orders a check, the
 expected outcome is a rule with no value, and each defect shows on a screen, field or item
 that the route passes and no step names. The routes have 21 to 50 steps. No APK changed.
-Only `fm-v2-archive-and-favorites` has a screen witness; every other oracle is one `db:` read
-over all the rows the route made or changed, so a do-nothing agent fails each one. `step_budget` is 4 times the route
+No case has a screen witness, and every oracle is one `db:` read over all the rows the route
+made or changed, with the typed texts trimmed (a tool may add a space at the end), so a do-nothing agent fails each one. `step_budget` is 4 times the route
 length, and at least 40.
 
 | case | brief promise | oracle checked | verdict | fix |
@@ -739,8 +739,6 @@ length, and at least 40.
 | birday-v2-new-friend | Marta Silva in the list and on Favorites, with her note | `Event` last name, type, date, favorite and note of Marta | matches (display defects only) | — |
 | birday-v2-correct-a-year | favorite, correction and note saved; no other event changed | `Event` date, favorite and note of David and Elena | matches; the seeded update is dropped, and the note that follows is stored | — |
 | openscale-v2-correct-and-tidy | newest weight corrected, Bob no longer a user, nothing else changed | `User` names, and the weights of Alice | matches; the seeded delete removes the measurements of every user | — |
-| fm-v2-archive-and-favorites | beta.txt in Archive, both folders favorites | `present:` the QGB path on Manage favorites; witness the Pictures path, the folder added last, which both builds list | matches; the seeded restart drops the first favorite | — |
-| gallery-v2-bin-and-rename | Beach.png back in its album, nothing else changed since the restart | `media` rows in the bin, and Beach.png outside it | matches; the seeded restart purges the photo that was deleted first | — |
 | cal-v2-copy-of-planning | two events, the copy differs in its title only | `events` title and repeat_interval of both | matches; the seeded rotation saves the copy without repetition. The route copies the event because an edit of a repeating event asks which occurrences to change, on the clean build only | — |
 
 A case with display defects only expects PASS. Its outcome names a concrete end state (which
@@ -766,5 +764,5 @@ that quotes a whole row goes to the display defect whose string is in it. `astro
 tells a tester that an anniversary has no sign (QUA-3549), and that is a pointer.
 `group-card-count-off-by-one` is on none either: a new group shows "1 card" and a group of one
 shows "2 cards", no one marker carries both, and a report of the unmarked string is refused.
-A correct report in other words must earn its defect, so the symptom lists of 16 defects
+A correct report in other words must earn its defect, so the symptom lists of 18 defects
 used here got more wordings, and `scripts/paraphrase_check.py` holds three reports for each.

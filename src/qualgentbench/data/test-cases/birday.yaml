@@ -97,6 +97,16 @@ known_behaviours:
     texts: ["Add to favorites"]
     symptoms: ["accessibility", "screen reader", "talkback", "announced", "content description",
                "content-desc", "label"]
+  # QUA-3954: found by a paid run on the clean build of birday-v2-correct-a-year, with the
+  # exception read from the device log. A real crash of upstream Birday, not a seeded one.
+  - id: favorites-to-home-fast-tap-crash
+    description: >-
+      A tap on the Overview bar of Favorites just after a tap on Home crashes the app: the
+      click handler navigates from a screen that is no longer the current one (upstream;
+      IllegalArgumentException, "Navigation action/destination ...
+      action_navigationFavorites_to_overviewFragment cannot be found").
+    patterns: ['navigation action/destination', 'action_navigationfavorites_to_overviewfragment']
+    symptoms: ["crash", "navigate", "navigation", "overview"]
 
 defects:
   # ── CRASH x3 ────────────────────────────────────────────────────────────────────────
@@ -1190,7 +1200,7 @@ test_cases:
               {type: Order flowers}, {tap: OK}, wait]
       expect:
         db: BirdayDB
-        query: "select group_concat(name||'|'||surname||'|'||type||'|'||originalDate||'|'||favorite||'|'||coalesce(notes,''), ';') from (select * from Event where name in ('Felix','Elena','Iris') order by name);"
+        query: "select group_concat(trim(name)||'|'||trim(surname)||'|'||type||'|'||originalDate||'|'||favorite||'|'||trim(coalesce(notes,'')), ';') from (select * from Event where trim(name) in ('Felix','Elena','Iris') order by trim(name));"
         equals: "Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers"
     bugs:
       - id: zodiac-sign-shifted
@@ -1278,7 +1288,7 @@ test_cases:
               {tap: Favorites}, wait, {press: back}, wait]
       expect:
         db: BirdayDB
-        query: "select group_concat(name||'|'||surname||'|'||type||'|'||originalDate||'|'||favorite||'|'||coalesce(notes,''), ';') from Event where name='Marta';"
+        query: "select group_concat(trim(name)||'|'||trim(surname)||'|'||type||'|'||originalDate||'|'||favorite||'|'||trim(coalesce(notes,'')), ';') from Event where trim(name)='Marta';"
         equals: "Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips"
     bugs:
       - id: zodiac-sign-shifted
@@ -1358,7 +1368,7 @@ test_cases:
               {tap: OK}, wait, {press: back}, wait]
       expect:
         db: BirdayDB
-        query: "select group_concat(name||'|'||surname||'|'||originalDate||'|'||favorite||'|'||coalesce(notes,''), ';') from (select * from Event where name in ('David','Elena') order by name);"
+        query: "select group_concat(trim(name)||'|'||trim(surname)||'|'||originalDate||'|'||favorite||'|'||trim(coalesce(notes,'')), ';') from (select * from Event where trim(name) in ('David','Elena') order by trim(name));"
         equals: "David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|"
     bugs:
       - id: zodiac-sign-shifted

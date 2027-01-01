@@ -1189,7 +1189,7 @@ test_cases:
               {type: "Are the plants watered?"}, {tap: SAVE}, wait]
       expect:
         db: uhabits.db
-        query: "select group_concat(name||'|'||coalesce(question,'')||'|'||freq_num||'/'||freq_den||coalesce('|'||reminder_hour||':'||reminder_min,''), ';') from (select * from Habits where name in ('Stretch','Water plants') order by name);"
+        query: "select group_concat(trim(name)||'|'||trim(coalesce(question,''))||'|'||freq_num||'/'||freq_den||coalesce('|'||reminder_hour||':'||reminder_min,''), ';') from (select * from Habits where trim(name) in ('Stretch','Water plants') order by trim(name));"
         equals: "Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30"
     bugs:
       - id: frequency-label-off-by-one
@@ -1317,7 +1317,7 @@ test_cases:
               wait, {press: back}, wait, {tap: Swim}, wait]
       expect:
         db: uhabits.db
-        query: "select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',target_value),'0'),'.')||'|'||coalesce(description,'')||'|'||archived, ';') from (select * from Habits where name in ('Long run','Swim','Old journal') order by name);"
+        query: "select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2f',target_value),'0'),'.')||'|'||trim(coalesce(description,''))||'|'||archived, ';') from (select * from Habits where trim(name) in ('Long run','Swim','Old journal') order by trim(name));"
         equals: "Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0"
     bugs:
       - id: target-decimal-dropped
@@ -1452,7 +1452,7 @@ test_cases:
               {type: Ten minutes}, {tap: SAVE}, wait]
       expect:
         db: uhabits.db
-        query: "select group_concat(name||'|'||freq_num||'/'||freq_den||'|'||rtrim(rtrim(printf('%.2f',target_value),'0'),'.')||'|'||coalesce(description,'')||'|'||archived||coalesce('|'||reminder_hour||':'||reminder_min,''), ';') from (select * from Habits where name in ('Stretch','Cycle','Old journal') order by name);"
+        query: "select group_concat(trim(name)||'|'||freq_num||'/'||freq_den||'|'||rtrim(rtrim(printf('%.2f',target_value),'0'),'.')||'|'||trim(coalesce(description,''))||'|'||archived||coalesce('|'||reminder_hour||':'||reminder_min,''), ';') from (select * from Habits where trim(name) in ('Stretch','Cycle','Old journal') order by trim(name));"
         equals: "Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0"
     bugs:
       - id: frequency-label-off-by-one

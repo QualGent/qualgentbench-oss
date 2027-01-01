@@ -10,6 +10,8 @@ cases:
       - {kind: value, step: 4, observed: "Garden Centre", expected: "Garden Centre with the note Ask for Tom", description: "The Garden Centre row shows only a balance. Its note is no longer there, and no step removed it."}
       - {kind: behaviour, step: 2, observed: "Note", expected: "Ask for Tom", description: "When the phone is turned to landscape in the editor, the Note field becomes empty, and saving stores the card without its note."}
       - {kind: terse, step: 4, observed: "", expected: "Ask for Tom", description: "Garden Centre's note was wiped."}
+      # from a paid run, scored as a miss at first
+      - {kind: behaviour, step: 2, observed: "Garden Centre card shows no note text; the Note field on its Edit card > Options tab is empty", expected: "Garden Centre (formerly Garden Store) still shows the note \"Ask for Tom\"", description: "Saving the card after renaming it to \"Garden Centre\" (done in landscape) wiped the note \"Ask for Tom\" that had been entered and previously displayed on the list row", symptom: missing_item}
     list-balance-tenfold:
       - {kind: value, step: 1, observed: "150 points", expected: "15 points", description: "The balance on the card list is not the one I entered."}
       - {kind: behaviour, step: 1, observed: "", expected: "15 points", description: "Balances in the card list are multiplied by 10 compared with what is stored on the card."}
@@ -37,6 +39,8 @@ cases:
       - {kind: value, step: 5, observed: "15m", expected: "1h", description: "The second Reading record has the length from before the edit."}
       - {kind: behaviour, step: 3, observed: "", expected: "1h", description: "The edited default duration was not persisted: the form closes, but the activity keeps its previous value."}
       - {kind: terse, step: 4, observed: "", expected: "", description: "Edit of Reading has no effect."}
+      # from a paid run, scored as a miss at first
+      - {kind: behaviour, step: 3, observed: "15m", expected: "1h", description: "The default duration of Reading was saved as 1h (the edit form showed 1h before saving) but reopening the activity shows 15m again", symptom: unchanged_value}
   stt-v2-drawing-and-errands:
     statistics-share-halved:
       - {kind: value, step: 4, observed: "17%", expected: "33%", description: "Drawing has one of the three hours."}
@@ -135,20 +139,6 @@ cases:
       - {kind: value, step: 3, observed: "Overview", expected: "82 kg, 78 kg and 74 kg for Alice", description: "The Overview has no entries any more. The three measurements of Alice are gone, although only Bob was deleted."}
       - {kind: behaviour, step: 2, observed: "", expected: "", description: "Deleting a user also deletes the measurements of the other user."}
       - {kind: terse, step: 3, observed: "", expected: "", description: "Measurement history is empty after removing Bob."}
-  fm-v2-archive-and-favorites:
-    favorites-dropped-on-restart:
-      - {kind: value, step: 4, observed: "/storage/emulated/0/Pictures", expected: "/storage/emulated/0/Download/QGB and /storage/emulated/0/Pictures", description: "Manage favorites has one folder only. The QGB folder that I added first is missing."}
-      - {kind: behaviour, step: 4, observed: "", expected: "", description: "Favorites that were added before the app was closed are not kept after a restart."}
-      - {kind: terse, step: 4, observed: "", expected: "", description: "QGB favorite lost on restart."}
-    list-size-unit-off:
-      - {kind: value, step: 1, observed: "11.3 kB", expected: "11 B", description: "The folder picker gives another size for beta.txt."}
-      - {kind: behaviour, step: 1, observed: "", expected: "", description: "File sizes in the list are in kilobytes, and the picker shows the same files as a few bytes."}
-      - {kind: terse, step: 1, observed: "alpha.txt 12.3 kB", expected: "12 B", description: "Incorrect file size."}
-  gallery-v2-bin-and-rename:
-    bin-purged-on-relaunch:
-      - {kind: value, step: 4, observed: "Beach.png", expected: "Beach.png and QGB-Photo-Two.png", description: "The bin has one photo only. QGB-Photo-Two.png, which I deleted first, is missing."}
-      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The recycle bin does not keep its photos when the app is closed and opened again."}
-      - {kind: terse, step: 4, observed: "No items found", expected: "QGB-Photo-Two.png", description: "Recycle bin emptied by restart."}
   cal-v2-copy-of-planning:
     repeat-lost-on-rotation:
       - {kind: value, step: 2, observed: "Team planning", expected: "Team planning every Wednesday", description: "The copy is on one day only, and Planning is there every week."}

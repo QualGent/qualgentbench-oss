@@ -79,6 +79,12 @@ known_behaviours:
     texts: ["System setting should be enabled for this app in order to schedule exact alarms"]
     patterns: ['exact alarms?']
     symptoms: ["alarm", "permission", "system setting", "notification"]
+  - id: instant-record-ends-in-the-future
+    description: >-
+      A tap on an activity with a default duration adds a finished record that starts at the
+      current time, so the record ends in the future (upstream; two paid runs reported it).
+    patterns: ['\b\d{1,2}:\d\d\b']
+    symptoms: ["in the future", "future time", "later than the current time", "after the current time"]
 
 defects:
   # ── CRASH x3 ────────────────────────────────────────────────────────────────────────
@@ -161,7 +167,8 @@ defects:
                "old value", "previous value", "before the edit", "still has",
                "keeps showing", "keeps its old", "original value", "not reflected",
                "not stick", "not changed", "old duration", "instead of 1h",
-               "instead of 1 hour", "not 1h"]
+               "instead of 1 hour", "not 1h", "15m again", "old duration again",
+               "back to 15m"]
 
   # ── NAVIGATION x1 ───────────────────────────────────────────────────────────────────
   - id: category-card-opens-first
@@ -1189,7 +1196,7 @@ test_cases:
               wait, {tap: Records}, wait]
       expect:
         db: simpleTimeTrackerDB
-        query: "select group_concat(name||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),''), ';') from (select * from recordTypes where name in ('Cooking','Cooking dinner','Stretching') order by name) t;"
+        query: "select group_concat(trim(name)||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),''), ';') from (select * from recordTypes where trim(name) in ('Cooking','Cooking dinner','Stretching') order by trim(name)) t;"
         equals: "Cooking dinner|3600|60,60;Stretching|3600|60"
     bugs:
       - id: statistics-share-halved
@@ -1290,7 +1297,7 @@ test_cases:
               wait, {tap: Timers}, wait]
       expect:
         db: simpleTimeTrackerDB
-        query: "select group_concat(name||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),'')||'|'||(select count(*) from records r where r.type_id=t.id and r.comment='Inbox zero'), ';') from (select * from recordTypes where name in ('Reading','Email') order by name) t;"
+        query: "select group_concat(trim(name)||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),'')||'|'||(select count(*) from records r where r.type_id=t.id and trim(r.comment)='Inbox zero'), ';') from (select * from recordTypes where trim(name) in ('Reading','Email') order by trim(name)) t;"
         equals: "Email|900|15|1;Reading|3600|15,60|0"
     bugs:
       - id: activity-rename-not-saved
@@ -1359,7 +1366,7 @@ test_cases:
               wait]
       expect:
         db: simpleTimeTrackerDB
-        query: "select group_concat(name||'|'||instantDuration||'|'||coalesce((select group_concat(g.value) from recordTypeGoals g where g.owner_id=t.id and g.owner_type=0 and g.range=0),'')||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),''), ';') from (select * from recordTypes where name in ('Drawing','Errands','Laundry') order by name) t;"
+        query: "select group_concat(trim(name)||'|'||instantDuration||'|'||coalesce((select group_concat(g.value) from recordTypeGoals g where g.owner_id=t.id and g.owner_type=0 and g.range=0),'')||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),''), ';') from (select * from recordTypes where trim(name) in ('Drawing','Errands','Laundry') order by trim(name)) t;"
         equals: "Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60"
     bugs:
       - id: statistics-share-halved
@@ -1465,7 +1472,7 @@ test_cases:
               {tap: SAVE}, wait, {tap: Meeting}, wait, {tap: Records}, wait, {tap: Timers}, wait]
       expect:
         db: simpleTimeTrackerDB
-        query: "select group_concat(name||'|'||instantDuration||'|'||(select count(*) from runningRecords q where q.id=t.id)||'|'||(select count(*) from records r where r.type_id=t.id), ';') from (select * from recordTypes where name in ('Support','Design','Meeting') order by name) t;"
+        query: "select group_concat(trim(name)||'|'||instantDuration||'|'||(select count(*) from runningRecords q where q.id=t.id)||'|'||(select count(*) from records r where r.type_id=t.id), ';') from (select * from recordTypes where trim(name) in ('Support','Design','Meeting') order by trim(name)) t;"
         equals: "Design|0|1|0;Meeting|0|1|0;Support|0|1|0"
     bugs:
       - id: goal-duration-label-doubled

@@ -168,7 +168,8 @@ defects:
                "note vanished", "note is blank", "without its note", "without the note",
                "lost its note", "clears the note", "after the rotation", "not survive",
                "phone was turned", "turning the phone", "note has disappeared",
-               "note is not there", "no longer has its note", "no longer has the note"]
+               "note is not there", "no longer has its note", "no longer has the note",
+               "wiped the note", "removed the note", "deleted the note", "erased the note"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The operator runs the editor's barcode-preview update inline on a worker thread
@@ -1164,7 +1165,7 @@ test_cases:
         held. The list shows the note and the balance of a card under its name. The menu of a
         card screen moves the card to the archive.
     steps:
-      - "Add two cards with no barcode (+, More options, Add a card with no barcode). For each, enter the card ID and the name, and the note and the balance in points on the Options tab: GS-7031, \"Garden Store\", note \"Ask for Tom\", no balance; PO-6127, \"Post Office\", note \"Box 315\", 15 points."
+      - "Add two cards with no barcode (+, More options, Add a card with no barcode). For each, enter the card ID and the name, and the note on the Options tab: GS-7031, \"Garden Store\", note \"Ask for Tom\"; PO-6127, \"Post Office\", note \"Box 315\". Give Post Office a balance of 15 points on the same tab."
       - "Open Garden Store, use the edit button and change the name to \"Garden Centre\". Turn the phone to landscape, save the card, and turn the phone back to portrait."
       - "Archive Post Office from the menu of its card screen (the three dots)."
       - "Go back to the card list and review the screens you used."
@@ -1183,7 +1184,7 @@ test_cases:
               {tap: Archive}, wait, {tap: Navigate up}, wait]
       expect:
         db: Catima.db
-        query: "select group_concat(cardid||'|'||store||'|'||note||'|'||balance||'|'||archive, ';') from (select * from cards where cardid in ('GS-7031','PO-6127') order by cardid);"
+        query: "select group_concat(trim(cardid)||'|'||trim(store)||'|'||trim(note)||'|'||balance||'|'||archive, ';') from (select * from cards where trim(cardid) in ('GS-7031','PO-6127') order by trim(cardid));"
         equals: "GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1"
     bugs:
       - id: list-balance-tenfold
@@ -1316,7 +1317,7 @@ test_cases:
               wait]
       expect:
         db: Catima.db
-        query: "select group_concat(cardid||'|'||store||'|'||balance, ';') from (select * from cards where cardid in ('RP-3308','NB-5120') order by cardid, store);"
+        query: "select group_concat(trim(cardid)||'|'||trim(store)||'|'||balance, ';') from (select * from cards where trim(cardid) in ('RP-3308','NB-5120') order by trim(cardid), trim(store));"
         equals: "NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43"
     bugs:
       - id: list-balance-tenfold

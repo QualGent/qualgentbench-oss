@@ -3,7 +3,7 @@
 # Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
 # You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
 format: 1
-corpus_version: c9bb4c066307
+corpus_version: fbf3a1e5b275
 cases:
   aegis-audit-log-after-transfer:
     case_difficulty: D2
@@ -499,12 +499,6 @@ cases:
     tags: []
     defect_types: [extra-control]
     hard_types: 0
-  fm-v2-archive-and-favorites:
-    case_difficulty: D3
-    structural: {tier: D3, ref_steps: 26, trigger_depth: 15, shows: state, needs_state: true, defects: 2, typed: 1}
-    tags: [persistence, multi-defect, side-effect, unpointed]
-    defect_types: [cross-screen, lifecycle-side-effect]
-    hard_types: 2
   gallery-bin-survives-restart:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 12, trigger_depth: 10, shows: state, needs_state: true, defects: 1, typed: 0}
@@ -575,12 +569,6 @@ cases:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 12, trigger_depth: 9, shows: state, needs_state: true, defects: 1, typed: 0}
     tags: [persistence]
-    defect_types: [lifecycle-side-effect]
-    hard_types: 1
-  gallery-v2-bin-and-rename:
-    case_difficulty: D3
-    structural: {tier: D3, ref_steps: 26, trigger_depth: 16, shows: state, needs_state: true, defects: 1, typed: 1}
-    tags: [persistence, side-effect, unpointed]
     defect_types: [lifecycle-side-effect]
     hard_types: 1
   markor-copy-note-to-top-folder:

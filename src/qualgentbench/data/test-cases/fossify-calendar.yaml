@@ -808,7 +808,7 @@ test_cases:
               {rotate: landscape}, wait, {tap: Save}, wait, {rotate: portrait}, wait]
       expect:
         db: events.db
-        query: "select group_concat(title||'|'||repeat_interval, ';') from (select * from events where title in ('Planning','Team planning') and type=0 order by title);"
+        query: "select group_concat(trim(title)||'|'||repeat_interval, ';') from (select * from events where trim(title) in ('Planning','Team planning') and type=0 order by trim(title));"
         equals: "Planning|604800;Team planning|604800"
     bugs:
       - id: repeat-lost-on-rotation
