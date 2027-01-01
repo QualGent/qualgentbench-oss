@@ -77,14 +77,14 @@ apps:
     - name: s2
       defects:
       - type-filter-anniversary-crash
+      - zodiac-sign-shifted
       - search-result-opens-unfiltered-row
-      - type-reset-on-rotation
       death: type-filter-anniversary-crash
       checked: false
     - name: s3
       defects:
       - no-year-save-crash
-      - favorite-born-year-off-by-one
+      - type-reset-on-rotation
       death: no-year-save-crash
       checked: false
     - name: s4
@@ -95,17 +95,27 @@ apps:
       checked: false
     - name: s5
       defects:
-      - zodiac-sign-shifted
+      - favorite-born-year-off-by-one
       - clear-all-blocks-main-thread
       death: clear-all-blocks-main-thread
       checked: false
     excluded: []
     blocks:
+    - - edit-not-saved
+      - type-reset-on-rotation
     - - edit-opens-new-event-form
       - edit-not-saved
     - - edit-opens-new-event-form
       - favorite-born-year-off-by-one
     - - edit-opens-new-event-form
+      - type-reset-on-rotation
+    - - edit-opens-new-event-form
+      - zodiac-sign-shifted
+    - - notes-save-off-main-thread
+      - favorite-born-year-off-by-one
+    - - notes-save-off-main-thread
+      - type-reset-on-rotation
+    - - notes-save-off-main-thread
       - zodiac-sign-shifted
     - - search-result-opens-unfiltered-row
       - astrology-on-anniversary
@@ -115,48 +125,56 @@ apps:
       - favorite-born-year-off-by-one
     - - search-result-opens-unfiltered-row
       - search-two-words-crash
-    unmeasured_pairs: 84
+    - - search-result-opens-unfiltered-row
+      - type-reset-on-rotation
+    unmeasured_pairs: 72
   catima:
     configurations:
     - name: s1
       defects:
       - spend-balance-crash
-      - list-balance-tenfold
+      - edit-not-saved
       death: spend-balance-crash
       checked: false
     - name: s2
       defects:
       - group-cards-save-crash
-      - unarchive-offered-for-active-card
+      - list-balance-tenfold
       death: group-cards-save-crash
       checked: false
     - name: s3
       defects:
       - duplicate-card-id-crash
-      - group-card-count-off-by-one
+      - unarchive-offered-for-active-card
       death: duplicate-card-id-crash
       checked: false
     - name: s4
       defects:
       - card-screen-archive-crash
-      - edit-not-saved
+      - note-lost-on-rotation
       death: card-screen-archive-crash
       checked: false
     - name: s5
       defects:
-      - search-result-opens-other-card
+      - group-card-count-off-by-one
       - barcode-preview-off-main-thread
       death: barcode-preview-off-main-thread
       checked: false
     - name: s6
       defects:
-      - note-lost-on-rotation
+      - search-result-opens-other-card
       - group-delete-blocks-main-thread
       death: group-delete-blocks-main-thread
       checked: false
     excluded: []
-    blocks: []
-    unmeasured_pairs: 93
+    blocks:
+    - - edit-not-saved
+      - list-balance-tenfold
+    - - edit-not-saved
+      - note-lost-on-rotation
+    - - edit-not-saved
+      - unarchive-offered-for-active-card
+    unmeasured_pairs: 87
   fossify-calendar:
     configurations:
     - name: s1
@@ -402,7 +420,7 @@ apps:
       checked: false
     excluded: []
     blocks: []
-    unmeasured_pairs: 15
+    unmeasured_pairs: 12
   orgzly:
     configurations:
     - name: s1
@@ -425,38 +443,42 @@ apps:
     - name: s1
       defects:
       - category-save-crash
-      - statistics-share-halved
-      - default-duration-lost-on-rotation
+      - activity-rename-not-saved
+      - category-card-opens-first
       death: category-save-crash
       checked: false
     - name: s2
       defects:
       - tag-save-crash
-      - goal-duration-label-doubled
+      - statistics-share-halved
       - running-timer-lost-on-restart
       death: tag-save-crash
       checked: false
     - name: s3
       defects:
       - record-comment-save-crash
-      - new-activity-offers-archive
+      - default-duration-lost-on-rotation
       death: record-comment-save-crash
       checked: false
     - name: s4
       defects:
-      - activity-rename-not-saved
+      - goal-duration-label-doubled
       - name-error-off-main-thread
       death: name-error-off-main-thread
       checked: false
     - name: s5
       defects:
-      - category-card-opens-first
+      - new-activity-offers-archive
       - record-delete-blocks-main-thread
       death: record-delete-blocks-main-thread
       checked: false
     excluded: []
-    blocks: []
-    unmeasured_pairs: 88
+    blocks:
+    - - activity-rename-not-saved
+      - default-duration-lost-on-rotation
+    - - activity-rename-not-saved
+      - statistics-share-halved
+    unmeasured_pairs: 85
   tasksorg:
     configurations:
     - name: s1
@@ -479,27 +501,27 @@ apps:
     - name: s1
       defects:
       - measurable-target-decimal-crash
-      - frequency-label-off-by-one
-      - rename-not-saved
+      - unarchive-offered-for-active
+      - detail-edit-opens-create
       death: measurable-target-decimal-crash
       checked: false
     - name: s2
       defects:
       - unarchive-crash
-      - unarchive-offered-for-active
-      - detail-edit-opens-create
+      - rename-not-saved
+      - card-opens-first-habit
       death: unarchive-crash
       checked: false
     - name: s3
       defects:
       - color-pick-crash
-      - reminder-label-hour-late
+      - frequency-label-off-by-one
       - target-decimal-dropped
       death: color-pick-crash
       checked: false
     - name: s4
       defects:
-      - card-opens-first-habit
+      - reminder-label-hour-late
       - frequency-lost-on-rotation
       - delete-confirm-off-main-thread
       death: delete-confirm-off-main-thread
@@ -508,8 +530,34 @@ apps:
     blocks:
     - - card-opens-first-habit
       - detail-edit-opens-create
+    - - card-opens-first-habit
+      - frequency-label-off-by-one
+    - - card-opens-first-habit
+      - frequency-lost-on-rotation
+    - - card-opens-first-habit
+      - reminder-label-hour-late
+    - - card-opens-first-habit
+      - target-decimal-dropped
+    - - detail-edit-opens-create
+      - frequency-label-off-by-one
+    - - detail-edit-opens-create
+      - frequency-lost-on-rotation
+    - - detail-edit-opens-create
+      - reminder-label-hour-late
+    - - detail-edit-opens-create
+      - target-decimal-dropped
+    - - measurable-target-decimal-crash
+      - frequency-label-off-by-one
+    - - measurable-target-decimal-crash
+      - reminder-label-hour-late
+    - - measurable-target-decimal-crash
+      - target-decimal-dropped
     - - rename-not-saved
       - detail-edit-opens-create
     - - rename-not-saved
+      - frequency-label-off-by-one
+    - - rename-not-saved
+      - frequency-lost-on-rotation
+    - - rename-not-saved
       - reminder-label-hour-late
-    unmeasured_pairs: 77
+    unmeasured_pairs: 56
