@@ -342,5 +342,12 @@
       "revision": "91d9463bbceeed9bcfe9f0006b6b4610498cd12d"
     }
   },
-  "unpublished": {}
+  "unpublished": {
+    "64fd1f80135b09887a88e5e6196e09c5b5a45588ebf34ea5d4e141947b77357a": {
+      "app": "cratewise",
+      "filename": "journey/cratewise-buggy.apk",
+      "kind": "journey",
+      "note": "the committed block names these bytes; awaiting an owner upload (publish_apk.py --write --upload --yes)"
+    }
+  }
 }

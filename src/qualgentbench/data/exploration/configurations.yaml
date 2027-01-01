@@ -153,6 +153,34 @@ apps:
     excluded: []
     blocks: []
     unmeasured_pairs: 96
+  cratewise:
+    configurations:
+    - name: s1
+      defects:
+      - address-delete-removes-orders
+      - limit-change-hits-role
+      - invoice-paid-pays-same-day
+      - order-drops-po-number-with-note
+      - order-takes-stock-of-other-size
+      - volume-discount-above-ten
+      - cancel-restocks-first-line-only
+      - pickup-keeps-express-fee
+      - next-order-copies-note
+      - restart-caps-quantities
+      - due-days-off-across-months
+      - order-list-counts-two-lines
+      - report-share-counts-cancelled
+      - catalog-shows-previous-price
+      - receipt-date-in-utc
+      - confirmation-shows-default-address
+      - home-spent-skips-today
+      - status-filter-shows-team-orders
+      - viewer-sees-product-price
+      death: null
+      checked: false
+    excluded: []
+    blocks: []
+    unmeasured_pairs: 314
   fossify-calendar:
     configurations:
     - name: s1

@@ -203,7 +203,8 @@ a guesser could spray it.
 
 ## The cases
 
-25 cases. Together they use all 32 defects. The steps are goals, the expected outcome is a rule,
+25 cases. Together they use all 32 defects. The first 12 are in the
+case file, derived on a device. The other 13 are written and wait for their derive. The steps are goals, the expected outcome is a rule,
 and neither one names a value that a defect breaks.
 
 | case | user | functional defect | display defects |

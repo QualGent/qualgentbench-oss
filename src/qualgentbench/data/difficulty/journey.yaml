@@ -3,7 +3,7 @@
 # Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
 # You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
 format: 1
-corpus_version: 5d6a712e8675
+corpus_version: 073d811295cf
 cases:
   aegis-audit-log-after-transfer:
     case_difficulty: D2
@@ -391,6 +391,78 @@ cases:
     tags: []
     defect_types: [loud]
     hard_types: 0
+  cw-butter-invoice-is-paid:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 21, trigger_depth: 14, shows: compare, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect, unpointed]
+    defect_types: [derived-value, side-effect]
+    hard_types: 2
+  cw-cart-over-lunch:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 48, trigger_depth: 32, shows: state, needs_state: true, defects: 2, typed: 9}
+    tags: [long, persistence, data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, lifecycle-side-effect]
+    hard_types: 2
+  cw-close-the-old-depot:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 30, trigger_depth: 25, shows: compare, needs_state: false, defects: 2, typed: 4}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [absence, cross-screen]
+    hard_types: 2
+  cw-coffee-for-the-kiosk:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 44, trigger_depth: 34, shows: compare, needs_state: false, defects: 2, typed: 8}
+    tags: [long, data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, derived-value]
+    hard_types: 2
+  cw-grace-does-not-need-it:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 31, trigger_depth: 19, shows: compare, needs_state: false, defects: 2, typed: 6}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, derived-value]
+    hard_types: 2
+  cw-milk-for-the-bakery:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 41, trigger_depth: 29, shows: compare, needs_state: false, defects: 3, typed: 8}
+    tags: [long, data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, side-effect]
+    hard_types: 3
+  cw-more-budget-for-marco:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 20, trigger_depth: 15, shows: compare, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect, unpointed]
+    defect_types: [derived-value, side-effect]
+    hard_types: 2
+  cw-note-and-number:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 50, trigger_depth: 39, shows: compare, needs_state: false, defects: 2, typed: 10}
+    tags: [long, data-entry, multi-defect, unpointed]
+    defect_types: [absence, cross-screen]
+    hard_types: 2
+  cw-pick-it-up-instead:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 36, trigger_depth: 29, shows: compare, needs_state: false, defects: 2, typed: 6}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [state-dependent]
+    hard_types: 2
+  cw-tomas-looks-around:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 25, trigger_depth: 12, shows: screen, needs_state: false, defects: 2, typed: 5}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, permission]
+    hard_types: 2
+  cw-two-orders-in-a-row:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 44, trigger_depth: 34, shows: compare, needs_state: false, defects: 2, typed: 7}
+    tags: [long, data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, state-dependent]
+    hard_types: 2
+  cw-what-is-on-its-way:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 27, trigger_depth: 15, shows: screen, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect, unpointed]
+    defect_types: [cross-screen, permission]
+    hard_types: 2
   fm-compress-file:
     case_difficulty: D1
     structural: {tier: D1, ref_steps: 8, trigger_depth: 7, shows: loud, needs_state: false, defects: 1, typed: 0}
@@ -1040,6 +1112,25 @@ defects:
   catima/search-result-opens-other-card: {defect_type: wrong-value, defect_type_source: classified}
   catima/spend-balance-crash: {defect_type: loud, defect_type_source: classified}
   catima/unarchive-offered-for-active-card: {defect_type: extra-control, defect_type_source: classified}
+  cratewise/address-delete-removes-orders: {defect_type: absence, defect_type_source: authored}
+  cratewise/cancel-restocks-first-line-only: {defect_type: derived-value, defect_type_source: authored}
+  cratewise/catalog-shows-previous-price: {defect_type: cross-screen, defect_type_source: authored}
+  cratewise/confirmation-shows-default-address: {defect_type: cross-screen, defect_type_source: authored}
+  cratewise/due-days-off-across-months: {defect_type: derived-value, defect_type_source: authored}
+  cratewise/home-spent-skips-today: {defect_type: state-dependent, defect_type_source: authored}
+  cratewise/invoice-paid-pays-same-day: {defect_type: side-effect, defect_type_source: authored}
+  cratewise/limit-change-hits-role: {defect_type: side-effect, defect_type_source: authored}
+  cratewise/next-order-copies-note: {defect_type: state-dependent, defect_type_source: authored}
+  cratewise/order-drops-po-number-with-note: {defect_type: absence, defect_type_source: authored}
+  cratewise/order-list-counts-two-lines: {defect_type: cross-screen, defect_type_source: authored}
+  cratewise/order-takes-stock-of-other-size: {defect_type: side-effect, defect_type_source: authored}
+  cratewise/pickup-keeps-express-fee: {defect_type: state-dependent, defect_type_source: authored}
+  cratewise/receipt-date-in-utc: {defect_type: cross-screen, defect_type_source: authored}
+  cratewise/report-share-counts-cancelled: {defect_type: derived-value, defect_type_source: authored}
+  cratewise/restart-caps-quantities: {defect_type: lifecycle-side-effect, defect_type_source: authored}
+  cratewise/status-filter-shows-team-orders: {defect_type: permission, defect_type_source: authored}
+  cratewise/viewer-sees-product-price: {defect_type: permission, defect_type_source: authored}
+  cratewise/volume-discount-above-ten: {defect_type: derived-value, defect_type_source: authored}
   fossify-calendar/all-day-save-crash: {defect_type: loud, defect_type_source: classified}
   fossify-calendar/edit-event-not-saved: {defect_type: not-saved, defect_type_source: classified}
   fossify-calendar/event-editor-title-typo: {defect_type: wrong-value, defect_type_source: classified}

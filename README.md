@@ -41,8 +41,8 @@ versions.
 
 ## What is in the corpus
 
-- 17 public apps carry 188 cases
-  between them (5 to 25 each) × two versions = 376 episodes. 16 are real open-source
+- 17 public apps carry 175 cases
+  between them (5 to 15 each) × two versions = 350 episodes. 16 are real open-source
   Android apps, rebuilt with defects seeded behind runtime flags. One,
   [Cratewise](docs/custom-app-cratewise.md), is our own app, with its source in this
   repository.
