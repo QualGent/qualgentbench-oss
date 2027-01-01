@@ -3,7 +3,7 @@
 # Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
 # You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
 format: 1
-corpus_version: 9ca0558f8177
+corpus_version: 8ef6344fdb96
 cases:
   aegis-audit-log-after-transfer:
     case_difficulty: D2
@@ -913,12 +913,6 @@ cases:
     tags: [long, persistence, multi-defect, derived-value, side-effect, unpointed]
     defect_types: [derived-value, lifecycle-side-effect]
     hard_types: 2
-  stt-v2-drawing-and-errands:
-    case_difficulty: D3
-    structural: {tier: D3, ref_steps: 52, trigger_depth: 30, shows: screen, needs_state: false, defects: 2, typed: 3}
-    tags: [long, multi-defect, derived-value, unpointed]
-    defect_types: [derived-value, wrong-value]
-    hard_types: 1
   stt-v2-reading-and-email:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 49, trigger_depth: 26, shows: compare, needs_state: false, defects: 1, typed: 3}

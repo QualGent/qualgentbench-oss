@@ -478,7 +478,7 @@ apps:
       - default-duration-lost-on-rotation
     - - activity-rename-not-saved
       - statistics-share-halved
-    unmeasured_pairs: 85
+    unmeasured_pairs: 87
   tasksorg:
     configurations:
     - name: s1

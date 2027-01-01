@@ -713,13 +713,13 @@ both the blocking bug and completion. The first draft of two catima cases had th
 (`1 card` for an empty group, `400 points` and `1200 points` beside the marker
 `750 points`), so their side bugs and values were changed and the cases derived again.
 
-## Unpointed pilot cases, design v2 (14 cases, QUA-3954, epic QUA-3950, audited at authoring 2026-12-31)
+## Unpointed pilot cases, design v2 (13 cases, QUA-3954, epic QUA-3950, audited at authoring 2026-12-31)
 
 A paid test of the long cases above showed that length is not difficulty: the weakest model
 caught 21 of 23 defects, because each case text gave the value that the defect breaks or
 ordered the check of it. These cases remove the pointers. No step orders a check, the
 expected outcome is a rule with no value, and each defect shows on a screen, field or item
-that the route passes and no step names. The routes have 21 to 52 steps. No APK changed.
+that the route passes and no step names. The routes have 21 to 50 steps. No APK changed.
 No case has a screen witness, and every oracle is one `db:` read over all the rows the route
 made or changed, with the typed texts trimmed (a tool may add a space at the end), so a do-nothing agent fails each one. `step_budget` is 4 times the route
 length, and at least 40.
@@ -730,7 +730,6 @@ length, and at least 40.
 | catima-v2-points-and-copy | three cards by name | `cards` name and balance of the three (43 = 48 + 17 - 22) | matches (display defects only) | — |
 | stt-v2-cooking-dinner | the new name is the only change to the two activities | `recordTypes` name and instantDuration, and the minutes of every record, of the two | matches; the seeded rotation stores a default duration of 0, so the last tap starts a timer | — |
 | stt-v2-reading-and-email | activities and records agree with what was entered | the same, and the comment on the Email record | matches; the seeded edit is dropped, so the last Reading record has 15 minutes | — |
-| stt-v2-drawing-and-errands | three activities on Timers, each with a row on Statistics | instantDuration, session goal and record minutes of the three | matches (display defects only) | — |
 | stt-v2-third-activity | three activities as entered; closing the app changed nothing | default duration, running timers and records of the three | matches; on the seeded arm only Meeting runs | — |
 | uhabits-v2-two-questions | each habit has exactly the settings it was given | `Habits` question, frequency and reminder of the two | matches; the seeded save keeps every day for Water plants | — |
 | uhabits-v2-running-and-swimming | the settings given last; only Old journal archived | `Habits` target, note and archived of the three | matches; the seeded edit is dropped as a whole | — |
@@ -758,6 +757,11 @@ evidence. Steps that type name the field to tap: in Simple Time Tracker the form
 activity opens with no field focused, and a typed space then presses a button. The frequency of
 Water plants is the suggested 10, because that field holds two digits at most and keeps the old
 ones when a digit is typed.
+
+Dropped for an unstable derive: `stt-v2-drawing-and-errands` (three activities of 1h each, shares
+of 33% shown as 17%). In some trials the default-duration field was not on the form when the
+route tapped it, also after a `wait`; the cause is not known, and the other cases with the same
+form never met it.
 
 Rules learned. In a case with two defects, keep their wrong strings on different rows: a report
 that quotes a whole row goes to the display defect whose string is in it. `astrology-on-anniversary` is on no v2 case: only a rule stated in the case
