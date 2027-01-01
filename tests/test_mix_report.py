@@ -275,18 +275,16 @@ EXPANSION_APPS = {
     # ordering 1 / ANR 1; the persistence slot reuses the hunt bug.
     "birday": {"crash": 3, "display/content": 3, "persistence": 1, "navigation": 2,
                "lifecycle": 1, "ordering": 1, "ANR/freeze": 1},
-    # QUA-3959, our own app: crash 1 / display 13 / persistence 14 / lifecycle 3 / ANR 1. It is
+    # QUA-3959, our own app, first 12 cases: display 9 / persistence 9 / lifecycle 1. It is
     # planned by defect type (docs/custom-app-cratewise.md) and not by this class quota.
-    "cratewise": {"crash": 1, "display/content": 13, "persistence": 14, "lifecycle": 3,
-                  "ANR/freeze": 1},
+    "cratewise": {"display/content": 9, "persistence": 9, "lifecycle": 1},
 }
 # A side effect that is stored is a persistence fault, so Cratewise has more than one slot.
 CRATEWISE_PERSISTENCE = {(d, "cratewise") for d in (
-    "cart-remove-resets-next-line", "coupon-clears-note", "address-edit-moves-default",
     "address-delete-removes-orders", "limit-change-hits-role", "invoice-paid-pays-same-day",
     "order-drops-po-number-with-note", "order-takes-stock-of-other-size",
-    "phone-save-stops-updates", "volume-discount-above-ten", "cancel-restocks-first-line-only",
-    "pickup-keeps-express-fee", "next-order-copies-note", "reorder-keeps-old-price")}
+    "volume-discount-above-ten", "cancel-restocks-first-line-only", "pickup-keeps-express-fee",
+    "next-order-copies-note")}
 EXPANSION_PERSISTENCE = {("favorite-not-saved", "fossify-gallery"),
                          ("edit-entry-not-saved", "aegis"),
                          ("copy-silently-skipped", "fossify-filemanager"),

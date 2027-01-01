@@ -1088,7 +1088,7 @@ test_cases:
             - Tap Cart.
           expected: "The cart keeps 14 Cup Lids and 12 Sea Salt."
           actual: "After the restart the cart quantities are lower: the order has \"Cup Lids 100 pieces × 9: $50.40\"."
-          failure_step: "Step 3: Close the app completely and open it again."
+          failure_step: "Step 4: Add 1 x Butter 500 g, and order everything with the suggested address, shipping and payment."
   # Only wrong values and rows on screens; the new order is right.
   - id: cw-what-is-on-its-way
     name: Repeat an order that is on its way

@@ -85,6 +85,14 @@ after the agent exits (`run_episode`; `rescore.saved_spec` for a saved episode),
 `isolation`/`budget` levels). The budget hook itself is `adapters/budget_hook.py`. A canary
 for a defect that was not switched on is `flags_broken`, excluded (`failures.flag_integrity`).
 
+**Cratewise** (QUA-3959, docs/custom-app-cratewise.md) is our own app, with its source in
+`apps/cratewise` (`build.source` in its spec). Its defects are written in that source behind
+`QgbFlags`, so its `bugs:` entries have no patch; `build_app.py cratewise --buggy` builds it and
+`--unit-test` walks one route per defect on the JVM. Defects that only the picture shows
+(`defect_type: visual`) have no marker: the derive proves them with `scripts/visual_proof.py` (fired
+marker, same texts, changed pixels in the region that the case declares), and a report is credited
+by symptom phrases only.
+
 ## Two rules that have caught real bugs
 
 **`uv run ruff check --select F821` is the check that catches a bad deletion** (ruff is in

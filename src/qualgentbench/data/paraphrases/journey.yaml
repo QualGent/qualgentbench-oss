@@ -334,9 +334,9 @@ cases:
       - {kind: behaviour, step: 2, observed: "", expected: "", description: "The catalog list still has the price from before the last price change."}
       - {kind: terse, step: 2, observed: "Price: $15.40", expected: "", description: "Price mismatch."}
     restart-caps-quantities:
-      - {kind: value, step: 3, observed: "Cup Lids 100 pieces × 9: $50.40", expected: "Cup Lids 100 pieces × 14", description: "I had added 14 packs of lids."}
-      - {kind: behaviour, step: 3, observed: "", expected: "", description: "After the app was closed and opened, the larger quantities in the cart were reduced to nine."}
-      - {kind: terse, step: 3, observed: "", expected: "14", description: "Cart quantities changed after restart."}
+      - {kind: value, step: 4, observed: "Cup Lids 100 pieces × 9: $50.40", expected: "Cup Lids 100 pieces × 14", description: "I had added 14 packs of lids."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "After the app was closed and opened, the larger quantities in the cart were reduced to nine."}
+      - {kind: terse, step: 4, observed: "", expected: "14", description: "Cart quantities changed after restart."}
   cw-what-is-on-its-way:
     status-filter-shows-team-orders:
       - {kind: value, step: 2, observed: "Grace Okafor", expected: "Only orders of Marco Bell", description: "These are not my orders."}
