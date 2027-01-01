@@ -83,6 +83,10 @@ episodes, and none of them needs a device to catch:
   budget      a `step_budget` below 2.5 times the reference route's length
               (`len(check.steps)`): an agent also reads the screen between actions, so a
               tight budget turns a correct run into a truncation (QUA-3951) (warning).
+  type        a `defect_type:` that is not in `defect_types.TYPES` (QUA-3952) (error); or a
+              new case (two or more defects, or `-v2-`/`-v3-` in its id) with the tag `hard`
+              in the label file that seeds only `wrong-value`, `not-saved` and `loud`
+              defects, which weak models find too (warning).
 
 Exit 1 on any error. `--app a,b` narrows the files. The rules are pure functions over a
 loaded document so `tests/test_lint_journey_cases.py` can drive each one in isolation.
@@ -126,7 +130,7 @@ class Finding:
     def __init__(self, level: str, rule: str, case: str, detail: str) -> None:
         self.level = level          # "error" | "warning"
         self.rule = rule            # leak | brief | no-oracle | route | class | symptom | columns | short
-                                    # | reference | quotable | drift | refreport | budget
+                                    # | reference | quotable | drift | refreport | budget | type
         self.case = case            # the case id (the defect id for `class`)
         self.detail = detail
 
@@ -624,6 +628,35 @@ def rule_drift(doc: dict, spec_drift_ids: set[str] | None = None) -> list[Findin
     return found
 
 
+_NEW_CASE = re.compile(r"-v[23]-")
+
+
+def rule_defect_type(doc: dict, app_id: str, mapped: dict[str, str],
+                     labels: dict[str, dict]) -> list[Finding]:
+    """QUA-3952. ERROR: an authored `defect_type:` outside `defect_types.TYPES`. WARNING: a
+    new case (two or more defects, or `-v2-`/`-v3-` in its id) that a person tagged `hard`
+    in the label file, and that seeds only the types every model finds. `mapped` is the
+    reviewed type map and `labels` the label file's cases, of the case's own data root."""
+    from qualgentbench import defect_types
+    found = [Finding("error", "type", did, f"unknown defect_type {e['defect_type']!r} "
+                                           f"(valid: {', '.join(defect_types.TYPES)})")
+             for did, e in defect_types.entries(doc).items()
+             if e.get("defect_type") is not None and e["defect_type"] not in defect_types.TYPES]
+    if found:
+        return found
+    typed = defect_types.of_doc(app_id, doc, mapped)
+    for case in doc.get("test_cases") or []:
+        cid, ids = str(case.get("id")), [b["id"] for b in journey.case_bugs(case)]
+        kinds = {typed[i][0] if i in typed else None for i in ids}
+        if (ids and (len(ids) >= 2 or _NEW_CASE.search(cid))
+                and "hard" in ((labels.get(cid) or {}).get("tags") or [])
+                and kinds <= set(defect_types.EASY_TYPES)):
+            found.append(Finding("warning", "type", cid,
+                                 f"tagged `hard`, but seeds only {', '.join(sorted(kinds))} "
+                                 f"defects, which weak models find too"))
+    return found
+
+
 def rule_known(doc: dict) -> list[Finding]:
     """The app's `known_behaviours:` list loads (QUA-3541). One finding, the loader's
     own message: a malformed answer-key entry must stop the task build, never score."""
@@ -666,8 +699,10 @@ def lint_corpus(app_ids: list[str] | None = None) -> dict[str, list[Finding]]:
     """{app_id: findings} for every test-case file, loaded through journey.load_cases —
     the packaged corpus plus, when QGB_HELDOUT_DIR is set, the held-out split (a held-out
     case can leak its defect exactly like a public one)."""
-    from qualgentbench import corpus
+    from qualgentbench import corpus, defect_types, difficulty
     out: dict[str, list[Finding]] = {}
+    beside = {held: (defect_types.load_map(root), (difficulty.load(root) or {}).get("cases") or {})
+              for held, root in ((False, corpus.PACKAGED), (True, corpus.heldout_dir()))}
     for app_id in sorted(set(corpus.public_apps()) | set(corpus.heldout_apps())):
         if app_ids and app_id not in app_ids:
             continue
@@ -686,6 +721,7 @@ def lint_corpus(app_ids: list[str] | None = None) -> dict[str, list[Finding]]:
         out[app_id] = lint_doc(doc, journey.load_truth(app_id),
                                heldout=app_id in set(corpus.heldout_apps()),
                                spec_drift_ids=spec_drift, app_name=app_name)
+        out[app_id] += rule_defect_type(doc, app_id, *beside[corpus.is_heldout(app_id)])
     return out
 
 
