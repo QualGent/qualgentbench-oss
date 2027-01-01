@@ -1254,7 +1254,7 @@ test_cases:
             - Tap SAVE.
             - Tap Cooking dinner.
           expected: "Cooking dinner keeps its default duration of 1h, and a tap adds a finished record of 1h."
-          actual: "The default duration was lost after rotation: a tap on Cooking dinner starts a timer (\"Click on card to stop tracking\") and adds no finished record."
+          actual: "The default duration was lost after rotation: the field reads \"Disabled\", and a tap on Cooking dinner starts a timer and adds no finished record."
           failure_step: "Step 4: Rename Cooking and turn the phone to landscape and back"
 
   # PERSISTENCE. The edit screen closes as if saved and the activity keeps the old
@@ -1327,11 +1327,11 @@ test_cases:
           actual: "The edit was not saved although the screen closed normally: the new Reading record runs from 10:03 to 10:18 and is \"15m\" long, as before."
           failure_step: "Step 5: Open Records"
 
-  # DISPLAY x2. The shares are unequal, so the right ones (80% and 20%) must be worked out from
-  # the two times. The goal field shows twice the time picked. The outcome names the two rows and
-  # nothing that the defects draw.
+  # DISPLAY x2. The right share (a third) must be worked out from the three equal times. The goal
+  # field shows twice the time picked. The outcome names the rows and nothing that the defects
+  # draw.
   - id: stt-v2-drawing-and-errands
-    name: Set up two activities and look into the statistics of one
+    name: Set up three activities and look into the statistics of one
     brief:
       title: Settings and records of an activity
       intended_behavior: >-
@@ -1339,30 +1339,32 @@ test_cases:
         time of every activity that has a record, and each row leads to the statistics of that
         activity alone.
     steps:
-      - "Add \"Errands\" on the Timers screen, with a default duration of 15m (under More)."
+      - "Add \"Errands\" and \"Laundry\" on the Timers screen, each with a default duration of 1h (under More)."
       - "Add \"Drawing\" with a default duration of 1h and a session goal of 1h."
-      - "Tap Drawing once and Errands once. Each tap adds a finished record."
+      - "Tap each of the three activities once. Each tap adds a finished record."
       - "Open Statistics, open the detailed statistics of Drawing from there, and go back."
       - "Go back to Timers, then review the screens you used."
-    expected_outcome: "Drawing and Errands are both listed on the Timers screen, and both have a row on the Statistics screen."
-    not_evidence: ["80%", "20%"]
-    step_budget: 152
+    expected_outcome: "Errands, Laundry and Drawing are listed on the Timers screen, and each has a row on the Statistics screen."
+    not_evidence: ["33%"]
+    step_budget: 200
     check:
       steps: [launch, {tap: Add}, {tap: etChangeRecordTypeName}, {type: Errands}, {tap: More},
-              {tap: Disabled}, {tap: "15m"}, {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait,
-              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Drawing}, {tap: Disabled},
-              {tap: "1h"}, {tap: SAVE}, wait, {tap: Goal}, {tap: Disabled}, {tap: "1h"},
-              {tap: SAVE}, wait, {tap: SAVE}, wait, {tap: Drawing}, wait, {tap: Errands}, wait,
+              {tap: Disabled}, {tap: "1h"}, {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait,
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Laundry}, {tap: Disabled},
+              {tap: "1h"}, {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait, {tap: Add},
+              {tap: etChangeRecordTypeName}, {type: Drawing}, {tap: Disabled}, {tap: "1h"},
+              {tap: SAVE}, wait, {tap: Goal}, {tap: Disabled}, {tap: "1h"}, {tap: SAVE}, wait,
+              {tap: SAVE}, wait, {tap: Drawing}, wait, {tap: Errands}, wait, {tap: Laundry}, wait,
               {tap: Statistics}, wait, {tap: Drawing}, wait, {press: back}, wait, {tap: Timers},
               wait]
       expect:
         db: simpleTimeTrackerDB
-        query: "select group_concat(name||'|'||instantDuration||'|'||coalesce((select group_concat(g.value) from recordTypeGoals g where g.owner_id=t.id and g.owner_type=0 and g.range=0),'')||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),''), ';') from (select * from recordTypes where name in ('Drawing','Errands') order by name) t;"
-        equals: "Drawing|3600|3600|60;Errands|900||15"
+        query: "select group_concat(name||'|'||instantDuration||'|'||coalesce((select group_concat(g.value) from recordTypeGoals g where g.owner_id=t.id and g.owner_type=0 and g.range=0),'')||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),''), ';') from (select * from recordTypes where name in ('Drawing','Errands','Laundry') order by name) t;"
+        equals: "Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60"
     bugs:
       - id: statistics-share-halved
-        marker: "0%"
-        reference: {kind: cross-check, note: "the same screen shows 1h for Drawing and 15m for Errands in a total of 1h 15m, which is 80% and 20%, so shares of 40% and 10% contradict the times beside them"}
+        marker: "17%"
+        reference: {kind: cross-check, note: "the same screen shows 1h for each of three activities in a total of 3h, which is 33% each, so a share of 17% contradicts the times beside it"}
         reference_report:
           summary: "Statistics shows each activity's share as half of what it is"
           steps:
@@ -1371,7 +1373,14 @@ test_cases:
             - Type "Errands" into the name field.
             - Tap More.
             - Tap Disabled.
-            - Tap 15m.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Laundry" into the name field.
+            - Tap Disabled.
+            - Tap 1h.
             - Tap SAVE.
             - Tap Color.
             - Tap SAVE.
@@ -1387,9 +1396,10 @@ test_cases:
             - Tap SAVE.
             - Tap Drawing.
             - Tap Errands.
+            - Tap Laundry.
             - Tap Statistics.
-          expected: "Drawing has 1h of the 1h 15m in Total tracked, which is 80%, and Errands has 15m, which is 20%."
-          actual: "The Drawing row shows \"40%\" and the Errands row shows \"10%\"; together they are only half of the total."
+          expected: "Each of the three activities has 1h of the 3h in Total tracked, so each share is 33%."
+          actual: "The rows of Drawing, Errands and Laundry each show \"17%\"; together they are only half of the total."
           failure_step: "Step 4: Open Statistics"
       - id: goal-duration-label-doubled
         reference: {kind: entered, note: "the route picks 1h for the session goal of Drawing, so a goal field reading 2h is visibly not what was entered"}
@@ -1401,7 +1411,14 @@ test_cases:
             - Type "Errands" into the name field.
             - Tap More.
             - Tap Disabled.
-            - Tap 15m.
+            - Tap 1h.
+            - Tap SAVE.
+            - Tap Color.
+            - Tap SAVE.
+            - Tap Add.
+            - Type "Laundry" into the name field.
+            - Tap Disabled.
+            - Tap 1h.
             - Tap SAVE.
             - Tap Color.
             - Tap SAVE.

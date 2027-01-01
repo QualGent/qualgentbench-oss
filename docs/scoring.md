@@ -1080,6 +1080,9 @@ limit, or without the "shown" condition, they do.
 build's recorded screens, or that is only a number, a time or at most three characters, can
 credit an unrelated report. It is an error on a public case that seeds two or more defects,
 except the cases in `EVIDENCE_BEFORE_RULE`, and a warning elsewhere.
+One bare text is accepted: a display defect's own marker (`9:00 AM`, `2h`) that no clean
+screen shows, when at every step the clean build had another value of the same form in its
+place. Some labels hold only the value, so there is no longer text to quote.
 
 **Evidence.**
 

@@ -192,7 +192,7 @@ defects:
                # QUA-3954: other wordings of a correct report
                "discarded", "discards the frequency", "not kept", "not applied",
                "not persisted", "frequency was dropped", "frequency change was not saved",
-               "frequency was not saved", "went back to", "back to daily",
+               "frequency was not saved", "went back to", "back to daily", "not have the frequency",
                "default frequency", "not survive", "after the rotation", "not saved",
                "phone was turned", "turning the phone"]
 
@@ -1173,6 +1173,7 @@ test_cases:
       - "In the same way, give Water plants the question \"Are the plants watered?\"."
       - "Review the screens you used."
     expected_outcome: "Each habit has exactly the settings that it was given."
+    not_evidence: ["Every day"]
     step_budget: 192
     check:
       steps: [launch, {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Stretch},

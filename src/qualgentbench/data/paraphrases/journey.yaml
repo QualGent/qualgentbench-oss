@@ -39,9 +39,9 @@ cases:
       - {kind: terse, step: 4, observed: "", expected: "", description: "Edit of Reading has no effect."}
   stt-v2-drawing-and-errands:
     statistics-share-halved:
-      - {kind: value, step: 4, observed: "40%", expected: "80%", description: "Drawing has 60 of the 75 minutes."}
-      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The shares do not sum to 100%, although only two activities were tracked."}
-      - {kind: terse, step: 4, observed: "10%", expected: "20%", description: "Errands share too low."}
+      - {kind: value, step: 4, observed: "17%", expected: "33%", description: "Drawing has one of the three hours."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The shares do not sum to 100%, although only three activities were tracked."}
+      - {kind: terse, step: 4, observed: "Errands 1h 0m 17%", expected: "33%", description: "Errands share too low."}
     goal-duration-label-doubled:
       - {kind: value, step: 2, observed: "2h", expected: "1h", description: "I picked 1h, and the goal field has another time."}
       - {kind: behaviour, step: 2, observed: "", expected: "1h", description: "The session goal is displayed as double the time that was chosen."}

@@ -727,25 +727,35 @@ length, and at least 40.
 | case | brief promise | oracle checked | verdict | fix |
 |---|---|---|---|---|
 | catima-v2-tidy-two-cards | Garden Store has its new name, Post Office is archived, all else as entered | `cards` name, note, balance and archive of the two | matches; the seeded rotation empties the note of Garden Store and stores the new name | — |
-| catima-v2-points-and-copy | three cards, all changes saved | `cards` name and balance of the three (43 = 48 + 17 - 22) | matches (display defects only) | — |
+| catima-v2-points-and-copy | three cards by name | `cards` name and balance of the three (43 = 48 + 17 - 22) | matches (display defects only) | — |
 | stt-v2-cooking-dinner | the new name is the only change to the two activities | `recordTypes` name and instantDuration, and the minutes of every record, of the two | matches; the seeded rotation stores a default duration of 0, so the last tap starts a timer | — |
 | stt-v2-reading-and-email | activities and records agree with what was entered | the same, and the comment on the Email record | matches; the seeded edit is dropped, so the last Reading record has 15 minutes | — |
-| stt-v2-drawing-and-errands | both activities saved with their settings, one finished record each | instantDuration, session goal and record minutes of the two | matches (display defects only) | — |
+| stt-v2-drawing-and-errands | three activities on Timers, each with a row on Statistics | instantDuration, session goal and record minutes of the three | matches (display defects only) | — |
 | stt-v2-third-activity | three activities as entered; closing the app changed nothing | default duration, running timers and records of the three | matches; on the seeded arm only Meeting runs | — |
 | uhabits-v2-two-questions | each habit has exactly the settings it was given | `Habits` question, frequency and reminder of the two | matches; the seeded save keeps every day for Water plants | — |
 | uhabits-v2-running-and-swimming | the settings given last; only Old journal archived | `Habits` target, note and archived of the three | matches; the seeded edit is dropped as a whole | — |
-| uhabits-v2-notes-for-habits | Stretch and Cycle with settings and notes; Old journal archived | `Habits` frequency, target, note, archived and reminder of the three | matches (display defects only) | — |
+| uhabits-v2-notes-for-habits | Stretch and Cycle listed with their notes, Old journal not listed | `Habits` frequency, target, note, archived and reminder of the three | matches (display defects only) | — |
 | birday-v2-new-last-name | notes, favorite and new last name saved; nothing else changed | `Event` last name, type, date, favorite and note of the three | matches; the seeded rotation stores the event of Iris as a birthday | — |
-| birday-v2-new-friend | Marta Silva saved with date and note, a favorite | `Event` last name, type, date, favorite and note of Marta | matches (display defects only) | — |
+| birday-v2-new-friend | Marta Silva in the list and on Favorites, with her note | `Event` last name, type, date, favorite and note of Marta | matches (display defects only) | — |
 | birday-v2-correct-a-year | favorite, correction and note saved; no other event changed | `Event` date, favorite and note of David and Elena | matches; the seeded update is dropped, and the note that follows is stored | — |
 
-A case with display defects only expects PASS: its outcome speaks of what is stored, which
-holds on both arms, and the display defects are side bugs that a complete report names.
+A case with display defects only expects PASS. Its outcome names a concrete end state (which
+rows are listed, which note an item has) that the display defects do not touch: with the first
+wording ("saved with their settings") an agent that found three wrong labels could fairly say
+FAIL.
 
 Side-bug references are in each `bugs:` entry. Three kinds of right value: entered on the
 route (balances, goal, frequency, reminder, target, birth date); worked out from what was
 entered (43 points; the sign of a date); drawn beside the wrong one (shares against the times
 and the total; an Archive entry beside Unarchive; a birth date beside its sign).
+
+Changed after the first paid test (2027-01-01): each extra-control defect is used once per app
+(Unarchive beside Archive), and the Archive button of a new activity on no case, since it can
+pass as design. `not_evidence:` keeps clock times, hints, labels and right values out of the
+evidence. Steps that type name the field to tap: in Simple Time Tracker the form of an existing
+activity opens with no field focused, and a typed space then presses a button. The frequency of
+Water plants is the suggested 10, because that field holds two digits at most and keeps the old
+ones when a digit is typed.
 
 Rules learned. In a case with two defects, keep their wrong strings on different rows: a report
 that quotes a whole row goes to the display defect whose string is in it. `astrology-on-anniversary` is on no v2 case: only a rule stated in the case

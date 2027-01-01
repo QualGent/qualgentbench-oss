@@ -1345,6 +1345,7 @@ test_cases:
       - "Search for Okafor again, open the details, use Notes to write \"Retired\" and confirm with OK."
       - "Return to the event list, then review the screens you used."
     expected_outcome: "The favorite, the correction and the note are saved, and no other event has changed."
+    not_evidence: ["Years: 52", "<date> - 51▶52 years"]
     step_budget: 152
     check:
       steps: [launch, {tap: homeSearch}, {type: Rossi}, {press: back}, wait,
@@ -1409,6 +1410,6 @@ test_cases:
             - Type "01/21/1957" into the date field.
             - Tap OK.
             - Tap Update event.
-          expected: "The row of David Okafor shows January 21, 1957."
+          expected: "The row of David Okafor shows January 21, 1957 - 69▶70 years."
           actual: "The form closed as if saved, but the row of David Okafor still shows \"January 21, 1975 - 51▶52 years\"."
           failure_step: "Step 3: Search for Okafor again"
