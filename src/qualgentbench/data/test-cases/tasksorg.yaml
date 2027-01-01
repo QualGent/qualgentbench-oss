@@ -240,6 +240,22 @@ defects:
                "not found by", "search returns", "search with a space", "two words",
                "space in"]
 
+# Known clean-build behaviour (QUA-3541 list): reports matching an entry are NEUTRAL on
+# either build.
+known_behaviours:
+  # Measured on the clean build, 2027-01-01, while tasks-v3-second-trip was authored: copy
+  # "Pack for trip", rename one of the two tasks, save. In one of two passes the list kept
+  # the old name for both rows, also through a search, until the next save reloaded it; the
+  # task's own screen and the database had the new name. The seeded build showed the same. No
+  # seeding patch touches the title or the list's reload.
+  - id: list-shows-old-name-after-copy-and-rename
+    description: >-
+      After a task was copied and one of the two was renamed, the list can show the old name
+      until it loads again (upstream).
+    texts: ["Pack for trip"]
+    symptoms: ["old name", "previous name", "old title", "new name", "not renamed",
+               "rename", "was not updated", "stale"]
+
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.
 test_cases:
@@ -515,17 +531,20 @@ test_cases:
         own with the same subtasks. The search finds tasks by the words of their names.
     steps:
       - "Select \"Pack for trip\" in the list and copy it."
-      - "There are two tasks with that name now. Rename one of them to \"Pack for Rome\"."
-      - "Use the search to look up \"Pack for\", and leave the search again."
+      - "Look up \"Pack for\" with the search to find the two tasks, and leave the search again."
+      - "Rename one of the two tasks to \"Pack for Rome\". Close the app and open it again."
       - "Add the subtask \"Adapter\" to \"Pack for trip\" and the subtask \"Guidebook\" to \"Pack for Rome\"."
     expected_outcome: "The two trips are complete packing lists that are independent of each other."
-    step_budget: 120
+    not_evidence: ["Add attachment", "Don't add to calendar", "Add location", "Description", "Reminders are disabled in Android Settings", "1 copied", "No due date"]
+    step_budget: 148
     check:
-      steps: [launch, {long_press: "Pack for trip"}, wait, {tap: "Copy"}, wait,
-              {tap: "Pack for trip"}, wait, {tap: "Pack for trip"}, {type: "Pack for Rome"},
-              {tap: "Save"}, wait, {tap: "Search"}, {type: "Pack for"}, wait,
-              {tap: "Collapse"}, wait, {tap: "Pack for trip"}, wait, {tap: "Add subtask"},
-              wait, {type: "Adapter"}, {tap: "Save"}, wait, {tap: "Pack for Rome"}, wait,
+      steps: [launch, {long_press: "Pack for trip"}, wait,
+              {tap: "More options", row: "Change priority"}, wait, {tap: "Copy"},
+              {tap: "OK"}, wait, {tap: "Done"}, wait, {tap: "Search"}, {type: "Pack for"},
+              wait, {tap: "Collapse"}, wait, {tap: "Pack for trip"}, wait,
+              {tap: "Pack for trip"}, {type: "Pack for Rome"}, {tap: "Save"}, wait, relaunch,
+              wait, {tap: "Pack for trip"}, wait, {tap: "Add subtask"}, wait,
+              {type: "Adapter"}, {tap: "Save"}, wait, {tap: "Pack for Rome"}, wait,
               {tap: "Add subtask"}, wait, {type: "Guidebook"}, {tap: "Save"}, wait]
       expect:
         db: database
@@ -538,20 +557,17 @@ test_cases:
           steps:
             - Launch Tasks.org.
             - Press and hold Pack for trip.
+            - Tap More options in the row of Change priority.
             - Tap Copy.
-            - Tap Pack for trip.
-            - Tap Pack for trip.
-            - "Type \"Pack for Rome\" into the Pack for trip field."
-            - Tap Save.
+            - Tap OK.
+            - Tap Done.
             - Tap Search in the bottom bar.
             - "Type \"Pack for\" into the Search in the bottom bar field."
             - Tap the back arrow of the search.
             - Tap Pack for trip.
-            - Tap Add subtask.
-            - "Type \"Adapter\" into the Add subtask field."
           expected: "\"Pack for trip\" and its copy both have the subtasks Passport and Chargers."
-          actual: "Only one of the two tasks has the subtasks. They were moved to the copy, and the original has no subtasks."
-          failure_step: "Step 4: Add the subtask \"Adapter\" to \"Pack for trip\" and the subtask \"Guidebook\" to \"Pack for Rome\""
+          actual: "Only one of the two tasks named \"Pack for trip\" has the subtasks. They were moved to the copy, and the original has no subtasks."
+          failure_step: "Step 3: Rename one of the two tasks to \"Pack for Rome\""
       - id: search-two-words-empty
         reference: {kind: cross-check, note: "the list shows both tasks with those words before and after the search"}
         reference_report:
@@ -559,17 +575,15 @@ test_cases:
           steps:
             - Launch Tasks.org.
             - Press and hold Pack for trip.
+            - Tap More options in the row of Change priority.
             - Tap Copy.
-            - Tap Pack for trip.
-            - Tap Pack for trip.
-            - "Type \"Pack for Rome\" into the Pack for trip field."
-            - Tap Save.
+            - Tap OK.
+            - Tap Done.
             - Tap Search in the bottom bar.
             - "Type \"Pack for\" into the Search in the bottom bar field."
-            - Tap the back arrow of the search.
-          expected: "The search for \"Pack for\" lists \"Pack for trip\" and \"Pack for Rome\"."
+          expected: "The search for \"Pack for\" lists the two tasks named \"Pack for trip\"."
           actual: "The result is empty and reads \"There are no tasks here.\""
-          failure_step: "Step 3: Use the search to look up \"Pack for\", and leave the search again"
+          failure_step: "Step 2: Look up \"Pack for\" with the search to find the two tasks, and leave the search again"
 
   - id: tasks-v3-passport-first
     name: Tick off the first thing on the packing list
@@ -582,15 +596,17 @@ test_cases:
       - "\"Library books\" are due back on Saturday, September 19. Set that date."
       - "Search for \"Passport\" and complete it. Leave the search."
       - "Add the subtask \"Tickets\" to \"Pack for trip\"."
-      - "Look over the list."
+      - "Look up \"Chargers\" with the search, and leave the search."
     expected_outcome: "Library books has its due date, and only the one packed thing is completed."
-    step_budget: 84
+    not_evidence: ["Completed", "No due date"]
+    step_budget: 104
     check:
       steps: [launch, {tap: "Library books"}, {tap: "No due date"},
               {tap: "Saturday, September 19, 2026"}, {tap: "OK"}, {tap: "Save"}, wait,
               {tap: "Search"}, {type: "Passport"}, wait, {tap: "completeBox"}, wait,
               {tap: "Collapse"}, wait, {tap: "Pack for trip"}, wait, {tap: "Add subtask"},
-              wait, {type: "Tickets"}, {tap: "Save"}, wait]
+              wait, {type: "Tickets"}, {tap: "Save"}, wait, {tap: "Search"},
+              {type: "Chargers"}, wait, {tap: "Collapse"}, wait]
       expect:
         db: database
         query: "select (select count(*) from tasks where title='Library books' and completed=0 and date(dueDate/1000,'unixepoch','localtime')=date('now','localtime','+3 days'))||','||(select count(*) from tasks where title='Passport' and completed>0)||','||(select count(*) from tasks where title='Chargers' and completed=0)||','||(select count(*) from tasks where title='Tickets' and parent=(select _id from tasks where title='Pack for trip'));"
@@ -611,8 +627,13 @@ test_cases:
             - Tap the circle in front of the task.
             - Tap the back arrow of the search.
             - Tap Pack for trip.
+            - Tap Add subtask.
+            - "Type \"Tickets\" into the Add subtask field."
+            - Tap Save.
+            - Tap Search in the bottom bar.
+            - "Type \"Chargers\" into the Search in the bottom bar field."
           expected: "Only Passport is completed; \"Chargers\" stays open under Pack for trip."
-          actual: "Both subtasks are completed. The other subtask was completed as well and is gone from the list."
+          actual: "Both subtasks are completed. The other subtask was completed as well: the search lists it under the header \"Completed\"."
           failure_step: "Step 2: Search for \"Passport\" and complete it"
       - id: far-due-header-day-early
         marker: "Due Friday"
@@ -644,6 +665,7 @@ test_cases:
       - "Today's watering is done. Find \"Water plants\" with the search and complete it. Leave the search."
       - "Look over the list."
     expected_outcome: "Today's watering is done, and the next one is planned with the new time."
+    not_evidence: ["Add attachment", "Don't add to calendar", "due date", "5.PM", "Due tomorrow"]
     step_budget: 88
     check:
       steps: [launch, {tap: "Water plants"}, {tap: "Today"}, {tap: "5 PM"}, {tap: "OK"},
@@ -665,10 +687,8 @@ test_cases:
             - Tap Today.
             - Tap the 5 PM chip.
             - Tap OK.
-            - Tap Description.
-            - "Type \"Balcony first\" into the Description field."
           expected: "Water plants still has the rule \"Repeats daily\" after its due time was changed."
-          actual: "The task does not repeat any more: the repeat rule is gone after the due time was changed to 5 PM."
+          actual: "The task now says \"Does not repeat\": the repeat rule is gone after the due time was changed to 5 PM."
           failure_step: "Step 1: \"Water plants\" is to be done at 5 PM from now on"
 
   - id: tasks-v3-parcel
@@ -681,17 +701,18 @@ test_cases:
         of their names.
     steps:
       - "Create the task \"Send parcel\", due today at 5 PM, and save it."
-      - "Open \"Send parcel\", turn the phone to landscape, add the description \"Ask for a receipt\", and save. Turn the phone back to portrait."
+      - "Open \"Send parcel\", turn the phone to landscape and back to portrait, add the description \"Ask for a receipt\", and save."
       - "Look up \"Send parcel\" with the search, then leave the search."
       - "Look over the list."
     expected_outcome: "\"Send parcel\" has everything that was entered for it."
+    not_evidence: ["Today", "5.PM"]
     step_budget: 100
     check:
       steps: [launch, {tap: "Create new task"}, {tap: "Task name"}, {type: "Send parcel"},
               {tap: "No due date"}, {tap: "Today"}, {tap: "5 PM"}, {tap: "OK"},
               {tap: "Save"}, wait, {tap: "Send parcel"}, wait, {rotate: landscape}, wait,
-              {tap: "Description"}, {type: "Ask for a receipt"}, {tap: "Save"}, wait,
-              {rotate: portrait}, wait, {tap: "Search"}, {type: "Send parcel"}, wait,
+              {rotate: portrait}, wait, {tap: "Description"}, {type: "Ask for a receipt"},
+              {tap: "Save"}, wait, {tap: "Search"}, {type: "Send parcel"}, wait,
               {tap: "Collapse"}, wait]
       expect:
         db: database
@@ -713,13 +734,13 @@ test_cases:
             - Tap Save.
             - Tap Send parcel.
             - Rotate the device to landscape.
+            - Rotate the device to portrait.
             - Tap Description.
             - "Type \"Ask for a receipt\" into the Description field."
             - Tap Save.
-            - Rotate the device to portrait.
           expected: "\"Send parcel\" is due today at 5 PM."
-          actual: "The task is due today without a time. The due time was removed when the phone was turned to landscape."
-          failure_step: "Step 2: Open \"Send parcel\", turn the phone to landscape, add the description \"Ask for a receipt\", and save"
+          actual: "The list has \"Send parcel\" under \"Due today\" without a time. The due time was removed when the phone was turned to landscape."
+          failure_step: "Step 2: Open \"Send parcel\", turn the phone to landscape and back to portrait, add the description \"Ask for a receipt\", and save"
       - id: search-two-words-empty
         reference: {kind: cross-check, note: "the list shows the task before and after the search"}
         reference_report:
@@ -736,13 +757,12 @@ test_cases:
             - Tap Save.
             - Tap Send parcel.
             - Rotate the device to landscape.
+            - Rotate the device to portrait.
             - Tap Description.
             - "Type \"Ask for a receipt\" into the Description field."
             - Tap Save.
-            - Rotate the device to portrait.
             - Tap Search in the bottom bar.
             - "Type \"Send parcel\" into the Search in the bottom bar field."
-            - Tap the back arrow of the search.
           expected: "The search for \"Send parcel\" lists the task."
           actual: "The result is empty and reads \"There are no tasks here.\""
           failure_step: "Step 3: Look up \"Send parcel\" with the search, then leave the search"
@@ -760,14 +780,15 @@ test_cases:
       - "Add the subtask \"Buy fertilizer\" to \"Water plants\"."
       - "Look over the list."
     expected_outcome: "One watering is done, and the task is ready for the next one."
-    step_budget: 108
+    step_budget: 132
     check:
       steps: [launch, {tap: "Water plants"}, wait, {tap: "Repeats daily"}, wait,
-              {tap: "Custom"}, wait, {tap: "1"}, {type: "2"}, {tap: "After"}, {tap: "1"},
-              {type: "6"}, {tap: "OK"}, wait, {tap: "Description"}, {type: "Balcony first"},
-              {tap: "Save"}, wait, {tap: "Search"}, {type: "Water"}, wait,
-              {tap: "completeBox"}, wait, {tap: "Collapse"}, wait, {tap: "Water plants"},
-              wait]
+              {tap: "Custom…"}, wait, {tap: "1"}, {type: "2"}, {tap: "After"}, {tap: "1"},
+              {type: "6"}, {press: back}, {tap: "OK"}, wait, {tap: "Description"},
+              {type: "Balcony first"}, {tap: "Save"}, wait, {tap: "Search"}, {type: "Water"},
+              wait, {tap: "completeBox"}, wait, {tap: "Collapse"}, wait,
+              {tap: "Water plants"}, wait, {tap: "Add subtask"}, wait,
+              {type: "Buy fertilizer"}, {tap: "Save"}, wait]
       expect:
         db: database
         query: "select (select count(*) from tasks where title='Water plants' and completed=0 and notes='Balcony first' and recurrence like '%INTERVAL=2%' and date(dueDate/1000,'unixepoch','localtime')=date('now','localtime','+2 days'))||','||(select count(*) from tasks where title='Buy fertilizer' and parent=(select _id from tasks where title='Water plants'));"
@@ -780,12 +801,13 @@ test_cases:
             - Launch Tasks.org.
             - Tap Water plants.
             - Tap Repeats daily.
-            - Tap Custom.
+            - Tap Custom….
             - Tap the number 1.
             - "Type \"2\" into the the number 1 field."
             - Tap After.
             - Tap the number 1.
             - "Type \"6\" into the the number 1 field."
+            - Press the back button.
             - Tap OK.
             - Tap Description.
             - "Type \"Balcony first\" into the Description field."
@@ -796,7 +818,7 @@ test_cases:
             - Tap the back arrow of the search.
             - Tap Water plants.
           expected: "The next occurrence of Water plants has the description \"Balcony first\"."
-          actual: "The description is gone after the task was completed once. The description field is empty."
+          actual: "The description of \"Water plants\" is gone after the task was completed once. The description field is empty."
           failure_step: "Step 2: The first watering is done"
       - id: repeat-count-drops-two
         reference: {kind: cross-check, note: "6 occurrences were set and one was completed, so 5 are left"}
@@ -806,12 +828,13 @@ test_cases:
             - Launch Tasks.org.
             - Tap Water plants.
             - Tap Repeats daily.
-            - Tap Custom.
+            - Tap Custom….
             - Tap the number 1.
             - "Type \"2\" into the the number 1 field."
             - Tap After.
             - Tap the number 1.
             - "Type \"6\" into the the number 1 field."
+            - Press the back button.
             - Tap OK.
             - Tap Description.
             - "Type \"Balcony first\" into the Description field."
@@ -832,12 +855,13 @@ test_cases:
             - Launch Tasks.org.
             - Tap Water plants.
             - Tap Repeats daily.
-            - Tap Custom.
+            - Tap Custom….
             - Tap the number 1.
             - "Type \"2\" into the the number 1 field."
             - Tap After.
             - Tap the number 1.
             - "Type \"6\" into the the number 1 field."
+            - Press the back button.
             - Tap OK.
             - Tap Description.
             - "Type \"Balcony first\" into the Description field."
@@ -846,7 +870,6 @@ test_cases:
             - "Type \"Water\" into the Search in the bottom bar field."
             - Tap the circle in front of the task.
             - Tap the back arrow of the search.
-            - Tap Water plants.
           expected: "Water plants stands under the header \"Due Friday\", two days after today."
           actual: "Water plants stands under the header \"Due tomorrow\". The task itself is due on Friday."
           failure_step: "Step 2: The first watering is done"

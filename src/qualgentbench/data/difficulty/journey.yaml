@@ -3,7 +3,7 @@
 # Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
 # You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
 format: 1
-corpus_version: 0e97b98ca33c
+corpus_version: 465cca7c2c3b
 cases:
   aegis-audit-log-after-transfer:
     case_difficulty: D2
@@ -1029,32 +1029,32 @@ cases:
     hard_types: 0
   tasks-v3-evening-watering:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 22, trigger_depth: 7, shows: compare, needs_state: false, defects: 1, typed: 2}
+    structural: {tier: D3, ref_steps: 22, trigger_depth: 5, shows: compare, needs_state: false, defects: 1, typed: 2}
     tags: []
     defect_types: [side-effect]
     hard_types: 1
   tasks-v3-holiday-watering:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 27, trigger_depth: 18, shows: compare, needs_state: false, defects: 3, typed: 4}
+    structural: {tier: D3, ref_steps: 33, trigger_depth: 19, shows: compare, needs_state: false, defects: 3, typed: 5}
     tags: [data-entry, multi-defect]
     defect_types: [cross-screen, derived-value, side-effect]
     hard_types: 3
   tasks-v3-parcel:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 25, trigger_depth: 18, shows: state, needs_state: true, defects: 2, typed: 3}
+    structural: {tier: D3, ref_steps: 25, trigger_depth: 17, shows: state, needs_state: true, defects: 2, typed: 3}
     tags: [persistence, multi-defect]
     defect_types: [absence, lifecycle-side-effect]
     hard_types: 2
   tasks-v3-passport-first:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 21, trigger_depth: 11, shows: compare, needs_state: false, defects: 2, typed: 2}
+    structural: {tier: D3, ref_steps: 26, trigger_depth: 16, shows: compare, needs_state: false, defects: 2, typed: 3}
     tags: [multi-defect]
     defect_types: [cross-screen, side-effect]
     hard_types: 2
   tasks-v3-second-trip:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 30, trigger_depth: 13, shows: compare, needs_state: false, defects: 2, typed: 4}
-    tags: [data-entry, multi-defect]
+    structural: {tier: D3, ref_steps: 37, trigger_depth: 10, shows: state, needs_state: true, defects: 2, typed: 4}
+    tags: [persistence, data-entry, multi-defect]
     defect_types: [absence, side-effect]
     hard_types: 2
   uhabits-add-reminder:
