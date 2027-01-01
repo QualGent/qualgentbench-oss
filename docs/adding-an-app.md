@@ -287,6 +287,13 @@ held-out split live outside the repository and are reported only with
 file that names a held-out app, and `mix_report.py` refuses a held-out quota file inside
 the repository.
 
+A case may carry `not_evidence:`, a list of patterns that must match a whole screen string.
+`derive_journey.py` leaves matching strings out of the evidence of the row (`side` texts and
+`unclaimed_diff`; `diff` keeps them). Use it for text that differs between the two builds and
+identifies nothing: a clock time, a running counter, a hint or a label that the clean build
+also shows, or the right value of a display defect. Without it, a report of something else
+that quotes such a string is credited.
+
 ## 4. Serve the APK
 
 Third parties resolve APKs in this order — pick whichever fits:

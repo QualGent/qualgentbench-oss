@@ -23740,7 +23740,140 @@
       "builtin_killed": 594,
       "u2": 198
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "edit-not-saved"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "797927045625",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips' (want 'Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips')",
+        "steps_run": 32,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "zodiac-sign-shifted",
+          "favorite-born-year-off-by-one"
+        ],
+        "expected": "PASS",
+        "measured": "PASS",
+        "seeded_outcome": "holds",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "edit-not-saved": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.567,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips' (want 'Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips')",
+              "steps_run": 32,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                29,
+                30
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 29,
+                "added": [
+                  "The number of persons born in a leap year is 2"
+                ],
+                "removed": [
+                  "The most common decade of birth is 1980"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips' (want 'Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips')",
+              "steps_run": 32,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                29,
+                30
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 29,
+                "added": [
+                  "Marta was born on Friday"
+                ],
+                "removed": [
+                  "The most common decade of birth is 1980"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips' (want 'Marta|Silva|BIRTHDAY|1985-04-12|1|Likes tulips')",
+              "steps_run": 32,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                29,
+                30
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 29,
+                "added": [
+                  "The most common day of the week of birth is Sunday"
+                ],
+                "removed": [
+                  "The most common decade of birth is 1980"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case birday-edit-date is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "edit-not-saved",
+          "type-reset-on-rotation",
+          "search-result-opens-unfiltered-row",
+          "edit-opens-new-event-form",
+          "astrology-on-anniversary",
+          "search-two-words-crash",
+          "notes-save-off-main-thread",
+          "type-filter-anniversary-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "type-reset-on-rotation",
+          "search-result-opens-unfiltered-row",
+          "edit-opens-new-event-form",
+          "astrology-on-anniversary",
+          "search-two-words-crash",
+          "notes-save-off-main-thread",
+          "type-filter-anniversary-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash"
+        ]
+      }
+    }
   },
   "birday-v2-new-last-name": {
     "name": "Write notes, pick a favorite and enter a new last name",
@@ -25719,7 +25852,184 @@
       "builtin_killed": 828,
       "u2": 276
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "astrology-on-anniversary"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "281b691b217d",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers' (want 'Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers')",
+        "steps_run": 45,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "zodiac-sign-shifted",
+          "favorite-born-year-off-by-one",
+          "type-reset-on-rotation"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "astrology-on-anniversary": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers' (want 'Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [
+                "astrology-on-anniversary"
+              ],
+              "diff_steps": [
+                17,
+                18,
+                24,
+                25,
+                39,
+                40,
+                44,
+                45
+              ],
+              "marker_steps": [
+                24,
+                25,
+                39,
+                40,
+                44,
+                45
+              ],
+              "diff_first": {
+                "step": 17,
+                "added": [
+                  "The number of persons born in a leap year is 2"
+                ],
+                "removed": [
+                  "Felix was born on Thursday"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers' (want 'Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [
+                "astrology-on-anniversary"
+              ],
+              "diff_steps": [
+                17,
+                18,
+                24,
+                25,
+                39,
+                40,
+                44,
+                45
+              ],
+              "marker_steps": [
+                24,
+                25,
+                39,
+                40,
+                44,
+                45
+              ],
+              "diff_first": {
+                "step": 17,
+                "added": [
+                  "The average age is 33 years"
+                ],
+                "removed": [
+                  "Felix was born on Thursday"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers' (want 'Elena|Rossi|BIRTHDAY|1992-05-30|1|;Felix|Wagner|BIRTHDAY|1969-12-11|0|Likes chess;Iris|Bauer Lang|ANNIVERSARY|2015-06-20|0|Order flowers')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [
+                "astrology-on-anniversary"
+              ],
+              "diff_steps": [
+                17,
+                18,
+                24,
+                25,
+                39,
+                40,
+                44,
+                45
+              ],
+              "marker_steps": [
+                24,
+                25,
+                39,
+                40,
+                44,
+                45
+              ],
+              "diff_first": {
+                "step": 17,
+                "added": [
+                  "The number of persons born in a leap year is 2"
+                ],
+                "removed": [
+                  "Felix was born on Thursday"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "astrology-on-anniversary",
+          "search-result-opens-unfiltered-row",
+          "edit-not-saved",
+          "edit-opens-new-event-form",
+          "notes-save-off-main-thread",
+          "search-two-words-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash",
+          "type-filter-anniversary-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "search-result-opens-unfiltered-row",
+          "edit-not-saved",
+          "edit-opens-new-event-form",
+          "notes-save-off-main-thread",
+          "search-two-words-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash",
+          "type-filter-anniversary-crash"
+        ]
+      }
+    }
   },
   "birday-v2-correct-a-year": {
     "name": "Pick a favorite, correct a birth year and write a note",
@@ -27575,6 +27885,213 @@
       "builtin_killed": 702,
       "u2": 234
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "type-reset-on-rotation"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "86156468b361",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|' (want 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|')",
+        "steps_run": 38,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "zodiac-sign-shifted",
+          "favorite-born-year-off-by-one",
+          "edit-not-saved"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "search-result-opens-unfiltered-row": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'David|Okafor|1975-01-21|0|;Elena|Rossi|1992-05-30|1|' (want 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'David|Okafor|1975-01-21|0|;Elena|Rossi|1992-05-30|1|' (want 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|')",
+              "steps_run": 38,
+              "attempts": 1,
+              "fired": [
+                "search-result-opens-unfiltered-row"
+              ],
+              "diff_steps": [
+                8,
+                9,
+                15,
+                16,
+                17,
+                18,
+                19,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "Zodiac sign of QASEED: virgo"
+                ],
+                "removed": [
+                  "The average age is 33 years"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case birday-search-delete is assert-detected",
+          "reach_risk": null
+        },
+        "edit-opens-new-event-form": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.6,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: inconclusive step 27: no element matching 'homeSearch' (foreign crash in unnamed shell process ignored)",
+          "trials": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 27: no element matching 'homeSearch' (foreign crash in unnamed shell process ignored)",
+              "steps_run": 26,
+              "attempts": 2,
+              "retries": [
+                {
+                  "outcome": "inconclusive",
+                  "detail": "step 27: no element matching 'homeSearch' (foreign crash in unnamed shell process ignored)"
+                }
+              ],
+              "fired": [
+                "edit-opens-new-event-form"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case birday-edit-name-day is assert-detected",
+          "reach_risk": null
+        },
+        "type-reset-on-rotation": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.586,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|' (want 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|')",
+              "steps_run": 38,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                8,
+                9
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "The most common day of the week of birth is Sunday"
+                ],
+                "removed": [
+                  "The average age is 33 years"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|' (want 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|')",
+              "steps_run": 38,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                8,
+                9
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "The most common day of the week of birth is Sunday"
+                ],
+                "removed": [
+                  "The average age is 33 years"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|' (want 'David|Okafor|1957-01-21|0|Retired;Elena|Rossi|1992-05-30|1|')",
+              "steps_run": 38,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case birday-add-anniversary-rotate is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "search-result-opens-unfiltered-row",
+          "edit-opens-new-event-form",
+          "type-reset-on-rotation",
+          "astrology-on-anniversary",
+          "search-two-words-crash",
+          "notes-save-off-main-thread",
+          "type-filter-anniversary-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash"
+        ],
+        "replays": 5,
+        "unreplayed": [
+          "astrology-on-anniversary",
+          "search-two-words-crash",
+          "notes-save-off-main-thread",
+          "type-filter-anniversary-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash"
+        ]
+      }
+    }
   }
 }

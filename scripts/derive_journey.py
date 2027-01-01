@@ -543,8 +543,28 @@ def judge_witness(witness: list[str], trials: dict[str, list[Trial]], side_out: 
     return out
 
 
+NOT_EVIDENCE_KEY = "not_evidence"
+
+
+def without_ignored(diff: list[dict], ignore: list[str] | None) -> list[dict]:
+    """`diff` without the strings that a case's `not_evidence:` patterns match in full: text
+    that differs between the two builds and identifies nothing (a clock time, a running
+    counter, a hint or a label that the clean build shows elsewhere on the route). A step
+    with no string left is dropped. Without patterns the diff is returned as it is."""
+    if not ignore:
+        return diff
+    rx = re.compile("|".join(f"(?:{p})" for p in ignore))
+    out = []
+    for d in diff:
+        kept = {k: [t for t in d[k] if not rx.fullmatch(t)] for k in ("added", "removed")}
+        if kept["added"] or kept["removed"]:
+            out.append({**d, **kept})
+    return out
+
+
 def judge_case(design: dict, trials: dict[str, list[Trial]],
-               witness: list[str] | None = None, action: int = 0, exempt: str = "") -> dict:
+               witness: list[str] | None = None, action: int = 0, exempt: str = "",
+               ignore: list[str] | None = None) -> dict:
     """The per-case verdict row (everything but `name`) from collected trials.
 
     `passes`, `screens` and `diff` come from the FIRST trial of each version so the
@@ -558,7 +578,8 @@ def judge_case(design: dict, trials: dict[str, list[Trial]],
     route's final screen, against the display bugs' measured texts and against the
     step the case tests (`judge_witness`, `action`/`exempt`), and the row carries
     `witness` — absent otherwise, so the row of a case without one is byte-identical
-    to before."""
+    to before. `ignore` is the case's `not_evidence:` list (`without_ignored`): it narrows
+    what the row gives as evidence (`side` texts, `unclaimed_diff`), never `diff`."""
     problems: list[str] = []
     summary = {k: summarise_trials([t[0] for t in v]) for k, v in trials.items()}
     n = summary["clean"]["n"]
@@ -616,7 +637,7 @@ def judge_case(design: dict, trials: dict[str, list[Trial]],
             # `also_markers` (QUA-3887): further strings the same defect draws on this
             # route; each must be in the diff too, and its strings are claimed as well.
             also = list(s.get("also_markers") or [])
-            texts = sorted({t for d in diff for t in d["added"] + d["removed"]
+            texts = sorted({t for d in without_ignored(diff, ignore) for t in d["added"] + d["removed"]
                             if any(_carries(m, t) for m in [marker, *also])})
             if not marker:
                 problems.append(f"display bug {s['bug']} has no marker")
@@ -638,6 +659,7 @@ def judge_case(design: dict, trials: dict[str, list[Trial]],
                      if not any(_carries(m, t) for s in design["side"]
                                 for m in [s["marker"], *(s.get("also_markers") or [])]
                                 for t in d["added"] + d["removed"])]
+        unclaimed = without_ignored(unclaimed, ignore)
     witness_out = (judge_witness(witness, trials, side_out, problems, action=action, exempt=exempt)
                    if witness else None)
 
@@ -831,7 +853,8 @@ async def derive_app(app_id: str, serial: str, only: set[str] | None, tmp: Path,
         row = {"name": case.get("name"),
                **judge_case(design, trials, witness=witness,
                             action=action_step(claim.steps),
-                            exempt=str(case.get(WITNESS_EXEMPT_KEY) or "").strip())}
+                            exempt=str(case.get(WITNESS_EXEMPT_KEY) or "").strip(),
+                            ignore=[str(p) for p in case.get(NOT_EVIDENCE_KEY) or []])}
         # Which source served each of this case's hierarchy dumps, over every pass and
         # trial: builtin / u2 / none, plus built-in attempts SIGKILLed on the device.
         # A diagnostic, read by no scorer. The u2 fallback keeps a derive reading when
