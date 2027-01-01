@@ -144,10 +144,9 @@ defects:
                "incorrect sign", "sign is wrong", "sign is incorrect", "incorrect zodiac",
                "zodiac is incorrect", "zodiac mismatch", "another sign", "next sign",
                "next zodiac sign", "one sign", "sign does not match", "sign does not agree",
-               "sign does not fit",
-               "not agree with the birth date", "not agree with the date",
-               "not match the birth date", "not fit the birth date",
-               "not fit his birth date", "not fit her birth date",
+               "sign does not fit", "not agree with the birth date",
+               "not agree with the date", "not match the birth date",
+               "not fit the birth date", "not fit his birth date", "not fit her birth date",
                "wrong star sign", "incorrect star sign"]
   - id: favorite-born-year-off-by-one
     kind: display
@@ -160,8 +159,8 @@ defects:
                # QUA-3954: other wordings of a correct report
                "year too late", "year is too late", "year is off", "incorrect year",
                "incorrect birth year", "birth year is incorrect", "year mismatch",
-               "adds a year", "year does not match",
-               "not match the date", "not match her birth date", "not match his birth date"]
+               "adds a year", "year does not match", "not match the date",
+               "not match her birth date", "not match his birth date"]
   - id: astrology-on-anniversary
     kind: display
     class: widget-inventory    # an EXTRA element: the zodiac row on an anniversary's details screen
@@ -222,10 +221,9 @@ defects:
                "became a birthday", "becomes a birthday", "turned into a birthday",
                "changed to a birthday", "an anniversary to a birthday", "is now a birthday",
                "fields of a birthday", "no longer an anniversary", "incorrect type",
-               "type is incorrect", "type changed",
-               "type switched", "anniversary to birthday", "changed to birthday",
-               "after the rotation", "not survive",
-               "phone was turned", "turning the phone"]
+               "type is incorrect", "type changed", "type switched",
+               "anniversary to birthday", "changed to birthday", "after the rotation",
+               "not survive", "phone was turned", "turning the phone"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The details screen's Notes OK runs on a worker thread instead of the main thread;

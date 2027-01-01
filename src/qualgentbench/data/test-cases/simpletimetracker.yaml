@@ -117,7 +117,7 @@ defects:
     symptoms: ["2h", "2 hours", "two hours", "doubled", "twice", "wrong goal",
                "goal is wrong", "instead of 1h", "not 1h",
                # QUA-3954: other wordings of a correct report
-               "double", "two times", "incorrect goal", "goal is incorrect", "goal mismatch"]
+               "two times", "incorrect goal", "goal is incorrect", "goal mismatch"]
   - id: new-activity-offers-archive
     kind: display
     class: widget-inventory    # an EXTRA control: Archive on the screen of an activity that is not saved yet
@@ -140,10 +140,10 @@ defects:
                "not persisted", "not applied", "not stored", "not kept", "not updated",
                "no effect", "not take effect", "discarded", "ignored", "edit was lost",
                "change was lost", "edit is dropped", "change is dropped", "reverted",
-               "old value", "previous value", "before the edit",
-               "still has", "keeps showing", "keeps its old", "original value",
-               "not reflected", "not stick", "not changed",
-               "old duration", "instead of 1h", "instead of 1 hour", "not 1h", "15 minutes"]
+               "old value", "previous value", "before the edit", "still has",
+               "keeps showing", "keeps its old", "original value", "not reflected",
+               "not stick", "not changed", "old duration", "instead of 1h",
+               "instead of 1 hour", "not 1h", "15 minutes"]
 
   # ── NAVIGATION x1 ───────────────────────────────────────────────────────────────────
   - id: category-card-opens-first
@@ -170,10 +170,8 @@ defects:
                # QUA-3954: other wordings of a correct report
                "cleared", "duration is gone", "duration gone", "duration is off",
                "duration was removed", "duration was dropped", "duration is missing",
-               "starts a timer", "starts a running timer",
-               "started a timer", "started a running timer", "timer runs",
-               "after the rotation", "not survive",
-               "phone was turned", "turning the phone"]
+               "starts a timer", "starts a running timer", "timer runs",
+               "after the rotation", "not survive", "phone was turned", "turning the phone"]
   - id: running-timer-lost-on-restart
     kind: functional
     class: lifecycle    # the timer runs until the route's `relaunch`; the restarted app has dropped it
@@ -183,13 +181,10 @@ defects:
                "not running", "stopped running", "lost the timer", "timer was lost",
                "after restart", "after reopening", "not tracking",
                # QUA-3954: other wordings of a correct report
-               "timers are gone", "timers are cleared", "timers were cleared",
-               "timers vanish", "timer vanished", "timers were reset", "timers were dropped",
-               "not being tracked", "no activity is being tracked", "no timer is running",
-               "lost the timers",
-               "are cleared", "were cleared",
-               "timers have stopped", "timers stopped", "timers have been stopped",
-               "not survive", "not running anymore"]
+               "timers are cleared", "timers vanish", "timers were reset",
+               "timers were dropped", "not being tracked", "no activity is being tracked",
+               "no timer is running", "are cleared", "timers have stopped",
+               "timers have been stopped", "not survive", "not running anymore"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The name-error update runs on a worker thread instead of the main thread, with the

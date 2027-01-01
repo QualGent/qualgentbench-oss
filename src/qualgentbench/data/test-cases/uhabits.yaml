@@ -153,10 +153,9 @@ defects:
                "not persisted", "not applied", "not stored", "not kept", "not updated",
                "no effect", "not take effect", "discarded", "ignored", "edit was lost",
                "change was lost", "edit is dropped", "change is dropped", "reverted",
-               "old value", "previous value", "before the edit",
-               "still has", "keeps showing", "keeps its old", "original value",
-               "not reflected", "not stick", "not changed",
-               "neither the new"]
+               "old value", "previous value", "before the edit", "still has",
+               "keeps showing", "keeps its old", "original value", "not reflected",
+               "not stick", "not changed", "neither the new"]
 
   # ── NAVIGATION x2 ───────────────────────────────────────────────────────────────────
   - id: card-opens-first-habit
@@ -192,9 +191,8 @@ defects:
                "after rotation",
                # QUA-3954: other wordings of a correct report
                "discarded", "discards the frequency", "not kept", "not applied",
-               "not persisted", "frequency was dropped", "frequency is dropped",
-               "frequency change was not saved", "frequency was not saved", "went back to",
-               "back to daily",
+               "not persisted", "frequency was dropped", "frequency change was not saved",
+               "frequency was not saved", "went back to", "back to daily",
                "default frequency", "not survive", "after the rotation", "not saved",
                "phone was turned", "turning the phone"]
 

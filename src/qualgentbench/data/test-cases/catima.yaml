@@ -110,8 +110,7 @@ defects:
                "multiplied by 10", "multiplied by ten", "factor of 10", "factor of ten",
                "tenfold", "10x", "additional zero", "adds a zero", "inflated",
                "incorrect balance", "balance is incorrect", "balance mismatch",
-               "wrong amount",
-               "x10"]
+               "wrong amount", "x10"]
   - id: unarchive-offered-for-active-card
     kind: display
     class: widget-inventory    # an EXTRA control: Unarchive in the menu of a card that is not archived
