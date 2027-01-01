@@ -3,7 +3,7 @@
 # Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
 # You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
 format: 1
-corpus_version: 1d60e87e5131
+corpus_version: ab27546f9e54
 cases:
   aegis-audit-log-after-transfer:
     case_difficulty: D2
@@ -249,8 +249,8 @@ cases:
     tags: [data-entry]
   catima-v2-points-and-copy:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 45, trigger_depth: 29, shows: screen, needs_state: false, defects: 2, typed: 9}
-    tags: [long, data-entry, multi-defect, derived-value, unpointed]
+    structural: {tier: D3, ref_steps: 45, trigger_depth: 27, shows: screen, needs_state: false, defects: 1, typed: 9}
+    tags: [long, data-entry, derived-value, unpointed]
   catima-v2-tidy-two-cards:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 46, trigger_depth: 29, shows: state, needs_state: true, defects: 3, typed: 8}
@@ -603,19 +603,19 @@ cases:
     tags: [persistence]
   stt-v2-cooking-dinner:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 49, trigger_depth: 29, shows: state, needs_state: true, defects: 3, typed: 3}
+    structural: {tier: D3, ref_steps: 49, trigger_depth: 29, shows: state, needs_state: true, defects: 2, typed: 3}
     tags: [long, persistence, multi-defect, derived-value, unpointed]
   stt-v2-drawing-and-errands:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 38, trigger_depth: 22, shows: screen, needs_state: false, defects: 3, typed: 2}
-    tags: [multi-defect, derived-value, unpointed]
+    structural: {tier: D3, ref_steps: 50, trigger_depth: 30, shows: screen, needs_state: false, defects: 2, typed: 3}
+    tags: [long, multi-defect, derived-value, unpointed]
   stt-v2-reading-and-email:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 49, trigger_depth: 26, shows: compare, needs_state: false, defects: 2, typed: 3}
-    tags: [long, multi-defect, unpointed]
+    structural: {tier: D3, ref_steps: 49, trigger_depth: 26, shows: compare, needs_state: false, defects: 1, typed: 3}
+    tags: [long, unpointed]
   stt-v2-third-activity:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 36, trigger_depth: 16, shows: state, needs_state: true, defects: 3, typed: 3}
+    structural: {tier: D3, ref_steps: 36, trigger_depth: 16, shows: state, needs_state: true, defects: 2, typed: 3}
     tags: [persistence, multi-defect, unpointed]
   tasks-add-subtask:
     case_difficulty: D1
@@ -700,7 +700,7 @@ cases:
     tags: []
   uhabits-v2-notes-for-habits:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 50, trigger_depth: 30, shows: screen, needs_state: false, defects: 4, typed: 8}
+    structural: {tier: D3, ref_steps: 50, trigger_depth: 30, shows: screen, needs_state: false, defects: 3, typed: 8}
     tags: [long, data-entry, multi-defect, unpointed]
   uhabits-v2-running-and-swimming:
     case_difficulty: D3
@@ -708,7 +708,7 @@ cases:
     tags: [long, data-entry, multi-defect, unpointed]
   uhabits-v2-two-questions:
     case_difficulty: D3
-    structural: {tier: D3, ref_steps: 50, trigger_depth: 25, shows: state, needs_state: true, defects: 3, typed: 6}
+    structural: {tier: D3, ref_steps: 48, trigger_depth: 24, shows: state, needs_state: true, defects: 3, typed: 5}
     tags: [long, persistence, data-entry, multi-defect, unpointed]
   uhabits-weekly-frequency:
     case_difficulty: D2

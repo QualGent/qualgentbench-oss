@@ -1323,7 +1323,7 @@ test_cases:
             - Tap SAVE.
             - Tap Reading.
             - Tap Records.
-          expected: "After the edit Reading has a default duration of 1h, and the next tap adds a record of 1h."
+          expected: "After the edit Reading has a default duration of 1h, and the next tap adds a record that is 1h 0m long."
           actual: "The edit was not saved although the screen closed normally: the new Reading record runs from 10:03 to 10:18 and is \"15m\" long, as before."
           failure_step: "Step 5: Open Records"
 

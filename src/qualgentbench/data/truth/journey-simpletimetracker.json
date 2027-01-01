@@ -18439,114 +18439,15 @@
   "stt-v2-reading-and-email": {
     "name": "Change how long a reading session is",
     "bugs": [
-      "new-activity-offers-archive",
       "activity-rename-not-saved"
     ],
     "expected": "FAIL",
     "measured": "FAIL",
     "blocking": "activity-rename-not-saved",
-    "side": [
-      {
-        "bug": "new-activity-offers-archive",
-        "marker": "Archive",
-        "visible_steps": [
-          2,
-          3,
-          4,
-          5,
-          8,
-          9,
-          13,
-          14,
-          15,
-          18,
-          19
-        ],
-        "texts": [
-          "Archive"
-        ]
-      }
-    ],
+    "side": [],
     "agrees": true,
     "problems": [],
     "diff": [
-      {
-        "step": 2,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 3,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 4,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 5,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 8,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 9,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 13,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 14,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 15,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 18,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 19,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
       {
         "step": 38,
         "added": [
@@ -18591,41 +18492,29 @@
     "unclaimed_diff": [
       {
         "step": 38,
-        "added": [
-          "10:18"
-        ],
+        "added": [],
         "removed": [
-          "11:03",
           "1h 0m"
         ]
       },
       {
         "step": 39,
-        "added": [
-          "10:18"
-        ],
+        "added": [],
         "removed": [
-          "11:03",
           "1h 0m"
         ]
       },
       {
         "step": 46,
-        "added": [
-          "10:18"
-        ],
+        "added": [],
         "removed": [
-          "11:03",
           "1h 0m"
         ]
       },
       {
         "step": 47,
-        "added": [
-          "10:18"
-        ],
+        "added": [],
         "removed": [
-          "11:03",
           "1h 0m"
         ]
       }
@@ -18643,8 +18532,7 @@
         "steps_run": 49,
         "attempts": 1,
         "fired": [
-          "activity-rename-not-saved",
-          "new-activity-offers-archive"
+          "activity-rename-not-saved"
         ]
       }
     },
@@ -19412,14 +19300,12 @@
           "Settings"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
           "More"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -19427,7 +19313,6 @@
         ],
         [
           "Reading",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -19435,7 +19320,6 @@
         ],
         [
           "Reading",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -19487,7 +19371,6 @@
         ],
         [
           "Reading",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -19502,7 +19385,6 @@
         ],
         [
           "Reading",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -19547,7 +19429,6 @@
           "Settings"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -19560,7 +19441,6 @@
           "Disabled"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -19574,7 +19454,6 @@
         ],
         [
           "Email",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -19626,7 +19505,6 @@
         ],
         [
           "Email",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -19641,7 +19519,6 @@
         ],
         [
           "Email",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -20183,8 +20060,7 @@
           "steps_run": 49,
           "attempts": 1,
           "fired": [
-            "activity-rename-not-saved",
-            "new-activity-offers-archive"
+            "activity-rename-not-saved"
           ]
         },
         {
@@ -20193,8 +20069,7 @@
           "steps_run": 49,
           "attempts": 1,
           "fired": [
-            "activity-rename-not-saved",
-            "new-activity-offers-archive"
+            "activity-rename-not-saved"
           ]
         },
         {
@@ -20203,8 +20078,7 @@
           "steps_run": 49,
           "attempts": 1,
           "fired": [
-            "activity-rename-not-saved",
-            "new-activity-offers-archive"
+            "activity-rename-not-saved"
           ]
         }
       ]
@@ -20234,11 +20108,10 @@
     "device_clock": "2026-09-16T10:00:00-05:00"
   },
   "stt-v2-drawing-and-errands": {
-    "name": "Set up two activities and look into the statistics of one",
+    "name": "Set up three activities and look into the statistics of one",
     "bugs": [
       "statistics-share-halved",
-      "goal-duration-label-doubled",
-      "new-activity-offers-archive"
+      "goal-duration-label-doubled"
     ],
     "expected": "PASS",
     "measured": "PASS",
@@ -20246,49 +20119,26 @@
     "side": [
       {
         "bug": "statistics-share-halved",
-        "marker": "0%",
+        "marker": "17%",
         "visible_steps": [
-          31,
-          32,
-          35,
-          36
+          43,
+          44,
+          47,
+          48
         ],
         "texts": [
-          "10%",
-          "20%",
-          "40%",
-          "80%"
+          "17%"
         ]
       },
       {
         "bug": "goal-duration-label-doubled",
         "marker": "2h",
         "visible_steps": [
-          23,
-          24
+          33,
+          34
         ],
         "texts": [
           "2h"
-        ]
-      },
-      {
-        "bug": "new-activity-offers-archive",
-        "marker": "Archive",
-        "visible_steps": [
-          2,
-          3,
-          4,
-          5,
-          8,
-          9,
-          13,
-          14,
-          15,
-          18,
-          19
-        ],
-        "texts": [
-          "Archive"
         ]
       }
     ],
@@ -20296,84 +20146,7 @@
     "problems": [],
     "diff": [
       {
-        "step": 2,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 3,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 4,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 5,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 8,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 9,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 13,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 14,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 15,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 18,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 19,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 23,
+        "step": 33,
         "added": [
           "2h"
         ],
@@ -20382,7 +20155,7 @@
         ]
       },
       {
-        "step": 24,
+        "step": 34,
         "added": [
           "2h"
         ],
@@ -20391,47 +20164,39 @@
         ]
       },
       {
-        "step": 31,
+        "step": 43,
         "added": [
-          "10%",
-          "40%"
+          "17%"
         ],
         "removed": [
-          "20%",
-          "80%"
+          "33%"
         ]
       },
       {
-        "step": 32,
+        "step": 44,
         "added": [
-          "10%",
-          "40%"
+          "17%"
         ],
         "removed": [
-          "20%",
-          "80%"
+          "33%"
         ]
       },
       {
-        "step": 35,
+        "step": 47,
         "added": [
-          "10%",
-          "40%"
+          "17%"
         ],
         "removed": [
-          "20%",
-          "80%"
+          "33%"
         ]
       },
       {
-        "step": 36,
+        "step": 48,
         "added": [
-          "10%",
-          "40%"
+          "17%"
         ],
         "removed": [
-          "20%",
-          "80%"
+          "33%"
         ]
       }
     ],
@@ -20439,18 +20204,23 @@
     "passes": {
       "clean": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|900||15' (want 'Drawing|3600|3600|60;Errands|900||15')",
-        "steps_run": 38,
+        "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+        "steps_run": 50,
         "attempts": 1
       },
       "seeded": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|900||15' (want 'Drawing|3600|3600|60;Errands|900||15')",
-        "steps_run": 38,
-        "attempts": 1,
+        "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+        "steps_run": 50,
+        "attempts": 2,
+        "retries": [
+          {
+            "outcome": "inconclusive",
+            "detail": "step 26: no element matching 'Disabled' (foreign crash in unnamed shell process ignored)"
+          }
+        ],
         "fired": [
           "goal-duration-label-doubled",
-          "new-activity-offers-archive",
           "statistics-share-halved"
         ]
       }
@@ -20550,7 +20320,7 @@
           "Note",
           "Default duration",
           "Activities with default duration are tracked immediately on click.",
-          "15m",
+          "1h",
           "SAVE"
         ],
         [
@@ -20564,7 +20334,7 @@
           "Note",
           "Default duration",
           "Activities with default duration are tracked immediately on click.",
-          "15m",
+          "1h",
           "SAVE"
         ],
         [
@@ -20589,6 +20359,142 @@
           "Click on activity to start tracking",
           "Long click to edit",
           "Errands",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Laundry",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Laundry",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Laundry",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Laundry",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Errands",
+          "Laundry",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -20790,6 +20696,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -20804,6 +20711,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -20818,6 +20726,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -20832,6 +20741,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -20846,6 +20756,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -20860,6 +20771,37 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Drawing",
+          "Errands",
+          "Laundry",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Drawing",
+          "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -20872,15 +20814,14 @@
         [
           "Drawing",
           "1h 0m",
-          "80%",
+          "33%",
           "Errands",
-          "15m",
-          "20%",
+          "Laundry",
           "QASEED",
           "0m",
           "<1%",
           "Total tracked",
-          "1h 15m",
+          "3h 0m",
           "Click on card to view detailed statistics",
           "Sun",
           "13",
@@ -20905,15 +20846,14 @@
         [
           "Drawing",
           "1h 0m",
-          "80%",
+          "33%",
           "Errands",
-          "15m",
-          "20%",
+          "Laundry",
           "QASEED",
           "0m",
           "<1%",
           "Total tracked",
-          "1h 15m",
+          "3h 0m",
           "Click on card to view detailed statistics",
           "Sun",
           "13",
@@ -20947,9 +20887,9 @@
           "Average",
           "Longest",
           "Record time",
-          "Sep 16 2026 10:02",
+          "Sep 16 2026 10:03",
           "First",
-          "Sep 16 2026 11:02",
+          "Sep 16 2026 11:03",
           "Last",
           "Series",
           "-",
@@ -20984,9 +20924,9 @@
           "Average",
           "Longest",
           "Record time",
-          "Sep 16 2026 10:02",
+          "Sep 16 2026 10:03",
           "First",
-          "Sep 16 2026 11:02",
+          "Sep 16 2026 11:03",
           "Last",
           "Series",
           "-",
@@ -21012,15 +20952,14 @@
         [
           "Drawing",
           "1h 0m",
-          "80%",
+          "33%",
           "Errands",
-          "15m",
-          "20%",
+          "Laundry",
           "QASEED",
           "0m",
           "<1%",
           "Total tracked",
-          "1h 15m",
+          "3h 0m",
           "Click on card to view detailed statistics",
           "Sun",
           "13",
@@ -21045,15 +20984,14 @@
         [
           "Drawing",
           "1h 0m",
-          "80%",
+          "33%",
           "Errands",
-          "15m",
-          "20%",
+          "Laundry",
           "QASEED",
           "0m",
           "<1%",
           "Total tracked",
-          "1h 15m",
+          "3h 0m",
           "Click on card to view detailed statistics",
           "Sun",
           "13",
@@ -21080,6 +21018,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21094,6 +21033,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21118,14 +21058,12 @@
           "Settings"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
           "More"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -21133,7 +21071,6 @@
         ],
         [
           "Errands",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -21141,7 +21078,6 @@
         ],
         [
           "Errands",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -21193,7 +21129,6 @@
         ],
         [
           "Errands",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -21203,12 +21138,11 @@
           "Note",
           "Default duration",
           "Activities with default duration are tracked immediately on click.",
-          "15m",
+          "1h",
           "SAVE"
         ],
         [
           "Errands",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -21218,7 +21152,7 @@
           "Note",
           "Default duration",
           "Activities with default duration are tracked immediately on click.",
-          "15m",
+          "1h",
           "SAVE"
         ],
         [
@@ -21253,7 +21187,6 @@
           "Settings"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -21266,7 +21199,142 @@
           "Disabled"
         ],
         [
-          "Archive",
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "Laundry",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "1m",
+          "15m",
+          "1h",
+          "Add",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "00",
+          "0",
+          "DISABLE",
+          "SAVE"
+        ],
+        [
+          "Laundry",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Laundry",
+          "Clear text",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
+          "SAVE"
+        ],
+        [
+          "Laundry",
+          "Color",
+          "SAVE"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Errands",
+          "Laundry",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Errands",
+          "Laundry",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Enter new name",
+          "Color",
+          "Icon",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
+        ],
+        [
           "Enter new name",
           "Color",
           "Icon",
@@ -21280,7 +21348,6 @@
         ],
         [
           "Drawing",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -21332,7 +21399,6 @@
         ],
         [
           "Drawing",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -21347,7 +21413,6 @@
         ],
         [
           "Drawing",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -21449,6 +21514,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21463,6 +21529,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21477,6 +21544,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21491,6 +21559,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21505,6 +21574,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21519,6 +21589,37 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Drawing",
+          "Errands",
+          "Laundry",
+          "QASEED",
+          "Pomodoro",
+          "Add",
+          "Default",
+          "Timers",
+          "Records",
+          "Statistics",
+          "Settings"
+        ],
+        [
+          "Click on activity to start tracking",
+          "Long click to edit",
+          "Drawing",
+          "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21531,15 +21632,14 @@
         [
           "Drawing",
           "1h 0m",
-          "40%",
+          "17%",
           "Errands",
-          "15m",
-          "10%",
+          "Laundry",
           "QASEED",
           "0m",
           "<1%",
           "Total tracked",
-          "1h 15m",
+          "3h 0m",
           "Click on card to view detailed statistics",
           "Sun",
           "13",
@@ -21564,15 +21664,14 @@
         [
           "Drawing",
           "1h 0m",
-          "40%",
+          "17%",
           "Errands",
-          "15m",
-          "10%",
+          "Laundry",
           "QASEED",
           "0m",
           "<1%",
           "Total tracked",
-          "1h 15m",
+          "3h 0m",
           "Click on card to view detailed statistics",
           "Sun",
           "13",
@@ -21606,9 +21705,9 @@
           "Average",
           "Longest",
           "Record time",
-          "Sep 16 2026 10:02",
+          "Sep 16 2026 10:03",
           "First",
-          "Sep 16 2026 11:02",
+          "Sep 16 2026 11:03",
           "Last",
           "Series",
           "-",
@@ -21643,9 +21742,9 @@
           "Average",
           "Longest",
           "Record time",
-          "Sep 16 2026 10:02",
+          "Sep 16 2026 10:03",
           "First",
-          "Sep 16 2026 11:02",
+          "Sep 16 2026 11:03",
           "Last",
           "Series",
           "-",
@@ -21671,15 +21770,14 @@
         [
           "Drawing",
           "1h 0m",
-          "40%",
+          "17%",
           "Errands",
-          "15m",
-          "10%",
+          "Laundry",
           "QASEED",
           "0m",
           "<1%",
           "Total tracked",
-          "1h 15m",
+          "3h 0m",
           "Click on card to view detailed statistics",
           "Sun",
           "13",
@@ -21704,15 +21802,14 @@
         [
           "Drawing",
           "1h 0m",
-          "40%",
+          "17%",
           "Errands",
-          "15m",
-          "10%",
+          "Laundry",
           "QASEED",
           "0m",
           "<1%",
           "Total tracked",
-          "1h 15m",
+          "3h 0m",
           "Click on card to view detailed statistics",
           "Sun",
           "13",
@@ -21739,6 +21836,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21753,6 +21851,7 @@
           "Long click to edit",
           "Drawing",
           "Errands",
+          "Laundry",
           "QASEED",
           "Pomodoro",
           "Add",
@@ -21768,54 +21867,57 @@
       "clean": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|900||15' (want 'Drawing|3600|3600|60;Errands|900||15')",
-          "steps_run": 38,
+          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+          "steps_run": 50,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|900||15' (want 'Drawing|3600|3600|60;Errands|900||15')",
-          "steps_run": 38,
+          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+          "steps_run": 50,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|900||15' (want 'Drawing|3600|3600|60;Errands|900||15')",
-          "steps_run": 38,
+          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+          "steps_run": 50,
           "attempts": 1
         }
       ],
       "seeded": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|900||15' (want 'Drawing|3600|3600|60;Errands|900||15')",
-          "steps_run": 38,
-          "attempts": 1,
+          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+          "steps_run": 50,
+          "attempts": 2,
+          "retries": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 26: no element matching 'Disabled' (foreign crash in unnamed shell process ignored)"
+            }
+          ],
           "fired": [
             "goal-duration-label-doubled",
-            "new-activity-offers-archive",
             "statistics-share-halved"
           ]
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|900||15' (want 'Drawing|3600|3600|60;Errands|900||15')",
-          "steps_run": 38,
+          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+          "steps_run": 50,
           "attempts": 1,
           "fired": [
             "goal-duration-label-doubled",
-            "new-activity-offers-archive",
             "statistics-share-halved"
           ]
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|900||15' (want 'Drawing|3600|3600|60;Errands|900||15')",
-          "steps_run": 38,
+          "detail": "db \"select group_concat(name||'|'||instantDuration||'|'||coalesc\" \u2192 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60' (want 'Drawing|3600|3600|60;Errands|3600||60;Laundry|3600||60')",
+          "steps_run": 50,
           "attempts": 1,
           "fired": [
             "goal-duration-label-doubled",
-            "new-activity-offers-archive",
             "statistics-share-halved"
           ]
         }
@@ -21840,8 +21942,8 @@
       }
     },
     "dump_stats": {
-      "builtin_killed": 702,
-      "u2": 234
+      "builtin_killed": 1005,
+      "u2": 335
     },
     "device_clock": "2026-09-16T10:00:00-05:00"
   },
@@ -21849,7 +21951,6 @@
     "name": "Start two timers, reopen the app and add a third activity",
     "bugs": [
       "goal-duration-label-doubled",
-      "new-activity-offers-archive",
       "running-timer-lost-on-restart"
     ],
     "expected": "FAIL",
@@ -21866,58 +21967,11 @@
         "texts": [
           "2h"
         ]
-      },
-      {
-        "bug": "new-activity-offers-archive",
-        "marker": "Archive",
-        "visible_steps": [
-          2,
-          3,
-          4,
-          5,
-          13,
-          14,
-          15,
-          25,
-          26,
-          27
-        ],
-        "texts": [
-          "Archive"
-        ]
       }
     ],
     "agrees": true,
     "problems": [],
     "diff": [
-      {
-        "step": 2,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 3,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 4,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 5,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
       {
         "step": 9,
         "added": [
@@ -21937,51 +21991,53 @@
         ]
       },
       {
-        "step": 13,
+        "step": 19,
         "added": [
-          "Archive",
-          "More"
+          "6s",
+          "session 59m 53s"
         ],
         "removed": [
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Disabled",
-          "Goal",
-          "Less",
-          "Note"
+          "4s",
+          "session 59m 55s"
         ]
       },
       {
-        "step": 14,
+        "step": 20,
         "added": [
-          "Archive",
-          "More"
+          "26s",
+          "session 59m 33s"
         ],
         "removed": [
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Disabled",
-          "Goal",
-          "Less",
-          "Note"
+          "18s",
+          "session 59m 41s"
         ]
       },
       {
-        "step": 15,
+        "step": 21,
         "added": [
-          "Archive",
-          "More"
+          "10:02",
+          "35s",
+          "8s",
+          "session 59m 24s"
         ],
         "removed": [
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Disabled",
-          "Goal",
-          "Less",
-          "Note"
+          "22s",
+          "4s",
+          "session 59m 37s"
+        ]
+      },
+      {
+        "step": 22,
+        "added": [
+          "10:02",
+          "1m 0s",
+          "33s",
+          "session 58m 59s"
+        ],
+        "removed": [
+          "18s",
+          "36s",
+          "session 59m 23s"
         ]
       },
       {
@@ -22006,167 +22062,10 @@
         ],
         "removed": [
           "10:01",
-          "1m 0s",
-          "42s",
+          "1m 1s",
+          "43s",
           "Click on card to stop tracking",
-          "session 58m 59s"
-        ]
-      },
-      {
-        "step": 25,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 26,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 27,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 29,
-        "added": [
-          "Click on activity to start tracking",
-          "Long click to edit"
-        ],
-        "removed": [
-          "10:01",
-          "1m 24s",
-          "1m 6s",
-          "Click on card to stop tracking",
-          "session 58m 35s"
-        ]
-      },
-      {
-        "step": 30,
-        "added": [
-          "Click on activity to start tracking",
-          "Long click to edit"
-        ],
-        "removed": [
-          "10:01",
-          "1m 19s",
-          "1m 37s",
-          "Click on card to stop tracking",
-          "session 58m 22s"
-        ]
-      },
-      {
-        "step": 31,
-        "added": [
-          "10:02"
-        ],
-        "removed": [
-          "10:01",
-          "10:03",
-          "1m 24s",
-          "1m 42s",
-          "session 58m 17s"
-        ]
-      },
-      {
-        "step": 32,
-        "added": [
-          "10:02"
-        ],
-        "removed": [
-          "10:01",
-          "10:03",
-          "1m 38s",
-          "1m 56s",
-          "session 58m 3s"
-        ]
-      },
-      {
-        "step": 33,
-        "added": [
-          "10:02"
-        ],
-        "removed": [
-          "10:03",
-          "1m 43s",
-          "2m 1s",
-          "Design",
-          "Support"
-        ]
-      },
-      {
-        "step": 34,
-        "added": [
-          "10:02"
-        ],
-        "removed": [
-          "10:03",
-          "1m 57s",
-          "2m 15s",
-          "Design",
-          "Support"
-        ]
-      },
-      {
-        "step": 35,
-        "added": [
-          "10:02"
-        ],
-        "removed": [
-          "10:01",
-          "10:03",
-          "2m 19s",
-          "2m 1s",
-          "session 57m 40s"
-        ]
-      },
-      {
-        "step": 36,
-        "added": [
-          "10:02"
-        ],
-        "removed": [
-          "10:01",
-          "10:03",
-          "2m 24s",
-          "2m 42s",
-          "session 57m 17s"
-        ]
-      }
-    ],
-    "unclaimed_diff": [
-      {
-        "step": 23,
-        "added": [
-          "Click on activity to start tracking",
-          "Long click to edit"
-        ],
-        "removed": [
-          "10:01",
-          "29s",
-          "47s",
-          "Click on card to stop tracking",
-          "session 59m 12s"
-        ]
-      },
-      {
-        "step": 24,
-        "added": [
-          "Click on activity to start tracking",
-          "Long click to edit"
-        ],
-        "removed": [
-          "10:01",
-          "1m 0s",
-          "42s",
-          "Click on card to stop tracking",
-          "session 58m 59s"
+          "session 58m 58s"
         ]
       },
       {
@@ -22177,10 +22076,10 @@
         ],
         "removed": [
           "10:01",
-          "1m 24s",
-          "1m 6s",
+          "1m 25s",
+          "1m 7s",
           "Click on card to stop tracking",
-          "session 58m 35s"
+          "session 58m 34s"
         ]
       },
       {
@@ -22191,46 +22090,43 @@
         ],
         "removed": [
           "10:01",
-          "1m 19s",
-          "1m 37s",
+          "1m 21s",
+          "1m 39s",
           "Click on card to stop tracking",
-          "session 58m 22s"
+          "session 58m 20s"
         ]
       },
       {
         "step": 31,
-        "added": [
-          "10:02"
-        ],
+        "added": [],
         "removed": [
           "10:01",
-          "10:03",
-          "1m 24s",
-          "1m 42s",
-          "session 58m 17s"
+          "1m 25s",
+          "1m 43s",
+          "session 58m 16s"
         ]
       },
       {
         "step": 32,
         "added": [
-          "10:02"
+          "13s"
         ],
         "removed": [
           "10:01",
-          "10:03",
-          "1m 38s",
-          "1m 56s",
-          "session 58m 3s"
+          "18s",
+          "1m 39s",
+          "1m 57s",
+          "session 58m 2s"
         ]
       },
       {
         "step": 33,
         "added": [
-          "10:02"
+          "19s"
         ],
         "removed": [
-          "10:03",
           "1m 43s",
+          "22s",
           "2m 1s",
           "Design",
           "Support"
@@ -22239,12 +22135,12 @@
       {
         "step": 34,
         "added": [
-          "10:02"
+          "34s"
         ],
         "removed": [
-          "10:03",
-          "1m 57s",
-          "2m 15s",
+          "1m 58s",
+          "2m 16s",
+          "37s",
           "Design",
           "Support"
         ]
@@ -22252,30 +22148,28 @@
       {
         "step": 35,
         "added": [
-          "10:02"
+          "39s"
         ],
         "removed": [
           "10:01",
-          "10:03",
-          "2m 19s",
-          "2m 1s",
-          "session 57m 40s"
+          "2m 20s",
+          "2m 2s",
+          "41s",
+          "session 57m 39s"
         ]
       },
       {
         "step": 36,
-        "added": [
-          "10:02"
-        ],
+        "added": [],
         "removed": [
           "10:01",
-          "10:03",
-          "2m 24s",
-          "2m 42s",
-          "session 57m 17s"
+          "2m 25s",
+          "2m 43s",
+          "session 57m 16s"
         ]
       }
     ],
+    "unclaimed_diff": [],
     "passes": {
       "clean": {
         "outcome": "holds",
@@ -22290,7 +22184,6 @@
         "attempts": 1,
         "fired": [
           "goal-duration-label-doubled",
-          "new-activity-offers-archive",
           "running-timer-lost-on-restart"
         ]
       }
@@ -22607,10 +22500,10 @@
         [
           "Design",
           "10:01",
-          "42s",
+          "43s",
           "Support",
-          "session 58m 59s",
-          "1m 0s",
+          "session 58m 58s",
+          "1m 1s",
           "Click on card to stop tracking",
           "QASEED",
           "Pomodoro",
@@ -22666,10 +22559,10 @@
         [
           "Design",
           "10:01",
-          "1m 6s",
+          "1m 7s",
           "Support",
-          "session 58m 35s",
-          "1m 24s",
+          "session 58m 34s",
+          "1m 25s",
           "Click on card to stop tracking",
           "Meeting",
           "QASEED",
@@ -22684,10 +22577,10 @@
         [
           "Design",
           "10:01",
-          "1m 19s",
+          "1m 21s",
           "Support",
-          "session 58m 22s",
-          "1m 37s",
+          "session 58m 20s",
+          "1m 39s",
           "Click on card to stop tracking",
           "Meeting",
           "QASEED",
@@ -22705,10 +22598,10 @@
           "4s",
           "Design",
           "10:01",
-          "1m 24s",
+          "1m 25s",
           "Support",
-          "session 58m 17s",
-          "1m 42s",
+          "session 58m 16s",
+          "1m 43s",
           "Click on card to stop tracking",
           "QASEED",
           "Pomodoro",
@@ -22725,10 +22618,10 @@
           "18s",
           "Design",
           "10:01",
-          "1m 38s",
+          "1m 39s",
           "Support",
-          "session 58m 3s",
-          "1m 56s",
+          "session 58m 2s",
+          "1m 57s",
           "Click on card to stop tracking",
           "QASEED",
           "Pomodoro",
@@ -22742,7 +22635,7 @@
         [
           "Meeting",
           "10:03",
-          "23s",
+          "22s",
           "Design",
           "10:01",
           "1m 43s",
@@ -22774,9 +22667,9 @@
           "37s",
           "Design",
           "10:01",
-          "1m 57s",
+          "1m 58s",
           "Support",
-          "2m 15s",
+          "2m 16s",
           "QASEED",
           "-",
           "0m",
@@ -22803,10 +22696,10 @@
           "41s",
           "Design",
           "10:01",
-          "2m 1s",
+          "2m 2s",
           "Support",
-          "session 57m 40s",
-          "2m 19s",
+          "session 57m 39s",
+          "2m 20s",
           "Click on card to stop tracking",
           "QASEED",
           "Pomodoro",
@@ -22823,10 +22716,10 @@
           "1m 4s",
           "Design",
           "10:01",
-          "2m 24s",
+          "2m 25s",
           "Support",
-          "session 57m 17s",
-          "2m 42s",
+          "session 57m 16s",
+          "2m 43s",
           "Click on card to stop tracking",
           "QASEED",
           "Pomodoro",
@@ -22852,14 +22745,12 @@
           "Settings"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
           "More"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -22867,7 +22758,6 @@
         ],
         [
           "Support",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -22875,7 +22765,6 @@
         ],
         [
           "Support",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -22998,26 +22887,41 @@
           "Settings"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
-          "More"
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
-          "More"
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
         ],
         [
           "Design",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
-          "More"
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
         ],
         [
           "Design",
@@ -23055,8 +22959,8 @@
         [
           "Support",
           "10:01",
-          "session 59m 55s",
-          "4s",
+          "session 59m 53s",
+          "6s",
           "Click on card to stop tracking",
           "Design",
           "QASEED",
@@ -23071,8 +22975,8 @@
         [
           "Support",
           "10:01",
-          "session 59m 41s",
-          "18s",
+          "session 59m 33s",
+          "26s",
           "Click on card to stop tracking",
           "Design",
           "QASEED",
@@ -23086,11 +22990,12 @@
         ],
         [
           "Design",
-          "10:01",
-          "4s",
+          "10:02",
+          "8s",
           "Support",
-          "session 59m 37s",
-          "22s",
+          "10:01",
+          "session 59m 24s",
+          "35s",
           "Click on card to stop tracking",
           "QASEED",
           "Pomodoro",
@@ -23103,11 +23008,12 @@
         ],
         [
           "Design",
-          "10:01",
-          "18s",
+          "10:02",
+          "33s",
           "Support",
-          "session 59m 23s",
-          "36s",
+          "10:01",
+          "session 58m 59s",
+          "1m 0s",
           "Click on card to stop tracking",
           "QASEED",
           "Pomodoro",
@@ -23147,7 +23053,6 @@
           "Settings"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -23160,7 +23065,6 @@
           "Disabled"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -23174,7 +23078,6 @@
         ],
         [
           "Meeting",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -23223,7 +23126,7 @@
         ],
         [
           "Meeting",
-          "10:02",
+          "10:03",
           "4s",
           "Click on card to stop tracking",
           "Design",
@@ -23239,8 +23142,8 @@
         ],
         [
           "Meeting",
-          "10:02",
-          "18s",
+          "10:03",
+          "13s",
           "Click on card to stop tracking",
           "Design",
           "QASEED",
@@ -23255,8 +23158,8 @@
         ],
         [
           "Meeting",
-          "10:02",
-          "23s",
+          "10:03",
+          "19s",
           "QASEED",
           "10:01",
           "-",
@@ -23280,8 +23183,8 @@
         ],
         [
           "Meeting",
-          "10:02",
-          "37s",
+          "10:03",
+          "34s",
           "QASEED",
           "10:01",
           "-",
@@ -23305,8 +23208,8 @@
         ],
         [
           "Meeting",
-          "10:02",
-          "41s",
+          "10:03",
+          "39s",
           "Click on card to stop tracking",
           "Design",
           "QASEED",
@@ -23321,7 +23224,7 @@
         ],
         [
           "Meeting",
-          "10:02",
+          "10:03",
           "1m 4s",
           "Click on card to stop tracking",
           "Design",
@@ -23366,7 +23269,6 @@
           "attempts": 1,
           "fired": [
             "goal-duration-label-doubled",
-            "new-activity-offers-archive",
             "running-timer-lost-on-restart"
           ]
         },
@@ -23377,7 +23279,6 @@
           "attempts": 1,
           "fired": [
             "goal-duration-label-doubled",
-            "new-activity-offers-archive",
             "running-timer-lost-on-restart"
           ]
         },
@@ -23388,7 +23289,6 @@
           "attempts": 1,
           "fired": [
             "goal-duration-label-doubled",
-            "new-activity-offers-archive",
             "running-timer-lost-on-restart"
           ]
         }

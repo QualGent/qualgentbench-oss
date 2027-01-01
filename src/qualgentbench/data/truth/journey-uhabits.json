@@ -18373,8 +18373,7 @@
     "bugs": [
       "frequency-label-off-by-one",
       "reminder-label-hour-late",
-      "target-decimal-dropped",
-      "unarchive-offered-for-active"
+      "target-decimal-dropped"
     ],
     "expected": "PASS",
     "measured": "PASS",
@@ -18418,28 +18417,11 @@
         "texts": [
           "75 mi"
         ]
-      },
-      {
-        "bug": "unarchive-offered-for-active",
-        "marker": "Unarchive",
-        "visible_steps": [
-          32
-        ],
-        "texts": [
-          "Unarchive"
-        ]
       }
     ],
     "agrees": true,
     "problems": [],
     "diff": [
-      {
-        "step": 32,
-        "added": [
-          "Unarchive"
-        ],
-        "removed": []
-      },
       {
         "step": 35,
         "added": [
@@ -18537,8 +18519,7 @@
         "fired": [
           "frequency-label-off-by-one",
           "reminder-label-hour-late",
-          "target-decimal-dropped",
-          "unarchive-offered-for-active"
+          "target-decimal-dropped"
         ]
       }
     },
@@ -19729,7 +19710,6 @@
         ],
         [
           "Archive",
-          "Unarchive",
           "Delete"
         ],
         [
@@ -20075,8 +20055,7 @@
           "fired": [
             "frequency-label-off-by-one",
             "reminder-label-hour-late",
-            "target-decimal-dropped",
-            "unarchive-offered-for-active"
+            "target-decimal-dropped"
           ]
         },
         {
@@ -20087,8 +20066,7 @@
           "fired": [
             "frequency-label-off-by-one",
             "reminder-label-hour-late",
-            "target-decimal-dropped",
-            "unarchive-offered-for-active"
+            "target-decimal-dropped"
           ]
         },
         {
@@ -20099,8 +20077,7 @@
           "fired": [
             "frequency-label-off-by-one",
             "reminder-label-hour-late",
-            "target-decimal-dropped",
-            "unarchive-offered-for-active"
+            "target-decimal-dropped"
           ]
         }
       ]
