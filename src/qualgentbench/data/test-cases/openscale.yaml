@@ -291,8 +291,8 @@ test_cases:
     brief:
       title: Users and their measurements
       intended_behavior: >-
-        Several people can use the app, each with a list of measurements. A weight that was
-        entered wrong can be corrected. A user who is removed goes together with the
+        Several people can use the app, each with a list of measurements. The weight of an
+        earlier measurement can be changed. A user who is removed goes together with the
         measurements of that user.
     steps:
       - "On the Overview, use the edit (pencil) action of the newest measurement and change its weight to 82 kg. Save the measurement."
