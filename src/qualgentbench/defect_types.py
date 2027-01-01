@@ -32,7 +32,7 @@ MAP_FILE = "difficulty/defect-types.yaml"
 EASY_TYPES = ("wrong-value", "not-saved", "loud")
 #: What new defects are written for. `hard_types` counts these.
 HARD_TYPES = ("side-effect", "derived-value", "cross-screen", "absence", "state-dependent",
-              "lifecycle-side-effect", "permission")
+              "lifecycle-side-effect", "permission", "visual")
 #: Often missed, but weak on fairness: not used for new defects and not counted as hard.
 WEAK_TYPES = ("extra-control", "outside-knowledge")
 TYPES = EASY_TYPES + HARD_TYPES + WEAK_TYPES

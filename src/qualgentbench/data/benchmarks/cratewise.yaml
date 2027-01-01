@@ -168,4 +168,33 @@ bugs:
     title: The screen of a cancelled order says Refunded
     canary: 'QgbFlags.fired("cancelled-order-says-refunded")'
 
+  # Only the picture is wrong; the texts are right (scripts/visual_proof.py).
+  - id: visual-total-over-tax
+    title: The Total row of the review is drawn over the Tax row when there is a coupon
+    canary: 'QgbFlags.fired("visual-total-over-tax")'
+  - id: visual-cart-name-cut
+    title: The end of a long product name is cut off in the cart
+    canary: 'QgbFlags.fired("visual-cart-name-cut")'
+  - id: visual-save-has-trash-icon
+    title: The button that saves an address has the trash icon
+    canary: 'QgbFlags.fired("visual-save-has-trash-icon")'
+  - id: visual-milk-picture-is-coffee
+    title: The catalog shows a coffee bag as the picture of dairy products
+    canary: 'QgbFlags.fired("visual-milk-picture-is-coffee")'
+  - id: visual-paid-in-red
+    title: Paid invoices have the colour of late ones
+    canary: 'QgbFlags.fired("visual-paid-in-red")'
+  - id: visual-place-order-looks-off
+    title: The button that places the order looks switched off
+    canary: 'QgbFlags.fired("visual-place-order-looks-off")'
+  - id: visual-total-cut-off
+    title: The amount of the total is cut off on the confirmation
+    canary: 'QgbFlags.fired("visual-total-cut-off")'
+  - id: visual-status-under-title
+    title: The first row of an order is hidden behind the title bar
+    canary: 'QgbFlags.fired("visual-status-under-title")'
+  - id: visual-note-in-background-colour
+    title: The note of an order has the colour of its background
+    canary: 'QgbFlags.fired("visual-note-in-background-colour")'
+
 tasks: []

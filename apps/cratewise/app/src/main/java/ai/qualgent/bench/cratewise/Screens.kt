@@ -1,7 +1,10 @@
 package ai.qualgent.bench.cratewise
 
+import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
+import android.widget.LinearLayout
+import android.widget.TextView
 
 private fun screen(title: String, build: Page.() -> Unit) = Screen({ title }, build)
 
@@ -189,6 +192,24 @@ private fun Page.account() = with(ui) {
 
 // ── catalog ───────────────────────────────────────────────────────────────────
 
+private fun picture(category: String): Int = when (category) {
+    "Coffee" -> R.drawable.pic_coffee
+    "Tea" -> R.drawable.pic_tea
+    "Dairy" -> R.drawable.pic_dairy
+    "Baking" -> R.drawable.pic_baking
+    "Paper goods" -> R.drawable.pic_paper
+    else -> R.drawable.pic_cleaning
+}
+
+/** The picture that a list row shows. */
+private fun listPicture(category: String): Int {
+    if (QgbFlags.on("visual-milk-picture-is-coffee") && category == "Dairy") {
+        QgbFlags.fired("visual-milk-picture-is-coffee")
+        return R.drawable.pic_coffee
+    }
+    return picture(category)
+}
+
 /** The price that a list row shows. */
 private fun listPrice(product: Product): Long {
     if (QgbFlags.on("catalog-shows-previous-price") && product.previousPriceCents != product.priceCents) {
@@ -242,9 +263,11 @@ private fun Page.catalog() = with(ui) {
     hint(if (found.isEmpty()) "No products match." else "Showing ${shown.size} of ${found.size}")
     shown.forEach { p ->
         card(onClick = { act.open("product", "id" to p.id) }) {
-            text(p.name, 15f, bold = true)
-            row("Price", if (seesPrices) money(listPrice(p)) else HIDDEN_PRICE)
-            text(stockText(p))
+            illustrated(listPicture(p.category), 44) {
+                text(p.name, 15f, bold = true)
+                row("Price", if (seesPrices) money(listPrice(p)) else HIDDEN_PRICE)
+                text(stockText(p))
+            }
         }
     }
     if (shown.size < found.size) {
@@ -265,8 +288,10 @@ private fun Page.catalog() = with(ui) {
 
 private fun Page.product() = with(ui) {
     val p = Store.product(args.getLong("id"))!!
-    text(p.name, 18f, bold = true, top = 8)
-    hint("${p.sku} · ${p.category}")
+    illustrated(picture(p.category), 40) {
+        text(p.name, 18f, bold = true, top = 8)
+        hint("${p.sku} · ${p.category}")
+    }
     text(p.about)
     when {
         seesPrices -> {
@@ -354,7 +379,13 @@ private fun Page.cart() = with(ui) {
     }
     lines.forEach { line ->
         card {
-            text(line.name, 15f, bold = true)
+            val name = text(line.name, 15f, bold = true)
+            if (QgbFlags.on("visual-cart-name-cut") && line.name.length > 20) {
+                QgbFlags.fired("visual-cart-name-cut")
+                name.setSingleLine()
+                name.ellipsize = null
+                name.layoutParams.width = dp(112)
+            }
             row("${line.quantity} at ${money(line.priceCents)} each", money(line.totalCents))
             beside {
                 button("−", description = "One less ${line.name}") {
@@ -438,13 +469,13 @@ private fun Page.checkoutTerms() = with(ui) {
     button("Next: review") { act.open("checkout_review") }
 }
 
-private fun Ui.amounts(t: Totals, coupon: String, shipping: String, taxCents: Long = t.taxCents) {
+private fun Ui.amounts(t: Totals, coupon: String, shipping: String, taxCents: Long = t.taxCents): TextView {
     row("Items", money(t.itemsCents))
     row("Volume discount", money(-t.volumeCents))
     row(if (t.couponCents > 0) "Coupon $coupon" else "Coupon", money(-t.couponCents))
     row("Shipping ($shipping)", money(t.shippingCents))
     row("Tax (${Pricing.TAX_PERCENT}%)", money(taxCents))
-    row("Total", money(t.totalCents), bold = true)
+    return row("Total", money(t.totalCents), bold = true)
 }
 
 private fun Page.checkoutReview() = with(ui) {
@@ -469,11 +500,20 @@ private fun Page.checkoutReview() = with(ui) {
             QgbFlags.fired("review-tax-before-coupon")
             tax = Pricing.share(totals.goodsCents + totals.couponCents, Pricing.TAX_PERCENT)
         }
-        amounts(totals, draft.coupon, draft.shipping, tax)
+        val total = amounts(totals, draft.coupon, draft.shipping, tax)
+        if (QgbFlags.on("visual-total-over-tax") && totals.couponCents > 0) {
+            QgbFlags.fired("visual-total-over-tax")
+            (total.layoutParams as LinearLayout.LayoutParams).topMargin = -dp(14)
+        }
     }
-    button("Place order") {
+    val place = button("Place order") {
         val id = Store.placeOrder(user)
         act.root("confirmation", "id" to id)
+    }
+    if (QgbFlags.on("visual-place-order-looks-off")) {
+        QgbFlags.fired("visual-place-order-looks-off")
+        place.setTextColor(0xFFBDBDBD.toInt())
+        place.background.mutate().alpha = 60
     }
 }
 
@@ -494,7 +534,13 @@ private fun Page.confirmation() = with(ui) {
     card {
         row("Order", o.number, bold = true)
         row("Status", o.status)
-        row("Total", money(o.totalCents))
+        val total = row("Total", money(o.totalCents))
+        if (QgbFlags.on("visual-total-cut-off")) {
+            QgbFlags.fired("visual-total-cut-off")
+            total.setSingleLine()
+            total.ellipsize = null
+            total.layoutParams.width = dp(58)
+        }
     }
     card {
         text("${o.shipping} delivery to $addressLabel")
@@ -568,7 +614,12 @@ private fun Page.order() = with(ui) {
         row("Payment", terms(o.termsDays))
         Store.invoice(o.id)?.let { row("Invoice", if (it.paid) "Paid" else "${Store.dueText(it.dueOn)}, ${Clock.day(it.dueOn)}") }
         row("PO number", o.poNumber.ifEmpty { "none" })
-        row("Note for ${o.addressLabel}", o.note.ifEmpty { "none" })
+        var noteColor = Color.BLACK
+        if (QgbFlags.on("visual-note-in-background-colour") && o.note.isNotEmpty()) {
+            QgbFlags.fired("visual-note-in-background-colour")
+            noteColor = CARD
+        }
+        row("Note for ${o.addressLabel}", o.note.ifEmpty { "none" }, color = noteColor)
     }
     card {
         lines.forEach { text("${it.name} × ${it.quantity}" + if (seesPrices) ": ${money(it.priceCents * it.quantity)}" else "") }
@@ -674,7 +725,12 @@ private fun Page.invoices() = with(ui) {
         card(onClick = { act.open("order", "id" to invoice.order.id) }) {
             row(invoice.order.number, money(invoice.order.totalCents), bold = true)
             text(invoice.order.buyer)
-            text("${if (paid) "Paid, was due" else "${Store.dueText(invoice.dueOn)},"} ${Clock.day(invoice.dueOn)}")
+            var color = if (paid) PAID else if (Clock.daysUntil(invoice.dueOn) < 0) RED else Color.BLACK
+            if (QgbFlags.on("visual-paid-in-red") && paid) {
+                QgbFlags.fired("visual-paid-in-red")
+                color = RED
+            }
+            text("${if (paid) "Paid, was due" else "${Store.dueText(invoice.dueOn)},"} ${Clock.day(invoice.dueOn)}", color = color)
             if (isAdmin && !paid) beside {
                 button("Mark as paid", description = "Mark ${invoice.order.number} as paid") { Store.markPaid(user, invoice); act.refresh() }
             }
@@ -703,7 +759,12 @@ private fun Page.address() = with(ui) {
     field("City", "city", R.id.field_city, a?.city ?: "")
     field("Phone", "phone", R.id.field_phone, a?.phone ?: "")
     error(value("error"))
-    button("Save address") {
+    var icon = R.drawable.ic_check
+    if (QgbFlags.on("visual-save-has-trash-icon")) {
+        QgbFlags.fired("visual-save-has-trash-icon")
+        icon = R.drawable.ic_trash
+    }
+    button("Save address", icon = icon) {
         val (label, street, city, phone) = listOf("label", "street", "city", "phone").map { value(it).trim() }
         if (label.isEmpty() || street.isEmpty() || city.isEmpty()) {
             fail("A name, a street and a city are needed.")
@@ -714,7 +775,7 @@ private fun Page.address() = with(ui) {
     }
     if (a != null && !a.isDefault) {
         button("Make default") { Store.makeDefault(id); act.back() }
-        button("Delete address") { act.replace("address_delete", "id" to id) }
+        button("Delete address", icon = R.drawable.ic_trash) { act.replace("address_delete", "id" to id) }
     }
 }
 

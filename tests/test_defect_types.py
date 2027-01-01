@@ -57,7 +57,7 @@ def test_the_map_names_only_defects_of_the_corpus():
 def test_every_type_is_in_the_doc():
     doc = (corpus.REPO_ROOT / "docs" / "defect-classes.md").read_text()
     assert not [t for t in defect_types.TYPES if f"| `{t}` |" not in doc]
-    assert len(set(defect_types.TYPES)) == 12
+    assert len(set(defect_types.TYPES)) == 13
 
 
 # ── one tree ───────────────────────────────────────────────────────────────────

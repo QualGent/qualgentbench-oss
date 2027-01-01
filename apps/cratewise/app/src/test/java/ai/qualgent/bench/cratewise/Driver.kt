@@ -1,6 +1,8 @@
 package ai.qualgent.bench.cratewise
 
 import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.os.Looper
 import android.view.View
@@ -31,6 +33,9 @@ class Driver(private val flags: List<String>) {
 
     private val activity: Activity get() = controller.get()
 
+    /** Steps (from 1) after which [run] saves a picture, and where. */
+    var pictures: Map<Int, File> = emptyMap()
+
     fun run(steps: JSONArray) {
         TimeZone.setDefault(TimeZone.getTimeZone("America/Chicago"))
         val start = Clock.millis(LocalDateTime.of(2026, 9, 16, 10, 0))
@@ -48,6 +53,12 @@ class Driver(private val flags: List<String>) {
                 throw IllegalStateException("step ${i + 1} $step: $e; screen ${texts()}", e)
             }
             screens += texts()
+            pictures[i + 1]?.let { file ->
+                val view = activity.window.decorView
+                val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(bitmap))
+                file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
         }
     }
 

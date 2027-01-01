@@ -136,6 +136,12 @@ class MainActivity : Activity() {
         page.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         screen.build(Page(this, ui, top.args, top.state, user))
         if (user != null && top.name != "signin") page.addView(tabs(ui, user))
+        if (QgbFlags.on("visual-status-under-title") && top.name == "order") {
+            QgbFlags.fired("visual-status-under-title")
+            // The page begins behind the title bar and not below it.
+            page.getChildAt(0).translationZ = 8f
+            scroll.translationY = -ui.dp(32).toFloat()
+        }
         setContentView(page)
         body.requestFocus()
         val y = top.state.getInt("scroll")

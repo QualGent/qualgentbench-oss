@@ -17,6 +17,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.Switch
@@ -24,7 +25,8 @@ import android.widget.TextView
 
 const val GREEN = 0xFF2F5D50.toInt()
 const val GRAY = 0xFF55605C.toInt()
-const val RED = 0xFFA3301F.toInt()
+const val RED = 0xFFB3261E.toInt()
+const val PAID = 0xFF1E7A3C.toInt()
 const val CARD = 0xFFF3F5F2.toInt()
 
 /** Small building blocks: each call adds one element at the end of [root]. */
@@ -45,6 +47,26 @@ class Ui(val context: Context, val root: LinearLayout, private val state: Bundle
             root.addView(this, params(top = top))
         }
 
+    /** A picture beside other elements. It has no text and no description. */
+    fun picture(drawable: Int, sizeDp: Int) {
+        ImageView(context).apply {
+            setImageResource(drawable)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            root.addView(this, LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)).apply { marginEnd = dp(10) })
+        }
+    }
+
+    /** A picture on the left and the elements of [content] under each other on its right. */
+    fun illustrated(drawable: Int, sizeDp: Int, content: Ui.() -> Unit) {
+        val line = LinearLayout(context)
+        line.gravity = Gravity.CENTER_VERTICAL
+        Ui(context, line, state).picture(drawable, sizeDp)
+        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        Ui(context, column, state).content()
+        line.addView(column, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        root.addView(line, params())
+    }
+
     fun heading(value: String) = text(value, 16f, GREEN, bold = true, top = 12)
 
     fun hint(value: String) = text(value, 13f, GRAY)
@@ -58,7 +80,8 @@ class Ui(val context: Context, val root: LinearLayout, private val state: Bundle
     }
 
     /** One text, so that a value never stands without its label. */
-    fun row(label: String, value: String, bold: Boolean = false) = text("$label: $value", bold = bold, top = 3)
+    fun row(label: String, value: String, bold: Boolean = false, color: Int = Color.BLACK): TextView =
+        text("$label: $value", color = color, bold = bold, top = 3)
 
     /** Two texts of a list row: one on the left, one on the right. */
     fun pair(label: String, value: String, bold: Boolean = false) {
@@ -107,7 +130,7 @@ class Ui(val context: Context, val root: LinearLayout, private val state: Bundle
         root.addView(line, params(top = 4))
     }
 
-    fun button(label: String, id: Int = View.NO_ID, description: String? = null, onClick: () -> Unit): Button =
+    fun button(label: String, id: Int = View.NO_ID, description: String? = null, icon: Int = 0, onClick: () -> Unit): Button =
         Button(context).apply {
             text = label
             isAllCaps = false
@@ -118,6 +141,10 @@ class Ui(val context: Context, val root: LinearLayout, private val state: Bundle
             minimumHeight = dp(42)
             this.id = id
             if (description != null) contentDescription = description
+            if (icon != 0) {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+                compoundDrawablePadding = dp(6)
+            }
             setOnClickListener { onClick() }
             root.addView(this, params(top = 4))
         }

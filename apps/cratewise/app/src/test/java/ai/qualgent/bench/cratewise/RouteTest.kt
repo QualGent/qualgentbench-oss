@@ -12,9 +12,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 // 1280 x 2856 pixels at 480 dpi, without the system bars.
 @Config(sdk = [34], qualifiers = "w427dp-h880dp-xxhdpi")
 class RouteTest {
@@ -24,7 +26,10 @@ class RouteTest {
     private fun crashes(driver: Driver, steps: JSONArray): String? =
         runCatching { driver.run(steps) }.exceptionOrNull()?.let { "${it.cause ?: it}" }
 
-    /** Each defect shows on its route with its own flag only, and reports itself. */
+    /**
+     * Each defect shows on its route with its own flag only, and reports itself. A `visual-`
+     * defect must leave every text as it is; its picture is proven on a device.
+     */
     @Test
     fun everyFlagChangesItsRoute() {
         val problems = ArrayList<String>()
@@ -37,7 +42,8 @@ class RouteTest {
             val crash = crashes(seeded, steps)
             if (seeded.fired() != listOf(id)) problems += "$id: fired ${seeded.fired()}"
             if (id.endsWith("-crash") != (crash != null)) problems += "$id: crash $crash"
-            if (crash == null && clean.screens == seeded.screens) problems += "$id: no screen differs"
+            val sameTexts = clean.screens == seeded.screens
+            if (crash == null && sameTexts != id.startsWith("visual-")) problems += "$id: same texts: $sameTexts"
         }
         if (problems.isNotEmpty()) fail(problems.joinToString("\n"))
     }
@@ -69,8 +75,8 @@ class RouteTest {
     }
 
     /**
-     * Development aid: QGB_ROUTES names a JSON file with {name: {flags, steps, query}}. The result of
-     * each run goes to <file>.out. It checks the routes of test cases without a device.
+     * Development aid: QGB_ROUTES names a JSON file with {name: {flags, steps, query, pictures}}. The result of
+     * each run goes to <file>.out, and the pictures of the steps in `pictures` beside it. It checks the routes of test cases without a device.
      */
     @Test
     fun routesFromFile() {
@@ -82,6 +88,9 @@ class RouteTest {
             val run = runs.getJSONObject(name)
             val flags = run.getJSONArray("flags").let { a -> List(a.length()) { a.getString(it) } }
             val driver = Driver(flags)
+            run.optJSONArray("pictures")?.let { a ->
+                driver.pictures = (0 until a.length()).associate { a.getInt(it) to File("$path.$name.${a.getInt(it)}.png") }
+            }
             val crash = crashes(driver, run.getJSONArray("steps"))
             val result = JSONObject().put("error", crash ?: "").put("fired", JSONArray(driver.fired()))
                 .put("screens", JSONArray(driver.screens.map { JSONArray(it) }))

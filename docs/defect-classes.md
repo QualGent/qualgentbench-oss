@@ -40,10 +40,10 @@ unsynchronised display (6%), compatibility and configuration (4%) and dead contr
 corpus drawn only from these classes therefore runs a little over target in every bucket.
 That is arithmetic and not a gap to chase.
 
-A defect that only the picture shows (planned for Cratewise, `docs/custom-app-cratewise.md`) is
-`layout` when position, size, clipping or overlap is wrong, and `content-format` when a colour,
-an icon or a picture is wrong. It has no marker. Its proof is a picture difference in a
-declared region, which the derive does not support yet.
+A defect that only the picture shows (Cratewise, `docs/custom-app-cratewise.md`) is `layout`
+when position, size, clipping or overlap is wrong, and `content-format` when a colour, an icon
+or a picture is wrong. It has no marker. Its proof is a picture difference in a declared region
+(`scripts/visual_proof.py`), and a report is credited by its symptom phrases only.
 
 ## 2. Deciding an ambiguous defect
 
@@ -565,6 +565,7 @@ has one type. Nothing that scores an episode reads it.
 | `state-dependent` | it appears only after a specific earlier action | hard |
 | `lifecycle-side-effect` | a rotation or a restart changes a field that the user did not just edit, or state that was already in effect | hard |
 | `permission` | a role sees or can do what it must not | hard |
+| `visual` | only the picture is wrong, and every text of the screen is right (`scripts/visual_proof.py`) | hard |
 | `extra-control` | a control or a row is there that should not be | weak |
 | `outside-knowledge` | the agent needs knowledge that the case does not give | weak |
 

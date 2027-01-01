@@ -79,13 +79,13 @@ file that lists no defect; without a flags file every defect is on, as in the ot
 `build_app.py cratewise --unit-test` runs `RouteTest.kt` on the host (Robolectric, no device).
 It walks one route per defect twice, flag off and flag on, and fails when the clean route
 fires a marker, when the seeded route fires another set than its own id, or when no screen
-differs. It covers 31 of the 32 defects: `show-more-hangs-on-last-page` blocks the thread of
+differs. It covers 40 of the 41 defects: `show-more-hangs-on-last-page` blocks the thread of
 the test itself and needs a device. The host sees a whole screen at once, so it does not
 replace the derive on a device.
 
 ## The defects
 
-32 defects. `kind` is how a case scores it: `functional` breaks the expected outcome,
+32 defects, and 9 more that only the picture shows. `kind` is how a case scores it: `functional` breaks the expected outcome,
 `display` leaves the outcome true and shows a wrong text. `hard_type` says why we expect it to
 be hard.
 
@@ -166,45 +166,48 @@ No model has run on this app yet.
 - `viewer-sees-product-price`: A price on a product is normal. It is wrong only for the role of this account.
 - `cancelled-order-says-refunded`: Easy baseline: one wrong word, right after the action.
 
-## Planned: defects that only the picture shows
+## Defects that only the picture shows
 
-Status: design only, nothing is built. A new `hard_type`, `visual`: a person sees the fault at
-once, and no text in the view hierarchy changes.
+A person sees such a fault at once, and no text in the view hierarchy changes. The
+`defect_type` is `visual`. A model that works from the list of elements cannot find one at all.
 
-| id | what a person sees | how it is made |
+| id | what a person sees | why it is fair |
 |---|---|---|
-| `visual-total-over-tax` | on the review, the Total row is drawn over the Tax row | a negative margin when there is a coupon |
-| `visual-cart-name-cut` | the size at the end of a long product name is cut off in the cart | a fixed width without an ellipsis |
-| `visual-save-has-trash-icon` | the button that saves an address has the trash icon | the wrong drawable |
-| `visual-milk-picture-is-coffee` | the picture of the milk products is a coffee bag | the wrong picture for a category |
-| `visual-paid-in-red` | a paid invoice has the colour of a late one | the colours are swapped |
-| `visual-place-order-looks-off` | the button that places the order looks switched off and works | the colours of the off state |
-| `visual-amount-out-of-line` | the amount of the third product is not in the column of the others | a wrong gravity from the third row |
-| `visual-button-under-tabs` | the last button of an order is half hidden behind the bottom tabs | the page does not end above the tabs |
-| `visual-white-note` | the note of an order is white on white | the text has the colour of the card |
+| `visual-total-over-tax` | on the review, the Total row is drawn over the Tax row when there is a coupon | two amounts cannot be read |
+| `visual-total-cut-off` | the amount of the total is cut off on the confirmation | the review shows the whole amount |
+| `visual-status-under-title` | the first row of an order is behind the title bar | the other screens begin below it |
+| `visual-cart-name-cut` | the size at the end of a long product name is cut off in the cart | two products differ only in the size |
+| `visual-save-has-trash-icon` | the button that saves an address has the trash icon | the delete button beside it has the same one |
+| `visual-milk-picture-is-coffee` | dairy products have the picture of a coffee bag in the catalog | the product screen shows a milk carton |
+| `visual-paid-in-red` | paid invoices are red, which is the colour of a late one | the text says Paid |
+| `visual-place-order-looks-off` | the button that places the order looks switched off and works | no other working button looks like this |
+| `visual-note-in-background-colour` | the note of an order has the colour of its background | a row of the card is blank |
 
-The correct app must first get these pictures, icons and colours.
+**Proof.** A `bugs:` entry declares `visual: {step, region}`: the step of the route after which
+the derive takes a screenshot, and a region as fractions of the screen. In every trial the derive
+demands (`scripts/visual_proof.py`):
 
-Proof. `derive_journey.py` today demands a marker in the text difference, which such a defect
-cannot have. The `bugs:` entry of a case gets `visual: {step: N, region: [left, top, right,
-bottom]}`, with the step of the route and a region as fractions of the screen. The derive then
-demands, in every trial:
+1. the `fired` marker of the defect on the seeded version;
+2. no text difference at all between the versions at that step;
+3. at least 2% changed pixels in the region, clean against seeded (`MIN_CHANGED`; a pixel is
+   changed when one channel moved by more than `CHANGED_LEVEL`, 40 of 255);
+4. at most 0.1% changed pixels in the region between two clean trials (`MAX_NOISE`);
+5. a display of 1280 x 2856 at 480 dpi, because regions and fonts do not scale together.
 
-1. the `fired` marker of the defect on the seeded version, and none on the clean version;
-2. no text difference at that step, except for texts that another defect of the case claims;
-3. a picture difference in the region: at least 2% of its pixels differ by more than 40 of 255 in
-   one channel between the clean and the seeded version;
-4. less than 0.1% of such pixels between two clean trials, so that the region is stable.
+The truth row keeps the measured shares, the display and the thresholds under `visual`. A case
+without such a defect makes the same device calls as before (`tests/test_visual_proof.py`).
 
-Scoring does not change. A visual defect has no marker and no measured text, so a report is
-credited by the symptom phrases only. Each phrase must name the element and the fault
-("total overlaps the tax"). A general phrase such as "overlapping text" is not in the list, because
-a guesser could spray it.
+**Credit.** There is no marker and no measured text, so the scorer credits a report by the symptom
+phrases only. The lint (rule `visual`) demands that each phrase names the element and the fault:
+"total overlaps" is a phrase, "overlapping text" is not, because a guesser could spray it.
+
+**Limit.** Some faults change positions, and positions are in the view hierarchy. A model that
+compares the bounds of two elements could find an overlap without a picture.
 
 ## The cases
 
-25 cases. Together they use all 32 defects. The first 12 are in the
-case file, derived on a device. The other 13 are written and wait for their derive. The steps are goals, the expected outcome is a rule,
+30 cases: 25 use the 32 defects of the table, 5 use the 9 that only the picture shows. The first 12 are in the
+case file, derived on a device. The other 18 are written and wait for their derive. The steps are goals, the expected outcome is a rule,
 and neither one names a value that a defect breaks.
 
 | case | user | functional defect | display defects |
