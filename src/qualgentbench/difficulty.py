@@ -18,6 +18,8 @@ Two sources give the label:
 `case_difficulty` is the empirical label when at least `MIN_MODELS` different models have
 results for the case, and the structural label otherwise. `scripts/difficulty_report.py`
 writes the file; nothing that scores an episode reads it.
+
+The file also has each defect's type and each case's `defect_types` (`defect_types.py`).
 """
 
 from __future__ import annotations
@@ -28,7 +30,7 @@ from typing import Any, Iterable
 
 import yaml
 
-from . import corpus, journey
+from . import corpus, defect_types, journey
 
 SIDECAR = "difficulty/journey.yaml"
 FORMAT = 1
@@ -238,14 +240,20 @@ def build(root: Path, results: Iterable[dict] | None = None,
     else:
         by_case, by_defect = empirical(results)
     cases: dict[str, dict] = {}
-    declared: set[str] = set()
+    types: dict[str, dict] = {}
+    mapped = defect_types.load_map(root)
     for path in sorted((root / "test-cases").glob("*.yaml")):
         doc = yaml.safe_load(path.read_text()) or {}
         meta = journey.load_defect_meta(doc)
-        declared.update(f"{path.stem}/{d}" for d in meta)
+        typed = defect_types.of_doc(path.stem, doc, mapped)
+        for d in meta:
+            kind, source = typed.get(d, (None, None))
+            types[f"{path.stem}/{d}"] = (
+                {"defect_type": kind, "defect_type_source": source} if kind else {})
         for case in doc.get("test_cases") or []:
             cid = str(case["id"])
             struct, emp = structural(case, meta), by_case.get(cid)
+            kinds = [typed[b["id"]][0] for b in journey.case_bugs(case) if b["id"] in typed]
             kept = [str(t) for t in (old_cases.get(cid) or {}).get("tags") or []
                     if t not in DERIVED_TAGS]
             cases[cid] = {
@@ -253,12 +261,16 @@ def build(root: Path, results: Iterable[dict] | None = None,
                 "structural": struct,
                 **({"empirical": emp} if emp else {}),
                 "tags": derived_tags(struct) + sorted(set(kept)),
+                # The types of the case's defects, and how many of those defects are hard.
+                "defect_types": sorted(set(kinds)),
+                "hard_types": sum(k in defect_types.HARD_TYPES for k in kinds),
             }
     return {
         "format": FORMAT,
         "corpus_version": corpus.version_of(root),
         "cases": {c: cases[c] for c in sorted(cases)},
-        "defects": {d: {"empirical": by_defect[d]} for d in sorted(by_defect) if d in declared},
+        "defects": {d: {**t, **({"empirical": by_defect[d]} if d in by_defect else {})}
+                    for d, t in sorted(types.items()) if t or d in by_defect},
     }
 
 

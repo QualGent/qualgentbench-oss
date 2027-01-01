@@ -17,6 +17,7 @@ uv run qualgent-bench run --mode journey --tag persistence \
 | `--selection NAME` | `selection: NAME` | the named selection contains it |
 | `--case-difficulty D3,D4` | `case_difficulty: [D3, D4]` | it has one of these labels |
 | `--tag long,persistence` | `tags: [long, persistence]` | it has at least one of these tags |
+| `--defect-type side-effect,absence` | `defect_type: [side-effect, absence]` | it seeds at least one defect of these types ([defect-classes.md](defect-classes.md)) |
 | `--cases-file PATH` | `cases_file: PATH` | the file lists it (one id per line, `#` starts a comment) |
 | `--case ID[,ID]` | `cases: [ID, ...]` | it is one of these |
 | `--app`, `--tier` | `apps:`, `tiers:` | its app is selected |
@@ -78,8 +79,12 @@ cases:
     structural: {tier: D3, ref_steps: 17, trigger_depth: 11, shows: state, needs_state: true, defects: 1, typed: 1}
     empirical: {tier: easy, catch_rate: 0.7857, models: 7, episodes: 16}   # absent without results
     tags: [persistence]
+    defect_types: [not-saved]    # the types of its seeded defects
+    hard_types: 0                # how many of those defects have a hard type
 defects:
   markor/rotation-drops-unsaved-edit:
+    defect_type: not-saved
+    defect_type_source: classified   # or authored: `defect_type:` in the case file
     empirical: {tier: easy, catch_rate: 0.7857, models: 7, episodes: 16}
 ```
 
@@ -136,6 +141,15 @@ there are fewer places than apps, the apps with the most cases get one each. Ins
 and difficulty the cases are ordered by `sha256(seed + ":" + case id)` and the first ones
 are taken. The same input gives the same file, byte for byte.
 
+`--type-quota side-effect=20,derived-value=20` asks for at least that many cases with a defect
+of each type. The tier quotas and the held-out share stay exact: chosen cases are exchanged for
+others of the same tier, in the same app when possible, until every minimum is met. Quotas
+that do not fit are refused. Without the option the chosen cases do not depend on the types.
+
+The file records the realised `mix`: `cases_per_tier`, and `defects_per_type` (a defect that two
+cases seed counts twice), public and held-out together. `journey-smoke-v1` is from before `mix`
+and stays as it was released.
+
 ## The held-out split
 
 Held-out labels and lists stay in the split ([heldout.md](heldout.md)):
@@ -147,6 +161,6 @@ Held-out labels and lists stay in the split ([heldout.md](heldout.md)):
 The public selection file has only the count and a hash of the held-out ids. With the split
 present, the two files must match or the run is refused. Without the split (a public-only
 run, `--allow-no-heldout`) the public part runs under the same selection id, and the set key
-says `none` for the held-out version. With the split present, `--case-difficulty` and
-`--tag` need labels for the held-out cases too; a case without a label is refused and not
+says `none` for the held-out version. With the split present, `--case-difficulty`,
+`--tag` and `--defect-type` need labels for the held-out cases too; a case without a label is refused and not
 silently left out.

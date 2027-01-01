@@ -9,6 +9,13 @@ For each tier the places are spread over the apps in proportion to each app's po
 the cases are ordered by sha256(seed + ":" + case id) and the first N are taken. The same
 arguments on the same corpus and labels give the same file, byte for byte.
 
+`--type-quota side-effect=20,derived-value=20` also asks for at least that many cases with a
+defect of each type (docs/defect-classes.md, "Defect type"). The tier quotas stay exact: a
+chosen case is exchanged for another one of the same tier, in the same app when possible.
+
+The file records the realised `mix`: cases per tier and seeded defects per type, public and
+held-out together.
+
 With QGB_HELDOUT_DIR set, held-out cases take part in their own pool. Their share of each
 tier is the pool's own proportion, or `--heldout-share`. Their ids go only to
 `<split>/selections/<name>.yaml`; the public file gets the count and a hash.
@@ -21,12 +28,13 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
 import yaml
 
-from qualgentbench import corpus, difficulty, selection
+from qualgentbench import corpus, defect_types, difficulty, journey, selection
 
 
 def pool_of(root: Path | None, version: str | None) -> dict[str, tuple[str, str]]:
@@ -44,6 +52,33 @@ def pool_of(root: Path | None, version: str | None) -> dict[str, tuple[str, str]
     apps = {str(c["id"]): p.stem for p in sorted((root / "test-cases").glob("*.yaml"))
             for c in (yaml.safe_load(p.read_text()) or {}).get("test_cases") or []}
     return {c: (apps[c], e["case_difficulty"]) for c, e in doc["cases"].items()}
+
+
+def kinds_of(root: Path | None) -> dict[str, dict[str, int]]:
+    """{case id: {defect type: how many of its seeded defects}} under `root`."""
+    out: dict[str, dict[str, int]] = {}
+    mapped = defect_types.load_map(root)
+    for p in sorted((root / "test-cases").glob("*.yaml")) if root else []:
+        doc = yaml.safe_load(p.read_text()) or {}
+        typed = defect_types.of_doc(p.stem, doc, mapped)
+        for c in doc.get("test_cases") or []:
+            out[str(c["id"])] = dict(Counter(
+                typed[b["id"]][0] if b["id"] in typed else defect_types.UNTYPED
+                for b in journey.case_bugs(c)))
+    return out
+
+
+def parse_type_quotas(text: str) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for part in filter(None, (p.strip() for p in text.split(","))):
+        kind, eq, n = part.partition("=")
+        kind = kind.strip().lower()
+        if not eq or not n.strip().isdigit() or kind in out or kind not in defect_types.TYPES:
+            raise argparse.ArgumentTypeError(
+                f"{part!r}: write each type once, as side-effect=20. "
+                f"Valid types: {', '.join(defect_types.TYPES)}")
+        out[kind] = int(n)
+    return out
 
 
 def parse_quotas(text: str) -> dict[str, int]:
@@ -65,12 +100,23 @@ def write_once(path: Path, text: str) -> None:
     path.write_text(text)
 
 
+def same_selection(path: Path, doc: dict) -> bool:
+    """`path` already holds this selection, in the form from before `mix` was recorded.
+    Such a file is released and stays as it is."""
+    if not path.is_file():
+        return False
+    old = yaml.safe_load(path.read_text())
+    return "mix" not in old and old == {k: v for k, v in doc.items() if k != "mix"}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("name", help="e.g. journey-smoke-v1")
     ap.add_argument("--quota", required=True, type=parse_quotas, metavar="D1=N,D2=N,...",
                     help="how many cases of each tier, public and held-out together")
+    ap.add_argument("--type-quota", type=parse_type_quotas, default={}, metavar="TYPE=N,...",
+                    help="at least this many cases with a defect of each type")
     ap.add_argument("--seed", required=True)
     held = ap.add_mutually_exclusive_group()
     held.add_argument("--heldout-share", type=Fraction, metavar="0..1",
@@ -87,15 +133,19 @@ def main(argv: list[str] | None = None) -> int:
             public=pool_of(corpus.PACKAGED, corpus.corpus_version()),
             heldout=pool_of(held_root, corpus.heldout_version()),
             corpus_version=corpus.corpus_version(),
-            heldout_version=corpus.heldout_version(), heldout_share=args.heldout_share)
+            heldout_version=corpus.heldout_version(), heldout_share=args.heldout_share,
+            kinds={**kinds_of(corpus.PACKAGED), **kinds_of(held_root)},
+            type_quotas={t: n for t, n in args.type_quota.items() if n})
         text = selection.dumps(doc)
         if not args.write:
             print(text, end="")
             return 0
         if private is not None:
             write_once(selection.path_of(args.name, held_root), selection.dumps(private))
-        write_once(selection.path_of(args.name), text)
-    except (selection.SelectionError, difficulty.DifficultyError) as exc:
+        if not same_selection(selection.path_of(args.name), doc):
+            write_once(selection.path_of(args.name), text)
+    except (selection.SelectionError, difficulty.DifficultyError,
+            defect_types.DefectTypeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(f"{doc['selection_id']}: {len(doc['public_cases'])} public and "

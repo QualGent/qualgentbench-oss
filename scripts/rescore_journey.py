@@ -22,6 +22,9 @@ table prints (`journey.cost_cells`). `--projection N_CLEAN N_SEEDED` adds the co
 projection for a suite of that size (expected false alarms, expected misses, clean-run
 integrity) and its prior-weighted error count (false alarms + misses).
 
+Last comes the catch rate by defect type (QUA-3952, `defect_types.catch_lines`), per agent,
+model and condition; `scripts/type_catch_report.py` prints that table without a rescore.
+
     uv run python scripts/rescore_journey.py --run <run_id>          # one run
     uv run python scripts/rescore_journey.py --app tasksorg          # every episode of an app
     uv run python scripts/rescore_journey.py --dry-run --run <id>    # print, do not write
@@ -35,7 +38,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
-from qualgentbench import bugs, corpus, journey, rates        # noqa: E402,F401
+from qualgentbench import bugs, corpus, defect_types, journey, rates        # noqa: E402,F401
 from qualgentbench.config import default_runs_dir             # noqa: E402
 from qualgentbench.leaderboard import load_results            # noqa: E402
 from qualgentbench.result import resolve_artifact_dir         # noqa: E402
@@ -240,6 +243,9 @@ def main() -> int:
         print(f"  {journey.RANKING_NOTE}")
         print()
         for line in journey.rates_lines(rows):
+            print(line)
+        print()
+        for line in defect_types.catch_lines(board):
             print(line)
         if args.projection:
             n_clean, n_seeded = args.projection

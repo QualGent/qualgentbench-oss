@@ -1700,6 +1700,10 @@ def _case_filter_options(fn):
         click.option("--tag", "tags", multiple=True, metavar="TAG[,TAG...]",
                      help="Journey mode only: run the cases that have at least one of these "
                           "tags, e.g. `--tag long,persistence`."),
+        click.option("--defect-type", "defect_type", multiple=True, metavar="TYPE[,TYPE...]",
+                     help="Journey mode only: run the cases that seed at least one defect of "
+                          "these types, e.g. `--defect-type side-effect,derived-value` "
+                          "(docs/defect-classes.md)."),
         click.option("--cases-file", default=None,
                      type=click.Path(dir_okay=False, path_type=Path),
                      help="Journey mode only: run the cases listed in this file, one id per "
@@ -1938,6 +1942,7 @@ def run_benchmark(
     selection: str | None,
     case_difficulty: tuple[str, ...],
     tags: tuple[str, ...],
+    defect_type: tuple[str, ...],
     cases_file: Path | None,
     mode: str,
     config_path: Path | None,
@@ -2016,7 +2021,7 @@ def run_benchmark(
     if resume_run_id:
         _reject_scope_flags_on_resume(click.get_current_context())
     from .selection import SELECTION_ID_ENV, Filters
-    filters = Filters.of(selection, case_difficulty, tags, cases_file)
+    filters = Filters.of(selection, case_difficulty, tags, cases_file, defect_type)
     device_list = [d.strip() for d in (devices or "").split(",") if d.strip()] or None
     # The credit policy survives a resume, unlike the scope: it is about the account
     # running the sweep now, not about what the sweep is measuring.
@@ -2367,7 +2372,7 @@ def _gate_create(agent: str, mcp_server: str | None, resume_plan, *, cfg_arm, ba
 _SCOPE_FLAGS = {"models": "--models", "app_filter": "--app", "tier_filter": "--tier",
                 "case_filter": "--case", "mode": "--mode", "trials": "--trials",
                 "selection": "--selection", "case_difficulty": "--case-difficulty",
-                "tags": "--tag", "cases_file": "--cases-file",
+                "tags": "--tag", "defect_type": "--defect-type", "cases_file": "--cases-file",
                 # The memory arm is part of what the run measures: a resume takes it
                 # from plan.json's `memory_arm` (QUA-3488).
                 "memory_mode": "--memory-mode", "memory_budget": "--memory-budget",
@@ -2651,8 +2656,8 @@ def _gate_filters(filters, mode: str) -> None:
     mode, for the reason `_gate_case_filter` gives."""
     if filters and mode != "journey":
         raise click.ClickException(
-            f"--selection, --case-difficulty, --tag and --cases-file select journey test "
-            f"cases, and --mode is {mode}.\n  Use --mode journey, or drop them.")
+            f"--selection, --case-difficulty, --tag, --defect-type and --cases-file select "
+            f"journey test cases, and --mode is {mode}.\n  Use --mode journey, or drop them.")
 
 
 def _case_scope(tier_filter: str | None, app_filter: str | None,
@@ -2687,7 +2692,9 @@ def _config_filters(scope, base: Path, flags):
         .case_difficulty,
         tags=flags.tags or Filters.of(None, None, scope.tags).tags,
         cases_file=flags.cases_file or ((base / scope.cases_file).expanduser()
-                                        if scope.cases_file else None))
+                                        if scope.cases_file else None),
+        defect_types=flags.defect_types or Filters.of(defect_type=scope.defect_type)
+        .defect_types)
 
 
 def _gate_mode_all_builds(mode: str, apps: list[dict]) -> None:
@@ -4021,7 +4028,7 @@ def corpus_report_cmd(as_json: bool, root: Path | None, out_path: Path | None,
 def list_cases_cmd(app_filter: str | None, tier_filter: str | None,
                    case_filter: tuple[str, ...], selection: str | None,
                    case_difficulty: tuple[str, ...], tags: tuple[str, ...],
-                   cases_file: Path | None, as_json: bool, ids_only: bool) -> None:
+                   defect_type: tuple[str, ...], cases_file: Path | None, as_json: bool, ids_only: bool) -> None:
     """List the journey test cases with their difficulty label and tags. Takes the same
     case filters as `run`, so it shows what a run with those filters covers. Held-out
     cases are listed only when QGB_HELDOUT_DIR is set."""
@@ -4033,7 +4040,7 @@ def list_cases_cmd(app_filter: str | None, tier_filter: str | None,
     if as_json and ids_only:
         raise click.UsageError("--json and --ids are two output formats; give one")
     scope = _case_scope(tier_filter, app_filter, case_filter,
-                        Filters.of(selection, case_difficulty, tags, cases_file))
+                        Filters.of(selection, case_difficulty, tags, cases_file, defect_type))
     try:
         labels = _difficulty.labels()
     except _difficulty.DifficultyError as exc:
@@ -4054,7 +4061,9 @@ def list_cases_cmd(app_filter: str | None, tier_filter: str | None,
                          "platform": str(app.get("platform") or "android"),
                          "bugs": len(spec.get("active_bugs") or []),
                          "case_difficulty": label.get("case_difficulty"),
-                         "tags": list(label.get("tags") or [])})
+                         "tags": list(label.get("tags") or []),
+                         "defect_types": list(label.get("defect_types") or []),
+                         "hard_types": label.get("hard_types")})
     if as_json:
         for row in rows:
             click.echo(json.dumps(row, sort_keys=True))
