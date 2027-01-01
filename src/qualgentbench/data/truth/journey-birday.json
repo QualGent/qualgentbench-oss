@@ -24078,52 +24078,8 @@
     ],
     "unclaimed_diff": [
       {
-        "step": 34,
-        "added": [],
-        "removed": [
-          "Event type"
-        ]
-      },
-      {
-        "step": 35,
-        "added": [],
-        "removed": [
-          "Event type"
-        ]
-      },
-      {
-        "step": 36,
-        "added": [],
-        "removed": [
-          "Event type"
-        ]
-      },
-      {
-        "step": 37,
-        "added": [],
-        "removed": [
-          "Event type"
-        ]
-      },
-      {
-        "step": 38,
-        "added": [],
-        "removed": [
-          "Event type"
-        ]
-      },
-      {
         "step": 39,
-        "added": [
-          "12",
-          "Birth date",
-          "Chinese sign:",
-          "Next age:",
-          "Saturday, <date>",
-          "Zodiac sign:",
-          "cancer",
-          "goat"
-        ],
+        "added": [],
         "removed": [
           "12 years",
           "Anniversary"
@@ -24131,16 +24087,7 @@
       },
       {
         "step": 40,
-        "added": [
-          "12",
-          "Birth date",
-          "Chinese sign:",
-          "Next age:",
-          "Saturday, <date>",
-          "Zodiac sign:",
-          "cancer",
-          "goat"
-        ],
+        "added": [],
         "removed": [
           "12 years",
           "Anniversary"
@@ -24148,16 +24095,7 @@
       },
       {
         "step": 44,
-        "added": [
-          "12",
-          "Birth date",
-          "Chinese sign:",
-          "Next age:",
-          "Saturday, <date>",
-          "Zodiac sign:",
-          "cancer",
-          "goat"
-        ],
+        "added": [],
         "removed": [
           "12 years",
           "Anniversary"
@@ -24165,16 +24103,7 @@
       },
       {
         "step": 45,
-        "added": [
-          "12",
-          "Birth date",
-          "Chinese sign:",
-          "Next age:",
-          "Saturday, <date>",
-          "Zodiac sign:",
-          "cancer",
-          "goat"
-        ],
+        "added": [],
         "removed": [
           "12 years",
           "Anniversary"

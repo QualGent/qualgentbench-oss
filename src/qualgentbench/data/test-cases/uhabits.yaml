@@ -137,8 +137,8 @@ defects:
     symptoms: ["75 mi", "75", "decimal", "decimal point", "ten times", "wrong target",
                "target is wrong", "instead of 7.5",
                # QUA-3954: other wordings of a correct report
-               "dot", "fraction", "incorrect target", "target is incorrect",
-               "target mismatch"]
+               "incorrect target", "target is incorrect", "target mismatch",
+               "leaves out the dot", "fraction of the target", "period between the digits"]
 
   # ── PERSISTENCE x1 (the reused hunt bug) ─────────────────────────────────────────────
   - id: rename-not-saved
@@ -1168,12 +1168,12 @@ test_cases:
         the title and leads to the editor.
     steps:
       - "Add two Yes or No habits (Add habit, Yes or No): \"Stretch\", 3 times per week with a reminder at 8:00 AM (the suggested time), and \"Water plants\" with the suggested settings."
-      - "Long-press Water plants and edit it: set the frequency to 4 times per month. Turn the phone to landscape, save the habit, and turn the phone back to portrait."
+      - "Long-press Water plants and edit it: set the frequency to 10 times per month (the suggested number). Turn the phone to landscape, save the habit, and turn the phone back to portrait."
       - "Open Stretch and use Edit on its screen to set the question \"Did you stretch today?\". Save, and go back to the habit list."
       - "In the same way, give Water plants the question \"Are the plants watered?\"."
       - "Review the screens you used."
     expected_outcome: "Each habit has exactly the settings that it was given."
-    step_budget: 200
+    step_budget: 192
     check:
       steps: [launch, {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Stretch},
               {tap: boolean_frequency_picker}, {tap: xTimesPerWeekRadioButton},
@@ -1181,16 +1181,15 @@ test_cases:
               {tap: reminderTimePicker}, {tap: DONE}, {tap: SAVE}, wait, {tap: Add habit},
               {tap: Yes or No}, {tap: nameInput}, {type: Water plants}, {tap: SAVE}, wait,
               {long_press: Water plants}, {tap: Edit}, {tap: boolean_frequency_picker},
-              {tap: xTimesPerMonthRadioButton}, {tap: xTimesPerMonthTextView}, {type: "4"},
-              {tap: button1}, wait, {rotate: landscape}, wait, {tap: SAVE}, wait,
-              {rotate: portrait}, wait, {tap: Stretch}, wait, {tap: Edit}, {tap: questionInput},
-              {type: "Did you stretch today?"}, {tap: SAVE}, wait, {press: back}, wait,
-              {tap: Water plants}, wait, {tap: Edit}, {tap: questionInput},
+              {tap: xTimesPerMonthRadioButton}, {tap: button1}, wait, {rotate: landscape}, wait,
+              {tap: SAVE}, wait, {rotate: portrait}, wait, {tap: Stretch}, wait, {tap: Edit},
+              {tap: questionInput}, {type: "Did you stretch today?"}, {tap: SAVE}, wait,
+              {press: back}, wait, {tap: Water plants}, wait, {tap: Edit}, {tap: questionInput},
               {type: "Are the plants watered?"}, {tap: SAVE}, wait]
       expect:
         db: uhabits.db
         query: "select group_concat(name||'|'||coalesce(question,'')||'|'||freq_num||'/'||freq_den||coalesce('|'||reminder_hour||':'||reminder_min,''), ';') from (select * from Habits where name in ('Stretch','Water plants') order by name);"
-        equals: "Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30"
+        equals: "Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30"
     bugs:
       - id: frequency-label-off-by-one
         reference: {kind: entered, note: "the route sets Stretch to 3 times per week, so a habit screen reading 2 times per week is visibly wrong"}
@@ -1216,7 +1215,6 @@ test_cases:
             - Tap Edit.
             - Tap Frequency.
             - Tap the times-per-month option.
-            - Type "4" into the times per month field.
             - Tap SAVE in the dialog.
             - Rotate the device to landscape.
             - Tap SAVE.
@@ -1249,7 +1247,6 @@ test_cases:
             - Tap Edit.
             - Tap Frequency.
             - Tap the times-per-month option.
-            - Type "4" into the times per month field.
             - Tap SAVE in the dialog.
             - Rotate the device to landscape.
             - Tap SAVE.
@@ -1281,10 +1278,9 @@ test_cases:
             - Tap Edit.
             - Tap Frequency.
             - Tap the times-per-month option.
-            - Type "4" into the times per month field.
             - Tap SAVE in the dialog.
             - Rotate the device to landscape.
-          expected: "Water plants keeps the frequency that was picked, 4 times per month."
+          expected: "Water plants keeps the frequency that was picked, 10 times per month."
           actual: "After rotating the phone the frequency was lost: the editor shows \"Every day\" again, and that is what is saved for Water plants."
           failure_step: "Step 2: Edit Water plants and turn the phone to landscape"
 
@@ -1306,6 +1302,7 @@ test_cases:
       - "Open Long run from the habit list and go back, then open Swim."
       - "Review the screens you used."
     expected_outcome: "Long run and Swim have the settings they were given last, and only Old journal is archived."
+    not_evidence: ["Calendar"]
     step_budget: 180
     check:
       steps: [launch, {tap: Add habit}, {tap: Measurable}, {tap: nameInput}, {type: Long run},
@@ -1420,9 +1417,9 @@ test_cases:
           actual: "The edit was not saved although the edit screen closed normally: the Swim screen still shows \"40 laps\" and no note."
           failure_step: "Step 4: Open Long run and go back, then open Swim"
 
-  # DISPLAY x4. The route opens each habit screen only to reach Edit. The screens draw the
+  # DISPLAY x3. The route opens each habit screen only to reach Edit. The screens draw the
   # target of Cycle with no decimal point, the frequency of Stretch one too low and its reminder
-  # an hour late, and the archive menu also offers to unarchive.
+  # an hour late. The outcome names the list and the notes, which the defects leave alone.
   - id: uhabits-v2-notes-for-habits
     name: Set up habits, retire one and write notes for the others
     brief:
@@ -1438,7 +1435,7 @@ test_cases:
       - "Open Cycle and use Edit on its screen to write the note \"River path\". Save, and go back to the habit list."
       - "In the same way, write the note \"Ten minutes\" for Stretch."
       - "Review the screens you used."
-    expected_outcome: "Stretch and Cycle are saved with their settings and their notes, and Old journal is archived."
+    expected_outcome: "The habit list has Stretch and Cycle but not Old journal. Stretch has the note \"Ten minutes\" and Cycle has the note \"River path\"."
     step_budget: 200
     check:
       steps: [launch, {tap: Add habit}, {tap: Yes or No}, {tap: nameInput}, {type: Stretch},
@@ -1566,37 +1563,6 @@ test_cases:
           expected: "The Cycle screen shows the target \"7.5 mi\"."
           actual: "The Cycle screen shows the target \"75 mi\"."
           failure_step: "Step 4: Open Cycle and use Edit on its screen"
-      - id: unarchive-offered-for-active
-        reference: {kind: cross-check, note: "Old journal is a new habit and the same menu offers to archive it, so an action that unarchives it has nothing to act on"}
-        reference_report:
-          summary: "The menu of an active habit offers Unarchive"
-          steps:
-            - Launch Loop Habit Tracker.
-            - Tap Add habit.
-            - Tap Yes or No.
-            - Type "Stretch" into the name field.
-            - Tap Frequency.
-            - Tap the times-per-week option.
-            - Type "3" into the times per week field.
-            - Tap SAVE in the dialog.
-            - Tap Reminder.
-            - Tap DONE.
-            - Tap SAVE.
-            - Tap Add habit.
-            - Tap Measurable.
-            - Type "Cycle" into the name field.
-            - Type "mi" into the unit field.
-            - Type "7.5" into the target field.
-            - Tap SAVE.
-            - Tap Add habit.
-            - Tap Yes or No.
-            - Type "Old journal" into the name field.
-            - Tap SAVE.
-            - Press and hold Old journal.
-            - Tap More options.
-          expected: "The menu of Old journal, a habit that is not archived, offers Archive and Delete."
-          actual: "The menu lists \"Archive\" and \"Unarchive\" together, although Old journal was never archived."
-          failure_step: "Step 3: Archive Old journal from the More options menu of its selection"
 
 drift:
   - id: uhabits-drift-add-label

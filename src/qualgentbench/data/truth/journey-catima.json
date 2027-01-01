@@ -16476,8 +16476,7 @@
   "catima-v2-points-and-copy": {
     "name": "Use the points of one card and copy another card",
     "bugs": [
-      "list-balance-tenfold",
-      "unarchive-offered-for-active-card"
+      "list-balance-tenfold"
     ],
     "expected": "PASS",
     "measured": "PASS",
@@ -16500,17 +16499,6 @@
           "350 points",
           "430 points",
           "480 points"
-        ]
-      },
-      {
-        "bug": "unarchive-offered-for-active-card",
-        "marker": "Unarchive",
-        "visible_steps": [
-          38,
-          39
-        ],
-        "texts": [
-          "Unarchive"
         ]
       }
     ],
@@ -16580,20 +16568,6 @@
         ]
       },
       {
-        "step": 38,
-        "added": [
-          "Unarchive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 39,
-        "added": [
-          "Unarchive"
-        ],
-        "removed": []
-      },
-      {
         "step": 44,
         "added": [
           "350 points",
@@ -16630,8 +16604,7 @@
         "steps_run": 45,
         "attempts": 1,
         "fired": [
-          "list-balance-tenfold",
-          "unarchive-offered-for-active-card"
+          "list-balance-tenfold"
         ]
       }
     },
@@ -17553,13 +17526,11 @@
         ],
         [
           "Archive",
-          "Unarchive",
           "Duplicate",
           "Delete"
         ],
         [
           "Archive",
-          "Unarchive",
           "Duplicate",
           "Delete"
         ],
@@ -17685,8 +17656,7 @@
           "steps_run": 45,
           "attempts": 1,
           "fired": [
-            "list-balance-tenfold",
-            "unarchive-offered-for-active-card"
+            "list-balance-tenfold"
           ]
         },
         {
@@ -17695,8 +17665,7 @@
           "steps_run": 45,
           "attempts": 1,
           "fired": [
-            "list-balance-tenfold",
-            "unarchive-offered-for-active-card"
+            "list-balance-tenfold"
           ]
         },
         {
@@ -17705,8 +17674,7 @@
           "steps_run": 45,
           "attempts": 1,
           "fired": [
-            "list-balance-tenfold",
-            "unarchive-offered-for-active-card"
+            "list-balance-tenfold"
           ]
         }
       ]

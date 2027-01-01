@@ -15066,10 +15066,10 @@
         "bug": "frequency-label-off-by-one",
         "marker": "2 times per week",
         "visible_steps": [
-          35,
-          36,
-          40,
-          41
+          33,
+          34,
+          38,
+          39
         ],
         "texts": [
           "2 times per week"
@@ -15079,10 +15079,10 @@
         "bug": "reminder-label-hour-late",
         "marker": "9:00 AM",
         "visible_steps": [
-          35,
-          36,
-          40,
-          41
+          33,
+          34,
+          38,
+          39
         ],
         "texts": [
           "9:00 AM"
@@ -15093,25 +15093,25 @@
     "problems": [],
     "diff": [
       {
-        "step": 29,
+        "step": 27,
         "added": [
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
-        "step": 30,
+        "step": 28,
         "added": [
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
-        "step": 35,
+        "step": 33,
         "added": [
           "2 times per week",
           "9:00 AM"
@@ -15122,7 +15122,7 @@
         ]
       },
       {
-        "step": 36,
+        "step": 34,
         "added": [
           "2 times per week",
           "9:00 AM"
@@ -15133,7 +15133,7 @@
         ]
       },
       {
-        "step": 40,
+        "step": 38,
         "added": [
           "2 times per week",
           "9:00 AM"
@@ -15144,7 +15144,7 @@
         ]
       },
       {
-        "step": 41,
+        "step": 39,
         "added": [
           "2 times per week",
           "9:00 AM"
@@ -15152,6 +15152,24 @@
         "removed": [
           "3 times per week",
           "8:00 AM"
+        ]
+      },
+      {
+        "step": 42,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 43,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
         ]
       },
       {
@@ -15160,7 +15178,7 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
@@ -15169,7 +15187,7 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
@@ -15178,7 +15196,7 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
@@ -15187,7 +15205,7 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
@@ -15196,45 +15214,45 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
-        ]
-      },
-      {
-        "step": 49,
-        "added": [
-          "Every day"
-        ],
-        "removed": [
-          "4 times per month"
-        ]
-      },
-      {
-        "step": 50,
-        "added": [
-          "Every day"
-        ],
-        "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       }
     ],
     "unclaimed_diff": [
       {
-        "step": 29,
+        "step": 27,
         "added": [
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
-        "step": 30,
+        "step": 28,
         "added": [
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 42,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 43,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
         ]
       },
       {
@@ -15243,7 +15261,7 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
@@ -15252,7 +15270,7 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
@@ -15261,7 +15279,7 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
@@ -15270,7 +15288,7 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       },
       {
@@ -15279,39 +15297,21 @@
           "Every day"
         ],
         "removed": [
-          "4 times per month"
-        ]
-      },
-      {
-        "step": 49,
-        "added": [
-          "Every day"
-        ],
-        "removed": [
-          "4 times per month"
-        ]
-      },
-      {
-        "step": 50,
-        "added": [
-          "Every day"
-        ],
-        "removed": [
-          "4 times per month"
+          "10 times per month"
         ]
       }
     ],
     "passes": {
       "clean": {
         "outcome": "holds",
-        "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
-        "steps_run": 50,
+        "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+        "steps_run": 48,
         "attempts": 1
       },
       "seeded": {
         "outcome": "violated",
-        "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
-        "steps_run": 50,
+        "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+        "steps_run": 48,
         "attempts": 1,
         "fired": [
           "frequency-label-off-by-one",
@@ -15615,30 +15615,6 @@
           "SAVE"
         ],
         [
-          "Every day",
-          "Every",
-          "3",
-          "days",
-          "times per week",
-          "10",
-          "times per month",
-          "times in",
-          "14",
-          "SAVE"
-        ],
-        [
-          "Every day",
-          "Every",
-          "3",
-          "days",
-          "times per week",
-          "4",
-          "times per month",
-          "times in",
-          "14",
-          "SAVE"
-        ],
-        [
           "Navigate up",
           "Edit habit",
           "SAVE",
@@ -15647,7 +15623,7 @@
           "Color",
           "e.g. Did you exercise today?",
           "Question",
-          "4 times per month",
+          "10 times per month",
           "Frequency",
           "Off",
           "Reminder",
@@ -15663,7 +15639,7 @@
           "Color",
           "e.g. Did you exercise today?",
           "Question",
-          "4 times per month",
+          "10 times per month",
           "Frequency",
           "Off",
           "Reminder",
@@ -15679,7 +15655,7 @@
           "Color",
           "e.g. Did you exercise today?",
           "Question",
-          "4 times per month",
+          "10 times per month",
           "Frequency",
           "Off",
           "Reminder",
@@ -15695,7 +15671,7 @@
           "Color",
           "e.g. Did you exercise today?",
           "Question",
-          "4 times per month",
+          "10 times per month",
           "Frequency",
           "Off",
           "Reminder",
@@ -15899,7 +15875,7 @@
           "Edit",
           "More options",
           "\uf073",
-          "4 times per month",
+          "10 times per month",
           "\uf0f3",
           "Off",
           "Overview",
@@ -15920,7 +15896,7 @@
           "Edit",
           "More options",
           "\uf073",
-          "4 times per month",
+          "10 times per month",
           "\uf0f3",
           "Off",
           "Overview",
@@ -15944,7 +15920,7 @@
           "Color",
           "e.g. Did you exercise today?",
           "Question",
-          "4 times per month",
+          "10 times per month",
           "Frequency",
           "Off",
           "Reminder",
@@ -15960,7 +15936,7 @@
           "Color",
           "e.g. Did you exercise today?",
           "Question",
-          "4 times per month",
+          "10 times per month",
           "Frequency",
           "Off",
           "Reminder",
@@ -15976,7 +15952,7 @@
           "Color",
           "Are the plants watered?",
           "Question",
-          "4 times per month",
+          "10 times per month",
           "Frequency",
           "Off",
           "Reminder",
@@ -15990,7 +15966,7 @@
           "More options",
           "Are the plants watered?",
           "\uf073",
-          "4 times per month",
+          "10 times per month",
           "\uf0f3",
           "Off",
           "Overview",
@@ -16012,7 +15988,7 @@
           "More options",
           "Are the plants watered?",
           "\uf073",
-          "4 times per month",
+          "10 times per month",
           "\uf0f3",
           "Off",
           "Overview",
@@ -16322,30 +16298,6 @@
           "SAVE"
         ],
         [
-          "Every day",
-          "Every",
-          "3",
-          "days",
-          "times per week",
-          "10",
-          "times per month",
-          "times in",
-          "14",
-          "SAVE"
-        ],
-        [
-          "Every day",
-          "Every",
-          "3",
-          "days",
-          "times per week",
-          "4",
-          "times per month",
-          "times in",
-          "14",
-          "SAVE"
-        ],
-        [
           "Navigate up",
           "Edit habit",
           "SAVE",
@@ -16354,7 +16306,7 @@
           "Color",
           "e.g. Did you exercise today?",
           "Question",
-          "4 times per month",
+          "10 times per month",
           "Frequency",
           "Off",
           "Reminder",
@@ -16370,7 +16322,7 @@
           "Color",
           "e.g. Did you exercise today?",
           "Question",
-          "4 times per month",
+          "10 times per month",
           "Frequency",
           "Off",
           "Reminder",
@@ -16740,28 +16692,28 @@
       "clean": [
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
-          "steps_run": 50,
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
-          "steps_run": 50,
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
           "attempts": 1
         },
         {
           "outcome": "holds",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
-          "steps_run": 50,
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
           "attempts": 1
         }
       ],
       "seeded": [
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
-          "steps_run": 50,
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
           "attempts": 1,
           "fired": [
             "frequency-label-off-by-one",
@@ -16771,8 +16723,8 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
-          "steps_run": 50,
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
           "attempts": 1,
           "fired": [
             "frequency-label-off-by-one",
@@ -16782,8 +16734,8 @@
         },
         {
           "outcome": "violated",
-          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
-          "steps_run": 50,
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
           "attempts": 1,
           "fired": [
             "frequency-label-off-by-one",
@@ -16812,8 +16764,8 @@
       }
     },
     "dump_stats": {
-      "builtin_killed": 918,
-      "u2": 306
+      "builtin_killed": 882,
+      "u2": 294
     },
     "device_clock": "2026-09-16T10:00:00-05:00"
   },
@@ -16905,8 +16857,7 @@
       {
         "step": 44,
         "added": [
-          "40 laps",
-          "Calendar"
+          "40 laps"
         ],
         "removed": [
           "45 laps",
@@ -16916,8 +16867,7 @@
       {
         "step": 45,
         "added": [
-          "40 laps",
-          "Calendar"
+          "40 laps"
         ],
         "removed": [
           "45 laps",

@@ -16620,7 +16620,6 @@
     "name": "Track two activities and rename one of them",
     "bugs": [
       "statistics-share-halved",
-      "new-activity-offers-archive",
       "default-duration-lost-on-rotation"
     ],
     "expected": "FAIL",
@@ -16639,108 +16638,11 @@
         "texts": [
           "25%"
         ]
-      },
-      {
-        "bug": "new-activity-offers-archive",
-        "marker": "Archive",
-        "visible_steps": [
-          2,
-          3,
-          4,
-          5,
-          8,
-          9,
-          13,
-          14,
-          15,
-          18,
-          19
-        ],
-        "texts": [
-          "Archive"
-        ]
       }
     ],
     "agrees": true,
     "problems": [],
     "diff": [
-      {
-        "step": 2,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 3,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 4,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 5,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 8,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 9,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 13,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 14,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 15,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 18,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
-      {
-        "step": 19,
-        "added": [
-          "Archive"
-        ],
-        "removed": []
-      },
       {
         "step": 27,
         "added": [
@@ -16778,93 +16680,21 @@
         ]
       },
       {
-        "step": 35,
-        "added": [
-          "More"
-        ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
-      },
-      {
-        "step": 36,
-        "added": [
-          "More"
-        ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
-      },
-      {
-        "step": 37,
-        "added": [
-          "More"
-        ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
-      },
-      {
-        "step": 38,
-        "added": [
-          "More"
-        ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
-      },
-      {
         "step": 41,
         "added": [
-          "More"
+          "Disabled"
         ],
         "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
+          "1h"
         ]
       },
       {
         "step": 42,
         "added": [
-          "More"
+          "Disabled"
         ],
         "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
+          "1h"
         ]
       },
       {
@@ -16884,7 +16714,7 @@
         "step": 47,
         "added": [
           "10:04",
-          "18s",
+          "19s",
           "Click on card to stop tracking",
           "today 1h 0m"
         ],
@@ -16896,156 +16726,40 @@
       {
         "step": 48,
         "added": [
-          "23s"
+          "10:04",
+          "24s"
         ],
         "removed": [
-          "11:04"
+          "10:05",
+          "11:05"
         ]
       },
       {
         "step": 49,
         "added": [
-          "46s"
+          "10:04",
+          "49s"
         ],
         "removed": [
-          "11:04"
+          "10:05",
+          "11:05"
         ]
       }
     ],
     "unclaimed_diff": [
       {
-        "step": 35,
-        "added": [
-          "More"
-        ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
-      },
-      {
-        "step": 36,
-        "added": [
-          "More"
-        ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
-      },
-      {
-        "step": 37,
-        "added": [
-          "More"
-        ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
-      },
-      {
-        "step": 38,
-        "added": [
-          "More"
-        ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
-      },
-      {
         "step": 41,
         "added": [
-          "More"
+          "Disabled"
         ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
+        "removed": []
       },
       {
         "step": 42,
         "added": [
-          "More"
+          "Disabled"
         ],
-        "removed": [
-          "1h",
-          "Activities with default duration are tracked immediately on click.",
-          "Categories",
-          "Default duration",
-          "Goal",
-          "Less",
-          "Note"
-        ]
-      },
-      {
-        "step": 46,
-        "added": [
-          "10:04",
-          "4s",
-          "Click on card to stop tracking",
-          "today 1h 0m"
-        ],
-        "removed": [
-          "Click on activity to start tracking",
-          "Long click to edit"
-        ]
-      },
-      {
-        "step": 47,
-        "added": [
-          "10:04",
-          "18s",
-          "Click on card to stop tracking",
-          "today 1h 0m"
-        ],
-        "removed": [
-          "Click on activity to start tracking",
-          "Long click to edit"
-        ]
-      },
-      {
-        "step": 48,
-        "added": [
-          "23s"
-        ],
-        "removed": [
-          "11:04"
-        ]
-      },
-      {
-        "step": 49,
-        "added": [
-          "46s"
-        ],
-        "removed": [
-          "11:04"
-        ]
+        "removed": []
       }
     ],
     "passes": {
@@ -17062,7 +16776,6 @@
         "attempts": 1,
         "fired": [
           "default-duration-lost-on-rotation",
-          "new-activity-offers-archive",
           "statistics-share-halved"
         ]
       }
@@ -17797,16 +17510,15 @@
         ],
         [
           "Cooking dinner",
-          "10:04",
+          "10:05",
           "-",
-          "11:04",
+          "11:05",
           "1h 0m",
           "Stretching",
           "10:02",
           "11:02",
-          "10:01",
-          "11:01",
           "QASEED",
+          "10:01",
           "0m",
           "Click on record to edit",
           "Mon",
@@ -17827,16 +17539,15 @@
         ],
         [
           "Cooking dinner",
-          "10:04",
+          "10:05",
           "-",
-          "11:04",
+          "11:05",
           "1h 0m",
           "Stretching",
           "10:02",
           "11:02",
-          "10:01",
-          "11:01",
           "QASEED",
+          "10:01",
           "0m",
           "Click on record to edit",
           "Mon",
@@ -17870,14 +17581,12 @@
           "Settings"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
           "More"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -17885,7 +17594,6 @@
         ],
         [
           "Cooking",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -17893,7 +17601,6 @@
         ],
         [
           "Cooking",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -17945,7 +17652,6 @@
         ],
         [
           "Cooking",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -17960,7 +17666,6 @@
         ],
         [
           "Cooking",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -18005,7 +17710,6 @@
           "Settings"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -18018,7 +17722,6 @@
           "Disabled"
         ],
         [
-          "Archive",
           "Enter new name",
           "Color",
           "Icon",
@@ -18032,7 +17735,6 @@
         ],
         [
           "Stretching",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -18084,7 +17786,6 @@
         ],
         [
           "Stretching",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -18099,7 +17800,6 @@
         ],
         [
           "Stretching",
-          "Archive",
           "Clear text",
           "Color",
           "Icon",
@@ -18433,7 +18133,13 @@
           "Archive",
           "Color",
           "Icon",
-          "More",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
           "SAVE"
         ],
         [
@@ -18442,7 +18148,13 @@
           "Archive",
           "Color",
           "Icon",
-          "More",
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h",
           "SAVE"
         ],
         [
@@ -18452,7 +18164,13 @@
           "Clear text",
           "Color",
           "Icon",
-          "More"
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
         ],
         [
           "Cooking dinner",
@@ -18461,7 +18179,13 @@
           "Clear text",
           "Color",
           "Icon",
-          "More"
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "1h"
         ],
         [
           "Cooking dinner",
@@ -18486,7 +18210,13 @@
           "Clear text",
           "Color",
           "Icon",
-          "More"
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
         ],
         [
           "Cooking dinner",
@@ -18495,7 +18225,13 @@
           "Clear text",
           "Color",
           "Icon",
-          "More"
+          "Less",
+          "Categories",
+          "Goal",
+          "Note",
+          "Default duration",
+          "Activities with default duration are tracked immediately on click.",
+          "Disabled"
         ],
         [
           "Cooking dinner",
@@ -18549,7 +18285,7 @@
         [
           "Cooking dinner",
           "10:04",
-          "18s",
+          "19s",
           "today 1h 0m",
           "Click on card to stop tracking",
           "QASEED",
@@ -18565,15 +18301,14 @@
         [
           "Cooking dinner",
           "10:04",
-          "23s",
+          "24s",
           "Stretching",
           "10:02",
           "-",
           "11:02",
           "1h 0m",
-          "10:01",
-          "11:01",
           "QASEED",
+          "10:01",
           "0m",
           "Click on record to edit",
           "Mon",
@@ -18595,15 +18330,14 @@
         [
           "Cooking dinner",
           "10:04",
-          "46s",
+          "49s",
           "Stretching",
           "10:02",
           "-",
           "11:02",
           "1h 0m",
-          "10:01",
-          "11:01",
           "QASEED",
+          "10:01",
           "0m",
           "Click on record to edit",
           "Mon",
@@ -18653,7 +18387,6 @@
           "attempts": 1,
           "fired": [
             "default-duration-lost-on-rotation",
-            "new-activity-offers-archive",
             "statistics-share-halved"
           ]
         },
@@ -18664,7 +18397,6 @@
           "attempts": 1,
           "fired": [
             "default-duration-lost-on-rotation",
-            "new-activity-offers-archive",
             "statistics-share-halved"
           ]
         },
@@ -18675,7 +18407,6 @@
           "attempts": 1,
           "fired": [
             "default-duration-lost-on-rotation",
-            "new-activity-offers-archive",
             "statistics-share-halved"
           ]
         }

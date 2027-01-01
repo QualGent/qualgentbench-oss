@@ -166,9 +166,9 @@ defects:
                "note field becomes empty", "note becomes empty", "note was removed",
                "note was deleted", "note was erased", "note was dropped", "note was reset",
                "note vanished", "note is blank", "without its note", "without the note",
-               "without a note", "lost its note", "clears the note", "empty note",
-               "disappeared", "no longer has", "after the rotation", "not survive",
-               "phone was turned", "turning the phone"]
+               "lost its note", "clears the note", "after the rotation", "not survive",
+               "phone was turned", "turning the phone", "note has disappeared",
+               "note is not there", "no longer has its note", "no longer has the note"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The operator runs the editor's barcode-preview update inline on a worker thread
@@ -1285,8 +1285,8 @@ test_cases:
           actual: "The note was cleared after rotation: after Save the card list shows \"Garden Centre\" with no note under it."
           failure_step: "Step 2: Open Garden Store and change the name; turn the phone to landscape"
 
-  # DISPLAY x2. The balance after a receipt and a payment is never written in the case, and the
-  # list draws it ten times too large. The menu that duplicates a card also offers to unarchive it.
+  # DISPLAY. The balance after a receipt and a payment is never written in the case, and the
+  # list draws it ten times too large. The outcome names the cards, not what the list says of them.
   - id: catima-v2-points-and-copy
     name: Use the points of one card and copy another card
     brief:
@@ -1300,7 +1300,7 @@ test_cases:
       - "Open Rail Pass. With the balance button at the bottom right of the card screen, receive 17 points and then spend 22 points."
       - "Duplicate Noodle Bar from the menu of its card screen (the three dots). Name the copy \"Noodle Bar 2\" and save it."
       - "Go back to the card list and review the screens you used."
-    expected_outcome: "The wallet holds three cards, and all the changes are saved."
+    expected_outcome: "The card list has three cards: Rail Pass, Noodle Bar and Noodle Bar 2."
     step_budget: 180
     check:
       steps: [launch, {tap: Add}, {tap: More options}, {tap: Add a card with no barcode},
@@ -1355,40 +1355,3 @@ test_cases:
           expected: "The Rail Pass row reads \"43 points\": 48 entered, 17 received and 22 spent."
           actual: "The Rail Pass row in the card list reads \"430 points\"."
           failure_step: "Step 2: Open Rail Pass, receive 17 points and then spend 22 points"
-      - id: unarchive-offered-for-active-card
-        reference: {kind: cross-check, note: "Noodle Bar is a new card and the same menu offers to archive it, so an action that unarchives it has nothing to act on"}
-        reference_report:
-          summary: "The menu of an active card offers Unarchive"
-          steps:
-            - Launch Catima.
-            - Tap Add.
-            - Tap More options.
-            - Tap Add a card with no barcode.
-            - Type "RP-3308" into the card ID field.
-            - Tap OK.
-            - Type "Rail Pass" into the name field.
-            - Tap Options.
-            - Type "48" into the balance field.
-            - Tap Save.
-            - Tap Add.
-            - Tap More options.
-            - Tap Add a card with no barcode.
-            - Type "NB-5120" into the card ID field.
-            - Tap OK.
-            - Type "Noodle Bar" into the name field.
-            - Tap Options.
-            - Type "35" into the balance field.
-            - Tap Save.
-            - Tap Rail Pass.
-            - Tap the balance button at the bottom right of the card screen.
-            - Type "17" into the amount field.
-            - Tap Receive.
-            - Tap the balance button at the bottom right of the card screen.
-            - Type "22" into the amount field.
-            - Tap Spend.
-            - Tap Navigate up.
-            - Tap Noodle Bar.
-            - Tap Overflow menu.
-          expected: "The menu of Noodle Bar, a card that is not archived, offers Archive, Duplicate and Delete."
-          actual: "The menu lists \"Archive\" and \"Unarchive\" together, although Noodle Bar was never archived."
-          failure_step: "Step 3: Duplicate Noodle Bar from the menu of its card screen"

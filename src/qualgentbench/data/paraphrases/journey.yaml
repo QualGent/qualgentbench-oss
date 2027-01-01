@@ -23,10 +23,6 @@ cases:
       - {kind: value, step: 4, observed: "430 points", expected: "43 points", description: "Rail Pass must have 48 + 17 - 22 = 43 points left."}
       - {kind: behaviour, step: 4, observed: "", expected: "", description: "The home list inflates every balance by a factor of ten, while the balance dialog is right."}
       - {kind: terse, step: 1, observed: "480 points", expected: "48 points", description: "An additional zero on the balance."}
-    unarchive-offered-for-active-card:
-      - {kind: value, step: 3, observed: "Unarchive", expected: "No such entry", description: "Noodle Bar is an active card, so this entry makes no sense."}
-      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The overflow menu lets the user unarchive a card that was never put in the archive."}
-      - {kind: terse, step: 3, observed: "Unarchive", expected: "", description: "Superfluous menu entry."}
   stt-v2-cooking-dinner:
     default-duration-lost-on-rotation:
       - {kind: value, step: 4, observed: "Disabled", expected: "1h", description: "The default duration of Cooking is off after the phone was turned."}
@@ -36,19 +32,11 @@ cases:
       - {kind: value, step: 3, observed: "25%", expected: "50%", description: "Two activities with 1h each must split the total equally."}
       - {kind: behaviour, step: 3, observed: "", expected: "", description: "The percentages on Statistics do not add up to 100: together they make 50."}
       - {kind: terse, step: 3, observed: "Cooking 1h 0m 25%", expected: "50%", description: "Incorrect share."}
-    new-activity-offers-archive:
-      - {kind: value, step: 1, observed: "Archive", expected: "Only the fields and SAVE", description: "The form for an activity that does not exist yet has this button."}
-      - {kind: behaviour, step: 1, observed: "", expected: "", description: "While a new activity is being created, the form already lets the user archive it."}
-      - {kind: terse, step: 1, observed: "Archive", expected: "", description: "Pointless button on the add form."}
   stt-v2-reading-and-email:
     activity-rename-not-saved:
       - {kind: value, step: 5, observed: "15m", expected: "1h", description: "The second Reading record has the length from before the edit."}
       - {kind: behaviour, step: 3, observed: "", expected: "1h", description: "The edited default duration was not persisted: the form closes, but the activity keeps its previous value."}
       - {kind: terse, step: 4, observed: "", expected: "", description: "Edit of Reading has no effect."}
-    new-activity-offers-archive:
-      - {kind: value, step: 1, observed: "Archive", expected: "No Archive", description: "Reading is not created yet, so there is nothing to put away."}
-      - {kind: behaviour, step: 1, observed: "", expected: "", description: "The add-activity screen displays an Archive icon before the activity exists."}
-      - {kind: terse, step: 1, observed: "Archive", expected: "", description: "Unexpected control on a new activity."}
   stt-v2-drawing-and-errands:
     statistics-share-halved:
       - {kind: value, step: 4, observed: "40%", expected: "80%", description: "Drawing has 60 of the 75 minutes."}
@@ -58,10 +46,6 @@ cases:
       - {kind: value, step: 2, observed: "2h", expected: "1h", description: "I picked 1h, and the goal field has another time."}
       - {kind: behaviour, step: 2, observed: "", expected: "1h", description: "The session goal is displayed as double the time that was chosen."}
       - {kind: terse, step: 2, observed: "Duration 2h", expected: "1h", description: "Incorrect goal."}
-    new-activity-offers-archive:
-      - {kind: value, step: 1, observed: "Archive", expected: "No Archive", description: "An activity that was never saved cannot be archived."}
-      - {kind: behaviour, step: 1, observed: "", expected: "", description: "The new activity form offers an archive action although nothing was created."}
-      - {kind: terse, step: 2, observed: "Archive", expected: "", description: "Should be hidden for new items."}
   stt-v2-third-activity:
     running-timer-lost-on-restart:
       - {kind: value, step: 3, observed: "Click on activity to start tracking", expected: "Support and Design are running", description: "No activity is being tracked after the app is opened again."}
@@ -71,15 +55,11 @@ cases:
       - {kind: value, step: 1, observed: "2h", expected: "1h", description: "The Session goal field does not have the value I selected."}
       - {kind: behaviour, step: 1, observed: "", expected: "", description: "After a goal of one hour is set, the form shows two times that value."}
       - {kind: terse, step: 1, observed: "2h", expected: "1h", description: "Goal mismatch."}
-    new-activity-offers-archive:
-      - {kind: value, step: 1, observed: "Archive", expected: "No Archive", description: "Support is still being created."}
-      - {kind: behaviour, step: 4, observed: "", expected: "", description: "An Archive option appears on the screen where Meeting is being added."}
-      - {kind: terse, step: 1, observed: "Archive", expected: "", description: "Button makes no sense here."}
   uhabits-v2-two-questions:
     frequency-lost-on-rotation:
-      - {kind: value, step: 4, observed: "Every day", expected: "4 times per month", description: "Water plants does not have the frequency that I picked."}
-      - {kind: behaviour, step: 2, observed: "", expected: "4 times per month", description: "Turning the phone in the habit editor discards the frequency that was just chosen."}
-      - {kind: terse, step: 4, observed: "", expected: "4 times per month", description: "Frequency of Water plants went back to daily."}
+      - {kind: value, step: 4, observed: "Every day", expected: "10 times per month", description: "Water plants does not have the frequency that I picked."}
+      - {kind: behaviour, step: 2, observed: "", expected: "10 times per month", description: "Turning the phone in the habit editor discards the frequency that was just chosen."}
+      - {kind: terse, step: 4, observed: "", expected: "10 times per month", description: "Frequency of Water plants went back to daily."}
     frequency-label-off-by-one:
       - {kind: value, step: 3, observed: "2 times per week", expected: "3 times per week", description: "The subtitle of Stretch does not agree with the editor."}
       - {kind: behaviour, step: 3, observed: "", expected: "", description: "The weekly count on the habit screen is one lower than the value in the editor."}
@@ -114,10 +94,6 @@ cases:
       - {kind: value, step: 4, observed: "75 mi", expected: "7.5 mi", description: "The target of Cycle is not the one I typed."}
       - {kind: behaviour, step: 4, observed: "", expected: "", description: "The fraction of the target is lost on the habit screen: the period between the digits is missing."}
       - {kind: terse, step: 4, observed: "75 mi", expected: "7.5 mi", description: "Incorrect target."}
-    unarchive-offered-for-active:
-      - {kind: value, step: 3, observed: "Unarchive", expected: "Archive and Delete", description: "The habit was only just created."}
-      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Archive and Unarchive are both available for the same habit."}
-      - {kind: terse, step: 3, observed: "", expected: "", description: "Unarchive shown for an active habit."}
   birday-v2-new-last-name:
     type-reset-on-rotation:
       - {kind: value, step: 4, observed: "Birth date", expected: "Anniversary", description: "The details of Iris have the fields of a birthday."}

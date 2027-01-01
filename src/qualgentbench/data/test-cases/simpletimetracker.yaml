@@ -62,6 +62,24 @@ apk:
   sha256: 7f73c8de2095780b905b38c5b7a438f689d4f0fc6acb7784359d6b00cc5d0a67
   size_bytes: 19911465
 
+# Real behaviour of the app on the clean build that a careful tester may report (QUA-3954):
+# a report that matches one is neutral. Form and rules: src/qualgentbench/journey.py.
+known_behaviours:
+  - id: series-longest-dash-with-current-one
+    description: >-
+      The detailed statistics of an activity with a single day of records show "-" as the
+      Longest series while the Current series is 1 (upstream).
+    patterns: ['\blongest\b', '\bseries\b']
+    symptoms: ["series", "streak", "longest"]
+  - id: exact-alarm-setting-notice
+    description: >-
+      The Goal section of an activity says that a system setting must be enabled for the app
+      before it can schedule exact alarms, with an Open button (upstream; the permission is
+      off on a fresh install).
+    texts: ["System setting should be enabled for this app in order to schedule exact alarms"]
+    patterns: ['exact alarms?']
+    symptoms: ["alarm", "permission", "system setting", "notification"]
+
 defects:
   # ── CRASH x3 ────────────────────────────────────────────────────────────────────────
   # `kind: functional`, L4: each BLOCKS its case by killing the app. Symptoms are the
@@ -143,7 +161,7 @@ defects:
                "old value", "previous value", "before the edit", "still has",
                "keeps showing", "keeps its old", "original value", "not reflected",
                "not stick", "not changed", "old duration", "instead of 1h",
-               "instead of 1 hour", "not 1h", "15 minutes"]
+               "instead of 1 hour", "not 1h"]
 
   # ── NAVIGATION x1 ───────────────────────────────────────────────────────────────────
   - id: category-card-opens-first
@@ -168,10 +186,12 @@ defects:
                "not 15m", "no default duration", "default duration was lost",
                "after rotating", "after rotation", "after turning",
                # QUA-3954: other wordings of a correct report
-               "cleared", "duration is gone", "duration gone", "duration is off",
+               "duration is gone", "duration gone", "duration is off",
                "duration was removed", "duration was dropped", "duration is missing",
-               "starts a timer", "starts a running timer", "timer runs",
-               "after the rotation", "not survive", "phone was turned", "turning the phone"]
+               "starts a timer", "starts a running timer", "after the rotation",
+               "not survive", "phone was turned", "turning the phone",
+               "duration was cleared", "clears its default duration",
+               "no longer adds a finished record"]
   - id: running-timer-lost-on-restart
     kind: functional
     class: lifecycle    # the timer runs until the route's `relaunch`; the restarted app has dropped it
@@ -1133,9 +1153,9 @@ test_cases:
   # passes and that no step names, or its right value must be worked out. Correct reports in
   # three wordings per defect are in data/paraphrases/journey.yaml (scripts/paraphrase_check.py).
 
-  # LIFECYCLE + two DISPLAY. The rotated edit screen drops the default duration while the step
-  # asks only for a new name; the next tap then starts a timer. Statistics draws both shares at
-  # half their size, and the screen of a new activity offers to archive it.
+  # LIFECYCLE + DISPLAY. The rotated edit screen drops the default duration while the step asks
+  # only for a new name; the next tap then starts a timer. Statistics draws both shares at half
+  # their size.
   - id: stt-v2-cooking-dinner
     name: Track two activities and rename one of them
     brief:
@@ -1148,10 +1168,14 @@ test_cases:
       - "Add two activities on the Timers screen, each with a default duration of 1h (under More): \"Cooking\" and \"Stretching\"."
       - "Tap Cooking once and Stretching once. Each tap adds a finished record."
       - "Open Statistics, open the detailed statistics of Stretching from there, and go back."
-      - "Go back to Timers and long-press Cooking to edit it. Change its name to \"Cooking dinner\", turn the phone to landscape and back to portrait, and save."
+      - "Go back to Timers and long-press Cooking to edit it. Tap the name field and change the name to \"Cooking dinner\", turn the phone to landscape and back to portrait, and save."
       - "Tap Cooking dinner once."
       - "Open Records, then review the screens you used."
     expected_outcome: "The new name is saved, and it is the only change to the two activities."
+    not_evidence: ["\\d{1,2}:\\d\\d", "(\\d+h )?(\\d+m )?\\d+s", "(today|session) .*",
+                   "Click on (activity to start|card to stop) tracking", "Long click to edit",
+                   "50%", "More", "1h", "Activities with default duration.*", "Categories",
+                   "Goal", "Default duration"]
     step_budget: 196
     check:
       steps: [launch, {tap: Add}, {tap: etChangeRecordTypeName}, {type: Cooking}, {tap: More},
@@ -1196,16 +1220,6 @@ test_cases:
           expected: "Cooking and Stretching each have 1h of the 2h in Total tracked, so each share is 50%."
           actual: "The rows of Cooking and Stretching each show \"25%\"."
           failure_step: "Step 3: Open Statistics"
-      - id: new-activity-offers-archive
-        reference: {kind: cross-check, note: "Cooking does not exist until the screen is saved, so a button that archives it has nothing to act on; the same screen has no button to delete it"}
-        reference_report:
-          summary: "An Archive button is shown while a new activity is being added"
-          steps:
-            - Launch Simple Time Tracker.
-            - Tap Add.
-          expected: "The screen for a new activity has only its fields and SAVE; there is nothing to archive before the first save."
-          actual: "The new-activity screen shows an \"Archive\" button."
-          failure_step: "Step 1: Add the activities on the Timers screen"
       - id: default-duration-lost-on-rotation
         reference_report:
           summary: "Renaming an activity while the phone is rotated resets its default duration"
@@ -1243,7 +1257,7 @@ test_cases:
           actual: "The default duration was lost after rotation: a tap on Cooking dinner starts a timer (\"Click on card to stop tracking\") and adds no finished record."
           failure_step: "Step 4: Rename Cooking and turn the phone to landscape and back"
 
-  # PERSISTENCE + DISPLAY. The edit screen closes as if saved and the activity keeps the old
+  # PERSISTENCE. The edit screen closes as if saved and the activity keeps the old
   # default duration. The first sign is the length of the next record, which no step mentions.
   - id: stt-v2-reading-and-email
     name: Change how long a reading session is
@@ -1258,9 +1272,11 @@ test_cases:
       - "Tap Reading once and Email once. Each tap adds a finished record."
       - "Long-press Reading to edit it. Set its default duration to 1h and save."
       - "Tap Reading once more."
-      - "Open Records, tap the Email record and write the comment \"Inbox zero\". Save the record."
+      - "Open Records, tap the Email record and open Comment. Tap the comment field, write \"Inbox zero\" and save the record."
       - "Go back to Timers, then review the screens you used."
     expected_outcome: "The activities and their records agree with everything that was entered."
+    not_evidence: ["\\d{1,2}:\\d\\d", "(\\d+h )?(\\d+m )?\\d+s", "(today|session) .*",
+                   "Click on (activity to start|card to stop) tracking", "Long click to edit"]
     step_budget: 196
     check:
       steps: [launch, {tap: Add}, {tap: etChangeRecordTypeName}, {type: Reading}, {tap: More},
@@ -1277,16 +1293,6 @@ test_cases:
         query: "select group_concat(name||'|'||instantDuration||'|'||coalesce((select group_concat(m) from (select (r.time_ended-r.time_started)/60000 m from records r where r.type_id=t.id order by m)),'')||'|'||(select count(*) from records r where r.type_id=t.id and r.comment='Inbox zero'), ';') from (select * from recordTypes where name in ('Reading','Email') order by name) t;"
         equals: "Email|900|15|1;Reading|3600|15,60|0"
     bugs:
-      - id: new-activity-offers-archive
-        reference: {kind: cross-check, note: "Reading does not exist until the screen is saved, so a button that archives it has nothing to act on; the same screen has no button to delete it"}
-        reference_report:
-          summary: "An Archive button is shown while a new activity is being added"
-          steps:
-            - Launch Simple Time Tracker.
-            - Tap Add.
-          expected: "The screen for a new activity has only its fields and SAVE; there is nothing to archive before the first save."
-          actual: "The new-activity screen shows an \"Archive\" button."
-          failure_step: "Step 1: Add the activities on the Timers screen"
       - id: activity-rename-not-saved
         reference_report:
           summary: "A new default duration for an activity is not saved"
@@ -1321,9 +1327,9 @@ test_cases:
           actual: "The edit was not saved although the screen closed normally: the new Reading record runs from 10:03 to 10:18 and is \"15m\" long, as before."
           failure_step: "Step 5: Open Records"
 
-  # DISPLAY x3. The shares are unequal, so the right ones (80% and 20%) must be worked out from
-  # the two times. The goal field shows twice the time picked, and the screen of a new activity
-  # offers to archive it.
+  # DISPLAY x2. The shares are unequal, so the right ones (80% and 20%) must be worked out from
+  # the two times. The goal field shows twice the time picked. The outcome names the two rows and
+  # nothing that the defects draw.
   - id: stt-v2-drawing-and-errands
     name: Set up two activities and look into the statistics of one
     brief:
@@ -1338,7 +1344,8 @@ test_cases:
       - "Tap Drawing once and Errands once. Each tap adds a finished record."
       - "Open Statistics, open the detailed statistics of Drawing from there, and go back."
       - "Go back to Timers, then review the screens you used."
-    expected_outcome: "Both activities are saved with their settings, and each has one finished record."
+    expected_outcome: "Drawing and Errands are both listed on the Timers screen, and both have a row on the Statistics screen."
+    not_evidence: ["80%", "20%"]
     step_budget: 152
     check:
       steps: [launch, {tap: Add}, {tap: etChangeRecordTypeName}, {type: Errands}, {tap: More},
@@ -1410,20 +1417,9 @@ test_cases:
           expected: "The Session goal of Drawing reads \"1h\", the time that was picked."
           actual: "The Session goal of Drawing reads \"2h\"."
           failure_step: "Step 2: Add Drawing with a session goal of 1h"
-      - id: new-activity-offers-archive
-        reference: {kind: cross-check, note: "Errands does not exist until the screen is saved, so a button that archives it has nothing to act on; the same screen has no button to delete it"}
-        reference_report:
-          summary: "An Archive button is shown while a new activity is being added"
-          steps:
-            - Launch Simple Time Tracker.
-            - Tap Add.
-          expected: "The screen for a new activity has only its fields and SAVE; there is nothing to archive before the first save."
-          actual: "The new-activity screen shows an \"Archive\" button."
-          failure_step: "Step 1: Add the activities on the Timers screen"
 
-  # LIFECYCLE + two DISPLAY. The timers that ran before the app was closed are gone, and the
-  # steps go on with another activity. The goal field shows twice the time picked, and the
-  # screen of a new activity offers to archive it.
+  # LIFECYCLE + DISPLAY. The timers that ran before the app was closed are gone, and the steps go
+  # on with another activity. The goal field shows twice the time picked.
   - id: stt-v2-third-activity
     name: Start two timers, reopen the app and add a third activity
     brief:
@@ -1439,6 +1435,9 @@ test_cases:
       - "Add a third activity named \"Meeting\" and tap it."
       - "Open Records, go back to Timers, then review the screens you used."
     expected_outcome: "The three activities are set up as entered, and closing the app has changed nothing."
+    not_evidence: ["\\d{1,2}:\\d\\d", "(\\d+h )?(\\d+m )?\\d+s", "(today|session) .*",
+                   "Click on (activity to start|card to stop) tracking", "Long click to edit",
+                   "Support", "Design"]
     step_budget: 144
     check:
       steps: [launch, {tap: Add}, {tap: etChangeRecordTypeName}, {type: Support}, {tap: More},
@@ -1468,16 +1467,6 @@ test_cases:
           expected: "The Session goal of Support reads \"1h\", the time that was picked."
           actual: "The Session goal of Support reads \"2h\"."
           failure_step: "Step 1: Add Support with a session goal of 1h"
-      - id: new-activity-offers-archive
-        reference: {kind: cross-check, note: "Support does not exist until the screen is saved, so a button that archives it has nothing to act on; the same screen has no button to delete it"}
-        reference_report:
-          summary: "An Archive button is shown while a new activity is being added"
-          steps:
-            - Launch Simple Time Tracker.
-            - Tap Add.
-          expected: "The screen for a new activity has only its fields and SAVE; there is nothing to archive before the first save."
-          actual: "The new-activity screen shows an \"Archive\" button."
-          failure_step: "Step 1: Add the activities on the Timers screen"
       - id: running-timer-lost-on-restart
         reference_report:
           summary: "Running timers disappear when the app is closed and opened again"

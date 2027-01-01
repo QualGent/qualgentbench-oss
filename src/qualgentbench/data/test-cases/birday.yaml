@@ -1175,6 +1175,8 @@ test_cases:
       - "Search for Iris again, open her details, use Notes to write \"Order flowers\" and confirm with OK."
       - "Review the screens you used."
     expected_outcome: "The notes, the favorite and the new last name are saved. Nothing else about the events has changed."
+    not_evidence: ["Birth date", "Chinese sign:", "Next age:", "Zodiac sign:", "Event type",
+                   "\\d+", ".*<date>.*", "gemini", "cancer", "sheep", "goat"]
     step_budget: 180
     check:
       steps: [launch, {tap: Felix Wagner}, wait, {tap: Notes}, {tap: favoritesNotes},
@@ -1264,7 +1266,7 @@ test_cases:
       - "Search for Marta, open her details, use Notes to write \"Likes tulips\" and confirm with OK. Return to the event list."
       - "Add her to favorites with the star on her row and open the Favorites screen."
       - "Go back to the event list, then review the screens you used."
-    expected_outcome: "Marta Silva is saved with her date and her note, and she is a favorite."
+    expected_outcome: "Marta Silva is in the event list and on the Favorites screen, and her event has the note \"Likes tulips\"."
     step_budget: 128
     check:
       steps: [launch, {tap: New event}, {tap: nameEvent}, {type: Marta}, {tap: surnameEvent},
