@@ -3,7 +3,7 @@
 # Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
 # You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
 format: 1
-corpus_version: f9fa99bfa506
+corpus_version: 1d60e87e5131
 cases:
   aegis-audit-log-after-transfer:
     case_difficulty: D2

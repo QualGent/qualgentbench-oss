@@ -15267,7 +15267,190 @@
       "builtin_killed": 1332,
       "u2": 444
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "type-reset-on-rotation"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "c5b3dbc42787",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0' (want 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0')",
+        "steps_run": 72,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "favorite-born-year-off-by-one",
+          "edit-not-saved"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "edit-opens-new-event-form": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.6,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'Ines|Silva|2012-02-27|1;Marta|Silva|1985-04-12|0;Paulo|Silva|1983-08-03|0' (want 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'Ines|Silva|2012-02-27|1;Marta|Silva|1985-04-12|0;Paulo|Silva|1983-08-03|0' (want 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0')",
+              "steps_run": 72,
+              "attempts": 1,
+              "fired": [
+                "edit-opens-new-event-form"
+              ],
+              "diff_steps": [
+                56,
+                57,
+                58,
+                59,
+                60,
+                64,
+                65,
+                66,
+                67,
+                71,
+                72
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 56,
+                "added": [
+                  "Insert First Name",
+                  "Insert Last Name",
+                  "Select a date"
+                ],
+                "removed": [
+                  "<date>",
+                  "Edit event",
+                  "Marta",
+                  "Silva"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case birday-edit-name-day is assert-detected",
+          "reach_risk": null
+        },
+        "type-reset-on-rotation": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.586,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0' (want 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0')",
+              "steps_run": 72,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                47,
+                48
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 47,
+                "added": [
+                  "The average age is 33 years"
+                ],
+                "removed": [
+                  "The number of persons born in a leap year is 3"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0' (want 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0')",
+              "steps_run": 72,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                47,
+                48
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 47,
+                "added": [
+                  "Zodiac sign of QASEED: virgo"
+                ],
+                "removed": [
+                  "The number of persons born in a leap year is 3"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||originalDate||'\" \u2192 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0' (want 'Ines|Silva|2012-02-27|1;Marta|Silveira|1985-04-21|0;Paulo|Silva|1983-08-03|0')",
+              "steps_run": 72,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                47,
+                48
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 47,
+                "added": [
+                  "Zodiac sign of Hugo: pisces"
+                ],
+                "removed": [
+                  "The number of persons born in a leap year is 3"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case birday-add-anniversary-rotate is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "edit-opens-new-event-form",
+          "type-reset-on-rotation",
+          "zodiac-sign-shifted",
+          "search-result-opens-unfiltered-row",
+          "astrology-on-anniversary",
+          "search-two-words-crash",
+          "notes-save-off-main-thread",
+          "type-filter-anniversary-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash"
+        ],
+        "replays": 4,
+        "unreplayed": [
+          "zodiac-sign-shifted",
+          "search-result-opens-unfiltered-row",
+          "astrology-on-anniversary",
+          "search-two-words-crash",
+          "notes-save-off-main-thread",
+          "type-filter-anniversary-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash"
+        ]
+      }
+    }
   },
   "birday-compound-rename-anniversary-rotation": {
     "name": "Add two events, then rename an anniversary while turning the phone",
@@ -18142,7 +18325,197 @@
       "builtin_killed": 1332,
       "u2": 444
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "astrology-on-anniversary"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "022c0aed8103",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Iris|Bauer|ANNIVERSARY|2015-06-20|0|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|1|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|0|' (want 'Iris|Bauer|ANNIVERSARY|2015-06-20|0|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|1|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|0|')",
+        "steps_run": 73,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "favorite-born-year-off-by-one",
+          "type-reset-on-rotation"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "astrology-on-anniversary": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Iris|Bauer|ANNIVERSARY|2015-06-20|0|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|1|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|0|' (want 'Iris|Bauer|ANNIVERSARY|2015-06-20|0|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|1|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|0|')",
+              "steps_run": 73,
+              "attempts": 1,
+              "fired": [
+                "astrology-on-anniversary"
+              ],
+              "diff_steps": [
+                38,
+                39,
+                45,
+                46,
+                60,
+                61,
+                65,
+                66,
+                72,
+                73
+              ],
+              "marker_steps": [
+                45,
+                46,
+                60,
+                61,
+                65,
+                66,
+                72,
+                73
+              ],
+              "diff_first": {
+                "step": 38,
+                "added": [
+                  "The most common day of the week of birth is Sunday"
+                ],
+                "removed": [
+                  "Zodiac sign of Grace: cancer"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Iris|Bauer|ANNIVERSARY|2015-06-20|0|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|1|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|0|' (want 'Iris|Bauer|ANNIVERSARY|2015-06-20|0|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|1|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|0|')",
+              "steps_run": 73,
+              "attempts": 1,
+              "fired": [
+                "astrology-on-anniversary"
+              ],
+              "diff_steps": [
+                38,
+                39,
+                45,
+                46,
+                60,
+                61,
+                65,
+                66,
+                72,
+                73
+              ],
+              "marker_steps": [
+                45,
+                46,
+                60,
+                61,
+                65,
+                66,
+                72,
+                73
+              ],
+              "diff_first": {
+                "step": 38,
+                "added": [
+                  "The most common zodiac sign is sagittarius"
+                ],
+                "removed": [
+                  "Zodiac sign of Grace: cancer"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||surname||'|'||type||'|'||orig\" \u2192 'Iris|Bauer|ANNIVERSARY|2015-06-20|0|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|1|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|0|' (want 'Iris|Bauer|ANNIVERSARY|2015-06-20|0|Order flowers;Oscar|Lindt|BIRTHDAY|1990-11-25|1|;Paula|Reyes Conti|ANNIVERSARY|2008-06-14|0|')",
+              "steps_run": 73,
+              "attempts": 1,
+              "fired": [
+                "astrology-on-anniversary"
+              ],
+              "diff_steps": [
+                38,
+                39,
+                45,
+                46,
+                60,
+                61,
+                65,
+                66,
+                72,
+                73
+              ],
+              "marker_steps": [
+                45,
+                46,
+                60,
+                61,
+                65,
+                66,
+                72,
+                73
+              ],
+              "diff_first": {
+                "step": 38,
+                "added": [
+                  "Zodiac sign of Elena: gemini"
+                ],
+                "removed": [
+                  "Zodiac sign of Grace: cancer"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "astrology-on-anniversary",
+          "edit-opens-new-event-form",
+          "edit-not-saved",
+          "zodiac-sign-shifted",
+          "search-result-opens-unfiltered-row",
+          "notes-save-off-main-thread",
+          "search-two-words-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash",
+          "type-filter-anniversary-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "edit-opens-new-event-form",
+          "edit-not-saved",
+          "zodiac-sign-shifted",
+          "search-result-opens-unfiltered-row",
+          "notes-save-off-main-thread",
+          "search-two-words-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash",
+          "type-filter-anniversary-crash"
+        ]
+      }
+    }
   },
   "birday-compound-notes-through-search": {
     "name": "Add two birthdays and write notes on three events found by search",
@@ -21832,7 +22205,104 @@
       "builtin_killed": 1368,
       "u2": 456
     },
-    "device_clock": "2026-09-16T10:00:00-05:00"
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "edit-not-saved"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "8243b2d68099",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||notes, ';') from (select * fr\" \u2192 'Elena|Allergic to nuts;Nadia|Likes orchids;Tomas|Size 43 boots' (want 'Elena|Allergic to nuts;Nadia|Likes orchids;Tomas|Size 43 boots')",
+        "steps_run": 74,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "zodiac-sign-shifted",
+          "search-result-opens-unfiltered-row"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "edit-not-saved": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.5,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||notes, ';') from (select * fr\" \u2192 'Elena|Allergic to nuts;Nadia|Likes orchids;Tomas|Size 43 boots' (want 'Elena|Allergic to nuts;Nadia|Likes orchids;Tomas|Size 43 boots')",
+              "steps_run": 74,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||notes, ';') from (select * fr\" \u2192 'Elena|Allergic to nuts;Nadia|Likes orchids;Tomas|Size 43 boots' (want 'Elena|Allergic to nuts;Nadia|Likes orchids;Tomas|Size 43 boots')",
+              "steps_run": 74,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(name||'|'||notes, ';') from (select * fr\" \u2192 'Elena|Allergic to nuts;Nadia|Likes orchids;Tomas|Size 43 boots' (want 'Elena|Allergic to nuts;Nadia|Likes orchids;Tomas|Size 43 boots')",
+              "steps_run": 74,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case birday-edit-date is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "edit-not-saved",
+          "type-reset-on-rotation",
+          "edit-opens-new-event-form",
+          "astrology-on-anniversary",
+          "favorite-born-year-off-by-one",
+          "search-two-words-crash",
+          "notes-save-off-main-thread",
+          "type-filter-anniversary-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "type-reset-on-rotation",
+          "edit-opens-new-event-form",
+          "astrology-on-anniversary",
+          "favorite-born-year-off-by-one",
+          "search-two-words-crash",
+          "notes-save-off-main-thread",
+          "type-filter-anniversary-crash",
+          "clear-all-blocks-main-thread",
+          "no-year-save-crash"
+        ]
+      }
+    }
   },
   "birday-v2-new-friend": {
     "name": "Add a birthday, write a note for it and make it a favorite",
