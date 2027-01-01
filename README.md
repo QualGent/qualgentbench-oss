@@ -41,8 +41,8 @@ versions.
 
 ## What is in the corpus
 
-- 16 public apps carry 179 cases
-  between them (5 to 15 each) × two versions = 358 episodes. The apps are real
+- 16 public apps carry 192 cases
+  between them (6 to 18 each) × two versions = 384 episodes. The apps are real
   open-source Android apps, rebuilt with defects seeded behind runtime flags.
 - A **held-out split**: more apps whose files never enter this repository. A model
   trained on the public cases cannot have seen them. The leaderboard prints held-out

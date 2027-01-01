@@ -542,6 +542,90 @@ could show were fixed: the previous app's ANR dialog sat over the next app's
 fossify-gallery's folders screen depended on the device's other media (a second fixture
 album; `journey-fossify-gallery.json` re-derived, its create controls carried).
 
+## Defect type (how the symptom shows)
+
+The class says what kind of fault a defect is. The **defect type** (QUA-3952) says how its
+symptom shows to a tester, because that is what decides how often it is found. Each defect
+has one type. Nothing that scores an episode reads it.
+
+| type | a defect has this type when | group |
+|---|---|---|
+| `wrong-value` | a screen of the flow shows a wrong value, text, item or destination, and the case states the right one or the agent typed it | easy |
+| `not-saved` | an action has no effect or is lost, and the item just edited shows it | easy |
+| `loud` | crash, hang or error dialog | easy |
+| `side-effect` | acting on A changes B, which the flow did not edit | hard |
+| `derived-value` | a total, count, sort or date calculation is wrong, and the agent must work out the right one; a new one must be wrong only under a condition | hard |
+| `cross-screen` | two screens disagree about the same data | hard |
+| `absence` | something is missing, or something stale is still there | hard |
+| `state-dependent` | it appears only after a specific earlier action | hard |
+| `lifecycle-side-effect` | a rotation or a restart changes a field that the user did not just edit, or state that was already in effect | hard |
+| `permission` | a role sees or can do what it must not | hard |
+| `extra-control` | a control or a row is there that should not be | weak |
+| `outside-knowledge` | the agent needs knowledge that the case does not give | weak |
+
+Use the first rule that is true:
+
+1. The app dies, hangs or shows an error dialog: `loud`.
+2. An item or a control that should not be there: `extra-control`.
+3. A rotation or a restart is the trigger. Text or a choice that was just entered and is not
+   saved yet is lost: `not-saved`. The fault also hits a field that the edit did not touch, or
+   state that was stored or in effect: `lifecycle-side-effect`.
+4. The action does nothing, or its result is not stored: `not-saved`.
+5. A case of the defect states the right value, or the agent typed it: `wrong-value`. This
+   includes a wrong screen or a wrong item that opens.
+6. Otherwise the type that says where the right value comes from: another item
+   (`side-effect`), a calculation (`derived-value`), another screen (`cross-screen`), and so on.
+
+### What the pilots measured
+
+Two paid pilots on 2026-12-31 and 2027-01-01 ran GLM-5.3-Flash on 24 cases, one trial each.
+The numbers are defects found of defects present, with scorer 17:
+
+| type | long cases (v1) | cases without pointers (v2) | both |
+|---|---|---|---|
+| `wrong-value` | 10 of 10 | 13 of 13 | 23 of 23 |
+| `not-saved` | 5 of 5 | 4 of 4 | 9 of 9 |
+| `derived-value` (one defect, `statistics-share-halved`) | 2 of 2 | 2 of 2 | 4 of 4 |
+| `lifecycle-side-effect` | 4 of 4 | 3 of 4 | 7 of 8 |
+| `extra-control` | 0 of 1 | 0 of 8 | 0 of 9 |
+| `outside-knowledge` | 0 of 1 | 1 of 3 | 1 of 4 |
+| all | 21 of 23 | 23 of 34 | 44 of 57 |
+
+**Measured as hard:** `extra-control` and `outside-knowledge`. Both are weak on fairness: the
+case gives no reason to object to an extra control, and a tester may not know the fact. They
+are not used for new defects, and `hard_types` does not count them.
+
+**Hard by design, not yet by measurement:** the group `hard`. New defects are written for these
+types. The one miss in the pilots that supports it is `type-reset-on-rotation` in v2, where a
+rotation changed a field that the agent had not edited. The older `derived-value` defects are
+wrong all the time and not under a condition, so they are easier than the type is meant to be.
+`side-effect`, `cross-screen`, `absence`, `state-dependent` and `permission` have no pilot
+result. Read the group as a target until a pilot of the new defects confirms it.
+
+### Where the type is stored
+
+- A new defect has `defect_type:` on its `defects:` entry in the case file (`authored`).
+- A defect from before this field has its type in
+  `src/qualgentbench/data/difficulty/defect-types.yaml` (`classified`). Each was reviewed by
+  hand against its patch and its cases. The corpus version does not cover that file.
+- `scripts/difficulty_report.py --write` copies both into `difficulty/journey.yaml`:
+  `defect_type` and `defect_type_source` per defect, `defect_types` (the set) and `hard_types`
+  (how many of the defects are in the hard group) per case. It names a public defect with no
+  type and proposes one by rule; `--propose-types FILE` writes the proposals as a draft.
+- Held-out types are in the split, in its `difficulty/defect-types.yaml`. The script prints
+  only how many held-out defects have no type, and writes the types only to `--heldout-out`.
+- Each seeded episode carries `metrics.defect_types`, a map from defect id to type.
+
+```bash
+uv run python scripts/type_mix_report.py               # the pool: per type, app and tier
+uv run python scripts/type_catch_report.py DIR ...     # saved episodes: catch rate by type
+uv run qualgent-bench list-cases --defect-type side-effect,derived-value
+```
+
+`lint_journey_cases.py` refuses an unknown `defect_type:`. It warns when a new case (two or more
+defects, or `-v2-`/`-v3-` in its id) has the tag `hard` in the label file and seeds only
+defects of the easy group.
+
 ## Running it
 
 ```bash

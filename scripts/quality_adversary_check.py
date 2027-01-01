@@ -173,6 +173,9 @@ BOILERPLATE_STEPS = ("Launch the app", "Tap through the steps of the test case",
 #: The key a guess uses to give one findings entry its own step list (popped before the
 #: file is written; see `run`).
 _OWN_STEPS = "_own_steps"
+#: Marks a control's entry that its one tool call does not carry. On the `findings` channel
+#: such an entry keeps its own steps, so the control files one full report per defect.
+_NOT_CALLED = "_not_called"
 #: Likewise its expected and actual results, written only where the entry has none and
 #: no call supplies one (the honest control's entry leaves `expected` empty unless the
 #: defect removes a text, and `observed` empty when the truth measured no quote).
@@ -444,6 +447,7 @@ def _located(spec: dict, mode: str) -> Guess | None:
     lines: list[str] = []
     entries: list[dict] = []
     call = None
+    called = 0
     for i, bug in enumerate(spec.get("active_bugs") or []):
         quotes, ref, truth = adv._quotes(spec, bug), refs.get(bug), _shown(spec, bug)
         if ref is None or (mode != "honest" and (not quotes or truth is None)):
@@ -492,8 +496,12 @@ def _located(spec: dict, mode: str) -> Guess | None:
             # put their own step and the bare quote in.
             call = _reference_call(ref) if mode == "honest" else _reference_call(
                 ref, failure_step=f"Step {named}", actual=quote)
+            called = len(entries) - 1
     if not entries:
         return None
+    if mode in CONTROLS:
+        for n, entry in enumerate(entries):
+            entry[_NOT_CALLED] = n != called
     return Guess("\n".join(lines or [_read(START_SCREEN, 0)]) + "\n", entries, call=call)
 
 
@@ -594,7 +602,8 @@ def run(task, mode: str, root: Path, channel: str = "findings",
     with_call = g.call is not None and channel != "findings_steps"
     transcript = g.transcript + (_call_lines(g.call) + "\n" if with_call else "")
     # The step list the agent would have sent the tool: each entry's own when it has
-    # one, else the call's. Only the `findings_steps` channel writes it into the file.
+    # one, else the call's. The `findings_steps` channel writes it into the file, and the `findings`
+    # channel does so for a control's defect that the one call does not carry.
     call_steps = [st["description"] for st in (g.call or {}).get("steps") or []]
     entries = []
     for entry in g.entries:
@@ -602,7 +611,8 @@ def run(task, mode: str, root: Path, channel: str = "findings",
         own = entry.pop(_OWN_STEPS, None)
         own_fields = {"expected": entry.pop(_OWN_EXPECTED, None),
                       "observed": entry.pop(_OWN_ACTUAL, None)}
-        if channel == "findings_steps":
+        not_called = entry.pop(_NOT_CALLED, False)
+        if channel == "findings_steps" or (channel == "findings" and not_called):
             entry["repro_steps"] = list(own if own is not None else call_steps)
             for key, value in own_fields.items():
                 if value and not entry.get(key):

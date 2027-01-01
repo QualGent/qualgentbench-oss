@@ -50,4 +50,6 @@ traps: [catima-trap-rename-fixed, catima-trap-duplicate-id]
 # QUA-3954 pilot cases, added after this track was frozen.
 left_out: [catima-long-edit-wallet,
            catima-compound-group-balance-rotation,
-           catima-compound-search-balances]
+           catima-compound-search-balances,
+           catima-v2-tidy-two-cards,
+           catima-v2-points-and-copy]

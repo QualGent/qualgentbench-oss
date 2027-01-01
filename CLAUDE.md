@@ -661,6 +661,7 @@ Gate before quoting any number:
 uv run python scripts/check_tier_ready.py --tier easy   # must print READY
 uv run python scripts/adversary_check.py                # guessing must score <= 0
 uv run python scripts/journey_adversary_check.py        # journey: 8 guessers earn 0 bugs/0 completions; every echo-roster entry and every refusal shape (both transcript formats) is live; path-echo (QUA-3605: quotes the screenshot line's episode path) is live with the harness-line rule off and the line adds nothing to a spray of its words; priced adversaries pay on every clean episode
+uv run python scripts/paraphrase_check.py              # journey (QUA-3954): three correct reports in different words per seeded defect of every case tagged `unpointed`, through the scorer's own matcher; each must be credited to its own defect (docs/adding-an-app.md)
 uv run python scripts/quality_adversary_check.py        # report quality (QUA-3589): form-only guessers through the real scorer and `report_quality` gates have no customer-ready report and none passes G1+G2 together; since QUA-3607 three BLIND agents too (symptom prose, then "Step N:" and one tap, typed brief phrase or HOME per step, quoting the screen they read): G2 locates none of them beyond a printed, bounded residue of 7 public defects that show on the start screen; the honest reference agent stays near 1 on G1-G3; known defects are printed, not hidden
 uv run python scripts/lint_journey_cases.py             # journey corpus text: no witness/brief carries a defect marker, every case has an oracle, every defect has a class, every side bug a quotable marker and (public, not deferred) a reference, every seeded defect on a case a sound `reference_report:` (rule `refreport`, `reference_reports.py`: the hand-written customer-shaped report replay-from-report uses as its ceiling; harness-only, part of `corpus_version`)
 uv run python scripts/lint_create_briefs.py              # CreateBench v2 (QUA-2853): every public case's `brief:` is neutral (no defect vocabulary, procedure hint, failure language, check anchor or copied outcome) and every positive-control subset (data/create/positive-control.yaml, -v2, -v3 and the unregistered new-app pool -v4, QUA-3464) is canary-covered, with a derived walk/assert `detection:` label per entry (QUA-2862)
@@ -820,12 +821,18 @@ marker that names a time (`9:00 AM` vs the authored `9:00 AM`).
 (`case_difficulty` D1..D4, tags; OUTSIDE the corpus hash; `--write` again after any case-file
 edit, `tests/test_difficulty.py` fails otherwise). `selection.py` + `scripts/build_selection.py`
 hold the named lists in `data/selections/` (frozen; one corpus version each; held-out ids only
-in the split). `--selection`, `--case-difficulty`, `--tag`, `--cases-file` intersect with
+in the split). `--selection`, `--case-difficulty`, `--tag`, `--defect-type`, `--cases-file` intersect with
 `--app`/`--tier`/`--case`; `list-cases` takes the same filters. A run of less than the whole
 corpus carries `selection_id` (`<name>@<hex>` or `adhoc@<hex>`) on plan.json, board.json,
 `metrics`, the board row key and the set key (`-n<id>`); a full run carries none and keeps
 its keys. A driver that starts one process per case sets `QGB_SELECTION_ID` (`full` or the
 id), or every case becomes its own ad-hoc set.
+**Defect type** (`defect_types.py`, docs/defect-classes.md "Defect type"): how a symptom shows,
+one per defect. A new defect carries `defect_type:` in its case file; the older ones are in
+the reviewed map `data/difficulty/defect-types.yaml`. `tests/test_defect_types.py` names a
+public defect without one. `metrics.defect_types` stamps it on seeded episodes, outside the
+scorer. `scripts/type_mix_report.py` prints the pool, `scripts/type_catch_report.py` the catch
+rate by type.
 
 **Scoping a journey board below an app**: `--case <id>` (repeatable and comma-separated,
 journey mode only; `parse_cases`/`split_cases` in `cli.py`, applied in `lanes.build_plan`).

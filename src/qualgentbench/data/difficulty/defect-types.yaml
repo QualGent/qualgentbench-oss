@@ -1,0 +1,174 @@
+# QGB-CANARY-7f3a91c4e85b2d06  <- contamination canary. An agent must never see this file.
+# The defect type of each public defect that has no `defect_type:` in its case file
+# (docs/defect-classes.md, "Defect type"). Written by hand: each defect was reviewed against
+# its patch and its cases. The corpus hash does not cover this file. After a change, run
+# scripts/difficulty_report.py --write. A new defect gets `defect_type:` in its case file and
+# no line here.
+defects:
+  aegis:
+    transfer-next-skips-code: loud
+    delete-dialog-count-format-crash: loud
+    group-remove-wrong-index-crash: loud
+    last-used-date-format-crash: loud
+    audit-reference-issuer-twice: wrong-value
+    transfer-single-shows-next: extra-control
+    delete-dialog-names-first-entry: wrong-value
+    edit-entry-not-saved: not-saved
+    backup-reminder-opens-appearance: wrong-value
+    edit-opens-first-entry: wrong-value
+    entry-name-lost-on-rotation: not-saved  # the name just typed is lost
+    share-ends-selection-mid-loop: loud
+  ankidroid:
+    browser-count-low: wrong-value  # the case says three cards
+    browser-empty-deck-crash: loud
+    reviewer-show-answer-crash: loud
+    browser-card-opens-add-note: wrong-value
+    note-back-field-dropped: not-saved
+  birday:
+    search-two-words-crash: loud
+    type-filter-anniversary-crash: loud
+    no-year-save-crash: loud
+    zodiac-sign-shifted: outside-knowledge
+    favorite-born-year-off-by-one: wrong-value
+    astrology-on-anniversary: extra-control  # an extra row, not an extra button
+    edit-not-saved: not-saved
+    search-result-opens-unfiltered-row: wrong-value
+    edit-opens-new-event-form: wrong-value
+    type-reset-on-rotation: lifecycle-side-effect  # also resets a type the edit did not touch
+    notes-save-off-main-thread: loud
+    clear-all-blocks-main-thread: loud
+  catima:
+    spend-balance-crash: loud
+    group-cards-save-crash: loud
+    duplicate-card-id-crash: loud
+    card-screen-archive-crash: loud
+    list-balance-tenfold: wrong-value
+    unarchive-offered-for-active-card: extra-control
+    group-card-count-off-by-one: wrong-value  # the case says 1 card
+    edit-not-saved: not-saved
+    search-result-opens-other-card: wrong-value
+    note-lost-on-rotation: lifecycle-side-effect  # also drops a note the edit did not touch
+    barcode-preview-off-main-thread: loud
+    group-delete-blocks-main-thread: loud
+  fossify-calendar:
+    edit-event-not-saved: not-saved
+    event-editor-title-typo: wrong-value
+    task-editor-title-typo: wrong-value
+    search-results-off-main-thread: loud
+    view-switch-stuck-on-year: not-saved  # the switch has no effect
+    repeat-lost-on-rotation: lifecycle-side-effect  # also drops the repetition a copied event came with
+    task-row-opens-event-editor: not-saved  # the tap has no effect on screen
+    task-complete-crash: loud
+    all-day-save-crash: loud
+  fossify-contacts:
+    contact-delete-broken: not-saved
+    phone-number-dropped: not-saved
+    favorite-not-saved: not-saved
+    contacts-tab-typo: wrong-value
+    contact-without-number-open-crash: loud
+    empty-group-count-crash: loud
+    new-contact-lost-on-rotation: not-saved  # the text just typed is lost
+  fossify-filemanager:
+    compress-dialog-crash: loud
+    decompress-name-crash: loud
+    search-pattern-crash: loud
+    grid-span-crash: loud
+    list-size-unit-off: cross-screen  # the row says 11.3 kB, Properties say 11 B
+    decompress-offered-for-text: extra-control
+    copy-silently-skipped: not-saved
+    go-to-favorite-opens-home: wrong-value
+    search-folder-opens-parent: wrong-value
+    favorites-dropped-on-restart: lifecycle-side-effect  # it was stored before the restart
+    hide-refresh-off-main-thread: loud
+    multi-delete-blocks-main-thread: loud
+  fossify-gallery:
+    viewer-rename-crash: loud
+    group-by-type-crash: loud
+    bin-restore-crash: loud
+    extension-header-count-off: derived-value  # the agent must count the photos
+    restore-action-outside-bin: extra-control
+    favorite-not-saved: not-saved
+    viewer-reopens-previous-photo: wrong-value  # needs an earlier photo, but the case names the right one
+    excluded-folders-opens-included: wrong-value
+    bin-purged-on-relaunch: lifecycle-side-effect  # it was stored before the restart
+    temp-show-hidden-reset-on-rotation: lifecycle-side-effect  # it was in effect before the rotation
+    favorites-selection-off-main-thread: loud
+    bulk-delete-blocks-main-thread: loud
+  markor:
+    todo-toggle-done-crash: loud
+    todo-priority-crash: loud
+    template-create-crash: loud
+    copy-into-folder-crash: loud
+    details-word-count-off: derived-value  # the agent must count the words
+    rename-offered-for-multiple: extra-control
+    content-not-saved: not-saved
+    file-browser-opens-notebook-root: wrong-value
+    back-from-editor-resets-folder: wrong-value
+    rotation-drops-unsaved-edit: not-saved  # the text just typed is lost
+    save-deferred-until-close: not-saved  # the save wrote nothing
+    new-folder-blocks-main-thread: loud
+  medtimer:
+    stock-left-display-low: wrong-value  # the cases say 10
+    reminder-time-display-shifted: wrong-value
+    medicine-list-empty-reminders-crash: loud
+    overview-action-blocks-main-thread: loud
+    analysis-table-freezes-on-open: loud
+    new-reminder-time-crash: loud
+    dose-edit-save-crash: loud
+    stock-button-opens-settings: wrong-value
+    reminder-amount-edit-lost: not-saved
+  moneymanagerex:
+    transfer-credits-only-source: wrong-value  # the case says 25.00
+    void-still-counted: wrong-value  # the case says 100.00
+    transfer-edit-keeps-old-to-amount: not-saved  # on no case; half of the edit is lost
+    large-deposit-counted-as-expense: derived-value  # on no case; wrong from 1000 up
+    withdrawal-notes-dropped: not-saved
+    summary-income-label-typo: wrong-value
+    difference-adds-expenses: derived-value
+  openscale:
+    stats-average-drops-latest: derived-value
+    user-age-off-by-one: derived-value
+    measurement-delete-broken: not-saved
+    edit-skips-derived-recalc: derived-value  # the BMI stays at the old weight's value
+    overview-title-typo: wrong-value
+    user-delete-wipes-all: side-effect
+  orgzly:
+    repeater-done-loses-recurrence: not-saved  # the move to the next date does not happen
+    priority-letter-shifted: wrong-value
+    notebook-count-off-by-one: derived-value  # the agent must count the notes
+    deep-outline-indent-crash: loud
+    note-tap-opens-next-note: wrong-value
+    new-note-title-lost-on-rotation: not-saved  # the title just typed is lost
+    note-delete-ignored: not-saved
+    note-body-dropped: not-saved
+  simpletimetracker:
+    category-save-crash: loud
+    tag-save-crash: loud
+    record-comment-save-crash: loud
+    statistics-share-halved: derived-value  # the agent must work out the share; always wrong, so easy to see
+    goal-duration-label-doubled: wrong-value
+    new-activity-offers-archive: extra-control
+    activity-rename-not-saved: not-saved
+    category-card-opens-first: wrong-value
+    default-duration-lost-on-rotation: lifecycle-side-effect  # also resets a duration the edit did not touch
+    running-timer-lost-on-restart: lifecycle-side-effect  # it was running before the restart
+    name-error-off-main-thread: loud
+    record-delete-blocks-main-thread: loud
+  tasksorg:
+    subtasks-left-open: not-saved  # the case says the subtasks are completed too
+    due-section-shifted: wrong-value  # a case says the task is due today
+    repeat-complete-crash: loud
+    subtask-filed-before-written: loud
+  uhabits:
+    measurable-target-decimal-crash: loud
+    unarchive-crash: loud
+    color-pick-crash: loud
+    frequency-label-off-by-one: wrong-value
+    reminder-label-hour-late: wrong-value
+    unarchive-offered-for-active: extra-control
+    target-decimal-dropped: wrong-value
+    rename-not-saved: not-saved
+    card-opens-first-habit: wrong-value
+    detail-edit-opens-create: wrong-value
+    frequency-lost-on-rotation: not-saved  # the choice just made is lost
+    delete-confirm-off-main-thread: loud

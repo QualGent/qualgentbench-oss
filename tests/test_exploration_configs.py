@@ -83,7 +83,7 @@ def test_an_app_with_no_death_defect_has_one_seeded_configuration():
     row = ec.derive(_doc("openscale"), _truth("openscale"))
     assert len(row["configurations"]) == 1
     assert row["configurations"][0]["death"] is None
-    assert row["excluded"] == ["user-delete-wipes-all"]   # seeded by no case
+    assert row["excluded"] == []          # every declared defect is seeded by a case
 
 
 def test_parse_configuration_resolves_a_name():

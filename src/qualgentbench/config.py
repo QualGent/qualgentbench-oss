@@ -107,13 +107,14 @@ class Scope(BaseModel):
     selection: str | None = None
     case_difficulty: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
+    defect_type: list[str] = Field(default_factory=list)
     cases: list[str] = Field(default_factory=list)
     # One case id per line; a relative path is taken from the config file's directory.
     cases_file: str | None = None
 
     @model_validator(mode="after")
     def _something_selected(self) -> "Scope":
-        filtered = [k for k in ("selection", "case_difficulty", "tags", "cases_file")
+        filtered = [k for k in ("selection", "case_difficulty", "tags", "defect_type", "cases_file")
                     if getattr(self, k)]
         if filtered and self.mode != "journey":
             raise ValueError(f"{', '.join(filtered)} select journey test cases; "

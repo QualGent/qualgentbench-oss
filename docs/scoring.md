@@ -396,6 +396,8 @@ to: '<text>'`, so typing a string and quoting the acknowledgement grounds nothin
 call still counts as device work, and a later screen read that shows the text still
 grounds it (`type-then-quote` in the adversary gate). `journey_adversary_check.py` runs
 every guesser through both channels (`CHANNELS`); all earn 0 bugs and 0 completions.
+`scripts/paraphrase_check.py` asks the opposite question: is a correct report credited in any
+fair wording (docs/adding-an-app.md, section 5)?
 
 **BLOCKED** is a FAIL verdict. On a seeded arm whose case is blocked by a functional
 defect, it completes exactly like `fail`: only when the report also names the blocking
@@ -1078,6 +1080,9 @@ limit, or without the "shown" condition, they do.
 build's recorded screens, or that is only a number, a time or at most three characters, can
 credit an unrelated report. It is an error on a public case that seeds two or more defects,
 except the cases in `EVIDENCE_BEFORE_RULE`, and a warning elsewhere.
+One bare text is accepted: a display defect's own marker (`9:00 AM`, `2h`) that no clean
+screen shows, when at every step the clean build had another value of the same form in its
+place. Some labels hold only the value, so there is no longer text to quote.
 
 **Evidence.**
 

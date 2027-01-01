@@ -61,7 +61,7 @@ They are derived by `scripts/derive_exploration_configs.py` into
 (`exploration_configs.py` has the full text):
 
 1. **Eligible defects**: a defect some journey case seeds. It has measured truth. A
-   defect on no case is left out (2 on moneymanagerex, 1 on openscale).
+   defect on no case is left out (2 on moneymanagerex).
 2. **At most one death defect per configuration.** A death defect is the blocking defect
    of a case whose check asserts a crash, ANR or hang (`journey.expected_death`). All
    death defects share one death vocabulary, so two in one configuration make "the app

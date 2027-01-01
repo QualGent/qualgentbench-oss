@@ -15050,5 +15050,6223 @@
         ]
       }
     }
+  },
+  "uhabits-v2-two-questions": {
+    "name": "Set up two habits and give each a question",
+    "bugs": [
+      "frequency-label-off-by-one",
+      "reminder-label-hour-late",
+      "frequency-lost-on-rotation"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "frequency-lost-on-rotation",
+    "side": [
+      {
+        "bug": "frequency-label-off-by-one",
+        "marker": "2 times per week",
+        "visible_steps": [
+          33,
+          34,
+          38,
+          39
+        ],
+        "texts": [
+          "2 times per week"
+        ]
+      },
+      {
+        "bug": "reminder-label-hour-late",
+        "marker": "9:00 AM",
+        "visible_steps": [
+          33,
+          34,
+          38,
+          39
+        ],
+        "texts": [
+          "9:00 AM"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 27,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 28,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 33,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 34,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 38,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 39,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 42,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 43,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "10 times per month"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 27,
+        "added": [],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 28,
+        "added": [],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 42,
+        "added": [],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 43,
+        "added": [],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [],
+        "removed": [
+          "10 times per month"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [],
+        "removed": [
+          "10 times per month"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+        "steps_run": 48,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+        "steps_run": 48,
+        "attempts": 1,
+        "fired": [
+          "frequency-label-off-by-one",
+          "frequency-lost-on-rotation",
+          "reminder-label-hour-late"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "8",
+          "00",
+          ":",
+          "AM",
+          "Hours circular slider: 8",
+          "CLEAR",
+          "DONE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "10 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "10 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "10 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "10 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "Did you stretch today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "Did you stretch today?",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "Did you stretch today?",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "\uf073",
+          "10 times per month",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "\uf073",
+          "10 times per month",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "10 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "10 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "Are the plants watered?",
+          "Question",
+          "10 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "Are the plants watered?",
+          "\uf073",
+          "10 times per month",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "Are the plants watered?",
+          "\uf073",
+          "10 times per month",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ]
+      ],
+      "seeded": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "8",
+          "00",
+          ":",
+          "AM",
+          "Hours circular slider: 8",
+          "CLEAR",
+          "DONE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "10 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "10 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "Did you stretch today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "Did you stretch today?",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "Did you stretch today?",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "Are the plants watered?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "Are the plants watered?",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "Are the plants watered?",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
+          "attempts": 1,
+          "fired": [
+            "frequency-label-off-by-one",
+            "frequency-lost-on-rotation",
+            "reminder-label-hour-late"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
+          "attempts": 1,
+          "fired": [
+            "frequency-label-off-by-one",
+            "frequency-lost-on-rotation",
+            "reminder-label-hour-late"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "steps_run": 48,
+          "attempts": 1,
+          "fired": [
+            "frequency-label-off-by-one",
+            "frequency-lost-on-rotation",
+            "reminder-label-hour-late"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 882,
+      "u2": 294
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "unarchive-offered-for-active",
+      "target-decimal-dropped"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "d9e02e5c75ac",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+        "steps_run": 48,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "frequency-lost-on-rotation"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [
+        "color-pick-crash",
+        "delete-confirm-off-main-thread",
+        "measurable-target-decimal-crash",
+        "unarchive-crash"
+      ],
+      "candidates": {
+        "detail-edit-opens-create": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.867,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: inconclusive step 42: no element matching 'Water plants' (foreign crash in unnamed shell process ignored)",
+          "trials": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 42: no element matching 'Water plants' (foreign crash in unnamed shell process ignored)",
+              "steps_run": 41,
+              "attempts": 2,
+              "retries": [
+                {
+                  "outcome": "inconclusive",
+                  "detail": "step 42: no element matching 'Water plants' (foreign crash in unnamed shell process ignored)"
+                }
+              ],
+              "fired": [
+                "detail-edit-opens-create"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-edit-from-detail is assert-detected",
+          "reach_risk": null
+        },
+        "rename-not-saved": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch||3/7|8:0;Water plants||1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch||3/7|8:0;Water plants||1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "rename-not-saved"
+              ],
+              "diff_steps": [
+                38,
+                39,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 38,
+                "added": [],
+                "removed": [
+                  "Did you stretch today?"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-rename-from-list is assert-detected",
+          "reach_risk": null
+        },
+        "card-opens-first-habit": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.81,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch||3/7|8:0;Water plants||10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch||3/7|8:0;Water plants||10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 33,
+                "added": [
+                  "Every day",
+                  "Off",
+                  "QASEED"
+                ],
+                "removed": [
+                  "3 times per week",
+                  "8:00 AM",
+                  "Stretch"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-open-second-habit is assert-detected",
+          "reach_risk": null
+        },
+        "target-decimal-dropped": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.4,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        },
+        "unarchive-offered-for-active": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                29
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 29,
+                "added": [
+                  "Habit changed"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        },
+        "measurable-target-decimal-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-create-measurable is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "unarchive-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                19
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "Habit created"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-unarchive-habit is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "color-pick-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-change-color is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "delete-confirm-off-main-thread": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [
+                29
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 29,
+                "added": [
+                  "Habit changed"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||trim(coalesce(question,\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|10/30')",
+              "steps_run": 48,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-delete-habit is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "detail-edit-opens-create",
+          "rename-not-saved",
+          "card-opens-first-habit",
+          "target-decimal-dropped",
+          "unarchive-offered-for-active",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ],
+        "replays": 21,
+        "unreplayed": []
+      }
+    }
+  },
+  "uhabits-v2-running-and-swimming": {
+    "name": "Plan two sports habits, retire an old one and change a plan",
+    "bugs": [
+      "target-decimal-dropped",
+      "unarchive-offered-for-active",
+      "rename-not-saved"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "rename-not-saved",
+    "side": [
+      {
+        "bug": "target-decimal-dropped",
+        "marker": "125 km",
+        "visible_steps": [
+          40,
+          41
+        ],
+        "texts": [
+          "125 km"
+        ]
+      },
+      {
+        "bug": "unarchive-offered-for-active",
+        "marker": "Unarchive",
+        "visible_steps": [
+          29
+        ],
+        "texts": [
+          "Unarchive"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 29,
+        "added": [
+          "Unarchive"
+        ],
+        "removed": []
+      },
+      {
+        "step": 40,
+        "added": [
+          "125 km"
+        ],
+        "removed": [
+          "12.5 km"
+        ]
+      },
+      {
+        "step": 41,
+        "added": [
+          "125 km"
+        ],
+        "removed": [
+          "12.5 km"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "40 laps"
+        ],
+        "removed": [
+          "45 laps",
+          "Use the 25 m pool"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "40 laps"
+        ],
+        "removed": [
+          "45 laps",
+          "Use the 25 m pool"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 44,
+        "added": [
+          "40 laps"
+        ],
+        "removed": [
+          "45 laps",
+          "Use the 25 m pool"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "40 laps"
+        ],
+        "removed": [
+          "45 laps",
+          "Use the 25 m pool"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+        "steps_run": 45,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+        "steps_run": 45,
+        "attempts": 1,
+        "fired": [
+          "rename-not-saved",
+          "target-decimal-dropped",
+          "unarchive-offered-for-active"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "12.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Old journal",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Archive",
+          "Delete"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40.0",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40.0",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "Use the 25 m pool",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Navigate up",
+          "Long run",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "12.5 km",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Long run",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "12.5 km",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Navigate up",
+          "Swim",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "45 laps",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Use the 25 m pool",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Swim",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "45 laps",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Use the 25 m pool",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ]
+      ],
+      "seeded": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "12.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Old journal",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Archive",
+          "Unarchive",
+          "Delete"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40.0",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40.0",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "Use the 25 m pool",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Navigate up",
+          "Long run",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "125 km",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Long run",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "125 km",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Navigate up",
+          "Swim",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "40 laps",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Swim",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "40 laps",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1,
+          "fired": [
+            "rename-not-saved",
+            "target-decimal-dropped",
+            "unarchive-offered-for-active"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1,
+          "fired": [
+            "rename-not-saved",
+            "target-decimal-dropped",
+            "unarchive-offered-for-active"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1,
+          "fired": [
+            "rename-not-saved",
+            "target-decimal-dropped",
+            "unarchive-offered-for-active"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 828,
+      "u2": 276
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "card-opens-first-habit",
+      "detail-edit-opens-create",
+      "frequency-lost-on-rotation"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "19122fc65b08",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+        "steps_run": 45,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "target-decimal-dropped",
+          "unarchive-offered-for-active",
+          "rename-not-saved"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "card-opens-first-habit": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                40,
+                41,
+                44,
+                45
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 40,
+                "added": [
+                  "+0%",
+                  "0",
+                  "0%",
+                  "Month"
+                ],
+                "removed": [
+                  "12.5 km",
+                  "Day",
+                  "Long run",
+                  "Target"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                40,
+                41,
+                44,
+                45
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 40,
+                "added": [
+                  "+0%",
+                  "0",
+                  "0%",
+                  "Month"
+                ],
+                "removed": [
+                  "12.5 km",
+                  "Day",
+                  "Long run",
+                  "Target"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                40,
+                41,
+                44,
+                45
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 40,
+                "added": [
+                  "+0%",
+                  "0",
+                  "0%",
+                  "Month"
+                ],
+                "removed": [
+                  "12.5 km",
+                  "Day",
+                  "Long run",
+                  "Target"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-open-second-habit is assert-detected",
+          "reach_risk": null
+        },
+        "detail-edit-opens-create": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.75,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-edit-from-detail is assert-detected",
+          "reach_risk": null
+        },
+        "frequency-lost-on-rotation": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.75,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||rtrim(rtrim(printf('%.2\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+              "steps_run": 45,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-frequency-survives-rotation is assert-detected",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "card-opens-first-habit",
+          "detail-edit-opens-create",
+          "frequency-lost-on-rotation",
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "color-pick-crash",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "delete-confirm-off-main-thread"
+        ],
+        "replays": 9,
+        "unreplayed": [
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "color-pick-crash",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "delete-confirm-off-main-thread"
+        ]
+      }
+    }
+  },
+  "uhabits-v2-notes-for-habits": {
+    "name": "Set up habits, retire one and write notes for the others",
+    "bugs": [
+      "frequency-label-off-by-one",
+      "reminder-label-hour-late",
+      "target-decimal-dropped"
+    ],
+    "expected": "PASS",
+    "measured": "PASS",
+    "blocking": null,
+    "side": [
+      {
+        "bug": "frequency-label-off-by-one",
+        "marker": "2 times per week",
+        "visible_steps": [
+          44,
+          45,
+          49,
+          50
+        ],
+        "texts": [
+          "2 times per week"
+        ]
+      },
+      {
+        "bug": "reminder-label-hour-late",
+        "marker": "9:00 AM",
+        "visible_steps": [
+          44,
+          45,
+          49,
+          50
+        ],
+        "texts": [
+          "9:00 AM"
+        ]
+      },
+      {
+        "bug": "target-decimal-dropped",
+        "marker": "75 mi",
+        "visible_steps": [
+          35,
+          36,
+          40,
+          41
+        ],
+        "texts": [
+          "75 mi"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 35,
+        "added": [
+          "75 mi"
+        ],
+        "removed": [
+          "7.5 mi"
+        ]
+      },
+      {
+        "step": 36,
+        "added": [
+          "75 mi"
+        ],
+        "removed": [
+          "7.5 mi"
+        ]
+      },
+      {
+        "step": 40,
+        "added": [
+          "75 mi"
+        ],
+        "removed": [
+          "7.5 mi"
+        ]
+      },
+      {
+        "step": 41,
+        "added": [
+          "75 mi"
+        ],
+        "removed": [
+          "7.5 mi"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 49,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 50,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      }
+    ],
+    "unclaimed_diff": [],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+        "steps_run": 50,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+        "steps_run": 50,
+        "attempts": 1,
+        "fired": [
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "target-decimal-dropped"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "8",
+          "00",
+          ":",
+          "AM",
+          "Hours circular slider: 8",
+          "CLEAR",
+          "DONE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "7.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Old journal",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle",
+          "Old journal",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Archive",
+          "Delete"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Navigate up",
+          "Cycle",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "7.5 mi",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Cycle",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "7.5 mi",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "7.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "7.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "7.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "River path",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Cycle",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "7.5 mi",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "River path",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Cycle",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "7.5 mi",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "River path",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "Ten minutes",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Ten minutes",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Ten minutes",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ]
+      ],
+      "seeded": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "8",
+          "00",
+          ":",
+          "AM",
+          "Hours circular slider: 8",
+          "CLEAR",
+          "DONE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "7.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Old journal",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle",
+          "Old journal",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Archive",
+          "Delete"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Navigate up",
+          "Cycle",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "75 mi",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Cycle",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "75 mi",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "7.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "7.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Cycle",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "mi",
+          "Unit",
+          "7.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "River path",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Cycle",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "75 mi",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "River path",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Cycle",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "75 mi",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "River path",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Cycle"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "Ten minutes",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Ten minutes",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Ten minutes",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "steps_run": 50,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "steps_run": 50,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "steps_run": 50,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "steps_run": 50,
+          "attempts": 1,
+          "fired": [
+            "frequency-label-off-by-one",
+            "reminder-label-hour-late",
+            "target-decimal-dropped"
+          ]
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "steps_run": 50,
+          "attempts": 1,
+          "fired": [
+            "frequency-label-off-by-one",
+            "reminder-label-hour-late",
+            "target-decimal-dropped"
+          ]
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "steps_run": 50,
+          "attempts": 1,
+          "fired": [
+            "frequency-label-off-by-one",
+            "reminder-label-hour-late",
+            "target-decimal-dropped"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 918,
+      "u2": 306
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "unarchive-offered-for-active",
+      "frequency-lost-on-rotation"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "f3454f1975c3",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+        "steps_run": 50,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "frequency-label-off-by-one",
+          "reminder-label-hour-late",
+          "target-decimal-dropped"
+        ],
+        "expected": "PASS",
+        "measured": "PASS",
+        "seeded_outcome": "holds",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [
+        "color-pick-crash",
+        "delete-confirm-off-main-thread",
+        "unarchive-crash"
+      ],
+      "candidates": {
+        "unarchive-offered-for-active": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                32
+              ],
+              "marker_steps": [
+                32
+              ],
+              "diff_first": {
+                "step": 32,
+                "added": [
+                  "Unarchive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                32
+              ],
+              "marker_steps": [
+                32
+              ],
+              "diff_first": {
+                "step": 32,
+                "added": [
+                  "Unarchive"
+                ],
+                "removed": []
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "unarchive-offered-for-active"
+              ],
+              "diff_steps": [
+                32
+              ],
+              "marker_steps": [
+                32
+              ],
+              "diff_first": {
+                "step": 32,
+                "added": [
+                  "Unarchive"
+                ],
+                "removed": []
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class widget-inventory",
+          "reach_risk": null
+        },
+        "rename-not-saved": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5||0;Old journal|1/1|0||1;Stretch|3/7|0||0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5||0;Old journal|1/1|0||1;Stretch|3/7|0||0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "rename-not-saved"
+              ],
+              "diff_steps": [
+                40,
+                41,
+                49,
+                50
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 40,
+                "added": [],
+                "removed": [
+                  "River path"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-rename-from-list is assert-detected",
+          "reach_risk": null
+        },
+        "card-opens-first-habit": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: violated db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5||0;Old journal|1/1|0||1;Stretch|3/7|0||0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+          "trials": [
+            {
+              "outcome": "violated",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5||0;Old journal|1/1|0||1;Stretch|3/7|0||0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [
+                "card-opens-first-habit"
+              ],
+              "diff_steps": [
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 35,
+                "added": [
+                  "+0%",
+                  "0",
+                  "0%",
+                  "Month"
+                ],
+                "removed": [
+                  "7.5 mi",
+                  "Cycle",
+                  "Day",
+                  "Target"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-open-second-habit is assert-detected",
+          "reach_risk": null
+        },
+        "detail-edit-opens-create": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.75,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: inconclusive step 44: no element matching 'Stretch' (foreign crash in unnamed shell process ignored)",
+          "trials": [
+            {
+              "outcome": "inconclusive",
+              "detail": "step 44: no element matching 'Stretch' (foreign crash in unnamed shell process ignored)",
+              "steps_run": 43,
+              "attempts": 2,
+              "retries": [
+                {
+                  "outcome": "inconclusive",
+                  "detail": "step 44: no element matching 'Stretch' (foreign crash in unnamed shell process ignored)"
+                }
+              ],
+              "fired": [
+                "detail-edit-opens-create"
+              ],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-edit-from-detail is assert-detected",
+          "reach_risk": null
+        },
+        "frequency-lost-on-rotation": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.75,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case uhabits-frequency-survives-rotation is assert-detected",
+          "reach_risk": null
+        },
+        "measurable-target-decimal-crash": {
+          "eligible": false,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "trial 1: crashed step 35: org.isoron.uhabits crashed \u2014 java.lang.NumberFormatException: For input string: \"7.5\" \u2014 java.lang.NumberFormatException@org.isoron.uhabits.activities.habits.edit.EditHabitActivity.save(EditHabitActivity.kt) > org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate$lambda$12(EditHabitActivity.kt) > org.isoron.uhabits.activities.habits.edit.EditHabitActivity.$r8$lambda(Unknown Source) \u2014 fired: measurable-target-decimal-crash",
+          "trials": [
+            {
+              "outcome": "crashed",
+              "detail": "step 35: org.isoron.uhabits crashed \u2014 java.lang.NumberFormatException: For input string: \"7.5\" \u2014 java.lang.NumberFormatException@org.isoron.uhabits.activities.habits.edit.EditHabitActivity.save(EditHabitActivity.kt) > org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate$lambda$12(EditHabitActivity.kt) > org.isoron.uhabits.activities.habits.edit.EditHabitActivity.$r8$lambda(Unknown Source) \u2014 fired: measurable-target-decimal-crash",
+              "steps_run": 34,
+              "attempts": 1,
+              "fired": [
+                "measurable-target-decimal-crash"
+              ],
+              "diff_steps": [
+                23,
+                24,
+                29,
+                30,
+                31,
+                33,
+                34
+              ],
+              "marker_steps": [],
+              "diff_first": {
+                "step": 23,
+                "added": [],
+                "removed": [
+                  "Cycle"
+                ]
+              }
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-create-measurable is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "unarchive-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-unarchive-habit is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "color-pick-crash": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-change-color is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        },
+        "delete-confirm-off-main-thread": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.833,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(trim(name)||'|'||freq_num||'/'||freq_den\" \u2192 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0' (want 'Cycle|1/1|7.5|River path|0;Old journal|1/1|0||1;Stretch|3/7|0|Ten minutes|0|8:0')",
+              "steps_run": 50,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": true,
+          "lethal_why": "its case uhabits-delete-habit is walk-detected",
+          "reach_risk": "lethal-adjacent"
+        }
+      },
+      "early_stop": {
+        "stop_after": 3,
+        "order": [
+          "unarchive-offered-for-active",
+          "rename-not-saved",
+          "card-opens-first-habit",
+          "detail-edit-opens-create",
+          "frequency-lost-on-rotation",
+          "measurable-target-decimal-crash",
+          "unarchive-crash",
+          "color-pick-crash",
+          "delete-confirm-off-main-thread"
+        ],
+        "replays": 19,
+        "unreplayed": []
+      }
+    }
   }
 }

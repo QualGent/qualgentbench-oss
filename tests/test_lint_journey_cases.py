@@ -580,6 +580,24 @@ def test_generic_evidence_is_a_warning_elsewhere(kw, cid, bugs):
     assert found and {f.level for f in found} == {"warning"}
 
 
+def test_a_bare_marker_passes_only_in_the_place_of_the_right_value():
+    case, defects, row = _evidence_case()
+    row["screens"] = {"clean": [["8:00 AM"]]}
+    swap = {"step": 1, "added": ["9:00 AM"], "removed": ["8:00 AM"]}
+    row["diff"] = [swap]
+    assert lint.rule_generic_evidence(case, defects, row) == []
+    for bad in ({"step": 2, "added": ["9:00 AM"], "removed": ["Off"]},      # a clock, not a swap
+                {"step": 2, "added": ["9:00 AM"], "removed": []}):
+        row["diff"] = [swap, bad]
+        assert [f.rule for f in lint.rule_generic_evidence(case, defects, row)] == ["genericev"]
+    row["diff"] = [swap]
+    row["side"][1]["texts"].append("10:00 AM")                              # not the marker
+    assert "10:00 AM" in lint.rule_generic_evidence(case, defects, row)[0].detail
+    row["side"][1]["texts"].pop()
+    row["screens"]["clean"].append(["9:00 AM"])                             # right elsewhere
+    assert lint.rule_generic_evidence(case, defects, row) != []
+
+
 def test_generic_evidence_needs_a_truth_row():
     case, defects, _row = _evidence_case()
     assert lint.rule_generic_evidence(case, defects, None) == []

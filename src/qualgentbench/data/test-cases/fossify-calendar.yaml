@@ -168,7 +168,12 @@ defects:
                "single occurrence", "one occurrence", "back to none",
                "was lost", "was dropped",
                "not saved", "did not save", "did not stick",
-               reverted, forgot, forgotten]
+               reverted, forgot, forgotten,
+               # QUA-3954: other wordings of a correct report
+               "loses its weekly repetition", "loses its repetition", "loses the repetition",
+               "repetition is lost", "repetition is gone", "not recurring",
+               "on one day only", "one week only", "no longer repeats",
+               "repetition was reset"]
 
   # ── seeded by QUA-2726 (epic QUA-2723: crash-first, no new persistence) ─────────────
   # WRONG NAVIGATION, the second — a distinct MECHANISM from `view-switch-stuck-on-year`:
@@ -773,3 +778,55 @@ test_cases:
           expected: The "Edit Task" screen opens for Laundry, with its title and a "Mark completed" button.
           actual: 'The task screen never opens: the event list stays on screen, still showing "SEPTEMBER", "16 Wednesday" and the Laundry row with its "Task" label.'
           failure_step: 'Step 3: In the event list, tap "Laundry" to open it'
+
+  # ── PILOT, DESIGN V2 (QUA-3954) ────────────────────
+  # The defect changes something that the steps do not touch: another item, or a field or a
+  # setting that was right before. No step names it, and the outcome gives a rule and no value.
+  # Correct reports in three wordings are in data/paraphrases/journey.yaml.
+
+  # LIFECYCLE, side effect. The rotated editor of the copy drops the repetition that came with
+  # the original. The step asks only for a name.
+  - id: cal-v2-copy-of-planning
+    name: Create a weekly event and make a copy of it
+    brief:
+      title: Copies of an event
+      intended_behavior: >-
+        An event can be copied from its own screen. The copy opens in the editor with the
+        details of the original, ready for a change before it is saved as an event of its own,
+        however the phone is held.
+    steps:
+      - "Tap the + button and choose Event. Enter the title \"Planning\", set it to repeat weekly and save."
+      - "Open Planning from the calendar and use Duplicate event. Change the title of the copy to \"Team planning\", turn the phone to landscape, save the copy, and turn the phone back to portrait."
+      - "Review the screens you used."
+    expected_outcome: "There are two events, and the copy differs from Planning in its title only."
+    not_evidence: ["OCTOBER", "NOVEMBER", "\\d+ Wednesday"]
+    step_budget: 84
+    check:
+      steps: [launch, {tap: calendar_fab}, {tap: Event}, {tap: event_title}, {type: Planning},
+              {tap: event_repetition}, {tap: Weekly}, {tap: Save}, wait, {tap: Planning}, wait,
+              {tap: Duplicate event}, wait, {tap: event_title}, {type: Team planning},
+              {rotate: landscape}, wait, {tap: Save}, wait, {rotate: portrait}, wait]
+      expect:
+        db: events.db
+        query: "select group_concat(trim(title)||'|'||repeat_interval, ';') from (select * from events where trim(title) in ('Planning','Team planning') and type=0 order by trim(title));"
+        equals: "Planning|604800;Team planning|604800"
+    bugs:
+      - id: repeat-lost-on-rotation
+        reference_report:
+          summary: "A copied event does not repeat when the phone was turned in the editor"
+          steps:
+            - Launch Fossify Calendar.
+            - Tap the + button.
+            - Tap Event.
+            - Type "Planning" into the title field.
+            - Tap the repetition field (No repetition).
+            - Tap Weekly.
+            - Tap Save.
+            - Tap Planning.
+            - Tap Duplicate event.
+            - Type "Team planning" into the title field.
+            - Rotate the device to landscape.
+            - Tap Save.
+          expected: "Team planning repeats weekly, as Planning does, and is listed in every week."
+          actual: "\"Team planning\" appears once only, in one week, while Planning is listed in every week. The repetition of the copy was lost."
+          failure_step: "Step 2: Duplicate Planning, turn the phone to landscape and save the copy"
