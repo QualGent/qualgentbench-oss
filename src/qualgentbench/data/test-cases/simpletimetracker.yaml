@@ -1353,13 +1353,13 @@ test_cases:
       - "Go back to Timers, then review the screens you used."
     expected_outcome: "Errands, Laundry and Drawing are listed on the Timers screen, and each has a row on the Statistics screen."
     not_evidence: ["33%"]
-    step_budget: 200
+    step_budget: 208
     check:
       steps: [launch, {tap: Add}, {tap: etChangeRecordTypeName}, {type: Errands}, {tap: More},
               {tap: Disabled}, {tap: "1h"}, {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait,
-              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Laundry}, {tap: Disabled},
+              {tap: Add}, {tap: etChangeRecordTypeName}, {type: Laundry}, wait, {tap: Disabled},
               {tap: "1h"}, {tap: SAVE}, wait, {tap: Color}, {tap: SAVE}, wait, {tap: Add},
-              {tap: etChangeRecordTypeName}, {type: Drawing}, {tap: Disabled}, {tap: "1h"},
+              {tap: etChangeRecordTypeName}, {type: Drawing}, wait, {tap: Disabled}, {tap: "1h"},
               {tap: SAVE}, wait, {tap: Goal}, {tap: Disabled}, {tap: "1h"}, {tap: SAVE}, wait,
               {tap: SAVE}, wait, {tap: Drawing}, wait, {tap: Errands}, wait, {tap: Laundry}, wait,
               {tap: Statistics}, wait, {tap: Drawing}, wait, {press: back}, wait, {tap: Timers},

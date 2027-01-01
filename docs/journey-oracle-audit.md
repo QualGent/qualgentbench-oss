@@ -719,7 +719,7 @@ A paid test of the long cases above showed that length is not difficulty: the we
 caught 21 of 23 defects, because each case text gave the value that the defect breaks or
 ordered the check of it. These cases remove the pointers. No step orders a check, the
 expected outcome is a rule with no value, and each defect shows on a screen, field or item
-that the route passes and no step names. The routes have 21 to 50 steps. No APK changed.
+that the route passes and no step names. The routes have 21 to 52 steps. No APK changed.
 No case has a screen witness, and every oracle is one `db:` read over all the rows the route
 made or changed, with the typed texts trimmed (a tool may add a space at the end), so a do-nothing agent fails each one. `step_budget` is 4 times the route
 length, and at least 40.
