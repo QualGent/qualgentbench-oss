@@ -50,4 +50,7 @@ traps: [uhabits-trap-reminder-fixed, uhabits-trap-delete-no-confirm, uhabits-tra
 # QUA-3954 pilot cases, added after this track was frozen.
 left_out: [uhabits-long-edit-training-plan,
            uhabits-compound-edit-frequency-rotation,
-           uhabits-compound-edit-similar-habits]
+           uhabits-compound-edit-similar-habits,
+           uhabits-v2-two-questions,
+           uhabits-v2-running-and-swimming,
+           uhabits-v2-notes-for-habits]

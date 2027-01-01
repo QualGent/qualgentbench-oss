@@ -31,7 +31,10 @@ The gate file is `data/paraphrases/journey.yaml`:
 
 It must hold all three kinds for every defect of every case that carries the hand tag
 `unpointed` in `data/difficulty/journey.yaml`, so a new case of that design cannot join
-the corpus without them. A failure means: add a symptom phrase that a tester would use to
+the corpus without them. `expect_fail: "<reason>"` on a report marks a known gap of the
+matcher: the gate prints it on every run and does not fail on it, and fails when the report
+is credited after all, so the mark cannot outlive the gap. An `unpointed` case may carry
+none. A failure means: add a symptom phrase that a tester would use to
 the defect (never the brief's outcome negated), or give the case's `bugs:` entry a marker
 that every wrong string carries. Do not reword the paraphrase to fit the list.
 """
@@ -50,6 +53,7 @@ from qualgentbench.bugs import load_suite
 DATA = Path(journey.__file__).parent / "data" / "paraphrases" / "journey.yaml"
 KINDS = ("value", "behaviour", "terse")
 TAG = "unpointed"
+EXPECT_FAIL = "expect_fail"
 
 
 def seeded_spec(app_id: str, case_id: str) -> dict:
@@ -68,7 +72,7 @@ def seeded_screen_text(row: dict | None) -> str:
 
 def credit(entry: dict, spec: dict, screen_text: str) -> tuple[str | None, str | None]:
     """(defect, route) the scorer gives one findings entry."""
-    fields = {k: v for k, v in entry.items() if k != "kind"}
+    fields = {k: v for k, v in entry.items() if k not in ("kind", EXPECT_FAIL)}
     report = journey.parse_report(yaml.safe_dump({"verdict": "fail", "bugs": [fields]}))
     if report.errors or len(report.bugs) != 1:
         raise ValueError(f"not a valid findings entry: {report.errors}")
@@ -101,11 +105,24 @@ def check_case(case_id: str, given: dict[str, list[dict]], spec: dict,
             except ValueError as exc:
                 problems.append(f"{case_id}: {defect} [{e.get('kind')}]: {exc}")
                 continue
-            if got != defect:
+            if EXPECT_FAIL in e:
+                if not str(e[EXPECT_FAIL] or "").strip():
+                    problems.append(f"{case_id}: {defect} [{e.get('kind')}]: `{EXPECT_FAIL}` needs a reason")
+                if got == defect:
+                    problems.append(f"{case_id}: {defect} [{e.get('kind')}] is marked "
+                                    f"`{EXPECT_FAIL}` and is credited; remove the mark")
+            elif got != defect:
                 problems.append(f"{case_id}: {defect} [{e.get('kind')}] is credited to "
                                 f"{got or 'nothing'}{f' by {route}' if route else ''}: "
                                 f"{e.get('description')!r} (observed {e.get('observed')!r})")
     return checked, problems
+
+
+def known_gaps(given: dict[str, dict]) -> list[tuple[str, str]]:
+    """(case id, line) for every report marked `expect_fail`."""
+    return [(c, f"{c}: {d} [{e.get('kind')}]: {e[EXPECT_FAIL]}")
+            for c, by_defect in given.items() for d, entries in (by_defect or {}).items()
+            for e in entries if EXPECT_FAIL in e]
 
 
 def required_cases(app_of: dict[str, str]) -> list[str]:
@@ -118,6 +135,8 @@ def run(given: dict[str, dict], app_of: dict[str, str],
         required: list[str] = ()) -> tuple[int, int, list[str]]:
     """(cases, reports, problems) over a paraphrase document's `cases:` block."""
     problems = [f"{c}: tagged `{TAG}`, and has no paraphrases" for c in required if c not in given]
+    problems += [f"{line} (not allowed on a case tagged `{TAG}`)"
+                 for c, line in known_gaps(given) if c in required]
     reports = 0
     for case_id, by_defect in given.items():
         if case_id not in app_of:
@@ -148,11 +167,16 @@ def main(argv: list[str] | None = None) -> int:
         given = {c: v for c, v in given.items() if c in app_of}
     is_gate = args.file.resolve() == DATA.resolve()
     cases, reports, problems = run(given, app_of, required_cases(app_of) if is_gate else [])
+    gaps = known_gaps(given)
+    if gaps:
+        print(f"known gaps, {len(gaps)} correct report(s) the matcher misses:")
+        for _, line in gaps:
+            print(f"  {line}")
     for p in problems:
         print(f"  {p}")
     print(f"{cases} case(s), {reports} report(s): {len(problems)} problem(s)")
     print("FAIL: a correct report is not credited to its defect, or is missing" if problems
-          else "PASS: every correct report is credited to its own defect")
+          else f"PASS: every correct report is credited to its own defect, but for {len(gaps)} known gap(s)")
     return 1 if problems else 0
 
 

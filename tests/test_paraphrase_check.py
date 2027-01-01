@@ -56,5 +56,23 @@ def test_a_required_case_without_paraphrases_fails():
     assert check.run({}, {"c": "app"}, ["c"])[2] == ["c: tagged `unpointed`, and has no paraphrases"]
 
 
+def test_a_known_gap_needs_a_reason_and_must_still_be_a_gap():
+    lost = _three(description="The edit was thrown away.", expect_fail="no such phrase")
+    given = {"label": _three(observed="2h"), "lost": lost}
+    assert check.check_case("c", given, SPEC, "") == (6, [])
+    lost[0]["expect_fail"] = ""
+    lost[1]["description"] = "The edit was not saved."
+    _, problems = check.check_case("c", given, SPEC, "")
+    assert len(problems) == 2
+    assert "needs a reason" in problems[0] and "remove the mark" in problems[1]
+    assert len(check.known_gaps({"c": given})) == 3
+
+
+def test_the_known_gaps_are_the_ten_of_the_first_pilot():
+    given = check.yaml.safe_load(check.DATA.read_text())["cases"]
+    gaps = check.known_gaps(given)
+    assert len(gaps) == 10 and not any("-v2-" in case for case, _ in gaps)
+
+
 def test_the_committed_gate_passes(capsys):
     assert check.main([]) == 0, capsys.readouterr().out

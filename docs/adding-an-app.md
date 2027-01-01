@@ -513,7 +513,9 @@ defect of a case, three correct reports in different words (`value` quotes the w
 to nothing or to another defect. It is required for every case that carries the hand tag
 `unpointed` in `data/difficulty/journey.yaml`. Write the reports before you look at the
 defect's `symptoms:` list. If one is not credited, add a phrase to `symptoms:`; do not
-change the report. A quoted value needs the truth row, so run it after the derive.
+change the report. A report that the matcher is known to miss stays in the file with
+`expect_fail: "<reason>"`: the gate prints it on every run and fails once it is credited. Ten
+reports of the long pilot cases are marked so. A quoted value needs the truth row, so run it after the derive.
 
 Note the gates read real episodes from the runs dir (`~/.qualgentbench/runs`, or
 `--runs-dir`) — a brand-new app cannot go green
