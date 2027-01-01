@@ -712,3 +712,45 @@ as evidence for the functional defect, and a report of the display defect alone 
 both the blocking bug and completion. The first draft of two catima cases had this fault
 (`1 card` for an empty group, `400 points` and `1200 points` beside the marker
 `750 points`), so their side bugs and values were changed and the cases derived again.
+
+## Unpointed pilot cases, design v2 (12 cases, QUA-3954, epic QUA-3950, audited at authoring 2026-12-31)
+
+A paid test of the long cases above showed that length is not difficulty: the weakest model
+caught 21 of 23 defects, because each case text gave the value that the defect breaks or
+ordered the check of it. These cases remove the pointers. No step orders a check, the
+expected outcome is a rule with no value, and each defect shows on a screen, field or item
+that the route passes and no step names. The routes have 32 to 50 steps. No APK changed, no
+case has a screen witness, and every oracle is one `db:` read over all the rows the route
+made or changed, so a do-nothing agent fails each one. `step_budget` is 4 times the route
+length, and at least 40.
+
+| case | brief promise | oracle checked | verdict | fix |
+|---|---|---|---|---|
+| catima-v2-tidy-two-cards | Garden Store has its new name, Post Office is archived, all else as entered | `cards` name, note, balance and archive of the two | matches; the seeded rotation empties the note of Garden Store and stores the new name | — |
+| catima-v2-points-and-copy | three cards, all changes saved | `cards` name and balance of the three (43 = 48 + 17 - 22) | matches (display defects only) | — |
+| stt-v2-cooking-dinner | the new name is the only change to the two activities | `recordTypes` name and instantDuration, and the minutes of every record, of the two | matches; the seeded rotation stores a default duration of 0, so the last tap starts a timer | — |
+| stt-v2-reading-and-email | activities and records agree with what was entered | the same, and the comment on the Email record | matches; the seeded edit is dropped, so the last Reading record has 15 minutes | — |
+| stt-v2-drawing-and-errands | both activities saved with their settings, one finished record each | instantDuration, session goal and record minutes of the two | matches (display defects only) | — |
+| stt-v2-third-activity | three activities as entered; closing the app changed nothing | default duration, running timers and records of the three | matches; on the seeded arm only Meeting runs | — |
+| uhabits-v2-two-questions | each habit has exactly the settings it was given | `Habits` question, frequency and reminder of the two | matches; the seeded save keeps every day for Water plants | — |
+| uhabits-v2-running-and-swimming | the settings given last; only Old journal archived | `Habits` target, note and archived of the three | matches; the seeded edit is dropped as a whole | — |
+| uhabits-v2-notes-for-habits | Stretch and Cycle with settings and notes; Old journal archived | `Habits` frequency, target, note, archived and reminder of the three | matches (display defects only) | — |
+| birday-v2-new-last-name | notes, favorite and new last name saved; nothing else changed | `Event` last name, type, date, favorite and note of the three | matches; the seeded rotation stores the event of Iris as a birthday | — |
+| birday-v2-new-friend | Marta Silva saved with date and note, a favorite | `Event` last name, type, date, favorite and note of Marta | matches (display defects only) | — |
+| birday-v2-correct-a-year | favorite, correction and note saved; no other event changed | `Event` date, favorite and note of David and Elena | matches; the seeded update is dropped, and the note that follows is stored | — |
+
+A case with display defects only expects PASS: its outcome speaks of what is stored, which
+holds on both arms, and the display defects are side bugs that a complete report names.
+
+Side-bug references are in each `bugs:` entry. Three kinds of right value: entered on the
+route (balances, goal, frequency, reminder, target, birth date); worked out from what was
+entered (43 points; the sign of a date); drawn beside the wrong one (shares against the times
+and the total; an Archive entry beside Unarchive; a birth date beside its sign).
+
+Rules learned. In a case with two defects, keep their wrong strings on different rows: a report
+that quotes a whole row goes to the display defect whose string is in it. `astrology-on-anniversary` is on no v2 case: only a rule stated in the case
+tells a tester that an anniversary has no sign (QUA-3549), and that is a pointer.
+`group-card-count-off-by-one` is on none either: a new group shows "1 card" and a group of one
+shows "2 cards", no one marker carries both, and a report of the unmarked string is refused.
+A correct report in other words must earn its defect, so the symptom lists of the 18 defects
+used here got more wordings, and `scripts/paraphrase_check.py` holds three reports for each.

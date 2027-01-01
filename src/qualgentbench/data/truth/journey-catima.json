@@ -15175,5 +15175,2727 @@
         ]
       }
     }
+  },
+  "catima-v2-tidy-two-cards": {
+    "name": "Set up two cards and tidy them up",
+    "bugs": [
+      "list-balance-tenfold",
+      "unarchive-offered-for-active-card",
+      "note-lost-on-rotation"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "note-lost-on-rotation",
+    "side": [
+      {
+        "bug": "list-balance-tenfold",
+        "marker": "0 points",
+        "visible_steps": [
+          14,
+          15,
+          28,
+          29,
+          41,
+          42,
+          48,
+          49
+        ],
+        "texts": [
+          "150 points",
+          "450 points",
+          "650 points"
+        ]
+      },
+      {
+        "bug": "unarchive-offered-for-active-card",
+        "marker": "Unarchive",
+        "visible_steps": [
+          44,
+          45
+        ],
+        "texts": [
+          "Unarchive"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 14,
+        "added": [
+          "450 points"
+        ],
+        "removed": [
+          "45 points"
+        ]
+      },
+      {
+        "step": 15,
+        "added": [
+          "450 points"
+        ],
+        "removed": [
+          "45 points"
+        ]
+      },
+      {
+        "step": 28,
+        "added": [
+          "150 points",
+          "450 points"
+        ],
+        "removed": [
+          "15 points",
+          "45 points"
+        ]
+      },
+      {
+        "step": 29,
+        "added": [
+          "150 points",
+          "450 points"
+        ],
+        "removed": [
+          "15 points",
+          "45 points"
+        ]
+      },
+      {
+        "step": 35,
+        "added": [
+          "Note"
+        ],
+        "removed": [
+          "Ask for Tom"
+        ]
+      },
+      {
+        "step": 36,
+        "added": [
+          "Note"
+        ],
+        "removed": [
+          "Ask for Tom"
+        ]
+      },
+      {
+        "step": 41,
+        "added": [
+          "150 points",
+          "650 points"
+        ],
+        "removed": [
+          "15 points",
+          "65 points",
+          "Ask for Tom"
+        ]
+      },
+      {
+        "step": 42,
+        "added": [
+          "150 points",
+          "650 points"
+        ],
+        "removed": [
+          "15 points",
+          "65 points",
+          "Ask for Tom"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "Unarchive"
+        ],
+        "removed": []
+      },
+      {
+        "step": 45,
+        "added": [
+          "Unarchive"
+        ],
+        "removed": []
+      },
+      {
+        "step": 48,
+        "added": [
+          "150 points",
+          "650 points"
+        ],
+        "removed": [
+          "15 points",
+          "65 points",
+          "Ask for Tom"
+        ]
+      },
+      {
+        "step": 49,
+        "added": [
+          "150 points",
+          "650 points"
+        ],
+        "removed": [
+          "15 points",
+          "65 points",
+          "Ask for Tom"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 35,
+        "added": [
+          "Note"
+        ],
+        "removed": [
+          "Ask for Tom"
+        ]
+      },
+      {
+        "step": 36,
+        "added": [
+          "Note"
+        ],
+        "removed": [
+          "Ask for Tom"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
+        "steps_run": 49,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store||65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
+        "steps_run": 49,
+        "attempts": 1,
+        "fired": [
+          "list-balance-tenfold",
+          "note-lost-on-rotation",
+          "unarchive-offered-for-active-card"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "GS-7031",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Store",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "45 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "PO-6127",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Post Office",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Box 315",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Box 315",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Box 315",
+          "Points",
+          "Show dropdown menu",
+          "15",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "45 points",
+          "Post Office",
+          "Box 315",
+          "15 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "45 points",
+          "Post Office",
+          "Box 315",
+          "15 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Store",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "65",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "65",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "65",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "65 points",
+          "Post Office",
+          "Box 315",
+          "15 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "65 points",
+          "Post Office",
+          "Box 315",
+          "15 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Post Office",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "PO-6127",
+          "Edit"
+        ],
+        [
+          "Archive",
+          "Duplicate",
+          "Delete"
+        ],
+        [
+          "Archive",
+          "Duplicate",
+          "Delete"
+        ],
+        [
+          "Navigate up",
+          "Post Office",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "PO-6127",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Post Office",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "PO-6127",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "65 points",
+          "QASEED",
+          "Card archived",
+          "Post Office",
+          "Box 315",
+          "15 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "65 points",
+          "QASEED",
+          "Card archived",
+          "Post Office",
+          "Box 315",
+          "15 points",
+          "Add"
+        ]
+      ],
+      "seeded": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "GS-7031",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Store",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "450 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "450 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "PO-6127",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Post Office",
+          "PO-6127",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Box 315",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Box 315",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Box 315",
+          "Points",
+          "Show dropdown menu",
+          "15",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "450 points",
+          "Post Office",
+          "Box 315",
+          "150 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "Ask for Tom",
+          "450 points",
+          "Post Office",
+          "Box 315",
+          "150 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Garden Store",
+          "GS-7031",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "45",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Ask for Tom",
+          "Points",
+          "Show dropdown menu",
+          "65",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "65",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Edit card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "65",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Garden Store",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "GS-7031",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "650 points",
+          "Post Office",
+          "Box 315",
+          "150 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "650 points",
+          "Post Office",
+          "Box 315",
+          "150 points",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Post Office",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "PO-6127",
+          "Edit"
+        ],
+        [
+          "Archive",
+          "Unarchive",
+          "Duplicate",
+          "Delete"
+        ],
+        [
+          "Archive",
+          "Unarchive",
+          "Duplicate",
+          "Delete"
+        ],
+        [
+          "Navigate up",
+          "Post Office",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "PO-6127",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Post Office",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "PO-6127",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "650 points",
+          "QASEED",
+          "Card archived",
+          "Post Office",
+          "Box 315",
+          "150 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Garden Store",
+          "650 points",
+          "QASEED",
+          "Card archived",
+          "Post Office",
+          "Box 315",
+          "150 points",
+          "Add"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 49,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 49,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 49,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store||65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 49,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "note-lost-on-rotation",
+            "unarchive-offered-for-active-card"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store||65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 49,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "note-lost-on-rotation",
+            "unarchive-offered-for-active-card"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||note||'|'||bala\" \u2192 'GS-7031|Garden Store||65|0;PO-6127|Post Office|Box 315|15|1' (want 'GS-7031|Garden Store|Ask for Tom|65|0;PO-6127|Post Office|Box 315|15|1')",
+          "steps_run": 49,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "note-lost-on-rotation",
+            "unarchive-offered-for-active-card"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 900,
+      "u2": 300
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00"
+  },
+  "catima-v2-points-and-copy": {
+    "name": "Use the points of one card and copy another card",
+    "bugs": [
+      "list-balance-tenfold",
+      "unarchive-offered-for-active-card"
+    ],
+    "expected": "PASS",
+    "measured": "PASS",
+    "blocking": null,
+    "side": [
+      {
+        "bug": "list-balance-tenfold",
+        "marker": "0 points",
+        "visible_steps": [
+          12,
+          13,
+          24,
+          25,
+          35,
+          36,
+          44,
+          45
+        ],
+        "texts": [
+          "350 points",
+          "430 points",
+          "480 points"
+        ]
+      },
+      {
+        "bug": "unarchive-offered-for-active-card",
+        "marker": "Unarchive",
+        "visible_steps": [
+          38,
+          39
+        ],
+        "texts": [
+          "Unarchive"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 12,
+        "added": [
+          "480 points"
+        ],
+        "removed": [
+          "48 points"
+        ]
+      },
+      {
+        "step": 13,
+        "added": [
+          "480 points"
+        ],
+        "removed": [
+          "48 points"
+        ]
+      },
+      {
+        "step": 24,
+        "added": [
+          "350 points",
+          "480 points"
+        ],
+        "removed": [
+          "35 points",
+          "48 points"
+        ]
+      },
+      {
+        "step": 25,
+        "added": [
+          "350 points",
+          "480 points"
+        ],
+        "removed": [
+          "35 points",
+          "48 points"
+        ]
+      },
+      {
+        "step": 35,
+        "added": [
+          "350 points",
+          "430 points"
+        ],
+        "removed": [
+          "35 points",
+          "43 points"
+        ]
+      },
+      {
+        "step": 36,
+        "added": [
+          "350 points",
+          "430 points"
+        ],
+        "removed": [
+          "35 points",
+          "43 points"
+        ]
+      },
+      {
+        "step": 38,
+        "added": [
+          "Unarchive"
+        ],
+        "removed": []
+      },
+      {
+        "step": 39,
+        "added": [
+          "Unarchive"
+        ],
+        "removed": []
+      },
+      {
+        "step": 44,
+        "added": [
+          "350 points",
+          "430 points"
+        ],
+        "removed": [
+          "35 points",
+          "43 points"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "350 points",
+          "430 points"
+        ],
+        "removed": [
+          "35 points",
+          "43 points"
+        ]
+      }
+    ],
+    "unclaimed_diff": [],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||balance, ';') f\" \u2192 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43' (want 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43')",
+        "steps_run": 45,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(cardid||'|'||store||'|'||balance, ';') f\" \u2192 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43' (want 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43')",
+        "steps_run": 45,
+        "attempts": 1,
+        "fired": [
+          "list-balance-tenfold",
+          "unarchive-offered-for-active-card"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "RP-3308",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "RP-3308",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "RP-3308",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Rail Pass",
+          "RP-3308",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "48",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Rail Pass",
+          "48 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Rail Pass",
+          "48 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "NB-5120",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "35",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "35 points",
+          "QASEED",
+          "Rail Pass",
+          "48 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "35 points",
+          "QASEED",
+          "Rail Pass",
+          "48 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 48 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 48 points",
+          "17",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 65 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 65 points",
+          "22",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "35 points",
+          "QASEED",
+          "Rail Pass",
+          "43 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "35 points",
+          "QASEED",
+          "Rail Pass",
+          "43 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Noodle Bar",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "NB-5120",
+          "Edit"
+        ],
+        [
+          "Archive",
+          "Duplicate",
+          "Delete"
+        ],
+        [
+          "Archive",
+          "Duplicate",
+          "Delete"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar 2",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "35 points",
+          "Noodle Bar 2",
+          "QASEED",
+          "Rail Pass",
+          "43 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "35 points",
+          "Noodle Bar 2",
+          "QASEED",
+          "Rail Pass",
+          "43 points",
+          "Add"
+        ]
+      ],
+      "seeded": [
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "RP-3308",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "RP-3308",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Field must not be empty",
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "RP-3308",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Rail Pass",
+          "RP-3308",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "48",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Rail Pass",
+          "480 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "QASEED",
+          "Rail Pass",
+          "480 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Scan barcode",
+          "Turn flashlight on",
+          "More options"
+        ],
+        [
+          "Add a card in a different way",
+          "Add a card with no barcode",
+          "Enter the barcode manually",
+          "Select an image from gallery",
+          "Select a PDF file",
+          "Select a Passbook file (.pkpass / .pkpasses)"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Add a card with no barcode",
+          "Enter the ID number or text on your card",
+          "NB-5120",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Name",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save",
+          "Field must not be empty"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "0",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Note",
+          "Points",
+          "Show dropdown menu",
+          "35",
+          "Any date",
+          "Never",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "350 points",
+          "QASEED",
+          "Rail Pass",
+          "480 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "350 points",
+          "QASEED",
+          "Rail Pass",
+          "480 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 48 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 48 points",
+          "17",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 65 points",
+          "Enter amount",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "How much did you spend or receive?",
+          "Current balance: 65 points",
+          "22",
+          "Cancel",
+          "Receive",
+          "Spend"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "Navigate up",
+          "Rail Pass",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "RP-3308",
+          "Edit"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "350 points",
+          "QASEED",
+          "Rail Pass",
+          "430 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "350 points",
+          "QASEED",
+          "Rail Pass",
+          "430 points",
+          "Add"
+        ],
+        [
+          "Navigate up",
+          "Noodle Bar",
+          "Share",
+          "Add to favorites",
+          "Overflow menu",
+          "NB-5120",
+          "Edit"
+        ],
+        [
+          "Archive",
+          "Unarchive",
+          "Duplicate",
+          "Delete"
+        ],
+        [
+          "Archive",
+          "Unarchive",
+          "Duplicate",
+          "Delete"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Navigate up",
+          "Add card",
+          "Card",
+          "Options",
+          "Photos",
+          "Thumbnail",
+          "Noodle Bar 2",
+          "NB-5120",
+          "Same as ID",
+          "Show dropdown menu",
+          "No barcode",
+          "ISO-8859-1",
+          "Edit barcode",
+          "Save"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "350 points",
+          "Noodle Bar 2",
+          "QASEED",
+          "Rail Pass",
+          "430 points",
+          "Add"
+        ],
+        [
+          "Catima Debug",
+          "Search",
+          "Display options",
+          "Sort",
+          "More options",
+          "Noodle Bar",
+          "350 points",
+          "Noodle Bar 2",
+          "QASEED",
+          "Rail Pass",
+          "430 points",
+          "Add"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||balance, ';') f\" \u2192 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43' (want 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43')",
+          "steps_run": 45,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||balance, ';') f\" \u2192 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43' (want 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43')",
+          "steps_run": 45,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||balance, ';') f\" \u2192 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43' (want 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43')",
+          "steps_run": 45,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||balance, ';') f\" \u2192 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43' (want 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43')",
+          "steps_run": 45,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "unarchive-offered-for-active-card"
+          ]
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||balance, ';') f\" \u2192 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43' (want 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43')",
+          "steps_run": 45,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "unarchive-offered-for-active-card"
+          ]
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(cardid||'|'||store||'|'||balance, ';') f\" \u2192 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43' (want 'NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43')",
+          "steps_run": 45,
+          "attempts": 1,
+          "fired": [
+            "list-balance-tenfold",
+            "unarchive-offered-for-active-card"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 828,
+      "u2": 276
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00"
   }
 }

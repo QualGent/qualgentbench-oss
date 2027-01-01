@@ -105,7 +105,13 @@ defects:
     marker: "250 points"
     symptoms: ["250 points", "200 points", "ten times", "10 times", "too large",
                "too high", "wrong balance", "balance is wrong", "extra zero",
-               "does not match"]
+               "does not match",
+               # QUA-3954: other wordings of a correct report
+               "multiplied by 10", "multiplied by ten", "factor of 10", "factor of ten",
+               "tenfold", "10x", "additional zero", "adds a zero", "inflated",
+               "incorrect balance", "balance is incorrect", "balance mismatch",
+               "wrong amount",
+               "x10"]
   - id: unarchive-offered-for-active-card
     kind: display
     class: widget-inventory    # an EXTRA control: Unarchive in the menu of a card that is not archived
@@ -155,7 +161,15 @@ defects:
     tier: L3
     symptoms: ["note is empty", "note was cleared", "note cleared", "note disappeared",
                "note is gone", "note was lost", "lost the note", "no note", "note missing",
-               "blank note", "cleared on rotation", "after rotating", "after rotation"]
+               "blank note", "cleared on rotation", "after rotating", "after rotation",
+               # QUA-3954: other wordings of a correct report
+               "note is no longer", "note was wiped", "note wiped", "note field is empty",
+               "note field becomes empty", "note becomes empty", "note was removed",
+               "note was deleted", "note was erased", "note was dropped", "note was reset",
+               "note vanished", "note is blank", "without its note", "without the note",
+               "without a note", "lost its note", "clears the note", "empty note",
+               "disappeared", "no longer has", "after the rotation", "not survive",
+               "phone was turned", "turning the phone"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The operator runs the editor's barcode-preview update inline on a worker thread
@@ -1130,3 +1144,252 @@ test_cases:
           expected: 'The card Metro Cafe West opens, with card ID MC-1043 and a current balance of 125 points.'
           actual: 'The wrong card opened: the search result shows Metro Cafe West, but the card screen that opens is titled "Metro Cafe East" and shows card ID "MC-1041". The points received go to that card.'
           failure_step: 'Step 2: Use the search button, open the card that is found and receive 12 points'
+
+  # ── PILOT, DESIGN V2 (QUA-3954) ────────────────────
+  # The difficulty comes from removed pointers, not from length. The steps say what to do and
+  # never what to check, and the expected outcome gives a rule and no value. Each defect is one
+  # declared above, so no APK changes. It shows on a screen, a field or an item that the route
+  # passes and that no step names, or its right value must be worked out. Correct reports in
+  # three wordings per defect are in data/paraphrases/journey.yaml (scripts/paraphrase_check.py).
+
+  # LIFECYCLE + two DISPLAY. The rotated editor drops the note that the card already had; the
+  # step asks only for a new name. The list draws the balance of the other card ten times too
+  # large, and the menu that archives that card also offers to unarchive it. The two wrong rows
+  # are on different cards, so a report that quotes a whole row names one defect.
+  - id: catima-v2-tidy-two-cards
+    name: Set up two cards and tidy them up
+    brief:
+      title: Card details and archiving
+      intended_behavior: >-
+        The card editor changes one detail and leaves the others alone, however the phone is
+        held. The list shows the note and the balance of a card under its name. The menu of a
+        card screen moves the card to the archive.
+    steps:
+      - "Add two cards with no barcode (+, More options, Add a card with no barcode). For each, enter the card ID and the name, and the note and the balance in points on the Options tab: GS-7031, \"Garden Store\", note \"Ask for Tom\", no balance; PO-6127, \"Post Office\", note \"Box 315\", 15 points."
+      - "Open Garden Store, use the edit button and change the name to \"Garden Centre\". Turn the phone to landscape, save the card, and turn the phone back to portrait."
+      - "Archive Post Office from the menu of its card screen (the three dots)."
+      - "Go back to the card list and review the screens you used."
+    expected_outcome: "Garden Store has its new name and Post Office is archived. Everything else about the two cards is as it was entered."
+    step_budget: 184
+    check:
+      steps: [launch, {tap: Add}, {tap: More options}, {tap: Add a card with no barcode},
+              {type: "GS-7031"}, {tap: OK}, {tap: storeNameEdit}, {type: Garden Store},
+              {tap: Options}, {tap: noteEdit}, {type: Ask for Tom}, {tap: Save}, wait, {tap: Add},
+              {tap: More options}, {tap: Add a card with no barcode}, {type: "PO-6127"},
+              {tap: OK}, {tap: storeNameEdit}, {type: Post Office}, {tap: Options},
+              {tap: noteEdit}, {type: Box 315}, {tap: balanceField}, {type: "15"}, {tap: Save},
+              wait, {tap: Garden Store}, {tap: Edit}, {tap: storeNameEdit}, {type: Garden Centre},
+              {rotate: landscape}, wait, {tap: Save}, wait, {rotate: portrait}, wait,
+              {tap: Navigate up}, wait, {tap: Post Office}, {tap: Overflow menu}, wait,
+              {tap: Archive}, wait, {tap: Navigate up}, wait]
+      expect:
+        db: Catima.db
+        query: "select group_concat(cardid||'|'||store||'|'||note||'|'||balance||'|'||archive, ';') from (select * from cards where cardid in ('GS-7031','PO-6127') order by cardid);"
+        equals: "GS-7031|Garden Centre|Ask for Tom|0|0;PO-6127|Post Office|Box 315|15|1"
+    bugs:
+      - id: list-balance-tenfold
+        marker: "150 points"
+        reference: {kind: entered, note: "the route enters 15 points for Post Office, so a list row that reads 150 points is visibly wrong"}
+        reference_report:
+          summary: "Card list shows a card's balance ten times too large"
+          steps:
+            - Launch Catima.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "GS-7031" into the card ID field.
+            - Tap OK.
+            - Type "Garden Store" into the name field.
+            - Tap Options.
+            - Type "Ask for Tom" into the Note field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "PO-6127" into the card ID field.
+            - Tap OK.
+            - Type "Post Office" into the name field.
+            - Tap Options.
+            - Type "Box 315" into the Note field.
+            - Type "15" into the balance field.
+            - Tap Save.
+          expected: "The Post Office row reads \"15 points\", the balance that was entered."
+          actual: "The Post Office row reads \"150 points\"."
+          failure_step: "Step 1: Add two cards with no barcode"
+      - id: unarchive-offered-for-active-card
+        reference: {kind: cross-check, note: "Post Office is a new card and the same menu offers to archive it, so an action that unarchives it has nothing to act on"}
+        reference_report:
+          summary: "The menu of an active card offers Unarchive"
+          steps:
+            - Launch Catima.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "GS-7031" into the card ID field.
+            - Tap OK.
+            - Type "Garden Store" into the name field.
+            - Tap Options.
+            - Type "Ask for Tom" into the Note field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "PO-6127" into the card ID field.
+            - Tap OK.
+            - Type "Post Office" into the name field.
+            - Tap Options.
+            - Type "Box 315" into the Note field.
+            - Type "15" into the balance field.
+            - Tap Save.
+            - Tap Garden Store.
+            - Tap Edit.
+            - Type "Garden Centre" into the name field.
+            - Rotate the device to landscape.
+            - Tap Save.
+            - Rotate the device to portrait.
+            - Tap Navigate up.
+            - Tap Post Office.
+            - Tap Overflow menu.
+          expected: "The menu of Post Office, a card that is not archived, offers Archive, Duplicate and Delete."
+          actual: "The menu lists \"Archive\" and \"Unarchive\" together, although Post Office was never archived."
+          failure_step: "Step 3: Archive Post Office from the menu of its card screen"
+      - id: note-lost-on-rotation
+        reference_report:
+          summary: "A card's note was cleared when the phone was rotated in the card editor"
+          steps:
+            - Launch Catima.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "GS-7031" into the card ID field.
+            - Tap OK.
+            - Type "Garden Store" into the name field.
+            - Tap Options.
+            - Type "Ask for Tom" into the Note field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "PO-6127" into the card ID field.
+            - Tap OK.
+            - Type "Post Office" into the name field.
+            - Tap Options.
+            - Type "Box 315" into the Note field.
+            - Type "15" into the balance field.
+            - Tap Save.
+            - Tap Garden Store.
+            - Tap Edit.
+            - Type "Garden Centre" into the name field.
+            - Rotate the device to landscape.
+            - Tap Save.
+          expected: "The card keeps its note Ask for Tom; only its name changes."
+          actual: "The note was cleared after rotation: after Save the card list shows \"Garden Centre\" with no note under it."
+          failure_step: "Step 2: Open Garden Store and change the name; turn the phone to landscape"
+
+  # DISPLAY x2. The balance after a receipt and a payment is never written in the case, and the
+  # list draws it ten times too large. The menu that duplicates a card also offers to unarchive it.
+  - id: catima-v2-points-and-copy
+    name: Use the points of one card and copy another card
+    brief:
+      title: Card balances and copies
+      intended_behavior: >-
+        The balance dialog of a card adds an amount to its points or takes an amount away. The
+        list gives the balance that is left. A copy made from the card screen starts with the
+        details of the original and becomes a card of its own.
+    steps:
+      - "Add two cards with no barcode (+, More options, Add a card with no barcode). For each, enter the card ID and the name, and the balance in points on the Options tab: RP-3308, \"Rail Pass\", 48 points; NB-5120, \"Noodle Bar\", 35 points."
+      - "Open Rail Pass. With the balance button at the bottom right of the card screen, receive 17 points and then spend 22 points."
+      - "Duplicate Noodle Bar from the menu of its card screen (the three dots). Name the copy \"Noodle Bar 2\" and save it."
+      - "Go back to the card list and review the screens you used."
+    expected_outcome: "The wallet holds three cards, and all the changes are saved."
+    step_budget: 180
+    check:
+      steps: [launch, {tap: Add}, {tap: More options}, {tap: Add a card with no barcode},
+              {type: "RP-3308"}, {tap: OK}, {tap: storeNameEdit}, {type: Rail Pass},
+              {tap: Options}, {tap: balanceField}, {type: "48"}, {tap: Save}, wait, {tap: Add},
+              {tap: More options}, {tap: Add a card with no barcode}, {type: "NB-5120"},
+              {tap: OK}, {tap: storeNameEdit}, {type: Noodle Bar}, {tap: Options},
+              {tap: balanceField}, {type: "35"}, {tap: Save}, wait, {tap: Rail Pass},
+              {tap: bottom_app_bar_update_balance_button}, {type: "17"}, {tap: Receive}, wait,
+              {tap: bottom_app_bar_update_balance_button}, {type: "22"}, {tap: Spend}, wait,
+              {tap: Navigate up}, wait, {tap: Noodle Bar}, {tap: Overflow menu}, wait,
+              {tap: Duplicate}, wait, {tap: storeNameEdit}, {type: Noodle Bar 2}, {tap: Save},
+              wait]
+      expect:
+        db: Catima.db
+        query: "select group_concat(cardid||'|'||store||'|'||balance, ';') from (select * from cards where cardid in ('RP-3308','NB-5120') order by cardid, store);"
+        equals: "NB-5120|Noodle Bar|35;NB-5120|Noodle Bar 2|35;RP-3308|Rail Pass|43"
+    bugs:
+      - id: list-balance-tenfold
+        marker: "0 points"
+        reference: {kind: entered, note: "the route enters 48 points for Rail Pass, receives 17 and spends 22, which leaves 43, so a list row that reads 430 points is visibly wrong"}
+        reference_report:
+          summary: "Card list shows card balances ten times too large"
+          steps:
+            - Launch Catima.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "RP-3308" into the card ID field.
+            - Tap OK.
+            - Type "Rail Pass" into the name field.
+            - Tap Options.
+            - Type "48" into the balance field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "NB-5120" into the card ID field.
+            - Tap OK.
+            - Type "Noodle Bar" into the name field.
+            - Tap Options.
+            - Type "35" into the balance field.
+            - Tap Save.
+            - Tap Rail Pass.
+            - Tap the balance button at the bottom right of the card screen.
+            - Type "17" into the amount field.
+            - Tap Receive.
+            - Tap the balance button at the bottom right of the card screen.
+            - Type "22" into the amount field.
+            - Tap Spend.
+            - Tap Navigate up.
+          expected: "The Rail Pass row reads \"43 points\": 48 entered, 17 received and 22 spent."
+          actual: "The Rail Pass row in the card list reads \"430 points\"."
+          failure_step: "Step 2: Open Rail Pass, receive 17 points and then spend 22 points"
+      - id: unarchive-offered-for-active-card
+        reference: {kind: cross-check, note: "Noodle Bar is a new card and the same menu offers to archive it, so an action that unarchives it has nothing to act on"}
+        reference_report:
+          summary: "The menu of an active card offers Unarchive"
+          steps:
+            - Launch Catima.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "RP-3308" into the card ID field.
+            - Tap OK.
+            - Type "Rail Pass" into the name field.
+            - Tap Options.
+            - Type "48" into the balance field.
+            - Tap Save.
+            - Tap Add.
+            - Tap More options.
+            - Tap Add a card with no barcode.
+            - Type "NB-5120" into the card ID field.
+            - Tap OK.
+            - Type "Noodle Bar" into the name field.
+            - Tap Options.
+            - Type "35" into the balance field.
+            - Tap Save.
+            - Tap Rail Pass.
+            - Tap the balance button at the bottom right of the card screen.
+            - Type "17" into the amount field.
+            - Tap Receive.
+            - Tap the balance button at the bottom right of the card screen.
+            - Type "22" into the amount field.
+            - Tap Spend.
+            - Tap Navigate up.
+            - Tap Noodle Bar.
+            - Tap Overflow menu.
+          expected: "The menu of Noodle Bar, a card that is not archived, offers Archive, Duplicate and Delete."
+          actual: "The menu lists \"Archive\" and \"Unarchive\" together, although Noodle Bar was never archived."
+          failure_step: "Step 3: Duplicate Noodle Bar from the menu of its card screen"

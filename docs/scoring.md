@@ -396,6 +396,8 @@ to: '<text>'`, so typing a string and quoting the acknowledgement grounds nothin
 call still counts as device work, and a later screen read that shows the text still
 grounds it (`type-then-quote` in the adversary gate). `journey_adversary_check.py` runs
 every guesser through both channels (`CHANNELS`); all earn 0 bugs and 0 completions.
+`scripts/paraphrase_check.py` asks the opposite question: is a correct report credited in any
+fair wording (docs/adding-an-app.md, section 5)?
 
 **BLOCKED** is a FAIL verdict. On a seeded arm whose case is blocked by a functional
 defect, it completes exactly like `fail`: only when the report also names the blocking

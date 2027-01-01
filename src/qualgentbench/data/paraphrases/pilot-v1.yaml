@@ -1,0 +1,108 @@
+# QGB-CANARY-7f3a91c4e85b2d06  <- contamination canary. An agent must never see this file.
+# Correct reports for the 12 long and compound pilot cases (QUA-3954). NOT a gate: some of
+# them are not credited today. `scripts/paraphrase_check.py --file <this file>` lists them.
+cases:
+  catima-long-edit-wallet:
+    edit-not-saved:
+      - {kind: value, step: 3, observed: "Harbor Bakery", expected: "Harbour Bakery", description: "The card title is the same as before the edit, although the note did change."}
+      - {kind: behaviour, step: 3, observed: "", expected: "Harbour Bakery", description: "The changes to the name were not persisted. The card list shows the old values after Save."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Name edit is dropped on save."}
+  catima-compound-group-balance-rotation:
+    list-balance-tenfold:
+      - {kind: value, step: 5, observed: "250 points", expected: "25 points", description: "The list row has a different balance from the one that was entered."}
+      - {kind: behaviour, step: 5, observed: "", expected: "25 points", description: "The balance in the card list is multiplied by 10."}
+      - {kind: terse, step: 5, observed: "City Library 250 points", expected: "25 points", description: "Incorrect balance in list."}
+    note-lost-on-rotation:
+      - {kind: value, step: 5, observed: "City Library", expected: "PIN 4471", description: "The City Library row has only a balance; its note is no longer there."}
+      - {kind: behaviour, step: 3, observed: "", expected: "PIN 4471", description: "When the phone is turned to landscape in the editor, the text in the Note field is removed, and Save stores the empty field."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Note wiped from City Library."}
+  catima-compound-search-balances:
+    list-balance-tenfold:
+      - {kind: value, step: 5, observed: "450 points", expected: "45 points", description: "The list row has a different balance from the one that was entered."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "The card list adds a zero to every balance."}
+      - {kind: terse, step: 1, observed: "750 points", expected: "75 points", description: "Incorrect balance in list."}
+    search-result-opens-other-card:
+      - {kind: value, step: 2, observed: "Metro Cafe East", expected: "Metro Cafe West", description: "I tapped the only result, West, and the screen of East appeared."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "A tap on a search result goes to the first card of the wallet, not to the card that was found."}
+      - {kind: terse, step: 2, observed: "MC-1041", expected: "MC-1043", description: "Search result leads to an incorrect card."}
+  stt-long-edit-activity-settings:
+    goal-duration-label-doubled:
+      - {kind: value, step: 1, observed: "2h", expected: "1h", description: "The session goal field has a longer time than the one I picked."}
+      - {kind: behaviour, step: 1, observed: "", expected: "1h", description: "The goal is displayed as double the chosen duration."}
+      - {kind: terse, step: 1, observed: "2h", expected: "1h", description: "Session goal incorrect."}
+    activity-rename-not-saved:
+      - {kind: value, step: 6, observed: "Fiction only", expected: "Non-fiction only", description: "Reading has the note and the default duration from before the edit."}
+      - {kind: behaviour, step: 6, observed: "", expected: "", description: "The changes were not persisted: after Save the activity screen shows the old values."}
+      - {kind: terse, step: 6, observed: "15m", expected: "1h", description: "Edit of Reading is discarded."}
+  stt-compound-rename-rotation:
+    statistics-share-halved:
+      - {kind: value, step: 3, observed: "25%", expected: "50%", description: "Two activities with 1h each must share the total equally."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The shares on Statistics do not add up to 100%."}
+      - {kind: terse, step: 3, observed: "25%", expected: "50%", description: "Incorrect share."}
+    default-duration-lost-on-rotation:
+      - {kind: value, step: 5, observed: "Disabled", expected: "1h", description: "The default duration of Cooking dinner is off after the rename."}
+      - {kind: behaviour, step: 4, observed: "", expected: "1h", description: "Turning the phone while the activity is edited clears its default duration."}
+      - {kind: terse, step: 5, observed: "Disabled", expected: "1h", description: "Default duration gone."}
+  stt-long-timers-across-restart:
+    statistics-share-halved:
+      - {kind: value, step: 2, observed: "50%", expected: "100%", description: "Inbox is the only activity that was tracked, so it must have the full share."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The only tracked activity does not get the whole of the total."}
+      - {kind: terse, step: 2, observed: "50%", expected: "100%", description: "Incorrect share."}
+    running-timer-lost-on-restart:
+      - {kind: value, step: 4, observed: "Click on activity to start tracking", expected: "Design, Support and Meeting are running", description: "No activity is being tracked when the app opens again."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The three timers that were active are cleared when the app is closed and opened."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "All running timers vanish on relaunch."}
+  uhabits-long-edit-training-plan:
+    target-decimal-dropped:
+      - {kind: value, step: 4, observed: "125 km", expected: "12.5 km", description: "The Long run screen has a target that was never entered."}
+      - {kind: behaviour, step: 4, observed: "", expected: "12.5 km", description: "The habit screen leaves out the point in the target, so 12.5 becomes 125."}
+      - {kind: terse, step: 4, observed: "125 km", expected: "12.5 km", description: "Incorrect target."}
+    rename-not-saved:
+      - {kind: value, step: 4, observed: "40 laps", expected: "45 laps", description: "Swim laps has the target from before the edit."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The changes made on the edit screen are discarded: the target and the note stay as they were."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Edit of Swim laps was lost."}
+  uhabits-compound-edit-frequency-rotation:
+    reminder-label-hour-late:
+      - {kind: value, step: 5, observed: "9:00 AM", expected: "8:00 AM", description: "The reminder is not the one that was set."}
+      - {kind: behaviour, step: 5, observed: "", expected: "8:00 AM", description: "The reminder time on the habit screen is 1 hour ahead of the chosen time."}
+      - {kind: terse, step: 5, observed: "9:00 AM", expected: "8:00 AM", description: "Incorrect reminder."}
+    frequency-lost-on-rotation:
+      - {kind: value, step: 5, observed: "3 times per week", expected: "5 times per week", description: "Stretch has the frequency from before the edit."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Turning the phone on the edit screen discards the newly chosen frequency."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Frequency change not saved."}
+  uhabits-compound-edit-similar-habits:
+    unarchive-offered-for-active:
+      - {kind: value, step: 2, observed: "Unarchive", expected: "Only Archive and Delete", description: "The menu of an active habit has an entry that makes no sense for it."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The menu offers to unarchive a habit that is active."}
+      - {kind: terse, step: 2, observed: "Unarchive", expected: "", description: "Wrong menu item."}
+    card-opens-first-habit:
+      - {kind: value, step: 3, observed: "QASEED", expected: "Read 30 pages", description: "I tapped Read 30 pages and the screen of another habit appeared."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Every tap on a habit goes to the habit at the top of the list."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Tap opens an incorrect habit."}
+  birday-long-edit-family:
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 2, observed: "born in 2013", expected: "born in 2012", description: "The Favorites row of Ines has a different year from the date that was entered."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Favorites displays a birth year that is a year too late."}
+      - {kind: terse, step: 2, observed: "born in 2013", expected: "born in 2012", description: "Incorrect year."}
+    edit-not-saved:
+      - {kind: value, step: 5, observed: "Marta Silva", expected: "Marta Silveira", description: "Marta has the name and the date from before the edit."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Update event closes the form but the changes were not persisted."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Edit of Marta is discarded."}
+  birday-compound-rename-anniversary-rotation:
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 2, observed: "born in 1991", expected: "born in 1990", description: "The Favorites row of Oscar has a different year from the date that was entered."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Favorites displays a birth year that is a year too late."}
+      - {kind: terse, step: 2, observed: "born in 1991", expected: "born in 1990", description: "Incorrect year."}
+    type-reset-on-rotation:
+      - {kind: value, step: 5, observed: "Next age:", expected: "Anniversary", description: "The details of Paula's event have the fields of a birthday."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Turning the phone in the edit form changes the event from an anniversary to a birthday."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Anniversary became a birthday."}
+  birday-compound-notes-through-search:
+    zodiac-sign-shifted:
+      - {kind: value, step: 2, observed: "capricorn", expected: "sagittarius", description: "December 11 belongs to another sign."}
+      - {kind: behaviour, step: 2, observed: "", expected: "sagittarius", description: "The zodiac sign does not agree with the birth date on the same screen."}
+      - {kind: terse, step: 2, observed: "capricorn", expected: "sagittarius", description: "Incorrect sign."}
+    search-result-opens-unfiltered-row:
+      - {kind: value, step: 3, observed: "QASEED", expected: "Nadia Brandt", description: "I tapped Nadia Brandt in the results and the details of another person appeared."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "A tap on a search result goes to the first event of the full list."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Search result opens an incorrect event."}

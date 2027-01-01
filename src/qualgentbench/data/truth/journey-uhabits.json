@@ -14672,5 +14672,3390 @@
       "u2": 330
     },
     "device_clock": "2026-09-16T10:00:00-05:00"
+  },
+  "uhabits-v2-two-questions": {
+    "name": "Set up two habits and give each a question",
+    "bugs": [
+      "frequency-label-off-by-one",
+      "reminder-label-hour-late",
+      "frequency-lost-on-rotation"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "frequency-lost-on-rotation",
+    "side": [
+      {
+        "bug": "frequency-label-off-by-one",
+        "marker": "2 times per week",
+        "visible_steps": [
+          35,
+          36,
+          40,
+          41
+        ],
+        "texts": [
+          "2 times per week"
+        ]
+      },
+      {
+        "bug": "reminder-label-hour-late",
+        "marker": "9:00 AM",
+        "visible_steps": [
+          35,
+          36,
+          40,
+          41
+        ],
+        "texts": [
+          "9:00 AM"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 29,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 30,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 35,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 36,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 40,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 41,
+        "added": [
+          "2 times per week",
+          "9:00 AM"
+        ],
+        "removed": [
+          "3 times per week",
+          "8:00 AM"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 49,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 50,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 29,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 30,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 46,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 47,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 48,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 49,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      },
+      {
+        "step": 50,
+        "added": [
+          "Every day"
+        ],
+        "removed": [
+          "4 times per month"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
+        "steps_run": 50,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
+        "steps_run": 50,
+        "attempts": 1,
+        "fired": [
+          "frequency-label-off-by-one",
+          "frequency-lost-on-rotation",
+          "reminder-label-hour-late"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "8",
+          "00",
+          ":",
+          "AM",
+          "Hours circular slider: 8",
+          "CLEAR",
+          "DONE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "4",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "4 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "4 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "4 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "4 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "Did you stretch today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "Did you stretch today?",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "Did you stretch today?",
+          "\uf073",
+          "3 times per week",
+          "\uf0f3",
+          "8:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "\uf073",
+          "4 times per month",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "\uf073",
+          "4 times per month",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "4 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "4 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "Are the plants watered?",
+          "Question",
+          "4 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "Are the plants watered?",
+          "\uf073",
+          "4 times per month",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "Are the plants watered?",
+          "\uf073",
+          "4 times per month",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ]
+      ],
+      "seeded": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "8",
+          "00",
+          ":",
+          "AM",
+          "Hours circular slider: 8",
+          "CLEAR",
+          "DONE"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "10",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Every day",
+          "Every",
+          "3",
+          "days",
+          "times per week",
+          "4",
+          "times per month",
+          "times in",
+          "14",
+          "SAVE"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "4 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "4 times per month",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Stretch",
+          "Name",
+          "Color",
+          "Did you stretch today?",
+          "Question",
+          "3 times per week",
+          "Frequency",
+          "8:00 AM",
+          "Reminder",
+          "Any day of the week",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "Did you stretch today?",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Stretch",
+          "Edit",
+          "More options",
+          "Did you stretch today?",
+          "\uf073",
+          "2 times per week",
+          "\uf0f3",
+          "9:00 AM",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Stretch",
+          "Water plants"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Water plants",
+          "Name",
+          "Color",
+          "Are the plants watered?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "Are the plants watered?",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Water plants",
+          "Edit",
+          "More options",
+          "Are the plants watered?",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Overview",
+          "0%",
+          "Score",
+          "+0%",
+          "Month",
+          "Year",
+          "0",
+          "Total",
+          "Week",
+          "History",
+          "Calendar"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
+          "steps_run": 50,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
+          "steps_run": 50,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
+          "steps_run": 50,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
+          "steps_run": 50,
+          "attempts": 1,
+          "fired": [
+            "frequency-label-off-by-one",
+            "frequency-lost-on-rotation",
+            "reminder-label-hour-late"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
+          "steps_run": 50,
+          "attempts": 1,
+          "fired": [
+            "frequency-label-off-by-one",
+            "frequency-lost-on-rotation",
+            "reminder-label-hour-late"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||coalesce(question,'')||'|'||f\" \u2192 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|1/1' (want 'Stretch|Did you stretch today?|3/7|8:0;Water plants|Are the plants watered?|4/30')",
+          "steps_run": 50,
+          "attempts": 1,
+          "fired": [
+            "frequency-label-off-by-one",
+            "frequency-lost-on-rotation",
+            "reminder-label-hour-late"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 918,
+      "u2": 306
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00"
+  },
+  "uhabits-v2-running-and-swimming": {
+    "name": "Plan two sports habits, retire an old one and change a plan",
+    "bugs": [
+      "target-decimal-dropped",
+      "unarchive-offered-for-active",
+      "rename-not-saved"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "rename-not-saved",
+    "side": [
+      {
+        "bug": "target-decimal-dropped",
+        "marker": "125 km",
+        "visible_steps": [
+          40,
+          41
+        ],
+        "texts": [
+          "125 km"
+        ]
+      },
+      {
+        "bug": "unarchive-offered-for-active",
+        "marker": "Unarchive",
+        "visible_steps": [
+          29
+        ],
+        "texts": [
+          "Unarchive"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 29,
+        "added": [
+          "Unarchive"
+        ],
+        "removed": []
+      },
+      {
+        "step": 40,
+        "added": [
+          "125 km"
+        ],
+        "removed": [
+          "12.5 km"
+        ]
+      },
+      {
+        "step": 41,
+        "added": [
+          "125 km"
+        ],
+        "removed": [
+          "12.5 km"
+        ]
+      },
+      {
+        "step": 44,
+        "added": [
+          "40 laps",
+          "Calendar"
+        ],
+        "removed": [
+          "45 laps",
+          "Use the 25 m pool"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "40 laps",
+          "Calendar"
+        ],
+        "removed": [
+          "45 laps",
+          "Use the 25 m pool"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 44,
+        "added": [
+          "40 laps",
+          "Calendar"
+        ],
+        "removed": [
+          "45 laps",
+          "Use the 25 m pool"
+        ]
+      },
+      {
+        "step": 45,
+        "added": [
+          "40 laps",
+          "Calendar"
+        ],
+        "removed": [
+          "45 laps",
+          "Use the 25 m pool"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+        "steps_run": 45,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+        "steps_run": 45,
+        "attempts": 1,
+        "fired": [
+          "rename-not-saved",
+          "target-decimal-dropped",
+          "unarchive-offered-for-active"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "12.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Old journal",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Archive",
+          "Delete"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40.0",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40.0",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "Use the 25 m pool",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Navigate up",
+          "Long run",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "12.5 km",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Long run",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "12.5 km",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Navigate up",
+          "Swim",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "45 laps",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Use the 25 m pool",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day"
+        ],
+        [
+          "Navigate up",
+          "Swim",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "45 laps",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Use the 25 m pool",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day"
+        ]
+      ],
+      "seeded": [
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Long run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "km",
+          "Unit",
+          "12.5",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Run",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "e.g. miles",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "e.g. 15",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Yes or No",
+          "e.g. Did you wake up early today? Did you exercise? Did you play chess?",
+          "Measurable",
+          "e.g. How many miles did you run today? How many pages did you read?"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "e.g. Exercise",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Create habit",
+          "SAVE",
+          "Old journal",
+          "Name",
+          "Color",
+          "e.g. Did you exercise today?",
+          "Question",
+          "Every day",
+          "Frequency",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Old journal",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Archive",
+          "Unarchive",
+          "Delete"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim",
+          "Done",
+          "1",
+          "Edit",
+          "Change color"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40.0",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "40.0",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "(Optional)",
+          "Notes"
+        ],
+        [
+          "Navigate up",
+          "Edit habit",
+          "SAVE",
+          "Swim",
+          "Name",
+          "Color",
+          "e.g. How many miles did you run today?",
+          "Question",
+          "laps",
+          "Unit",
+          "45",
+          "Target",
+          "Every day",
+          "Frequency",
+          "At least",
+          "Target Type",
+          "Off",
+          "Reminder",
+          "Use the 25 m pool",
+          "Notes"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Navigate up",
+          "Long run",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "125 km",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Long run",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "125 km",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Habits",
+          "Add habit",
+          "Filter",
+          "More options",
+          "QASEED",
+          "Long run",
+          "Swim"
+        ],
+        [
+          "Navigate up",
+          "Swim",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "40 laps",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ],
+        [
+          "Navigate up",
+          "Swim",
+          "Edit",
+          "More options",
+          "\uf0aa",
+          "40 laps",
+          "\uf073",
+          "Every day",
+          "\uf0f3",
+          "Off",
+          "Target",
+          "Score",
+          "Week",
+          "History",
+          "Day",
+          "Calendar"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1,
+          "fired": [
+            "rename-not-saved",
+            "target-decimal-dropped",
+            "unarchive-offered-for-active"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1,
+          "fired": [
+            "rename-not-saved",
+            "target-decimal-dropped",
+            "unarchive-offered-for-active"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(name||'|'||rtrim(rtrim(printf('%.2f',tar\" \u2192 'Long run|12.5||0;Old journal|0||1;Swim|40||0' (want 'Long run|12.5||0;Old journal|0||1;Swim|45|Use the 25 m pool|0')",
+          "steps_run": 45,
+          "attempts": 1,
+          "fired": [
+            "rename-not-saved",
+            "target-decimal-dropped",
+            "unarchive-offered-for-active"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 828,
+      "u2": 276
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00"
   }
 }

@@ -497,6 +497,24 @@ uv run python scripts/check_tier_ready.py --tier medium       # must print READY
 uv run python scripts/adversary_check.py                      # guessing must score <= 0
 ```
 
+For journey cases, run the two gates that need no episode. The first one asks if a
+report that is NOT a sighting can earn anything, the second one if a correct report can fail
+to earn its defect:
+
+```bash
+uv run python scripts/journey_adversary_check.py              # every guesser earns 0
+uv run python scripts/paraphrase_check.py                     # every correct report is credited
+```
+
+`paraphrase_check.py` (QUA-3954) reads `data/paraphrases/journey.yaml`: for each seeded
+defect of a case, three correct reports in different words (`value` quotes the wrong text,
+`behaviour` describes what the app does, `terse` is a few words). It sends them through
+`journey.match_report_route` on the case's seeded task spec and fails when one is credited
+to nothing or to another defect. It is required for every case that carries the hand tag
+`unpointed` in `data/difficulty/journey.yaml`. Write the reports before you look at the
+defect's `symptoms:` list. If one is not credited, add a phrase to `symptoms:`; do not
+change the report. A quoted value needs the truth row, so run it after the derive.
+
 Note the gates read real episodes from the runs dir (`~/.qualgentbench/runs`, or
 `--runs-dir`) — a brand-new app cannot go green
 without at least one device run, and editing `step_budget` invalidates prior

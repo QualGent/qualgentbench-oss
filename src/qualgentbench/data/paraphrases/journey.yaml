@@ -1,0 +1,154 @@
+# QGB-CANARY-7f3a91c4e85b2d06  <- contamination canary. An agent must never see this file.
+# Three correct reports per seeded defect, in different words: the gate of
+# `scripts/paraphrase_check.py` (QUA-3954). Write them the way a careful tester would,
+# before you look at the defect's symptom list. When one is not credited, fix the list or
+# the case's marker, never the report. Not part of the corpus hash; no scorer reads it.
+cases:
+  catima-v2-tidy-two-cards:
+    note-lost-on-rotation:
+      - {kind: value, step: 4, observed: "Garden Centre", expected: "Garden Centre with the note Ask for Tom", description: "The Garden Centre row shows only a balance. Its note is no longer there, and no step removed it."}
+      - {kind: behaviour, step: 2, observed: "Note", expected: "Ask for Tom", description: "When the phone is turned to landscape in the editor, the Note field becomes empty, and saving stores the card without its note."}
+      - {kind: terse, step: 4, observed: "", expected: "Ask for Tom", description: "Garden Centre's note was wiped."}
+    list-balance-tenfold:
+      - {kind: value, step: 1, observed: "150 points", expected: "15 points", description: "The balance on the card list is not the one I entered."}
+      - {kind: behaviour, step: 1, observed: "", expected: "15 points", description: "Balances in the card list are multiplied by 10 compared with what is stored on the card."}
+      - {kind: terse, step: 4, observed: "Post Office 150 points", expected: "15 points", description: "Incorrect balance."}
+    unarchive-offered-for-active-card:
+      - {kind: value, step: 3, observed: "Unarchive", expected: "Archive, Duplicate, Delete", description: "The menu of a card that is in use has an entry that belongs to archived cards."}
+      - {kind: behaviour, step: 3, observed: "Archive, Unarchive, Duplicate, Delete", expected: "", description: "Both opposite actions are offered at the same time for one card."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Unarchive action shown on an active card."}
+  catima-v2-points-and-copy:
+    list-balance-tenfold:
+      - {kind: value, step: 4, observed: "430 points", expected: "43 points", description: "Rail Pass must have 48 + 17 - 22 = 43 points left."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The home list inflates every balance by a factor of ten, while the balance dialog is right."}
+      - {kind: terse, step: 1, observed: "480 points", expected: "48 points", description: "An additional zero on the balance."}
+    unarchive-offered-for-active-card:
+      - {kind: value, step: 3, observed: "Unarchive", expected: "No such entry", description: "Noodle Bar is an active card, so this entry makes no sense."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The overflow menu lets the user unarchive a card that was never put in the archive."}
+      - {kind: terse, step: 3, observed: "Unarchive", expected: "", description: "Superfluous menu entry."}
+  stt-v2-cooking-dinner:
+    default-duration-lost-on-rotation:
+      - {kind: value, step: 4, observed: "Disabled", expected: "1h", description: "The default duration of Cooking is off after the phone was turned."}
+      - {kind: behaviour, step: 5, observed: "Cooking dinner", expected: "A finished record of 1h", description: "A tap on Cooking dinner now starts a running timer. It no longer adds a finished record, so its default duration was cleared by the rename."}
+      - {kind: terse, step: 5, observed: "", expected: "1h", description: "Default duration gone after rename."}
+    statistics-share-halved:
+      - {kind: value, step: 3, observed: "25%", expected: "50%", description: "Two activities with 1h each must split the total equally."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The percentages on Statistics do not add up to 100: together they make 50."}
+      - {kind: terse, step: 3, observed: "Cooking 1h 0m 25%", expected: "50%", description: "Incorrect share."}
+    new-activity-offers-archive:
+      - {kind: value, step: 1, observed: "Archive", expected: "Only the fields and SAVE", description: "The form for an activity that does not exist yet has this button."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "While a new activity is being created, the form already lets the user archive it."}
+      - {kind: terse, step: 1, observed: "Archive", expected: "", description: "Pointless button on the add form."}
+  stt-v2-reading-and-email:
+    activity-rename-not-saved:
+      - {kind: value, step: 5, observed: "15m", expected: "1h", description: "The second Reading record has the length from before the edit."}
+      - {kind: behaviour, step: 3, observed: "", expected: "1h", description: "The edited default duration was not persisted: the form closes, but the activity keeps its previous value."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Edit of Reading has no effect."}
+    new-activity-offers-archive:
+      - {kind: value, step: 1, observed: "Archive", expected: "No Archive", description: "Reading is not created yet, so there is nothing to put away."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "The add-activity screen displays an Archive icon before the activity exists."}
+      - {kind: terse, step: 1, observed: "Archive", expected: "", description: "Unexpected control on a new activity."}
+  stt-v2-drawing-and-errands:
+    statistics-share-halved:
+      - {kind: value, step: 4, observed: "40%", expected: "80%", description: "Drawing has 60 of the 75 minutes."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The shares do not sum to 100%, although only two activities were tracked."}
+      - {kind: terse, step: 4, observed: "10%", expected: "20%", description: "Errands share too low."}
+    goal-duration-label-doubled:
+      - {kind: value, step: 2, observed: "2h", expected: "1h", description: "I picked 1h, and the goal field has another time."}
+      - {kind: behaviour, step: 2, observed: "", expected: "1h", description: "The session goal is displayed as double the time that was chosen."}
+      - {kind: terse, step: 2, observed: "Duration 2h", expected: "1h", description: "Incorrect goal."}
+    new-activity-offers-archive:
+      - {kind: value, step: 1, observed: "Archive", expected: "No Archive", description: "An activity that was never saved cannot be archived."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "The new activity form offers an archive action although nothing was created."}
+      - {kind: terse, step: 2, observed: "Archive", expected: "", description: "Should be hidden for new items."}
+  stt-v2-third-activity:
+    running-timer-lost-on-restart:
+      - {kind: value, step: 3, observed: "Click on activity to start tracking", expected: "Support and Design are running", description: "No activity is being tracked after the app is opened again."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Timers that were active when the app was closed are cleared. No record is kept for them."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Running timers vanish on relaunch."}
+    goal-duration-label-doubled:
+      - {kind: value, step: 1, observed: "2h", expected: "1h", description: "The Session goal field does not have the value I selected."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "After a goal of one hour is set, the form shows two times that value."}
+      - {kind: terse, step: 1, observed: "2h", expected: "1h", description: "Goal mismatch."}
+    new-activity-offers-archive:
+      - {kind: value, step: 1, observed: "Archive", expected: "No Archive", description: "Support is still being created."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "An Archive option appears on the screen where Meeting is being added."}
+      - {kind: terse, step: 1, observed: "Archive", expected: "", description: "Button makes no sense here."}
+  uhabits-v2-two-questions:
+    frequency-lost-on-rotation:
+      - {kind: value, step: 4, observed: "Every day", expected: "4 times per month", description: "Water plants does not have the frequency that I picked."}
+      - {kind: behaviour, step: 2, observed: "", expected: "4 times per month", description: "Turning the phone in the habit editor discards the frequency that was just chosen."}
+      - {kind: terse, step: 4, observed: "", expected: "4 times per month", description: "Frequency of Water plants went back to daily."}
+    frequency-label-off-by-one:
+      - {kind: value, step: 3, observed: "2 times per week", expected: "3 times per week", description: "The subtitle of Stretch does not agree with the editor."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The weekly count on the habit screen is one lower than the value in the editor."}
+      - {kind: terse, step: 3, observed: "2 times per week", expected: "3 times per week", description: "Incorrect frequency."}
+    reminder-label-hour-late:
+      - {kind: value, step: 3, observed: "9:00 AM", expected: "8:00 AM", description: "The reminder of Stretch is not the one I accepted."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The habit screen displays the reminder 1 hour later than the editor does."}
+      - {kind: terse, step: 3, observed: "9:00 AM", expected: "8:00 AM", description: "Incorrect reminder."}
+  uhabits-v2-running-and-swimming:
+    rename-not-saved:
+      - {kind: value, step: 4, observed: "40 laps", expected: "45 laps", description: "Swim has the target from before the edit."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The new target and the note were not persisted. The editor closes, but the habit keeps its previous values."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Swim edit discarded."}
+    target-decimal-dropped:
+      - {kind: value, step: 4, observed: "125 km", expected: "12.5 km", description: "Long run has a target that nobody entered."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The habit screen leaves out the dot in the target, so the distance is ten times as long."}
+      - {kind: terse, step: 4, observed: "125 km", expected: "12.5 km", description: "Incorrect target."}
+    unarchive-offered-for-active:
+      - {kind: value, step: 2, observed: "Unarchive", expected: "Archive and Delete", description: "Old journal is in use, so this entry makes no sense."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The selection menu lets the user unarchive a habit that is still active."}
+      - {kind: terse, step: 2, observed: "Unarchive", expected: "", description: "Superfluous menu entry."}
+  uhabits-v2-notes-for-habits:
+    frequency-label-off-by-one:
+      - {kind: value, step: 5, observed: "2 times per week", expected: "3 times per week", description: "I set three, and the habit screen has another number."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The screen of Stretch shows one time fewer per week than was set."}
+      - {kind: terse, step: 5, observed: "2 times per week", expected: "3 times per week", description: "Frequency mismatch."}
+    reminder-label-hour-late:
+      - {kind: value, step: 5, observed: "9:00 AM", expected: "8:00 AM", description: "The time beside the bell is not the time that was set."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The reminder on the habit screen is an hour ahead of the one in the editor."}
+      - {kind: terse, step: 5, observed: "9:00 AM", expected: "8:00 AM", description: "Reminder mismatch."}
+    target-decimal-dropped:
+      - {kind: value, step: 4, observed: "75 mi", expected: "7.5 mi", description: "The target of Cycle is not the one I typed."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The fraction of the target is lost on the habit screen: the period between the digits is missing."}
+      - {kind: terse, step: 4, observed: "75 mi", expected: "7.5 mi", description: "Incorrect target."}
+    unarchive-offered-for-active:
+      - {kind: value, step: 3, observed: "Unarchive", expected: "Archive and Delete", description: "The habit was only just created."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Archive and Unarchive are both available for the same habit."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Unarchive shown for an active habit."}
+  birday-v2-new-last-name:
+    type-reset-on-rotation:
+      - {kind: value, step: 4, observed: "Birth date", expected: "Anniversary", description: "The details of Iris have the fields of a birthday."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Turning the phone in the edit form changes the event from an anniversary to a birthday."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Iris's anniversary became a birthday."}
+    zodiac-sign-shifted:
+      - {kind: value, step: 1, observed: "capricorn", expected: "sagittarius", description: "December 11 belongs to another sign."}
+      - {kind: behaviour, step: 1, observed: "", expected: "sagittarius", description: "The zodiac sign of Felix does not agree with the birth date on the same screen."}
+      - {kind: terse, step: 1, observed: "Zodiac sign: capricorn", expected: "sagittarius", description: "Incorrect sign."}
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 2, observed: "born in 1993", expected: "born in 1992", description: "The event list says May 30, 1992 for Elena Rossi."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Favorites displays a birth year that is a year too late."}
+      - {kind: terse, step: 2, observed: "Years: 34▶35, born in 1993", expected: "born in 1992", description: "Incorrect year."}
+  birday-v2-new-friend:
+    zodiac-sign-shifted:
+      - {kind: value, step: 2, observed: "taurus", expected: "aries", description: "A person born on April 12 has another sign."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The details show the next zodiac sign, not the one for the date that was entered."}
+      - {kind: terse, step: 2, observed: "taurus", expected: "aries", description: "Zodiac mismatch."}
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 3, observed: "born in 1986", expected: "born in 1985", description: "I entered 1985 for Marta."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The birth year in Favorites does not match the date of the event."}
+      - {kind: terse, step: 3, observed: "born in 1986", expected: "born in 1985", description: "Year is off."}
+  birday-v2-correct-a-year:
+    edit-not-saved:
+      - {kind: value, step: 3, observed: "January 21, 1975 - 51▶52 years", expected: "January 21, 1957", description: "David Okafor has the date from before the edit."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Update event closes the form, but the new date was not persisted."}
+      - {kind: terse, step: 3, observed: "", expected: "1957", description: "Date correction discarded."}
+    zodiac-sign-shifted:
+      - {kind: value, step: 2, observed: "pisces", expected: "aquarius", description: "January 21 belongs to another sign."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The zodiac sign of David does not fit his birth date."}
+      - {kind: terse, step: 2, observed: "pisces", expected: "aquarius", description: "Incorrect sign."}
+    favorite-born-year-off-by-one:
+      - {kind: value, step: 1, observed: "born in 1993", expected: "born in 1992", description: "Her row in the event list has 1992."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "The Favorites screen adds a year to the birth year of Elena Rossi."}
+      - {kind: terse, step: 1, observed: "born in 1993", expected: "born in 1992", description: "Birth year mismatch."}
