@@ -1656,7 +1656,12 @@ route (class must match AND a measured string must be quoted; the class alone cr
 nothing, `class-spray` in the adversary check). Since scorer v16 (QUA-3892) the string may be in
 `location`, `observed` or `expected` and the route is tried first, but the defect is always
 the one scorer v15's order names (`journey._text_route`), so only routes move to
-`structured` (docs/scoring.md, "The structured route, tried first"). A report without the
+`structured` (docs/scoring.md, "The structured route, tried first"). **Scorer v17
+(QUA-3956)**, for cases with several defects: a report is credited for every active defect it
+quotes with a claim of its own (`journey.also_matches`, `reports[].also_matched`), a report
+that fits a missed defect is no longer a consequence of a found one, and a grounded echo text
+quoted inside a sentence counts (route `quoted_echo`); docs/scoring.md, "Several defects in
+one case". A report without the
 fields scores exactly as before (docs/scoring.md, "Brief 5"). **v6** (QUA-3888) names the
 absolute workspace and `<ws>/findings.yaml` in the same shared section and asks the agent to
 use that exact path and not list or search the folders above it (`journey.brief(...,

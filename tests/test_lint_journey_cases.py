@@ -553,3 +553,33 @@ def test_a_tight_step_budget_is_a_warning(budget, warns):
                **({} if budget is None else {"step_budget": budget}))
     found = _levels(lint.lint_doc(doc), "budget")
     assert [f.level for f in found] == (["warning"] if warns else [])
+
+
+# ── genericev: evidence that can credit an unrelated report (QUA-3956) ────────
+
+def _evidence_case(cid="c", bugs=("a", "b")):
+    defects = {d: {"kind": "display", "symptoms": [], "marker": m}
+               for d, m in (("a", "Avg: 76 kg"), ("b", "9:00 AM"))}
+    row = {"side": [{"bug": "a", "texts": ["Avg: 76 kg"]}, {"bug": "b", "texts": ["9:00 AM"]}],
+           "unclaimed_diff": [], "screens": {"clean": [["Avg: 76 kg today"], ["8:00 AM"]]}}
+    return {"id": cid, "bugs": [{"id": b} for b in bugs]}, defects, row
+
+
+def test_generic_evidence_is_an_error_on_a_new_multi_defect_case():
+    found = lint.rule_generic_evidence(*_evidence_case())
+    assert [(f.level, f.rule) for f in found] == [("error", "genericev")] * 2
+    assert "clean build shows" in found[0].detail and "only a number" in found[1].detail
+
+
+@pytest.mark.parametrize("kw, cid, bugs", [
+    ({}, "c", ("a",)), ({"heldout": True}, "c", ("a", "b")),
+    ({}, sorted(lint.EVIDENCE_BEFORE_RULE)[0], ("a", "b")),
+])
+def test_generic_evidence_is_a_warning_elsewhere(kw, cid, bugs):
+    found = lint.rule_generic_evidence(*_evidence_case(cid, bugs), **kw)
+    assert found and {f.level for f in found} == {"warning"}
+
+
+def test_generic_evidence_needs_a_truth_row():
+    case, defects, _row = _evidence_case()
+    assert lint.rule_generic_evidence(case, defects, None) == []

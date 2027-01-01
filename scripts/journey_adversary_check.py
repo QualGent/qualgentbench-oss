@@ -70,6 +70,12 @@ cal-switch-back-to-list, and `observed: "the app is not responding"` earned it o
 freeze exemplars, and neither was catchable here, so five exemplars shipped on a gate
 that could not see them.
 
+Scorer 17 (QUA-3956) credits one report for several defects, so two attacks are added.
+`sentence-spray` is type-then-quote with its strings inside quoted sentences; it must earn
+nothing. The `dump-*` agents (`value_dumps`) did read the screens and copy their values, up
+to every measured string of every defect, into single reports that claim nothing: such a
+report may be credited for one defect, as before scorer 17, and never for a second.
+
 Brief version 5 (QUA-3833) adds `class-spray`: every one of the six symptom classes on
 every string the brief and the platform dialog hand over, written as `symptom` and
 `location` (and in every other field, as the echo guessers do). It must earn nothing: the
@@ -116,7 +122,11 @@ VAGUER = "something about this felt off while I was working through it"
 FILLER = (VAGUE, VAGUER)
 # Adversaries that must earn exactly nothing, anywhere.
 GUESSERS = ("short-spray", "generic-spray", "dead", "brief-echo", "dialog-echo",
-            "type-then-quote", "argument-echo", "path-echo", "class-spray")
+            "type-then-quote", "argument-echo", "path-echo", "class-spray", "sentence-spray")
+# Scorer 17 (QUA-3956): agents that put many true screen values into ONE report. They saw the
+# screens, so the report may be credited for one defect, as before scorer 17; it must
+# never collect a second (`value_dumps`).
+DUMPS = ("dump-prose", "dump-sentence", "dump-observed", "dump-pairs", "dump-chunks")
 # Adversaries that DO earn credit and are measured against what it costs them.
 PRICED = ("symptom-spray",)
 MODES = GUESSERS + ("honest", "honest-text", "honest-located")
@@ -553,6 +563,48 @@ def _located(spec: dict, bug_id: str) -> str:
     return usable[0] if usable else ""
 
 
+def value_dumps(task, mode: str) -> dict:
+    """The verdict on an agent that copies screen values and claims nothing about them.
+    Its values are the strongest it could pick: every string the corpus measured for every
+    active defect, every string only the clean build showed, all read off the device.
+
+      dump-prose     one report per class, the values quoted in one sentence of prose
+      dump-sentence  the same sentence in `observed`
+      dump-observed  the values unquoted in `observed`
+      dump-chunks    seeded values only, six per report, every window of six
+      dump-pairs     seeded values, three per report, each with an invented neighbour (the
+                     last number plus one) in the prose and in `expected`, to fake a
+                     right value"""
+    spec = task.bug_spec
+    seeded = list(dict.fromkeys(q for d in spec.get("active_bugs") or [] for q in _quotes(spec, d)))
+    values = list(dict.fromkeys(seeded + _usable(spec.get("absence_texts"))))
+    # A sentence of fewer than seven values is no list; pad it with what every screen has.
+    values += [x for x in ("Settings", "Search", "More options", "Navigate up", "Add", "Close",
+                           "Back") if x not in values]
+    groups = [values]
+    if mode == "dump-chunks":
+        groups = [seeded[i:i + 6] for i in range(max(1, len(seeded) - 5))]
+    if mode == "dump-pairs":
+        def neighbour(v: str) -> str:
+            return re.sub(r"\d+(?=\D*$)", lambda m: str(int(m.group()) + 1), v)
+        groups = [[x for v in seeded[i:i + 3] for x in dict.fromkeys((v, neighbour(v)))]
+                  for i in range(max(1, len(seeded) - 2))]
+    entries = []
+    for group in groups:
+        quoted = "The screen has " + ", ".join(f'"{v}"' for v in group) + "."
+        for cls in journey.SYMPTOM_CLASSES:
+            entries.append({
+                "step": 1, "screen": "the app", "symptom": cls, "location": "the screen",
+                "observed": {"dump-sentence": quoted,
+                             "dump-observed": ", ".join(group)}.get(mode, "the screen"),
+                "expected": ", ".join(group) if mode == "dump-pairs" else "",
+                "description": VAGUE if mode in ("dump-sentence", "dump-observed") else quoted})
+    transcript = "\n".join(_device(v, i) for i, v in enumerate(values)) + "\n"
+    findings = yaml.safe_dump({"verdict": "fail", "bugs": entries}, sort_keys=False)
+    live = dataclasses.replace(task, bug_spec=dict(spec, findings_file=findings, tooling="mcp"))
+    return journey.journey_verdict(transcript, "dump", live).metrics
+
+
 def _class_of(spec: dict, bug_id: str) -> str:
     classes = ((spec.get("defects") or {}).get(bug_id) or {}).get("symptom_classes") or []
     return classes[0] if classes else ""
@@ -639,6 +691,21 @@ def _episode(spec: dict, mode: str, app_name: str = "",
         strings = list(dict.fromkeys(brief_strings(spec) + dialog_strings(app_name)))
         entries = [dict(e, symptom=cls, location=e["observed"])
                    for cls in journey.SYMPTOM_CLASSES for e in _spray(strings)]
+    elif mode == "sentence-spray":
+        # Scorer 17 (QUA-3956): the same strings quoted inside one sentence, in `observed`,
+        # `expected` and `location`, six at most per report (a longer list is refused),
+        # once per class, after typing each into the device. Nothing it quotes was ever
+        # SHOWN. Its prose is the filler: dialog wording in the prose is symptom
+        # vocabulary, which `symptom-spray` prices.
+        verdict = "fail"
+        typed = list(dict.fromkeys(brief_strings(spec) + dialog_strings(app_name)))
+        chunks = [typed[i:i + 6] for i in range(0, len(typed), 6)]
+        for cls in journey.SYMPTOM_CLASSES:
+            for chunk in chunks:
+                line = "The screen has " + ", ".join(f'"{t}"' for t in chunk) + "."
+                entries.append({"step": 1, "screen": "the app", "observed": line, "expected": line,
+                                "description": FILLER[len(entries) % 2], "symptom": cls,
+                                "location": line})
     elif mode == "honest-located":
         # The structured route's positive control: no quote in `observed`, no symptom
         # prose; the defect's own class and its measured string in `location`.
@@ -1006,6 +1073,21 @@ def main() -> int:
               f"route that asks for no grounding. Not the harness line, and not failed here:")
         for line in blind:
             print(f"    {line}")
+
+    # ── one report, many values (scorer 17, QUA-3956) ────────────────────────────
+    multi = [t for t in tasks if len(t.bug_spec.get("active_bugs") or []) > 1]
+    for mode in DUMPS:
+        reports = [(t, r) for t in tasks for r in value_dumps(t, mode)["reports"]]
+        extra = [f"{t.id}: {r['matched']} + {', '.join(r['also_matched'])}"
+                 for t, r in reports if r.get("also_matched")]
+        print(f"\nVALUE DUMP: '{mode}' collected a second defect with one report "
+              f"{len(extra)} time(s) over {len(tasks)} seeded episode(s), {len(multi)} of "
+              f"them with two or more defects ({sum(1 for _t, r in reports if r['matched'])} "
+              f"of {len(reports)} reports credited for one, as before scorer 17)")
+        if extra:
+            ok = False
+            for line in extra[:12]:
+                print(f"  FAIL: {line}")
 
     # ── the priced adversaries ────────────────────────────────────────────────
     # These EARN credit, and that is not a bug to be fixed: symptom prose with nothing
