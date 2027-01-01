@@ -118,7 +118,7 @@ defects:
     origin: seeded-2027
     defect_type: derived-value
     symptom_class: wrong_value
-    marker: "$ 59.00"
+    marker: "$ 142.00"
     symptoms: ["Cash Accounts total", "group total", "total of Cash Accounts",
                "sum of the accounts", "total does not match", "does not add up",
                "negative balance", "added instead of subtracted", "instead of subtracting",
@@ -554,7 +554,7 @@ test_cases:
               wait, {tap: "Savings"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
               {tap: "tableRowAmount"}, {tap: "buttonKeyNum1"}, {tap: "buttonKeyNum2"},
               {tap: "Save"}, {tap: "Save"}, wait, {press: back}, wait, {tap: "Open"}, wait,
-              {tap: "Manage"}, wait, {tap: "Payees"}, wait, {tap: "Grocer"}, wait,
+              {tap: "Entities"}, wait, {tap: "Payees"}, wait, {tap: "Grocer"}, wait,
               {tap: "View transactions"}, wait]
       expect:
         db: qgb.mmb
@@ -589,46 +589,6 @@ test_cases:
           expected: "The first withdrawal of 35.00 keeps its own category, \"Food\"; only the second one is Magazines."
           actual: "Both transactions in the Checking list now show \"Leisure:Magazines\". The category of the first withdrawal was overwritten when the second one was saved."
           failure_step: "Step 2: In Checking, record a second withdrawal for Grocer"
-      - id: group-total-adds-overdraft
-        reference: {kind: cross-check, note: "the two account balances stand directly under the group total, and the Summary line under them has the right sum"}
-        reference_report:
-          summary: "The Cash Accounts total adds the overdrawn Savings balance"
-          steps:
-            - Launch Money Manager Ex.
-            - Tap Checking.
-            - Tap the + button.
-            - Tap Payee.
-            - Tap Grocer.
-            - Tap the amount.
-            - Tap 3 on the keypad.
-            - Tap 5 on the keypad.
-            - Tap Save.
-            - Tap Save.
-            - Tap the + button.
-            - Tap Payee.
-            - Tap Grocer.
-            - Tap the category.
-            - Tap Leisure.
-            - Tap Magazines.
-            - Tap the amount.
-            - Tap 1 on the keypad.
-            - Tap 8 on the keypad.
-            - Tap Save.
-            - Tap Save.
-            - Press the back button.
-            - Tap Savings.
-            - Tap the + button.
-            - Tap Payee.
-            - Tap Grocer.
-            - Tap the amount.
-            - Tap 1 on the keypad.
-            - Tap 2 on the keypad.
-            - Tap Save.
-            - Tap Save.
-            - Press the back button.
-          expected: "With Checking at $ 47.00 and Savings at $ -12.00 the Cash Accounts total is $ 35.00, as in the Summary line."
-          actual: "The Cash Accounts total is \"$ 59.00\": the negative balance was added instead of subtracted."
-          failure_step: "Step 4: On the home screen, look over the accounts"
       - id: search-total-skips-last
         reference: {kind: cross-check, note: "the three amounts stand above the total, which also names their number"}
         reference_report:
@@ -667,7 +627,7 @@ test_cases:
             - Tap Save.
             - Press the back button.
             - Tap the menu button.
-            - Tap Manage.
+            - Tap Entities.
             - Tap Payees.
             - Tap Grocer.
             - Tap View transactions.
@@ -688,6 +648,7 @@ test_cases:
       - "Record another withdrawal for Grocer, 15, with the status Void, because the purchase was cancelled."
       - "On the home screen, look over the accounts and the summary of the month."
     expected_outcome: "Checking has the three transactions, and only the statuses named in the steps were set."
+    not_evidence: ["\\$ (22|37)\\.00"]
     step_budget: 164
     check:
       steps: [launch, {tap: "Checking"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
@@ -883,6 +844,7 @@ test_cases:
       - "You bought something at Grocer again. Duplicate the withdrawal of 30 from the list, change the amount of the copy to 45 and save it."
       - "On the home screen, look over the accounts and the summary of the month."
     expected_outcome: "Checking has a transaction for each purchase that was really made."
+    not_evidence: ["\\$ -?(25|30|55)\\.00", "\\$ -(57|75)\\.00"]
     step_budget: 164
     check:
       steps: [launch, {tap: "Checking"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
@@ -1032,3 +994,73 @@ test_cases:
           expected: "After two skipped months the next occurrence is on November 16, 61 days from today."
           actual: "The next occurrence is on November 15, \"60 days remaining\": it came a day early."
           failure_step: "Step 2: The subscription is paused for two months"
+
+  - id: mmex-v3-overdrawn-savings
+    name: Record a week in which Savings is overdrawn
+    brief:
+      title: Account groups
+      intended_behavior: >-
+        The home screen lists the accounts in groups. Each group has a total, and a summary
+        line adds up all groups. The balance of an account can be negative.
+    steps:
+      - "In Savings, record a deposit of 20 from Grocer."
+      - "In Savings, record a withdrawal of 32 for Grocer, so that the account is overdrawn."
+      - "In Checking, record a deposit of 30 from Grocer."
+      - "On the home screen, look over the accounts."
+    expected_outcome: "Savings lists a deposit of 20.00 and a withdrawal of 32.00, and Checking lists a deposit of 30.00."
+    step_budget: 156
+    check:
+      steps: [launch, {tap: "Savings"}, {tap: "fab"}, {tap: "Payee"}, {tap: "Grocer"}, wait,
+              {tap: "depositButton"}, {tap: "tableRowAmount"}, {tap: "buttonKeyNum2"},
+              {tap: "buttonKeyNum0"}, {tap: "Save"}, {tap: "Save"}, wait, {tap: "fab"},
+              {tap: "Payee"}, {tap: "Grocer"}, wait, {tap: "tableRowAmount"},
+              {tap: "buttonKeyNum3"}, {tap: "buttonKeyNum2"}, {tap: "Save"}, {tap: "Save"},
+              wait, {press: back}, wait, {tap: "Checking"}, {tap: "fab"}, {tap: "Payee"},
+              {tap: "Grocer"}, wait, {tap: "depositButton"}, {tap: "tableRowAmount"},
+              {tap: "buttonKeyNum3"}, {tap: "buttonKeyNum0"}, {tap: "Save"}, {tap: "Save"},
+              wait, {press: back}, wait]
+      expect:
+        db: qgb.mmb
+        query: "select group_concat(x,';') from (select a.ACCOUNTNAME||' '||t.TRANSCODE||' '||cast(t.TRANSAMOUNT as integer) as x from CHECKINGACCOUNT_V1 t join ACCOUNTLIST_V1 a on a.ACCOUNTID=t.ACCOUNTID order by t.TRANSAMOUNT);"
+        equals: "Savings Deposit 20;Checking Deposit 30;Savings Withdrawal 32"
+    bugs:
+      - id: group-total-adds-overdraft
+        marker: "$ 142.00"
+        reference: {kind: cross-check, note: "the two account balances stand directly under the group total, and the Summary line under them has the right sum"}
+        reference_report:
+          summary: "The Cash Accounts total adds the overdrawn Savings balance"
+          steps:
+            - Launch Money Manager Ex.
+            - Tap Savings.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap Deposit.
+            - Tap the amount.
+            - Tap 2 on the keypad.
+            - Tap 0 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap the amount.
+            - Tap 3 on the keypad.
+            - Tap 2 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press the back button.
+            - Tap Checking.
+            - Tap the + button.
+            - Tap Payee.
+            - Tap Grocer.
+            - Tap Deposit.
+            - Tap the amount.
+            - Tap 3 on the keypad.
+            - Tap 0 on the keypad.
+            - Tap Save.
+            - Tap Save.
+            - Press the back button.
+          expected: "With Checking at $ 130.00 and Savings at $ -12.00 the Cash Accounts total is $ 118.00, as in the Summary line."
+          actual: "The Cash Accounts total is \"$ 142.00\": the negative balance was added instead of subtracted."
+          failure_step: "Step 4: On the home screen, look over the accounts"

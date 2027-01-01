@@ -86,8 +86,8 @@ def test_the_real_corpus_has_a_neutral_brief_on_every_public_case():
     # + uhabits' 12 (QUA-3456) + markor's 12 (QUA-3457) + catima's 12 (QUA-3458)
     # + simpletimetracker's 12 (QUA-3459) + birday's 12 (QUA-3460)
     # + 12 long and compound pilot cases on four of those apps (QUA-3954)
-    # + 15 hard-type cases on Money Manager Ex, Tasks.org and MedTimer (QUA-3958)
-    assert n == 178, n
+    # + 16 hard-type cases on Money Manager Ex, Tasks.org and MedTimer (QUA-3958)
+    assert n == 179, n
 
 
 def test_the_real_positive_control_subset_is_valid_and_canary_covered():

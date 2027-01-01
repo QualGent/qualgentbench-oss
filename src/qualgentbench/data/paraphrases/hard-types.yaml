@@ -7,10 +7,6 @@ cases:
       - {kind: value, step: 2, observed: "Leisure:Magazines", expected: "Food", description: "The withdrawal of 35.00 was saved with Food, and the Checking list now shows Magazines for it. Saving the second purchase changed the category of the first one."}
       - {kind: behaviour, step: 2, observed: "", expected: "", description: "When I save a transaction with a different category, the app also changes the category of an earlier transaction of the same payee."}
       - {kind: terse, step: 2, observed: "", expected: "Food", description: "First withdrawal lost its category."}
-    group-total-adds-overdraft:
-      - {kind: value, step: 4, observed: "$ 59.00", expected: "$ 35.00", description: "Cash Accounts is not the sum of 47.00 and -12.00."}
-      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The header of the account group treats the negative balance of Savings as positive, so the group total does not match the Summary line."}
-      - {kind: terse, step: 4, observed: "Cash Accounts $ 59.00", expected: "$ 35.00", description: "Incorrect sum."}
     search-total-skips-last:
       - {kind: value, step: 5, observed: "3 records, $ -30.00", expected: "3 records, $ -65.00", description: "35 + 18 + 12 is 65."}
       - {kind: behaviour, step: 5, observed: "", expected: "", description: "The total under the list of Grocer's transactions leaves out one of the three withdrawals."}
@@ -47,6 +43,11 @@ cases:
       - {kind: value, step: 2, observed: "60 days remaining", expected: "61 days remaining", description: "The next payment is on November 15, and a monthly payment of the 16th must stay on the 16th."}
       - {kind: behaviour, step: 2, observed: "", expected: "", description: "Skipping an occurrence adds 30 days, not one month, so the payment does not stay on the same day of the month."}
       - {kind: terse, step: 2, observed: "15 Nov 2026", expected: "16 Nov 2026", description: "One day early."}
+  mmex-v3-overdrawn-savings:
+    group-total-adds-overdraft:
+      - {kind: value, step: 4, observed: "$ 142.00", expected: "$ 118.00", description: "Cash Accounts is not the sum of 130.00 and -12.00."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The header of the account group treats the negative balance of Savings as positive, so the group total does not match the Summary line."}
+      - {kind: terse, step: 4, observed: "Cash Accounts $ 142.00", expected: "$ 118.00", description: "Incorrect sum."}
   tasks-v3-second-trip:
     copy-takes-subtasks:
       - {kind: value, step: 4, observed: "", expected: "Passport, Chargers", description: "Pack for trip no longer has Passport and Chargers. They are only under the copy."}

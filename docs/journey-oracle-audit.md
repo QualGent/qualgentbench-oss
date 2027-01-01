@@ -666,7 +666,7 @@ it from repeating `intended_behavior`); the route, oracle and marker are unchang
 step text does not contain the marker (`journey.echo_haystack`). The lint's
 `reference` rule now fails a `stated` note that names no step or expected outcome.
 
-## Hard-type defect cases (15 cases, QUA-3958, epic QUA-3950, audited at authoring 2027-01-01)
+## Hard-type defect cases (16 cases, QUA-3958, epic QUA-3950, audited at authoring 2027-01-01)
 
 Paid pilots showed that the defect type decides the difficulty: a weak model compares every
 value with what it typed, and misses what it did not touch. These cases carry 27 new defects of
@@ -683,6 +683,7 @@ length, and at least 40.
 | mmex-v3-bank-statement | the status is the only later change | amount, day (today or yesterday) and status of every transaction | matches; the seeded rotation stores today | — |
 | mmex-v3-same-purchase-again | one transaction per purchase really made | amounts of the transactions that are not deleted | matches; the seeded build stores 45 only | — |
 | mmex-v3-monthly-subscription | one scheduled withdrawal of 20.00, nothing in Checking | count, amount, monthly and more than 50 days ahead; no transaction | matches on both arms (display defect only) | — |
+| mmex-v3-overdrawn-savings | the three transactions in their accounts | account, type and amount of every transaction | matches on both arms (display defect only). Alone on its case: the right total is also in the Summary line, so the wrong one never replaces a text of the screen | — |
 | tasks-v3-second-trip | two complete, independent packing lists | the subtasks of each "Pack for" task | matches; the seeded original has only its new subtask. Either task may be the renamed one | — |
 | tasks-v3-passport-first | the due date is set, one thing is completed | due day, completion of Passport and Chargers, parent of Tickets | matches; the seeded build completes Chargers too | — |
 | tasks-v3-evening-watering | today's watering done, the next one planned with the new time | Water plants open, due tomorrow at 17, its description; Call dentist due tomorrow | matches; the seeded task is completed for good | — |
