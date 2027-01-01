@@ -125,7 +125,10 @@ defects:
     tier: L2
     marker: "11.3 kB"
     symptoms: ["11.3 kb", "12.3 kb", "kilobytes", "kb", "wrong unit", "wrong size",
-               "too large", "too big", "size is wrong", "sizes are wrong"]
+               "too large", "too big", "size is wrong", "sizes are wrong",
+               # QUA-3954: other wordings of a correct report
+               "incorrect file size", "incorrect size", "another size", "size mismatch",
+               "sizes do not match"]
   - id: decompress-offered-for-text
     kind: display
     class: widget-inventory    # an EXTRA control: the archive action in a text-file selection menu
@@ -172,7 +175,11 @@ defects:
     tier: L3
     symptoms: ["no favorites", "favorites are empty", "favorite is gone", "favorite was removed",
                "favorite missing", "favorite disappeared", "removed", "gone", "disappeared",
-               "vanished", "lost", "not listed", "no longer listed"]
+               "vanished", "lost", "not listed", "no longer listed",
+               # QUA-3954: other wordings of a correct report
+               "is missing", "not kept", "favorite lost", "favorite was lost",
+               "favorite was dropped", "does not survive", "not persisted",
+               "only the pictures folder"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The operator runs the post-rename UI update inline on the worker thread instead of

@@ -130,6 +130,31 @@ cases:
       - {kind: behaviour, step: 1, observed: "", expected: "", description: "The Favorites screen adds a year to the birth year of Elena Rossi."}
       - {kind: terse, step: 1, observed: "born in 1993", expected: "born in 1992", description: "Birth year mismatch."}
 
+  openscale-v2-correct-and-tidy:
+    user-delete-wipes-all:
+      - {kind: value, step: 3, observed: "Overview", expected: "82 kg, 78 kg and 74 kg for Alice", description: "The Overview has no entries any more. The three measurements of Alice are gone, although only Bob was deleted."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "Deleting a user also deletes the measurements of the other user."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Measurement history is empty after removing Bob."}
+  fm-v2-archive-and-favorites:
+    favorites-dropped-on-restart:
+      - {kind: value, step: 4, observed: "/storage/emulated/0/Pictures", expected: "/storage/emulated/0/Download/QGB and /storage/emulated/0/Pictures", description: "Manage favorites has one folder only. The QGB folder that I added first is missing."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "Favorites that were added before the app was closed are not kept after a restart."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "QGB favorite lost on restart."}
+    list-size-unit-off:
+      - {kind: value, step: 1, observed: "11.3 kB", expected: "11 B", description: "The folder picker gives another size for beta.txt."}
+      - {kind: behaviour, step: 1, observed: "", expected: "", description: "File sizes in the list are in kilobytes, and the picker shows the same files as a few bytes."}
+      - {kind: terse, step: 1, observed: "alpha.txt 12.3 kB", expected: "12 B", description: "Incorrect file size."}
+  gallery-v2-bin-and-rename:
+    bin-purged-on-relaunch:
+      - {kind: value, step: 4, observed: "Beach.png", expected: "Beach.png and QGB-Photo-Two.png", description: "The bin has one photo only. QGB-Photo-Two.png, which I deleted first, is missing."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The recycle bin does not keep its photos when the app is closed and opened again."}
+      - {kind: terse, step: 4, observed: "No items found", expected: "QGB-Photo-Two.png", description: "Recycle bin emptied by restart."}
+  cal-v2-copy-of-planning:
+    repeat-lost-on-rotation:
+      - {kind: value, step: 2, observed: "Team planning", expected: "Team planning every Wednesday", description: "The copy is on one day only, and Planning is there every week."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The duplicated event loses its weekly repetition when the phone is turned before saving."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Copy is not recurring."}
+
   # ── the long and compound pilot cases (design v1); their defects stay as they are ──
   catima-long-edit-wallet:
     edit-not-saved:

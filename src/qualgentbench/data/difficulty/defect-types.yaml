@@ -56,7 +56,7 @@ defects:
     task-editor-title-typo: wrong-value
     search-results-off-main-thread: loud
     view-switch-stuck-on-year: not-saved  # the switch has no effect
-    repeat-lost-on-rotation: not-saved  # the choice just made is lost
+    repeat-lost-on-rotation: lifecycle-side-effect  # also drops the repetition a copied event came with
     task-row-opens-event-editor: not-saved  # the tap has no effect on screen
     task-complete-crash: loud
     all-day-save-crash: loud

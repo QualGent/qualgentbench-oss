@@ -192,9 +192,9 @@ defects:
                # QUA-3954: other wordings of a correct report
                "discarded", "discards the frequency", "not kept", "not applied",
                "not persisted", "frequency was dropped", "frequency change was not saved",
-               "frequency was not saved", "went back to", "back to daily", "not have the frequency",
-               "default frequency", "not survive", "after the rotation", "not saved",
-               "phone was turned", "turning the phone"]
+               "frequency was not saved", "went back to", "back to daily",
+               "not have the frequency", "default frequency", "not survive",
+               "after the rotation", "not saved", "phone was turned", "turning the phone"]
 
   # ── ORDERING x1 ─────────────────────────────────────────────────────────────────────
   # The operator runs the delete confirmation on a worker thread instead of the main

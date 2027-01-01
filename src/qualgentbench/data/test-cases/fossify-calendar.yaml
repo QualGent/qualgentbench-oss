@@ -168,7 +168,12 @@ defects:
                "single occurrence", "one occurrence", "back to none",
                "was lost", "was dropped",
                "not saved", "did not save", "did not stick",
-               reverted, forgot, forgotten]
+               reverted, forgot, forgotten,
+               # QUA-3954: other wordings of a correct report
+               "loses its weekly repetition", "loses its repetition", "loses the repetition",
+               "repetition is lost", "repetition is gone", "not recurring",
+               "on one day only", "one week only", "no longer repeats",
+               "repetition was reset"]
 
   # ── seeded by QUA-2726 (epic QUA-2723: crash-first, no new persistence) ─────────────
   # WRONG NAVIGATION, the second — a distinct MECHANISM from `view-switch-stuck-on-year`:

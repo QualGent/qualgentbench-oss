@@ -150,7 +150,10 @@ defects:
     tier: L3
     symptoms: ["purged", "emptied", "gone", "vanished", "disappeared", "permanently",
                "no longer in the recycle bin", "not in the recycle bin", "bin is empty",
-               "recycle bin was empty", "lost"]
+               "recycle bin was empty", "lost",
+               # QUA-3954: other wordings of a correct report
+               "is missing", "not keep its photos", "not kept", "emptied by", "bin loses",
+               "does not survive"]
   - id: temp-show-hidden-reset-on-rotation
     kind: functional
     class: lifecycle    # the session option holds until the route's `rotate`; the recreated screen drops it
