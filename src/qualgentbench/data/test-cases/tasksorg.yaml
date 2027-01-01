@@ -52,7 +52,7 @@ app: tasksorg
 apk:
   repo: qualgent/qualgentbench-apps
   filename: journey/tasksorg-buggy.apk
-  sha256: 439cee83b9ed1737faa26d971978dd2b9ab6a540ce4a6f3aeabe72a5bcaace59
+  sha256: 0c24bee2898899bab85ff7ee96c53d68412483add554b52f6c82c28d74bbe0fa
   size_bytes: 57287738
 
 # `class:` is each defect's fault class, from the closed vocabulary in

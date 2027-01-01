@@ -48,8 +48,8 @@ app: moneymanagerex
 apk:
   repo: qualgent/qualgentbench-apps
   filename: journey/moneymanagerex-buggy.apk
-  sha256: ddbc51419c366781719dd04c1c3e838af3379582cd4bebceb4fd954bd6c6dae7
-  size_bytes: 60010047
+  sha256: 239a739a48229676ec966b800afafda7a3eeb2c69c3a92d945355dac7c563eca
+  size_bytes: 60010051
 
 defects:
   - id: transfer-credits-only-source
