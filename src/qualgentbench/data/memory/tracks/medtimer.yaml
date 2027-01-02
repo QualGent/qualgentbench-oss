@@ -42,3 +42,9 @@ pairs:
     bug: medicine-list-empty-reminders-crash
     route: [Medicine, Add medicine, Medicine name, OK]
 traps: [medtimer-trap-stock-accepted]
+# QUA-3958 hard-type cases, added after this track was frozen.
+left_out: [medtimer-v3-new-pack,
+           medtimer-v3-tablets,
+           medtimer-v3-morning,
+           medtimer-v3-dosages,
+           medtimer-v3-wrong-entry]

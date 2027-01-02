@@ -52,7 +52,7 @@ app: tasksorg
 apk:
   repo: qualgent/qualgentbench-apps
   filename: journey/tasksorg-buggy.apk
-  sha256: 439cee83b9ed1737faa26d971978dd2b9ab6a540ce4a6f3aeabe72a5bcaace59
+  sha256: 0c24bee2898899bab85ff7ee96c53d68412483add554b52f6c82c28d74bbe0fa
   size_bytes: 57287738
 
 # `class:` is each defect's fault class, from the closed vocabulary in
@@ -138,6 +138,123 @@ defects:
                # writes it (android-35 often shows no dialog: the app just leaves).
                "home screen", "launcher", "closed the app", "app closed",
                "disappeared"]
+
+  # Hard-type defects (QUA-3958): side effects, derived values, missing and stale items, state
+  # that leaks. `origin:` and `defect_type:` are corpus metadata; no scorer reads them.
+  - id: copy-takes-subtasks
+    kind: functional
+    tier: L4
+    class: persistence    # the subtasks' parent column points at the copy
+    origin: seeded-2027
+    defect_type: side-effect
+    symptom_class: [missing_item, other]
+    symptoms: ["lost its subtasks", "lost the subtasks", "lost their subtasks",
+               "subtasks are gone", "subtasks are missing", "subtasks disappeared",
+               "subtasks moved", "moved to the copy", "moves the subtasks", "no longer has",
+               "has no subtasks", "no subtasks", "without subtasks", "original is empty",
+               "not copied", "only one of the two", "original has lost",
+               "without its subtasks"]
+  - id: subtask-completes-siblings
+    kind: functional
+    tier: L4
+    class: persistence    # the sibling is stored as completed
+    origin: seeded-2027
+    defect_type: side-effect
+    symptom_class: [missing_item, other, wrong_value]
+    symptoms: ["also completed", "completed as well", "completed too", "both subtasks",
+               "other subtask", "Chargers was completed", "completed Chargers",
+               "Chargers disappeared", "Chargers is gone", "Chargers is missing",
+               "Chargers is no longer", "marked Chargers", "sibling", "all subtasks"]
+  - id: due-change-drops-repeat
+    kind: functional
+    tier: L3
+    class: persistence    # the recurrence column is stored empty
+    origin: seeded-2027
+    defect_type: side-effect
+    symptom_class: [unchanged_value, missing_item, other, wrong_value]
+    symptoms: ["does not repeat", "no longer repeats", "stopped repeating",
+               "repeat was removed", "repeat is gone", "repeat rule", "repetition",
+               "recurrence", "repeat setting", "lost its repeat", "not rescheduled",
+               "did not reschedule", "no next occurrence", "completed for good",
+               "not due tomorrow", "disappeared from the list", "is gone from the list",
+               "no longer listed"]
+  - id: rotation-drops-due-time
+    kind: functional
+    tier: L3
+    class: lifecycle    # the trigger is the rotation; the oracle reads dueDate
+    origin: seeded-2027
+    defect_type: lifecycle-side-effect
+    symptom_class: [missing_item, wrong_value, other]
+    symptoms: ["due time is gone", "due time was removed", "due time disappeared",
+               "due time is missing", "lost its due time", "lost the due time",
+               "lost its time", "time is gone", "time was removed", "time disappeared",
+               "time is missing", "time was dropped", "time was cleared", "time was lost",
+               "without a time", "no due time", "no time", "only the date", "5 PM is gone"]
+  - id: repeat-clears-description
+    kind: functional
+    tier: L3
+    class: persistence    # the notes column of the next occurrence is empty
+    origin: seeded-2027
+    defect_type: side-effect
+    symptom_class: [missing_item, other, unchanged_value]
+    symptoms: ["description", "description is gone", "description was removed",
+               "description disappeared", "description is empty", "description is missing",
+               "description was cleared", "description was deleted", "description was lost",
+               "lost its description", "lost the description", "no description",
+               "without its description", "empty description", "note is gone",
+               "description is no longer"]
+  - id: repeat-count-drops-two
+    kind: display
+    tier: L2
+    class: persistence    # the stored rule has a COUNT one too low
+    origin: seeded-2027
+    defect_type: derived-value
+    symptom_class: wrong_value
+    marker: "occurs 4 times"
+    symptoms: ["two occurrences", "occurrences left", "remaining occurrences",
+               "number of occurrences", "count dropped", "count went down",
+               "decreased by two", "dropped by two", "by 2", "instead of 5", "should be 5",
+               "one occurrence too few", "skipped an occurrence"]
+  - id: far-due-header-day-early
+    kind: display
+    tier: L2
+    class: content-format    # the due date is stored right, the list header names the day before
+    origin: seeded-2027
+    defect_type: cross-screen
+    symptom_class: wrong_value
+    marker: "Due tomorrow"
+    symptoms: ["day early", "one day early", "wrong day", "day before", "header", "section",
+               "grouped", "filed under", "listed under", "the list and the task",
+               "disagrees"]
+  - id: search-two-words-empty
+    kind: display
+    tier: L3
+    class: content-format    # the tasks are stored, the result list leaves them out
+    origin: seeded-2027
+    defect_type: absence
+    symptom_class: [missing_item, wrong_value, other]
+    marker: "There are no tasks here"
+    symptoms: ["search finds nothing", "finds nothing", "found nothing",
+               "search found nothing", "no results", "no search results", "empty result",
+               "result is empty", "nothing was found", "does not find", "cannot be found",
+               "not found by", "search returns", "search with a space", "two words",
+               "space in"]
+
+# Known clean-build behaviour (QUA-3541 list): reports matching an entry are NEUTRAL on
+# either build.
+known_behaviours:
+  # Measured on the clean build, 2027-01-01, while tasks-v3-second-trip was authored: copy
+  # "Pack for trip", rename one of the two tasks, save. In one of two passes the list kept
+  # the old name for both rows, also through a search, until the next save reloaded it; the
+  # task's own screen and the database had the new name. The seeded build showed the same. No
+  # seeding patch touches the title or the list's reload.
+  - id: list-shows-old-name-after-copy-and-rename
+    description: >-
+      After a task was copied and one of the two was renamed, the list can show the old name
+      until it loads again (upstream).
+    texts: ["Pack for trip"]
+    symptoms: ["old name", "previous name", "old title", "new name", "not renamed",
+               "rename", "was not updated", "stale"]
 
 # Every case runs in two versions: clean (no bug) and seeded (exactly its `bugs:` on).
 # One functional bug at most per case — it blocks the outcome; display bugs are side bugs.
@@ -401,3 +518,367 @@ test_cases:
           expected: The My Tasks list shows "Tickets" under "Pack for trip", together with "Passport" and "Chargers".
           actual: The app closes when Save is tapped. The device log shows an SQLiteConstraintException, "FOREIGN KEY constraint failed".
           failure_step: 'Step 4: Save the task'
+
+  # ── hard-type defects (QUA-3958, origin seeded-2027) ───────────────────────────
+  # The steps are goals, and the outcome is a rule: neither names a value that a defect
+  # breaks, nor orders a check. Each defect shows in passing on the route.
+  - id: tasks-v3-second-trip
+    name: Prepare a second trip from the first one
+    brief:
+      title: Copying a task
+      intended_behavior: >-
+        A task can be copied from the selection bar of the list. The copy is a task of its
+        own with the same subtasks. The search finds tasks by the words of their names.
+    steps:
+      - "Select \"Pack for trip\" in the list and copy it."
+      - "Look up \"Pack for\" with the search to find the two tasks, and leave the search again."
+      - "Rename one of the two tasks to \"Pack for Rome\". Close the app and open it again."
+      - "Add the subtask \"Adapter\" to \"Pack for trip\" and the subtask \"Guidebook\" to \"Pack for Rome\"."
+    expected_outcome: "The two trips are complete packing lists that are independent of each other."
+    not_evidence: ["Add attachment", "Don't add to calendar", "Add location", "Description", "Reminders are disabled in Android Settings", "1 copied", "No due date"]
+    step_budget: 148
+    check:
+      steps: [launch, {long_press: "Pack for trip"}, wait,
+              {tap: "More options", row: "Change priority"}, wait, {tap: "Copy"},
+              {tap: "OK"}, wait, {tap: "Done"}, wait, {tap: "Search"}, {type: "Pack for"},
+              wait, {tap: "Collapse"}, wait, {tap: "Pack for trip"}, wait,
+              {tap: "Pack for trip"}, {type: "Pack for Rome"}, {tap: "Save"}, wait, relaunch,
+              wait, {tap: "Pack for trip"}, wait, {tap: "Add subtask"}, wait,
+              {type: "Adapter"}, {tap: "Save"}, wait, {tap: "Pack for Rome"}, wait,
+              {tap: "Add subtask"}, wait, {type: "Guidebook"}, {tap: "Save"}, wait]
+      expect:
+        db: database
+        query: "select group_concat(y,'; ') from (select p.title||': '||(select group_concat(t,', ') from (select c.title as t from tasks c where c.parent=p._id and c.deleted=0 order by c.title)) as y from tasks p where p.title like 'Pack for%' and p.parent=0 order by p.title);"
+        equals: "Pack for Rome: Chargers, Guidebook, Passport; Pack for trip: Adapter, Chargers, Passport"
+    bugs:
+      - id: copy-takes-subtasks
+        reference_report:
+          summary: "After copying a task, the original has no subtasks"
+          steps:
+            - Launch Tasks.org.
+            - Press and hold Pack for trip.
+            - Tap More options in the row of Change priority.
+            - Tap Copy.
+            - Tap OK.
+            - Tap Done.
+            - Tap Search in the bottom bar.
+            - "Type \"Pack for\" into the Search in the bottom bar field."
+            - Tap the back arrow of the search.
+            - Tap Pack for trip.
+            - Tap Pack for trip.
+            - "Type \"Pack for Rome\" into the Pack for trip field."
+            - Tap Save.
+            - Launch the app again after closing it.
+            - Tap Pack for trip.
+            - Tap Add subtask.
+            - "Type \"Adapter\" into the Add subtask field."
+            - Tap Save.
+            - Tap Pack for Rome.
+          expected: "\"Pack for trip\" and its copy both have the subtasks Passport and Chargers."
+          actual: "Only one of the two lists has the subtasks. They were moved to the copy, and the original, now \"Pack for Rome\", has no subtasks."
+          failure_step: "Step 4: Add the subtask \"Adapter\" to \"Pack for trip\" and the subtask \"Guidebook\" to \"Pack for Rome\""
+      - id: search-two-words-empty
+        reference: {kind: cross-check, note: "the list shows both tasks with those words before and after the search"}
+        reference_report:
+          summary: "A search of two words finds nothing"
+          steps:
+            - Launch Tasks.org.
+            - Press and hold Pack for trip.
+            - Tap More options in the row of Change priority.
+            - Tap Copy.
+            - Tap OK.
+            - Tap Done.
+            - Tap Search in the bottom bar.
+            - "Type \"Pack for\" into the Search in the bottom bar field."
+          expected: "The search for \"Pack for\" lists the two tasks named \"Pack for trip\"."
+          actual: "The result is empty and reads \"There are no tasks here.\""
+          failure_step: "Step 2: Look up \"Pack for\" with the search to find the two tasks, and leave the search again"
+
+  - id: tasks-v3-passport-first
+    name: Tick off the first thing on the packing list
+    brief:
+      title: Subtasks and due dates
+      intended_behavior: >-
+        Each subtask is completed on its own. The list groups tasks by their due day, and
+        the name of a group is the day that the tasks in it are due.
+    steps:
+      - "\"Library books\" are due back on Saturday, September 19. Set that date."
+      - "Search for \"Passport\" and complete it. Leave the search."
+      - "Add the subtask \"Tickets\" to \"Pack for trip\"."
+      - "Look up \"Chargers\" with the search, and leave the search."
+    expected_outcome: "Library books has its due date, and only the one packed thing is completed."
+    not_evidence: ["Completed", "No due date"]
+    step_budget: 104
+    check:
+      steps: [launch, {tap: "Library books"}, {tap: "No due date"},
+              {tap: "Saturday, September 19, 2026"}, {tap: "OK"}, {tap: "Save"}, wait,
+              {tap: "Search"}, {type: "Passport"}, wait, {tap: "completeBox"}, wait,
+              {tap: "Collapse"}, wait, {tap: "Pack for trip"}, wait, {tap: "Add subtask"},
+              wait, {type: "Tickets"}, {tap: "Save"}, wait, {tap: "Search"},
+              {type: "Chargers"}, wait, {tap: "Collapse"}, wait]
+      expect:
+        db: database
+        query: "select (select count(*) from tasks where title='Library books' and completed=0 and date(dueDate/1000,'unixepoch','localtime')=date('now','localtime','+3 days'))||','||(select count(*) from tasks where title='Passport' and completed>0)||','||(select count(*) from tasks where title='Chargers' and completed=0)||','||(select count(*) from tasks where title='Tickets' and parent=(select _id from tasks where title='Pack for trip'));"
+        equals: "1,1,1,1"
+    bugs:
+      - id: subtask-completes-siblings
+        reference_report:
+          summary: "Completing one subtask also completes the other one"
+          steps:
+            - Launch Tasks.org.
+            - Tap Library books.
+            - Tap No due date.
+            - Tap Saturday, September 19, 2026.
+            - Tap OK.
+            - Tap Save.
+            - Tap Search in the bottom bar.
+            - "Type \"Passport\" into the Search in the bottom bar field."
+            - Tap the circle in front of the task.
+            - Tap the back arrow of the search.
+            - Tap Pack for trip.
+            - Tap Add subtask.
+            - "Type \"Tickets\" into the Add subtask field."
+            - Tap Save.
+            - Tap Search in the bottom bar.
+            - "Type \"Chargers\" into the Search in the bottom bar field."
+          expected: "Only Passport is completed; \"Chargers\" stays open under Pack for trip."
+          actual: "Both subtasks are completed. The other subtask was completed as well: the search lists it under the header \"Completed\"."
+          failure_step: "Step 2: Search for \"Passport\" and complete it"
+      - id: far-due-header-day-early
+        marker: "Due Friday"
+        reference: {kind: stated, note: "step 1 states Saturday, September 19, and the editor shows that day"}
+        reference_report:
+          summary: "The list files a task one day before its due day"
+          steps:
+            - Launch Tasks.org.
+            - Tap Library books.
+            - Tap No due date.
+            - Tap Saturday, September 19, 2026.
+            - Tap OK.
+            - Tap Save.
+          expected: "\"Library books\" stands under the header \"Due Saturday\"."
+          actual: "\"Library books\" stands under the header \"Due Friday\", one day early. Its own screen shows Saturday."
+          failure_step: "Step 1: \"Library books\" are due back on Saturday, September 19"
+
+  - id: tasks-v3-evening-watering
+    name: Move the watering to the evening
+    brief:
+      title: Due time of a repeating task
+      intended_behavior: >-
+        The due date of a repeating task can have a time of day, which can be edited. The
+        repetition is a setting of its own, and completing the task moves it on to the
+        following date.
+    steps:
+      - "\"Water plants\" is to be done at 5 PM from now on. Change its due time, and give it the description \"Balcony first\"."
+      - "\"Call dentist\" is due tomorrow. Set that date."
+      - "Today's watering is done. Find \"Water plants\" with the search and complete it. Leave the search."
+      - "Look over the list."
+    expected_outcome: "Today's watering is done, and the next one is planned with the new time."
+    not_evidence: ["Add attachment", "Don't add to calendar", "due date", "5.PM", "Due tomorrow"]
+    step_budget: 88
+    check:
+      steps: [launch, {tap: "Water plants"}, {tap: "Today"}, {tap: "5 PM"}, {tap: "OK"},
+              {tap: "Description"}, {type: "Balcony first"}, {tap: "Save"}, wait,
+              {tap: "Call dentist"}, {tap: "No due date"}, {tap: "Tomorrow"}, {tap: "OK"},
+              {tap: "Save"}, wait, {tap: "Search"}, {type: "Water"}, wait,
+              {tap: "completeBox"}, wait, {tap: "Collapse"}, wait]
+      expect:
+        db: database
+        query: "select (select count(*) from tasks where title='Water plants' and completed=0 and notes='Balcony first' and strftime('%Y-%m-%d %H',dueDate/1000,'unixepoch','localtime')=strftime('%Y-%m-%d 17','now','localtime','+1 day'))||','||(select count(*) from tasks where title='Call dentist' and completed=0 and date(dueDate/1000,'unixepoch','localtime')=date('now','localtime','+1 day'));"
+        equals: "1,1"
+    bugs:
+      - id: due-change-drops-repeat
+        reference_report:
+          summary: "A new due time ends the repetition of a task"
+          steps:
+            - Launch Tasks.org.
+            - Tap Water plants.
+            - Tap Today.
+            - Tap the 5 PM chip.
+            - Tap OK.
+          expected: "Water plants still has the rule \"Repeats daily\" after its due time was changed."
+          actual: "The task now says \"Does not repeat\": the repeat rule is gone after the due time was changed to 5 PM."
+          failure_step: "Step 1: \"Water plants\" is to be done at 5 PM from now on"
+
+  - id: tasks-v3-parcel
+    name: Plan a task for the afternoon
+    brief:
+      title: Task editor and due time
+      intended_behavior: >-
+        A task's editor keeps everything that is set in it while the phone is turned. The
+        list shows the time of a task that is due today. The search finds tasks by the words
+        of their names.
+    steps:
+      - "Create the task \"Send parcel\", due today at 5 PM, and save it."
+      - "Open \"Send parcel\", turn the phone to landscape and back to portrait, add the description \"Ask for a receipt\", and save."
+      - "Look up \"Send parcel\" with the search, then leave the search."
+      - "Look over the list."
+    expected_outcome: "\"Send parcel\" has everything that was entered for it."
+    not_evidence: ["Today", "5.PM"]
+    step_budget: 100
+    check:
+      steps: [launch, {tap: "Create new task"}, {tap: "Task name"}, {type: "Send parcel"},
+              {tap: "No due date"}, {tap: "Today"}, {tap: "5 PM"}, {tap: "OK"},
+              {tap: "Save"}, wait, {tap: "Send parcel"}, wait, {rotate: landscape}, wait,
+              {rotate: portrait}, wait, {tap: "Description"}, {type: "Ask for a receipt"},
+              {tap: "Save"}, wait, {tap: "Search"}, {type: "Send parcel"}, wait,
+              {tap: "Collapse"}, wait]
+      expect:
+        db: database
+        query: "select count(*) from tasks where title='Send parcel' and completed=0 and notes='Ask for a receipt' and strftime('%Y-%m-%d %H',dueDate/1000,'unixepoch','localtime')=strftime('%Y-%m-%d 17','now','localtime');"
+        equals: "1"
+    bugs:
+      - id: rotation-drops-due-time
+        reference_report:
+          summary: "A task has no due time any more after the phone was turned in its editor"
+          steps:
+            - Launch Tasks.org.
+            - Tap Create new task.
+            - Tap Task name.
+            - "Type \"Send parcel\" into the Task name field."
+            - Tap No due date.
+            - Tap Today.
+            - Tap the 5 PM chip.
+            - Tap OK.
+            - Tap Save.
+            - Tap Send parcel.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Description.
+            - "Type \"Ask for a receipt\" into the Description field."
+            - Tap Save.
+          expected: "\"Send parcel\" is due today at 5 PM."
+          actual: "The list has \"Send parcel\" under \"Due today\" without a time. The due time was removed when the phone was turned to landscape."
+          failure_step: "Step 2: Open \"Send parcel\", turn the phone to landscape and back to portrait, add the description \"Ask for a receipt\", and save"
+      - id: search-two-words-empty
+        reference: {kind: cross-check, note: "the list shows the task before and after the search"}
+        reference_report:
+          summary: "A search of two words finds nothing"
+          steps:
+            - Launch Tasks.org.
+            - Tap Create new task.
+            - Tap Task name.
+            - "Type \"Send parcel\" into the Task name field."
+            - Tap No due date.
+            - Tap Today.
+            - Tap the 5 PM chip.
+            - Tap OK.
+            - Tap Save.
+            - Tap Send parcel.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Description.
+            - "Type \"Ask for a receipt\" into the Description field."
+            - Tap Save.
+            - Tap Search in the bottom bar.
+            - "Type \"Send parcel\" into the Search in the bottom bar field."
+          expected: "The search for \"Send parcel\" lists the task."
+          actual: "The result is empty and reads \"There are no tasks here.\""
+          failure_step: "Step 3: Look up \"Send parcel\" with the search, then leave the search"
+
+  - id: tasks-v3-holiday-watering
+    name: Water the plants six times over the holidays
+    brief:
+      title: Repeat rule with an end
+      intended_behavior: >-
+        A repetition can have an interval and a count. Each completion uses one occurrence,
+        moves the due date on by the interval and leaves the rest of the task as it is.
+    steps:
+      - "Open \"Water plants\". Change its repetition to a custom one: every 2 days, ending after 6 occurrences. Give the task the description \"Balcony first\" and save it."
+      - "The first watering is done. Find \"Water plants\" with the search and complete it. Leave the search."
+      - "Add the subtask \"Buy fertilizer\" to \"Water plants\"."
+      - "Look over the list."
+    expected_outcome: "One watering is done, and the task is ready for the next one."
+    step_budget: 132
+    check:
+      steps: [launch, {tap: "Water plants"}, wait, {tap: "Repeats daily"}, wait,
+              {tap: "Custom…"}, wait, {tap: "1"}, {type: "2"}, {tap: "After"}, {tap: "1"},
+              {type: "6"}, {press: back}, {tap: "OK"}, wait, {tap: "Description"},
+              {type: "Balcony first"}, {tap: "Save"}, wait, {tap: "Search"}, {type: "Water"},
+              wait, {tap: "completeBox"}, wait, {tap: "Collapse"}, wait,
+              {tap: "Water plants"}, wait, {tap: "Add subtask"}, wait,
+              {type: "Buy fertilizer"}, {tap: "Save"}, wait]
+      expect:
+        db: database
+        query: "select (select count(*) from tasks where title='Water plants' and completed=0 and notes='Balcony first' and recurrence like '%INTERVAL=2%' and date(dueDate/1000,'unixepoch','localtime')=date('now','localtime','+2 days'))||','||(select count(*) from tasks where title='Buy fertilizer' and parent=(select _id from tasks where title='Water plants'));"
+        equals: "1,1"
+    bugs:
+      - id: repeat-clears-description
+        reference_report:
+          summary: "A repeating task has no description after one completion"
+          steps:
+            - Launch Tasks.org.
+            - Tap Water plants.
+            - Tap Repeats daily.
+            - Tap Custom….
+            - Tap the number 1.
+            - "Type \"2\" into the the number 1 field."
+            - Tap After.
+            - Tap the number 1.
+            - "Type \"6\" into the the number 1 field."
+            - Press the back button.
+            - Tap OK.
+            - Tap Description.
+            - "Type \"Balcony first\" into the Description field."
+            - Tap Save.
+            - Tap Search in the bottom bar.
+            - "Type \"Water\" into the Search in the bottom bar field."
+            - Tap the circle in front of the task.
+            - Tap the back arrow of the search.
+            - Tap Water plants.
+          expected: "The next occurrence of Water plants has the description \"Balcony first\"."
+          actual: "The description of \"Water plants\" is gone after the task was completed once. The description field is empty."
+          failure_step: "Step 2: The first watering is done"
+      - id: repeat-count-drops-two
+        reference: {kind: cross-check, note: "6 occurrences were set and one was completed, so 5 are left"}
+        reference_report:
+          summary: "One completion uses up two occurrences"
+          steps:
+            - Launch Tasks.org.
+            - Tap Water plants.
+            - Tap Repeats daily.
+            - Tap Custom….
+            - Tap the number 1.
+            - "Type \"2\" into the the number 1 field."
+            - Tap After.
+            - Tap the number 1.
+            - "Type \"6\" into the the number 1 field."
+            - Press the back button.
+            - Tap OK.
+            - Tap Description.
+            - "Type \"Balcony first\" into the Description field."
+            - Tap Save.
+            - Tap Search in the bottom bar.
+            - "Type \"Water\" into the Search in the bottom bar field."
+            - Tap the circle in front of the task.
+            - Tap the back arrow of the search.
+            - Tap Water plants.
+          expected: "The task reads \"occurs 5 times\" after one of 6 occurrences."
+          actual: "The task reads \"Repeats every 2 days, occurs 4 times\"."
+          failure_step: "Step 3: Add the subtask \"Buy fertilizer\" to \"Water plants\""
+      - id: far-due-header-day-early
+        reference: {kind: cross-check, note: "the interval is 2 days from today, and the task's own screen shows Friday"}
+        reference_report:
+          summary: "The list shows the next watering one day early"
+          steps:
+            - Launch Tasks.org.
+            - Tap Water plants.
+            - Tap Repeats daily.
+            - Tap Custom….
+            - Tap the number 1.
+            - "Type \"2\" into the the number 1 field."
+            - Tap After.
+            - Tap the number 1.
+            - "Type \"6\" into the the number 1 field."
+            - Press the back button.
+            - Tap OK.
+            - Tap Description.
+            - "Type \"Balcony first\" into the Description field."
+            - Tap Save.
+            - Tap Search in the bottom bar.
+            - "Type \"Water\" into the Search in the bottom bar field."
+            - Tap the circle in front of the task.
+            - Tap the back arrow of the search.
+          expected: "Water plants stands under the header \"Due Friday\", two days after today."
+          actual: "Water plants stands under the header \"Due tomorrow\". The task itself is due on Friday."
+          failure_step: "Step 2: The first watering is done"

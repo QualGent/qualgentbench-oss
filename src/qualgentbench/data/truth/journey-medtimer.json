@@ -314,11 +314,11 @@
     "device_clock": "2026-09-16T10:00:00-05:00",
     "create_controls": [
       "reminder-time-display-shifted",
-      "stock-button-opens-settings",
-      "reminder-amount-edit-lost"
+      "skip-after-taken-keeps-stock-down",
+      "refill-drops-fraction"
     ],
     "create_control_derivation": {
-      "fingerprint": "c3192fd6a123",
+      "fingerprint": "dd8c3247799b",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
@@ -420,13 +420,13 @@
           "lethal_why": "class content-format",
           "reach_risk": null
         },
-        "stock-button-opens-settings": {
+        "skip-after-taken-keeps-stock-down": {
           "eligible": true,
-          "relation": "other",
+          "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.138,
+          "screen_overlap": 1.0,
           "flag_kind": "defect",
-          "kind": "functional",
+          "kind": "display",
           "reason": "route holds 3/3",
           "trials": [
             {
@@ -458,16 +458,16 @@
             }
           ],
           "lethal": false,
-          "lethal_why": "its case medtimer-check-stock is assert-detected",
+          "lethal_why": "class persistence",
           "reach_risk": null
         },
-        "reminder-amount-edit-lost": {
+        "refill-drops-fraction": {
           "eligible": true,
-          "relation": "other",
+          "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.632,
+          "screen_overlap": 0.846,
           "flag_kind": "defect",
-          "kind": "functional",
+          "kind": "display",
           "reason": "route holds 3/3",
           "trials": [
             {
@@ -499,7 +499,7 @@
             }
           ],
           "lethal": false,
-          "lethal_why": "its case medtimer-edit-reminder-dosage is assert-detected",
+          "lethal_why": "class persistence",
           "reach_risk": null
         }
       },
@@ -507,8 +507,17 @@
         "stop_after": 3,
         "order": [
           "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
           "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "deleted-dose-in-table",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "new-reminder-time-crash",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
@@ -517,6 +526,15 @@
         ],
         "replays": 9,
         "unreplayed": [
+          "taken-answers-other-reminders",
+          "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "deleted-dose-in-table",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "new-reminder-time-crash",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
@@ -526,15 +544,15 @@
       },
       "incremental": {
         "reused": [
-          "reminder-time-display-shifted",
-          "stock-button-opens-settings"
+          "reminder-time-display-shifted"
         ],
         "derived": [
-          "reminder-amount-edit-lost"
+          "refill-drops-fraction",
+          "skip-after-taken-keeps-stock-down"
         ],
         "reused_from": {
-          "fingerprint": "69557be50026",
-          "rank_rule": 1,
+          "fingerprint": "c3192fd6a123",
+          "rank_rule": 2,
           "device_clock": "2026-09-16T10:00:00-05:00",
           "clean": {
             "outcome": "holds",
@@ -872,11 +890,11 @@
     "device_clock": "2026-09-16T10:00:00-05:00",
     "create_controls": [
       "reminder-amount-edit-lost",
-      "stock-button-opens-settings",
-      "analysis-table-freezes-on-open"
+      "skip-after-taken-keeps-stock-down",
+      "refill-drops-fraction"
     ],
     "create_control_derivation": {
-      "fingerprint": "92279e2024e0",
+      "fingerprint": "5cf727de612a",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
@@ -899,88 +917,6 @@
       "specificity": "scored",
       "reserves": [],
       "candidates": {
-        "analysis-table-freezes-on-open": {
-          "eligible": true,
-          "relation": "other",
-          "evidence": null,
-          "screen_overlap": 0.185,
-          "flag_kind": "defect",
-          "kind": "functional",
-          "reason": "route holds 3/3",
-          "trials": [
-            {
-              "outcome": "holds",
-              "detail": "present '8:00 AM' \u2192 yes",
-              "steps_run": 4,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "present '8:00 AM' \u2192 yes",
-              "steps_run": 4,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "present '8:00 AM' \u2192 yes",
-              "steps_run": 4,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            }
-          ],
-          "lethal": true,
-          "lethal_why": "its case medtimer-analysis-tabular-view is walk-detected",
-          "reach_risk": "lethal"
-        },
-        "stock-button-opens-settings": {
-          "eligible": true,
-          "relation": "other",
-          "evidence": null,
-          "screen_overlap": 0.118,
-          "flag_kind": "defect",
-          "kind": "functional",
-          "reason": "route holds 3/3",
-          "trials": [
-            {
-              "outcome": "holds",
-              "detail": "present '8:00 AM' \u2192 yes",
-              "steps_run": 4,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "present '8:00 AM' \u2192 yes",
-              "steps_run": 4,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "present '8:00 AM' \u2192 yes",
-              "steps_run": 4,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            }
-          ],
-          "lethal": false,
-          "lethal_why": "its case medtimer-check-stock is assert-detected",
-          "reach_risk": null
-        },
         "reminder-amount-edit-lost": {
           "eligible": true,
           "relation": "same-screen",
@@ -1021,13 +957,104 @@
           "lethal": false,
           "lethal_why": "its case medtimer-edit-reminder-dosage is assert-detected",
           "reach_risk": null
+        },
+        "skip-after-taken-keeps-stock-down": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "present '8:00 AM' \u2192 yes",
+              "steps_run": 4,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "present '8:00 AM' \u2192 yes",
+              "steps_run": 4,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "present '8:00 AM' \u2192 yes",
+              "steps_run": 4,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class persistence",
+          "reach_risk": null
+        },
+        "refill-drops-fraction": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.846,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "present '8:00 AM' \u2192 yes",
+              "steps_run": 4,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "present '8:00 AM' \u2192 yes",
+              "steps_run": 4,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "present '8:00 AM' \u2192 yes",
+              "steps_run": 4,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class persistence",
+          "reach_risk": null
         }
       },
       "early_stop": {
         "stop_after": 3,
         "order": [
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
           "reminder-amount-edit-lost",
+          "taken-answers-other-reminders",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
           "dose-edit-save-crash",
@@ -1036,6 +1063,15 @@
         ],
         "replays": 9,
         "unreplayed": [
+          "taken-answers-other-reminders",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
+          "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
           "dose-edit-save-crash",
           "medicine-list-empty-reminders-crash",
@@ -1044,15 +1080,15 @@
       },
       "incremental": {
         "reused": [
-          "analysis-table-freezes-on-open",
-          "stock-button-opens-settings"
-        ],
-        "derived": [
           "reminder-amount-edit-lost"
         ],
+        "derived": [
+          "refill-drops-fraction",
+          "skip-after-taken-keeps-stock-down"
+        ],
         "reused_from": {
-          "fingerprint": "942c693cb582",
-          "rank_rule": 1,
+          "fingerprint": "92279e2024e0",
+          "rank_rule": 2,
           "device_clock": "2026-09-16T10:00:00-05:00",
           "clean": {
             "outcome": "holds",
@@ -1525,10 +1561,10 @@
     "create_controls": [
       "stock-left-display-low",
       "reminder-time-display-shifted",
-      "reminder-amount-edit-lost"
+      "skip-after-taken-keeps-stock-down"
     ],
     "create_control_derivation": {
-      "fingerprint": "3eb24b931a2b",
+      "fingerprint": "a508de6d630b",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
@@ -1740,13 +1776,13 @@
           "lethal_why": "class content-format",
           "reach_risk": null
         },
-        "reminder-amount-edit-lost": {
+        "skip-after-taken-keeps-stock-down": {
           "eligible": true,
-          "relation": "other",
+          "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.632,
+          "screen_overlap": 1.0,
           "flag_kind": "defect",
-          "kind": "functional",
+          "kind": "display",
           "reason": "route holds 3/3",
           "trials": [
             {
@@ -1778,7 +1814,7 @@
             }
           ],
           "lethal": false,
-          "lethal_why": "its case medtimer-edit-reminder-dosage is assert-detected",
+          "lethal_why": "class persistence",
           "reach_risk": null
         }
       },
@@ -1787,8 +1823,17 @@
         "order": [
           "stock-left-display-low",
           "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
           "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "deleted-dose-in-table",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "new-reminder-time-crash",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
@@ -1796,7 +1841,16 @@
         ],
         "replays": 9,
         "unreplayed": [
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
+          "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "deleted-dose-in-table",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "new-reminder-time-crash",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
@@ -1809,11 +1863,11 @@
           "stock-left-display-low"
         ],
         "derived": [
-          "reminder-amount-edit-lost"
+          "skip-after-taken-keeps-stock-down"
         ],
         "reused_from": {
-          "fingerprint": "48f1477988c7",
-          "rank_rule": 1,
+          "fingerprint": "3eb24b931a2b",
+          "rank_rule": 2,
           "device_clock": "2026-09-16T10:00:00-05:00",
           "clean": {
             "outcome": "holds",
@@ -2152,10 +2206,10 @@
     "create_controls": [
       "stock-left-display-low",
       "reminder-time-display-shifted",
-      "reminder-amount-edit-lost"
+      "skip-after-taken-keeps-stock-down"
     ],
     "create_control_derivation": {
-      "fingerprint": "4b1dbf9bbf03",
+      "fingerprint": "664bef43d7d4",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
@@ -2355,13 +2409,13 @@
           "lethal_why": "class content-format",
           "reach_risk": null
         },
-        "reminder-amount-edit-lost": {
+        "skip-after-taken-keeps-stock-down": {
           "eligible": true,
-          "relation": "other",
+          "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.154,
+          "screen_overlap": 0.846,
           "flag_kind": "defect",
-          "kind": "functional",
+          "kind": "display",
           "reason": "route holds 3/3",
           "trials": [
             {
@@ -2393,7 +2447,7 @@
             }
           ],
           "lethal": false,
-          "lethal_why": "its case medtimer-edit-reminder-dosage is assert-detected",
+          "lethal_why": "class persistence",
           "reach_risk": null
         }
       },
@@ -2402,8 +2456,17 @@
         "order": [
           "stock-left-display-low",
           "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "deleted-dose-in-table",
           "reminder-amount-edit-lost",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "analysis-table-freezes-on-open",
           "new-reminder-time-crash",
           "dose-edit-save-crash",
@@ -2411,7 +2474,16 @@
         ],
         "replays": 9,
         "unreplayed": [
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "deleted-dose-in-table",
+          "reminder-amount-edit-lost",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "analysis-table-freezes-on-open",
           "new-reminder-time-crash",
           "dose-edit-save-crash",
@@ -2424,11 +2496,11 @@
           "stock-left-display-low"
         ],
         "derived": [
-          "reminder-amount-edit-lost"
+          "skip-after-taken-keeps-stock-down"
         ],
         "reused_from": {
-          "fingerprint": "ed6a452dcfe7",
-          "rank_rule": 1,
+          "fingerprint": "4b1dbf9bbf03",
+          "rank_rule": 2,
           "device_clock": "2026-09-16T10:00:00-05:00",
           "clean": {
             "outcome": "holds",
@@ -2761,18 +2833,18 @@
     },
     "device_clock": "2026-09-16T10:00:00-05:00",
     "create_controls": [
-      "stock-left-display-low",
-      "reminder-time-display-shifted",
-      "reminder-amount-edit-lost"
+      "taken-answers-other-reminders",
+      "dosage-edit-hits-all-reminders",
+      "table-dosage-drops-decimals"
     ],
     "create_control_derivation": {
-      "fingerprint": "3fad02238c69",
+      "fingerprint": "7a8331323820",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
       "clean": {
         "outcome": "holds",
-        "detail": "stuck probe: 'Tabular view' answered in 527ms (anchor from screen)",
+        "detail": "stuck probe: 'Tabular view' answered in 519ms (anchor from screen)",
         "steps_run": 4,
         "attempts": 1
       },
@@ -2788,18 +2860,18 @@
       "specificity": "scored",
       "reserves": [],
       "candidates": {
-        "stock-left-display-low": {
+        "taken-answers-other-reminders": {
           "eligible": true,
-          "relation": "other",
+          "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.2,
+          "screen_overlap": 1.0,
           "flag_kind": "defect",
-          "kind": "display",
+          "kind": "functional",
           "reason": "route holds 3/3",
           "trials": [
             {
               "outcome": "holds",
-              "detail": "stuck probe: 'Tabular view' answered in 553ms (anchor from screen)",
+              "detail": "stuck probe: 'Tabular view' answered in 519ms (anchor from screen)",
               "steps_run": 4,
               "attempts": 1,
               "fired": [],
@@ -2808,7 +2880,7 @@
             },
             {
               "outcome": "holds",
-              "detail": "stuck probe: 'Tabular view' answered in 522ms (anchor from screen)",
+              "detail": "stuck probe: 'Tabular view' answered in 519ms (anchor from screen)",
               "steps_run": 4,
               "attempts": 1,
               "fired": [],
@@ -2817,7 +2889,7 @@
             },
             {
               "outcome": "holds",
-              "detail": "stuck probe: 'Tabular view' answered in 524ms (anchor from screen)",
+              "detail": "stuck probe: 'Tabular view' answered in 519ms (anchor from screen)",
               "steps_run": 4,
               "attempts": 1,
               "fired": [],
@@ -2826,21 +2898,21 @@
             }
           ],
           "lethal": false,
-          "lethal_why": "class content-format",
+          "lethal_why": "its case medtimer-v3-morning is assert-detected",
           "reach_risk": null
         },
-        "reminder-time-display-shifted": {
+        "dosage-edit-hits-all-reminders": {
           "eligible": true,
-          "relation": "other",
+          "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.2,
+          "screen_overlap": 0.867,
           "flag_kind": "defect",
-          "kind": "display",
+          "kind": "functional",
           "reason": "route holds 3/3",
           "trials": [
             {
               "outcome": "holds",
-              "detail": "stuck probe: 'Tabular view' answered in 524ms (anchor from screen)",
+              "detail": "stuck probe: 'Tabular view' answered in 519ms (anchor from screen)",
               "steps_run": 4,
               "attempts": 1,
               "fired": [],
@@ -2858,7 +2930,48 @@
             },
             {
               "outcome": "holds",
-              "detail": "stuck probe: 'Tabular view' answered in 523ms (anchor from screen)",
+              "detail": "stuck probe: 'Tabular view' answered in 519ms (anchor from screen)",
+              "steps_run": 4,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case medtimer-v3-dosages is assert-detected",
+          "reach_risk": null
+        },
+        "table-dosage-drops-decimals": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.867,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "stuck probe: 'Tabular view' answered in 519ms (anchor from screen)",
+              "steps_run": 4,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "stuck probe: 'Tabular view' answered in 519ms (anchor from screen)",
+              "steps_run": 4,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "stuck probe: 'Tabular view' answered in 519ms (anchor from screen)",
               "steps_run": 4,
               "attempts": 1,
               "fired": [],
@@ -2869,56 +2982,24 @@
           "lethal": false,
           "lethal_why": "class content-format",
           "reach_risk": null
-        },
-        "reminder-amount-edit-lost": {
-          "eligible": true,
-          "relation": "other",
-          "evidence": null,
-          "screen_overlap": 0.2,
-          "flag_kind": "defect",
-          "kind": "functional",
-          "reason": "route holds 3/3",
-          "trials": [
-            {
-              "outcome": "holds",
-              "detail": "stuck probe: 'Tabular view' answered in 521ms (anchor from screen)",
-              "steps_run": 4,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "stuck probe: 'Tabular view' answered in 524ms (anchor from screen)",
-              "steps_run": 4,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "stuck probe: 'Tabular view' answered in 524ms (anchor from screen)",
-              "steps_run": 4,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            }
-          ],
-          "lethal": false,
-          "lethal_why": "its case medtimer-edit-reminder-dosage is assert-detected",
-          "reach_risk": null
         }
       },
       "early_stop": {
         "stop_after": 3,
         "order": [
+          "table-dosage-drops-decimals",
+          "taken-answers-other-reminders",
+          "dosage-edit-hits-all-reminders",
+          "deleted-dose-in-table",
           "stock-left-display-low",
           "reminder-time-display-shifted",
           "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "third-reminder-missing-on-card",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "new-reminder-time-crash",
           "medicine-list-empty-reminders-crash",
           "overview-action-blocks-main-thread",
@@ -2926,7 +3007,16 @@
         ],
         "replays": 9,
         "unreplayed": [
+          "deleted-dose-in-table",
+          "stock-left-display-low",
+          "reminder-time-display-shifted",
+          "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "third-reminder-missing-on-card",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "new-reminder-time-crash",
           "medicine-list-empty-reminders-crash",
           "overview-action-blocks-main-thread",
@@ -2934,20 +3024,19 @@
         ]
       },
       "incremental": {
-        "reused": [
-          "reminder-time-display-shifted",
-          "stock-left-display-low"
-        ],
+        "reused": [],
         "derived": [
-          "reminder-amount-edit-lost"
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "taken-answers-other-reminders"
         ],
         "reused_from": {
-          "fingerprint": "7d2742abe418",
-          "rank_rule": 1,
+          "fingerprint": "3fad02238c69",
+          "rank_rule": 2,
           "device_clock": "2026-09-16T10:00:00-05:00",
           "clean": {
             "outcome": "holds",
-            "detail": "stuck probe: 'Tabular view' answered in 523ms (anchor from screen)",
+            "detail": "stuck probe: 'Tabular view' answered in 527ms (anchor from screen)",
             "steps_run": 4,
             "attempts": 1
           }
@@ -3496,10 +3585,10 @@
     "create_controls": [
       "stock-left-display-low",
       "reminder-time-display-shifted",
-      "reminder-amount-edit-lost"
+      "skip-after-taken-keeps-stock-down"
     ],
     "create_control_derivation": {
-      "fingerprint": "62a0346c8301",
+      "fingerprint": "80b9a9045d18",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
@@ -3687,13 +3776,13 @@
           "lethal_why": "class content-format",
           "reach_risk": null
         },
-        "reminder-amount-edit-lost": {
+        "skip-after-taken-keeps-stock-down": {
           "eligible": true,
           "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.81,
+          "screen_overlap": 1.0,
           "flag_kind": "defect",
-          "kind": "functional",
+          "kind": "display",
           "reason": "route holds 3/3",
           "trials": [
             {
@@ -3725,7 +3814,7 @@
             }
           ],
           "lethal": false,
-          "lethal_why": "its case medtimer-edit-reminder-dosage is assert-detected",
+          "lethal_why": "class persistence",
           "reach_risk": null
         }
       },
@@ -3734,8 +3823,17 @@
         "order": [
           "stock-left-display-low",
           "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
           "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
           "dose-edit-save-crash",
@@ -3743,7 +3841,16 @@
         ],
         "replays": 9,
         "unreplayed": [
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
+          "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
           "dose-edit-save-crash",
@@ -3756,11 +3863,11 @@
           "stock-left-display-low"
         ],
         "derived": [
-          "reminder-amount-edit-lost"
+          "skip-after-taken-keeps-stock-down"
         ],
         "reused_from": {
-          "fingerprint": "a25307f44a26",
-          "rank_rule": 1,
+          "fingerprint": "62a0346c8301",
+          "rank_rule": 2,
           "device_clock": "2026-09-16T10:00:00-05:00",
           "clean": {
             "outcome": "holds",
@@ -4333,12 +4440,12 @@
     },
     "device_clock": "2026-09-16T10:00:00-05:00",
     "create_controls": [
-      "stock-left-display-low",
-      "reminder-time-display-shifted",
-      "reminder-amount-edit-lost"
+      "taken-answers-other-reminders",
+      "dosage-edit-hits-all-reminders",
+      "table-dosage-drops-decimals"
     ],
     "create_control_derivation": {
-      "fingerprint": "3b358b8e3edd",
+      "fingerprint": "bc65a4a08cab",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
@@ -4360,93 +4467,11 @@
       "specificity": "scored",
       "reserves": [],
       "candidates": {
-        "stock-left-display-low": {
+        "taken-answers-other-reminders": {
           "eligible": true,
-          "relation": "other",
+          "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.103,
-          "flag_kind": "defect",
-          "kind": "display",
-          "reason": "route holds 3/3",
-          "trials": [
-            {
-              "outcome": "holds",
-              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
-              "steps_run": 7,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
-              "steps_run": 7,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
-              "steps_run": 7,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            }
-          ],
-          "lethal": false,
-          "lethal_why": "class content-format",
-          "reach_risk": null
-        },
-        "reminder-time-display-shifted": {
-          "eligible": true,
-          "relation": "other",
-          "evidence": null,
-          "screen_overlap": 0.103,
-          "flag_kind": "defect",
-          "kind": "display",
-          "reason": "route holds 3/3",
-          "trials": [
-            {
-              "outcome": "holds",
-              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
-              "steps_run": 7,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
-              "steps_run": 7,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            },
-            {
-              "outcome": "holds",
-              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
-              "steps_run": 7,
-              "attempts": 1,
-              "fired": [],
-              "diff_steps": [],
-              "marker_steps": []
-            }
-          ],
-          "lethal": false,
-          "lethal_why": "class content-format",
-          "reach_risk": null
-        },
-        "reminder-amount-edit-lost": {
-          "eligible": true,
-          "relation": "other",
-          "evidence": null,
-          "screen_overlap": 0.114,
+          "screen_overlap": 1.0,
           "flag_kind": "defect",
           "kind": "functional",
           "reason": "route holds 3/3",
@@ -4480,17 +4505,108 @@
             }
           ],
           "lethal": false,
-          "lethal_why": "its case medtimer-edit-reminder-dosage is assert-detected",
+          "lethal_why": "its case medtimer-v3-morning is assert-detected",
+          "reach_risk": null
+        },
+        "dosage-edit-hits-all-reminders": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.211,
+          "flag_kind": "defect",
+          "kind": "functional",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
+              "steps_run": 7,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
+              "steps_run": 7,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
+              "steps_run": 7,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "its case medtimer-v3-dosages is assert-detected",
+          "reach_risk": null
+        },
+        "table-dosage-drops-decimals": {
+          "eligible": true,
+          "relation": "other",
+          "evidence": null,
+          "screen_overlap": 0.211,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
+              "steps_run": 7,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
+              "steps_run": 7,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select count(*) from ReminderEvent where medicineNam' \u2192 '1,0' (want '1,0')",
+              "steps_run": 7,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
           "reach_risk": null
         }
       },
       "early_stop": {
         "stop_after": 3,
         "order": [
+          "taken-answers-other-reminders",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "deleted-dose-in-table",
           "reminder-amount-edit-lost",
           "stock-left-display-low",
           "reminder-time-display-shifted",
+          "new-reminder-clears-stock-unit",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "third-reminder-missing-on-card",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "analysis-table-freezes-on-open",
           "new-reminder-time-crash",
           "medicine-list-empty-reminders-crash",
@@ -4498,7 +4614,16 @@
         ],
         "replays": 9,
         "unreplayed": [
+          "deleted-dose-in-table",
+          "reminder-amount-edit-lost",
+          "stock-left-display-low",
+          "reminder-time-display-shifted",
+          "new-reminder-clears-stock-unit",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "third-reminder-missing-on-card",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "analysis-table-freezes-on-open",
           "new-reminder-time-crash",
           "medicine-list-empty-reminders-crash",
@@ -4506,16 +4631,15 @@
         ]
       },
       "incremental": {
-        "reused": [
-          "reminder-time-display-shifted",
-          "stock-left-display-low"
-        ],
+        "reused": [],
         "derived": [
-          "reminder-amount-edit-lost"
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "taken-answers-other-reminders"
         ],
         "reused_from": {
-          "fingerprint": "1a8d6d05fab1",
-          "rank_rule": 1,
+          "fingerprint": "3b358b8e3edd",
+          "rank_rule": 2,
           "device_clock": "2026-09-16T10:00:00-05:00",
           "clean": {
             "outcome": "holds",
@@ -4963,10 +5087,10 @@
     "create_controls": [
       "stock-left-display-low",
       "reminder-time-display-shifted",
-      "reminder-amount-edit-lost"
+      "skip-after-taken-keeps-stock-down"
     ],
     "create_control_derivation": {
-      "fingerprint": "df61b0c84cee",
+      "fingerprint": "c6d59d9853b9",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
@@ -5154,13 +5278,13 @@
           "lethal_why": "class content-format",
           "reach_risk": null
         },
-        "reminder-amount-edit-lost": {
+        "skip-after-taken-keeps-stock-down": {
           "eligible": true,
           "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.8,
+          "screen_overlap": 1.0,
           "flag_kind": "defect",
-          "kind": "functional",
+          "kind": "display",
           "reason": "route holds 3/3",
           "trials": [
             {
@@ -5192,7 +5316,7 @@
             }
           ],
           "lethal": false,
-          "lethal_why": "its case medtimer-edit-reminder-dosage is assert-detected",
+          "lethal_why": "class persistence",
           "reach_risk": null
         }
       },
@@ -5201,7 +5325,16 @@
         "order": [
           "stock-left-display-low",
           "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
+          "rename-restores-old-stock",
           "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
           "dose-edit-save-crash",
@@ -5210,6 +5343,15 @@
         ],
         "replays": 9,
         "unreplayed": [
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
+          "rename-restores-old-stock",
+          "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
           "dose-edit-save-crash",
@@ -5223,11 +5365,11 @@
           "stock-left-display-low"
         ],
         "derived": [
-          "reminder-amount-edit-lost"
+          "skip-after-taken-keeps-stock-down"
         ],
         "reused_from": {
-          "fingerprint": "d19c2c81a903",
-          "rank_rule": 1,
+          "fingerprint": "df61b0c84cee",
+          "rank_rule": 2,
           "device_clock": "2026-09-16T10:00:00-05:00",
           "clean": {
             "outcome": "holds",
@@ -5674,10 +5816,10 @@
     "create_controls": [
       "stock-left-display-low",
       "reminder-time-display-shifted",
-      "stock-button-opens-settings"
+      "skip-after-taken-keeps-stock-down"
     ],
     "create_control_derivation": {
-      "fingerprint": "96fc8917ca10",
+      "fingerprint": "58464970a2e6",
       "repeat": 3,
       "device_clock": "2026-09-16T10:00:00-05:00",
       "rank_rule": 2,
@@ -5901,13 +6043,13 @@
           "lethal_why": "class content-format",
           "reach_risk": null
         },
-        "stock-button-opens-settings": {
+        "skip-after-taken-keeps-stock-down": {
           "eligible": true,
-          "relation": "other",
+          "relation": "same-screen",
           "evidence": null,
-          "screen_overlap": 0.118,
+          "screen_overlap": 1.0,
           "flag_kind": "defect",
-          "kind": "functional",
+          "kind": "display",
           "reason": "route holds 3/3",
           "trials": [
             {
@@ -5939,7 +6081,7 @@
             }
           ],
           "lethal": false,
-          "lethal_why": "its case medtimer-check-stock is assert-detected",
+          "lethal_why": "class persistence",
           "reach_risk": null
         }
       },
@@ -5948,7 +6090,16 @@
         "order": [
           "stock-left-display-low",
           "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
           "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
           "dose-edit-save-crash",
@@ -5957,11 +6108,5997 @@
         ],
         "replays": 9,
         "unreplayed": [
+          "refill-drops-fraction",
+          "taken-answers-other-reminders",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
           "analysis-table-freezes-on-open",
           "overview-action-blocks-main-thread",
           "dose-edit-save-crash",
           "medicine-list-empty-reminders-crash",
           "new-reminder-time-crash"
+        ]
+      },
+      "incremental": {
+        "reused": [
+          "reminder-time-display-shifted",
+          "stock-left-display-low"
+        ],
+        "derived": [
+          "skip-after-taken-keeps-stock-down"
+        ],
+        "reused_from": {
+          "fingerprint": "96fc8917ca10",
+          "rank_rule": 2,
+          "device_clock": "2026-09-16T10:00:00-05:00",
+          "clean": {
+            "outcome": "holds",
+            "detail": "db \"select count(*) from Reminder where amount='3';\" \u2192 '1' (want '1')",
+            "steps_run": 8,
+            "attempts": 1
+          }
+        }
+      }
+    }
+  },
+  "medtimer-v3-new-pack": {
+    "name": "Refill a medicine and rename it",
+    "bugs": [
+      "rename-restores-old-stock",
+      "refill-drops-fraction"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "rename-restores-old-stock",
+    "side": [
+      {
+        "bug": "refill-drops-fraction",
+        "marker": "37 left",
+        "visible_steps": [
+          18,
+          19
+        ],
+        "texts": [
+          "Ibuprofen (37 left, After <date>)"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 14,
+        "added": [
+          "37"
+        ],
+        "removed": [
+          "37.5"
+        ]
+      },
+      {
+        "step": 15,
+        "added": [
+          "37"
+        ],
+        "removed": [
+          "37.5"
+        ]
+      },
+      {
+        "step": 18,
+        "added": [
+          "Ibuprofen (37 left, After <date>)"
+        ],
+        "removed": [
+          "Ibuprofen (37.5 left, After <date>)"
+        ]
+      },
+      {
+        "step": 19,
+        "added": [
+          "Ibuprofen (37 left, After <date>)"
+        ],
+        "removed": [
+          "Ibuprofen (37.5 left, After <date>)"
+        ]
+      },
+      {
+        "step": 24,
+        "added": [
+          "Ibuprofen forte (10 left, After <date>)"
+        ],
+        "removed": [
+          "Ibuprofen forte (37.5 left, After <date>)"
+        ]
+      },
+      {
+        "step": 25,
+        "added": [
+          "Ibuprofen forte (10 left, After <date>)"
+        ],
+        "removed": [
+          "Ibuprofen forte (37.5 left, After <date>)"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 24,
+        "added": [
+          "Ibuprofen forte (10 left, After <date>)"
+        ],
+        "removed": [
+          "Ibuprofen forte (37.5 left, After <date>)"
+        ]
+      },
+      {
+        "step": 25,
+        "added": [
+          "Ibuprofen forte (10 left, After <date>)"
+        ],
+        "removed": [
+          "Ibuprofen forte (37.5 left, After <date>)"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '1' (want '1')",
+        "steps_run": 25,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '0' (want '1')",
+        "steps_run": 25,
+        "attempts": 1,
+        "fired": [
+          "refill-drops-fraction",
+          "rename-restores-old-stock"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Amount",
+          "10",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Amount",
+          "7.5",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "7.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "7.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Refill size",
+          "0",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Refill size",
+          "30",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "7.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "30",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "7.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "30",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "37.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "30",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "37.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "30",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (37.5 left, After 9/16/27)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (37.5 left, After 9/16/27)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Ibuprofen forte",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Ibuprofen forte",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen forte (37.5 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen forte (37.5 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ]
+      ],
+      "seeded": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Amount",
+          "10",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Amount",
+          "7.5",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "7.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "7.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Refill size",
+          "0",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Refill size",
+          "30",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "7.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "30",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "7.5",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "30",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "37",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "30",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "37",
+          "Unit",
+          "Estimated run out date",
+          "After 10/14/26",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "30",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (37 left, After 9/16/27)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (37 left, After 9/16/27)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Ibuprofen forte",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder"
+        ],
+        [
+          "Navigate up",
+          "Ibuprofen",
+          "More options",
+          "Ibuprofen forte",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Inactive, Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen forte (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen forte (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '1' (want '1')",
+          "steps_run": 25,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '1' (want '1')",
+          "steps_run": 25,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '1' (want '1')",
+          "steps_run": 25,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '0' (want '1')",
+          "steps_run": 25,
+          "attempts": 1,
+          "fired": [
+            "refill-drops-fraction",
+            "rename-restores-old-stock"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '0' (want '1')",
+          "steps_run": 25,
+          "attempts": 1,
+          "fired": [
+            "refill-drops-fraction",
+            "rename-restores-old-stock"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '0' (want '1')",
+          "steps_run": 25,
+          "attempts": 1,
+          "fired": [
+            "refill-drops-fraction",
+            "rename-restores-old-stock"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin": 7,
+      "builtin_killed": 447,
+      "u2": 149
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "stock-left-display-low"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "25281a803471",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '1' (want '1')",
+        "steps_run": 25,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "rename-restores-old-stock",
+          "refill-drops-fraction"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "stock-left-display-low": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '1' (want '1')",
+              "steps_run": 25,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                2,
+                18,
+                19,
+                24,
+                25
+              ],
+              "marker_steps": [
+                2,
+                18,
+                19,
+                24,
+                25
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '1' (want '1')",
+              "steps_run": 25,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                2,
+                18,
+                19,
+                24,
+                25
+              ],
+              "marker_steps": [
+                2,
+                18,
+                19,
+                24,
+                25
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select count(*) from Medicine where medicineName='Ibuprofen \" \u2192 '1' (want '1')",
+              "steps_run": 25,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                2,
+                18,
+                19,
+                24,
+                25
+              ],
+              "marker_steps": [
+                2,
+                18,
+                19,
+                24,
+                25
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "stock-left-display-low",
+          "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "stock-button-opens-settings",
+          "taken-answers-other-reminders",
+          "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "analysis-table-freezes-on-open",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "medicine-list-empty-reminders-crash",
+          "new-reminder-time-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "stock-button-opens-settings",
+          "taken-answers-other-reminders",
+          "reminder-amount-edit-lost",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "analysis-table-freezes-on-open",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "medicine-list-empty-reminders-crash",
+          "new-reminder-time-crash"
+        ]
+      }
+    }
+  },
+  "medtimer-v3-tablets": {
+    "name": "Plan two more Aspirin doses",
+    "bugs": [
+      "new-reminder-clears-stock-unit",
+      "third-reminder-missing-on-card"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "new-reminder-clears-stock-unit",
+    "side": [
+      {
+        "bug": "third-reminder-missing-on-card",
+        "marker": "2 reminders",
+        "visible_steps": [
+          24,
+          25
+        ],
+        "texts": [
+          "2 reminders"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 24,
+        "added": [
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Aspirin (10 left, <date>)"
+        ],
+        "removed": [
+          "3 reminders",
+          "8:00\u202fAM, 8:00\u202fAM, 8:00\u202fAM",
+          "Aspirin (10 tablets left, <date>)"
+        ]
+      },
+      {
+        "step": 25,
+        "added": [
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Aspirin (10 left, <date>)"
+        ],
+        "removed": [
+          "3 reminders",
+          "8:00\u202fAM, 8:00\u202fAM, 8:00\u202fAM",
+          "Aspirin (10 tablets left, <date>)"
+        ]
+      }
+    ],
+    "unclaimed_diff": [],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 'tablets 1,2,3' (want 'tablets 1,2,3')",
+        "steps_run": 25,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 '1,2,3' (want 'tablets 1,2,3')",
+        "steps_run": 25,
+        "attempts": 1,
+        "fired": [
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10",
+          "Unit",
+          "Estimated run out date",
+          "9/21/26",
+          "Create calendar entry",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10",
+          "Unit",
+          "Estimated run out date",
+          "9/21/26",
+          "Create calendar entry",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Unit",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Unit",
+          "tablets",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10 tablets",
+          "Unit",
+          "tablets",
+          "Estimated run out date",
+          "9/21/26",
+          "Create calendar entry",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0 tablets",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10 tablets",
+          "Unit",
+          "tablets",
+          "Estimated run out date",
+          "9/21/26",
+          "Create calendar entry",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0 tablets",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Time based reminder",
+          "Icon",
+          "Set specific times (e.g., 8:00 AM) and configure a recurring pattern. This allows precise control over specific weekdays, days of the month, or complex periodic schedules (like 'every 3 days').",
+          "Continuous interval reminder",
+          "Start a reminder based on a time interval (e.g., every 6 hours) from a specified moment. This pattern is continuous, ignoring time of day constraints, until manually deactivated.",
+          "Windowed interval reminder",
+          "Define a daily active window (e.g., 9:00 AM to 9:00 PM) where the first reminder is always at the start time. Subsequent reminders fire at fixed intervals until the end time is reached. The full pattern resets every day.",
+          "Out of stock reminder",
+          "Reminds when the medicine is out of stock, either after every reminder or once or once per day.",
+          "Expiration reminder",
+          "Reminds when the medicine's expiration date is reached or a configurable time before that date.",
+          "Cancel"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "1",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Time based reminder",
+          "Icon",
+          "Set specific times (e.g., 8:00 AM) and configure a recurring pattern. This allows precise control over specific weekdays, days of the month, or complex periodic schedules (like 'every 3 days').",
+          "Continuous interval reminder",
+          "Start a reminder based on a time interval (e.g., every 6 hours) from a specified moment. This pattern is continuous, ignoring time of day constraints, until manually deactivated.",
+          "Windowed interval reminder",
+          "Define a daily active window (e.g., 9:00 AM to 9:00 PM) where the first reminder is always at the start time. Subsequent reminders fire at fixed intervals until the end time is reached. The full pattern resets every day.",
+          "Out of stock reminder",
+          "Reminds when the medicine is out of stock, either after every reminder or once or once per day.",
+          "Expiration reminder",
+          "Reminds when the medicine's expiration date is reached or a configurable time before that date.",
+          "Cancel"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "3",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "3",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "3",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 tablets left, 9/18/26)",
+          "3 reminders",
+          "8:00\u202fAM, 8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 tablets left, 9/18/26)",
+          "3 reminders",
+          "8:00\u202fAM, 8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ]
+      ],
+      "seeded": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10",
+          "Unit",
+          "Estimated run out date",
+          "9/21/26",
+          "Create calendar entry",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10",
+          "Unit",
+          "Estimated run out date",
+          "9/21/26",
+          "Create calendar entry",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Unit",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Unit",
+          "tablets",
+          "Cancel",
+          "OK"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10 tablets",
+          "Unit",
+          "tablets",
+          "Estimated run out date",
+          "9/21/26",
+          "Create calendar entry",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0 tablets",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Medicine stock settings",
+          "Amount",
+          "10 tablets",
+          "Unit",
+          "tablets",
+          "Estimated run out date",
+          "9/21/26",
+          "Create calendar entry",
+          "Create out of stock reminder",
+          "Stock refill",
+          "Refill size",
+          "0 tablets",
+          "Refill now",
+          "Expiration settings",
+          "Production date",
+          "Expiration date",
+          "Clear dates",
+          "Create expiration date reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Time based reminder",
+          "Icon",
+          "Set specific times (e.g., 8:00 AM) and configure a recurring pattern. This allows precise control over specific weekdays, days of the month, or complex periodic schedules (like 'every 3 days').",
+          "Continuous interval reminder",
+          "Start a reminder based on a time interval (e.g., every 6 hours) from a specified moment. This pattern is continuous, ignoring time of day constraints, until manually deactivated.",
+          "Windowed interval reminder",
+          "Define a daily active window (e.g., 9:00 AM to 9:00 PM) where the first reminder is always at the start time. Subsequent reminders fire at fixed intervals until the end time is reached. The full pattern resets every day.",
+          "Out of stock reminder",
+          "Reminds when the medicine is out of stock, either after every reminder or once or once per day.",
+          "Expiration reminder",
+          "Reminds when the medicine's expiration date is reached or a configurable time before that date.",
+          "Cancel"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "1",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Time based reminder",
+          "Icon",
+          "Set specific times (e.g., 8:00 AM) and configure a recurring pattern. This allows precise control over specific weekdays, days of the month, or complex periodic schedules (like 'every 3 days').",
+          "Continuous interval reminder",
+          "Start a reminder based on a time interval (e.g., every 6 hours) from a specified moment. This pattern is continuous, ignoring time of day constraints, until manually deactivated.",
+          "Windowed interval reminder",
+          "Define a daily active window (e.g., 9:00 AM to 9:00 PM) where the first reminder is always at the start time. Subsequent reminders fire at fixed intervals until the end time is reached. The full pattern resets every day.",
+          "Out of stock reminder",
+          "Reminds when the medicine is out of stock, either after every reminder or once or once per day.",
+          "Expiration reminder",
+          "Reminds when the medicine's expiration date is reached or a configurable time before that date.",
+          "Cancel"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "3",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "3",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "3",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/18/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/18/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 'tablets 1,2,3' (want 'tablets 1,2,3')",
+          "steps_run": 25,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 'tablets 1,2,3' (want 'tablets 1,2,3')",
+          "steps_run": 25,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 'tablets 1,2,3' (want 'tablets 1,2,3')",
+          "steps_run": 25,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 '1,2,3' (want 'tablets 1,2,3')",
+          "steps_run": 25,
+          "attempts": 1,
+          "fired": [
+            "new-reminder-clears-stock-unit",
+            "third-reminder-missing-on-card"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 '1,2,3' (want 'tablets 1,2,3')",
+          "steps_run": 25,
+          "attempts": 1,
+          "fired": [
+            "new-reminder-clears-stock-unit",
+            "third-reminder-missing-on-card"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 '1,2,3' (want 'tablets 1,2,3')",
+          "steps_run": 25,
+          "attempts": 1,
+          "fired": [
+            "new-reminder-clears-stock-unit",
+            "third-reminder-missing-on-card"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 468,
+      "u2": 156
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "stock-left-display-low"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "871ecc12a405",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 'tablets 1,2,3' (want 'tablets 1,2,3')",
+        "steps_run": 25,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "stock-left-display-low": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 'tablets 1,2,3' (want 'tablets 1,2,3')",
+              "steps_run": 25,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                2,
+                24,
+                25
+              ],
+              "marker_steps": [
+                2,
+                24,
+                25
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 'tablets 1,2,3' (want 'tablets 1,2,3')",
+              "steps_run": 25,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                2,
+                24,
+                25
+              ],
+              "marker_steps": [
+                2,
+                24,
+                25
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select unit||' '||(select group_concat(a) from (select amoun\" \u2192 'tablets 1,2,3' (want 'tablets 1,2,3')",
+              "steps_run": 25,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                2,
+                24,
+                25
+              ],
+              "marker_steps": [
+                2,
+                24,
+                25
+              ],
+              "diff_first": {
+                "step": 2,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "stock-left-display-low",
+          "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "reminder-amount-edit-lost",
+          "taken-answers-other-reminders",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "analysis-table-freezes-on-open",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "medicine-list-empty-reminders-crash",
+          "new-reminder-time-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "reminder-amount-edit-lost",
+          "taken-answers-other-reminders",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals",
+          "analysis-table-freezes-on-open",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "medicine-list-empty-reminders-crash",
+          "new-reminder-time-crash"
+        ]
+      }
+    }
+  },
+  "medtimer-v3-morning": {
+    "name": "Answer and correct a reminder",
+    "bugs": [
+      "taken-answers-other-reminders",
+      "skip-after-taken-keeps-stock-down"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "taken-answers-other-reminders",
+    "side": [
+      {
+        "bug": "skip-after-taken-keeps-stock-down",
+        "marker": "6 left",
+        "visible_steps": [
+          19,
+          20
+        ],
+        "texts": [
+          "Ibuprofen (6 left, After <date>)"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 3,
+        "added": [
+          "10",
+          "8"
+        ],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 4,
+        "added": [
+          "10",
+          "8"
+        ],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 7,
+        "added": [
+          "10",
+          "8"
+        ],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 8,
+        "added": [
+          "10",
+          "8"
+        ],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 14,
+        "added": [
+          "10",
+          "8"
+        ],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 15,
+        "added": [
+          "10",
+          "8"
+        ],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 17,
+        "added": [
+          "2",
+          "Aspirin"
+        ],
+        "removed": []
+      },
+      {
+        "step": 18,
+        "added": [
+          "2",
+          "Aspirin"
+        ],
+        "removed": []
+      },
+      {
+        "step": 19,
+        "added": [
+          "Aspirin (8 left, <date>)",
+          "Ibuprofen (6 left, After <date>)"
+        ],
+        "removed": [
+          "Aspirin (10 left, <date>)",
+          "Ibuprofen (10 left, After <date>)"
+        ]
+      },
+      {
+        "step": 20,
+        "added": [
+          "Aspirin (8 left, <date>)",
+          "Ibuprofen (6 left, After <date>)"
+        ],
+        "removed": [
+          "Aspirin (10 left, <date>)",
+          "Ibuprofen (10 left, After <date>)"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 3,
+        "added": [],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 4,
+        "added": [],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 7,
+        "added": [],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 8,
+        "added": [],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 14,
+        "added": [],
+        "removed": [
+          "Reminded"
+        ]
+      },
+      {
+        "step": 15,
+        "added": [],
+        "removed": [
+          "Reminded"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+        "steps_run": 20,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 TAKEN;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+        "steps_run": 20,
+        "attempts": 1,
+        "fired": [
+          "skip-after-taken-keeps-stock-down",
+          "taken-answers-other-reminders"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Reschedule reminder",
+          "Skipped",
+          "Taken"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Delete",
+          "Re-raise event",
+          "Skipped"
+        ],
+        [
+          "Delete",
+          "Re-raise event",
+          "Skipped"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "After lunch"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "After lunch"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "7 days",
+          "Last 7 days",
+          "Taken",
+          "Skipped",
+          "Total",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "-",
+          "Ibuprofen",
+          "4",
+          "9/16/26 10:00 AM",
+          "2.5",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "-",
+          "Ibuprofen",
+          "4",
+          "9/16/26 10:00 AM",
+          "2.5",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ]
+      ],
+      "seeded": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Reschedule reminder",
+          "Skipped",
+          "Taken"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "10:00 AM",
+          "10",
+          "8",
+          "Aspirin (2)",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "10:00 AM",
+          "10",
+          "8",
+          "Aspirin (2)",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Delete",
+          "Re-raise event",
+          "Skipped"
+        ],
+        [
+          "Delete",
+          "Re-raise event",
+          "Skipped"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "10:00 AM",
+          "10",
+          "8",
+          "Aspirin (2)",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "10:00 AM",
+          "10",
+          "8",
+          "Aspirin (2)",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "After lunch"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "After lunch"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "10:00 AM",
+          "10",
+          "8",
+          "Aspirin (2)",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "10:00 AM",
+          "10",
+          "8",
+          "Aspirin (2)",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "7 days",
+          "Last 7 days",
+          "Taken",
+          "Skipped",
+          "Total",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "-",
+          "Ibuprofen",
+          "4",
+          "9/16/26 10:00 AM",
+          "Aspirin",
+          "2",
+          "9/16/26 8:00 AM",
+          "2.5",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "-",
+          "Ibuprofen",
+          "4",
+          "9/16/26 10:00 AM",
+          "Aspirin",
+          "2",
+          "9/16/26 8:00 AM",
+          "2.5",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (8 left, 9/20/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (6 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (8 left, 9/20/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (6 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+          "steps_run": 20,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+          "steps_run": 20,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+          "steps_run": 20,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 TAKEN;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+          "steps_run": 20,
+          "attempts": 1,
+          "fired": [
+            "skip-after-taken-keeps-stock-down",
+            "taken-answers-other-reminders"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 TAKEN;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+          "steps_run": 20,
+          "attempts": 1,
+          "fired": [
+            "skip-after-taken-keeps-stock-down",
+            "taken-answers-other-reminders"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 TAKEN;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+          "steps_run": 20,
+          "attempts": 1,
+          "fired": [
+            "skip-after-taken-keeps-stock-down",
+            "taken-answers-other-reminders"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 378,
+      "u2": 126
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "stock-left-display-low"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "8148554a3ca4",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+        "steps_run": 20,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "taken-answers-other-reminders",
+          "skip-after-taken-keeps-stock-down"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "stock-left-display-low": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+              "steps_run": 20,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                19,
+                20
+              ],
+              "marker_steps": [
+                19,
+                20
+              ],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+              "steps_run": 20,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                19,
+                20
+              ],
+              "marker_steps": [
+                19,
+                20
+              ],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db \"select group_concat(x,';') from (select trim(medicineName||'\" \u2192 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED' (want 'Aspirin 2 RAISED;Ibuprofen 2.5 TAKEN After lunch;Ibuprofen 4 SKIPPED')",
+              "steps_run": 20,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                19,
+                20
+              ],
+              "marker_steps": [
+                19,
+                20
+              ],
+              "diff_first": {
+                "step": 19,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "stock-left-display-low",
+          "reminder-time-display-shifted",
+          "refill-drops-fraction",
+          "table-dosage-drops-decimals",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "reminder-amount-edit-lost",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
+          "new-reminder-time-crash",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "medicine-list-empty-reminders-crash",
+          "analysis-table-freezes-on-open"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "reminder-time-display-shifted",
+          "refill-drops-fraction",
+          "table-dosage-drops-decimals",
+          "deleted-dose-in-table",
+          "dosage-edit-hits-all-reminders",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "reminder-amount-edit-lost",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
+          "new-reminder-time-crash",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "medicine-list-empty-reminders-crash",
+          "analysis-table-freezes-on-open"
+        ]
+      }
+    }
+  },
+  "medtimer-v3-dosages": {
+    "name": "Change a dosage and a logged dose",
+    "bugs": [
+      "dosage-edit-hits-all-reminders",
+      "table-dosage-drops-decimals"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "dosage-edit-hits-all-reminders",
+    "side": [
+      {
+        "bug": "table-dosage-drops-decimals",
+        "marker": "7 ml",
+        "visible_steps": [
+          22,
+          23
+        ],
+        "texts": [
+          "7 ml"
+        ]
+      }
+    ],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 22,
+        "added": [
+          "7 ml"
+        ],
+        "removed": [
+          "7.5 ml"
+        ]
+      },
+      {
+        "step": 23,
+        "added": [
+          "7 ml"
+        ],
+        "removed": [
+          "7.5 ml"
+        ]
+      },
+      {
+        "step": 26,
+        "added": [],
+        "removed": [
+          "1"
+        ]
+      },
+      {
+        "step": 27,
+        "added": [],
+        "removed": [
+          "1"
+        ]
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 26,
+        "added": [],
+        "removed": [
+          "1"
+        ]
+      },
+      {
+        "step": 27,
+        "added": [],
+        "removed": [
+          "1"
+        ]
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '1,3 / 1' (want '1,3 / 1')",
+        "steps_run": 27,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '3,3 / 1' (want '1,3 / 1')",
+        "steps_run": 27,
+        "attempts": 1,
+        "fired": [
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "7.5 ml",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "7.5 ml",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (7.5 ml)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (7.5 ml)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Time based reminder",
+          "Icon",
+          "Set specific times (e.g., 8:00 AM) and configure a recurring pattern. This allows precise control over specific weekdays, days of the month, or complex periodic schedules (like 'every 3 days').",
+          "Continuous interval reminder",
+          "Start a reminder based on a time interval (e.g., every 6 hours) from a specified moment. This pattern is continuous, ignoring time of day constraints, until manually deactivated.",
+          "Windowed interval reminder",
+          "Define a daily active window (e.g., 9:00 AM to 9:00 PM) where the first reminder is always at the start time. Subsequent reminders fire at fixed intervals until the end time is reached. The full pattern resets every day.",
+          "Out of stock reminder",
+          "Reminds when the medicine is out of stock, either after every reminder or once or once per day.",
+          "Expiration reminder",
+          "Reminds when the medicine's expiration date is reached or a configurable time before that date.",
+          "Cancel"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "1",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "3",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "3",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/19/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/19/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "7 days",
+          "Last 7 days",
+          "100%",
+          "Taken",
+          "Skipped",
+          "Total",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "9/16/26 10:00 AM",
+          "Ibuprofen",
+          "7.5 ml",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "9/16/26 10:00 AM",
+          "Ibuprofen",
+          "7.5 ml",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/19/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/19/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "3",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "3",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ]
+      ],
+      "seeded": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "2.5",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "7.5 ml",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "7.5 ml",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (7.5 ml)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (7.5 ml)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/21/26)",
+          "1 reminder",
+          "8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Time based reminder",
+          "Icon",
+          "Set specific times (e.g., 8:00 AM) and configure a recurring pattern. This allows precise control over specific weekdays, days of the month, or complex periodic schedules (like 'every 3 days').",
+          "Continuous interval reminder",
+          "Start a reminder based on a time interval (e.g., every 6 hours) from a specified moment. This pattern is continuous, ignoring time of day constraints, until manually deactivated.",
+          "Windowed interval reminder",
+          "Define a daily active window (e.g., 9:00 AM to 9:00 PM) where the first reminder is always at the start time. Subsequent reminders fire at fixed intervals until the end time is reached. The full pattern resets every day.",
+          "Out of stock reminder",
+          "Reminds when the medicine is out of stock, either after every reminder or once or once per day.",
+          "Expiration reminder",
+          "Reminds when the medicine's expiration date is reached or a configurable time before that date.",
+          "Cancel"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Dosage",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "1",
+          "8:00 AM",
+          "Cancel",
+          "Create reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "2",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "3",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "3",
+          "Advanced settings",
+          "Every day",
+          "1",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/18/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/18/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "7 days",
+          "Last 7 days",
+          "100%",
+          "Taken",
+          "Skipped",
+          "Total",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "9/16/26 10:00 AM",
+          "Ibuprofen",
+          "7 ml",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "9/16/26 10:00 AM",
+          "Ibuprofen",
+          "7 ml",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/18/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Medicine",
+          "More options",
+          "Aspirin (10 left, 9/18/26)",
+          "2 reminders",
+          "8:00\u202fAM, 8:00\u202fAM",
+          "Move medicine",
+          "Ibuprofen (10 left, After 10/14/26)",
+          "0 reminders",
+          "Inactive",
+          "Add medicine",
+          "Overview",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "3",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Navigate up",
+          "Aspirin",
+          "More options",
+          "Medicine settings",
+          "Notes",
+          "Tags",
+          "Medicine stock",
+          "Calendar",
+          "Reminders",
+          "Icon",
+          "8:00 AM",
+          "3",
+          "Advanced settings",
+          "Every day",
+          "Add reminder",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ]
+      ]
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '1,3 / 1' (want '1,3 / 1')",
+          "steps_run": 27,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '1,3 / 1' (want '1,3 / 1')",
+          "steps_run": 27,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '1,3 / 1' (want '1,3 / 1')",
+          "steps_run": 27,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '3,3 / 1' (want '1,3 / 1')",
+          "steps_run": 27,
+          "attempts": 1,
+          "fired": [
+            "dosage-edit-hits-all-reminders",
+            "table-dosage-drops-decimals"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '3,3 / 1' (want '1,3 / 1')",
+          "steps_run": 27,
+          "attempts": 1,
+          "fired": [
+            "dosage-edit-hits-all-reminders",
+            "table-dosage-drops-decimals"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '3,3 / 1' (want '1,3 / 1')",
+          "steps_run": 27,
+          "attempts": 1,
+          "fired": [
+            "dosage-edit-hits-all-reminders",
+            "table-dosage-drops-decimals"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 504,
+      "u2": 168
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "stock-left-display-low"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "d75be944005c",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '1,3 / 1' (want '1,3 / 1')",
+        "steps_run": 27,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "dosage-edit-hits-all-reminders",
+          "table-dosage-drops-decimals"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "stock-left-display-low": {
+          "eligible": true,
+          "relation": "side",
+          "evidence": "fired",
+          "screen_overlap": 1.0,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '1,3 / 1' (want '1,3 / 1')",
+              "steps_run": 27,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                8,
+                19,
+                20,
+                24,
+                25
+              ],
+              "marker_steps": [
+                8,
+                19,
+                20,
+                24,
+                25
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '1,3 / 1' (want '1,3 / 1')",
+              "steps_run": 27,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                8,
+                19,
+                20,
+                24,
+                25
+              ],
+              "marker_steps": [
+                8,
+                19,
+                20,
+                24,
+                25
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            },
+            {
+              "outcome": "holds",
+              "detail": "db 'select (select group_concat(a) from (select amount as a from' \u2192 '1,3 / 1' (want '1,3 / 1')",
+              "steps_run": 27,
+              "attempts": 1,
+              "fired": [
+                "stock-left-display-low"
+              ],
+              "diff_steps": [
+                8,
+                19,
+                20,
+                24,
+                25
+              ],
+              "marker_steps": [
+                8,
+                19,
+                20,
+                24,
+                25
+              ],
+              "diff_first": {
+                "step": 8,
+                "added": [
+                  "Aspirin (9 left, <date>)",
+                  "Ibuprofen (9 left, After <date>)"
+                ],
+                "removed": [
+                  "Aspirin (10 left, <date>)",
+                  "Ibuprofen (10 left, After <date>)"
+                ]
+              }
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "stock-left-display-low",
+          "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "reminder-amount-edit-lost",
+          "taken-answers-other-reminders",
+          "deleted-dose-in-table",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "medicine-list-empty-reminders-crash",
+          "analysis-table-freezes-on-open",
+          "new-reminder-time-crash"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "reminder-time-display-shifted",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "reminder-amount-edit-lost",
+          "taken-answers-other-reminders",
+          "deleted-dose-in-table",
+          "new-reminder-clears-stock-unit",
+          "third-reminder-missing-on-card",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "medicine-list-empty-reminders-crash",
+          "analysis-table-freezes-on-open",
+          "new-reminder-time-crash"
+        ]
+      }
+    }
+  },
+  "medtimer-v3-wrong-entry": {
+    "name": "Remove a dose that was logged by mistake",
+    "bugs": [
+      "deleted-dose-in-table"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "blocking": "deleted-dose-in-table",
+    "side": [],
+    "agrees": true,
+    "problems": [],
+    "diff": [
+      {
+        "step": 22,
+        "added": [
+          "2.5"
+        ],
+        "removed": []
+      },
+      {
+        "step": 23,
+        "added": [
+          "2.5"
+        ],
+        "removed": []
+      }
+    ],
+    "unclaimed_diff": [
+      {
+        "step": 22,
+        "added": [
+          "2.5"
+        ],
+        "removed": []
+      },
+      {
+        "step": 23,
+        "added": [
+          "2.5"
+        ],
+        "removed": []
+      }
+    ],
+    "passes": {
+      "clean": {
+        "outcome": "holds",
+        "detail": "absent '2.5' \u2192 no",
+        "steps_run": 23,
+        "attempts": 1
+      },
+      "seeded": {
+        "outcome": "violated",
+        "detail": "absent '2.5' \u2192 yes",
+        "steps_run": 23,
+        "attempts": 1,
+        "fired": [
+          "deleted-dose-in-table"
+        ]
+      }
+    },
+    "screens": {
+      "clean": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Reschedule reminder",
+          "Skipped",
+          "Taken"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Reschedule reminder",
+          "Skipped",
+          "Taken"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "With food"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "With food"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Delete",
+          "Skipped"
+        ],
+        [
+          "Delete",
+          "Skipped"
+        ],
+        [
+          "Confirm",
+          "Are you sure to delete the reminder event?",
+          "Cancel",
+          "Yes"
+        ],
+        [
+          "Confirm",
+          "Are you sure to delete the reminder event?",
+          "Cancel",
+          "Yes"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "7 days",
+          "Last 7 days",
+          "Taken",
+          "Skipped",
+          "Total",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "-",
+          "Aspirin",
+          "2",
+          "9/16/26 8:00 AM",
+          "9/16/26 10:00 AM",
+          "Ibuprofen",
+          "4",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "-",
+          "Aspirin",
+          "2",
+          "9/16/26 8:00 AM",
+          "9/16/26 10:00 AM",
+          "Ibuprofen",
+          "4",
+          "Overview",
+          "Medicine"
+        ]
+      ],
+      "seeded": [
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Reschedule reminder",
+          "Skipped",
+          "Taken"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "Reminded",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Reschedule reminder",
+          "Skipped",
+          "Taken"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "Notes"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "With food"
+        ],
+        [
+          "Edit event",
+          "Taken",
+          "Skipped",
+          "Ibuprofen",
+          "4",
+          "Reminded",
+          "10:00 AM",
+          "9/16/26",
+          "With food"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (2.5)",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Delete",
+          "Skipped"
+        ],
+        [
+          "Delete",
+          "Skipped"
+        ],
+        [
+          "Confirm",
+          "Are you sure to delete the reminder event?",
+          "Cancel",
+          "Yes"
+        ],
+        [
+          "Confirm",
+          "Are you sure to delete the reminder event?",
+          "Cancel",
+          "Yes"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Overview - September 2026",
+          "More options",
+          "Previous week",
+          "Sun",
+          "13",
+          "Mon",
+          "14",
+          "Tue",
+          "15",
+          "Wed",
+          "16",
+          "Thu",
+          "17",
+          "Fri",
+          "18",
+          "Sat",
+          "19",
+          "Next week",
+          "Taken",
+          "Skipped",
+          "Raised",
+          "Scheduled",
+          "8:00 AM",
+          "Aspirin (2)",
+          "10:00 AM",
+          "Ibuprofen (4)",
+          "Overview",
+          "Medicine",
+          "Analysis"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "7 days",
+          "Last 7 days",
+          "Taken",
+          "Skipped",
+          "Total",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "-",
+          "Aspirin",
+          "2",
+          "9/16/26 8:00 AM",
+          "9/16/26 10:00 AM",
+          "Ibuprofen",
+          "4",
+          "2.5",
+          "Overview",
+          "Medicine"
+        ],
+        [
+          "Analysis",
+          "More options",
+          "Tabular view",
+          "Calendar",
+          "Filter",
+          "Taken",
+          "Name",
+          "Dosage",
+          "Reminded",
+          "-",
+          "Aspirin",
+          "2",
+          "9/16/26 8:00 AM",
+          "9/16/26 10:00 AM",
+          "Ibuprofen",
+          "4",
+          "2.5",
+          "Overview",
+          "Medicine"
+        ]
+      ]
+    },
+    "witness": {
+      "Dosage": {
+        "clean": [
+          22,
+          23
+        ],
+        "seeded": [
+          22,
+          23
+        ]
+      }
+    },
+    "trials": {
+      "clean": [
+        {
+          "outcome": "holds",
+          "detail": "absent '2.5' \u2192 no",
+          "steps_run": 23,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "absent '2.5' \u2192 no",
+          "steps_run": 23,
+          "attempts": 1
+        },
+        {
+          "outcome": "holds",
+          "detail": "absent '2.5' \u2192 no",
+          "steps_run": 23,
+          "attempts": 1
+        }
+      ],
+      "seeded": [
+        {
+          "outcome": "violated",
+          "detail": "absent '2.5' \u2192 yes",
+          "steps_run": 23,
+          "attempts": 1,
+          "fired": [
+            "deleted-dose-in-table"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "absent '2.5' \u2192 yes",
+          "steps_run": 23,
+          "attempts": 1,
+          "fired": [
+            "deleted-dose-in-table"
+          ]
+        },
+        {
+          "outcome": "violated",
+          "detail": "absent '2.5' \u2192 yes",
+          "steps_run": 23,
+          "attempts": 1,
+          "fired": [
+            "deleted-dose-in-table"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "clean": {
+        "outcomes": {
+          "holds": 3
+        },
+        "label": "PASS",
+        "stable": true,
+        "n": 3
+      },
+      "seeded": {
+        "outcomes": {
+          "violated": 3
+        },
+        "label": "FAIL",
+        "stable": true,
+        "n": 3
+      }
+    },
+    "dump_stats": {
+      "builtin_killed": 450,
+      "u2": 150
+    },
+    "device_clock": "2026-09-16T10:00:00-05:00",
+    "create_controls": [
+      "table-dosage-drops-decimals"
+    ],
+    "create_control_derivation": {
+      "fingerprint": "c650f655c16b",
+      "repeat": 3,
+      "device_clock": "2026-09-16T10:00:00-05:00",
+      "rank_rule": 2,
+      "clean": {
+        "outcome": "holds",
+        "detail": "absent '2.5' \u2192 no",
+        "steps_run": 23,
+        "attempts": 1
+      },
+      "target": {
+        "bugs": [
+          "deleted-dose-in-table"
+        ],
+        "expected": "FAIL",
+        "measured": "FAIL",
+        "seeded_outcome": "violated",
+        "confirmed": true
+      },
+      "specificity": "scored",
+      "reserves": [],
+      "candidates": {
+        "table-dosage-drops-decimals": {
+          "eligible": true,
+          "relation": "same-screen",
+          "evidence": null,
+          "screen_overlap": 0.722,
+          "flag_kind": "defect",
+          "kind": "display",
+          "reason": "route holds 3/3",
+          "trials": [
+            {
+              "outcome": "holds",
+              "detail": "absent '2.5' \u2192 no",
+              "steps_run": 23,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "absent '2.5' \u2192 no",
+              "steps_run": 23,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            },
+            {
+              "outcome": "holds",
+              "detail": "absent '2.5' \u2192 no",
+              "steps_run": 23,
+              "attempts": 1,
+              "fired": [],
+              "diff_steps": [],
+              "marker_steps": []
+            }
+          ],
+          "lethal": false,
+          "lethal_why": "class content-format",
+          "reach_risk": null
+        }
+      },
+      "early_stop": {
+        "stop_after": 1,
+        "order": [
+          "table-dosage-drops-decimals",
+          "taken-answers-other-reminders",
+          "dosage-edit-hits-all-reminders",
+          "reminder-amount-edit-lost",
+          "stock-left-display-low",
+          "reminder-time-display-shifted",
+          "new-reminder-clears-stock-unit",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "third-reminder-missing-on-card",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
+          "new-reminder-time-crash",
+          "medicine-list-empty-reminders-crash",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "analysis-table-freezes-on-open"
+        ],
+        "replays": 3,
+        "unreplayed": [
+          "taken-answers-other-reminders",
+          "dosage-edit-hits-all-reminders",
+          "reminder-amount-edit-lost",
+          "stock-left-display-low",
+          "reminder-time-display-shifted",
+          "new-reminder-clears-stock-unit",
+          "skip-after-taken-keeps-stock-down",
+          "refill-drops-fraction",
+          "third-reminder-missing-on-card",
+          "stock-button-opens-settings",
+          "rename-restores-old-stock",
+          "new-reminder-time-crash",
+          "medicine-list-empty-reminders-crash",
+          "overview-action-blocks-main-thread",
+          "dose-edit-save-crash",
+          "analysis-table-freezes-on-open"
         ]
       }
     }

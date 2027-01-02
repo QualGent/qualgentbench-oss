@@ -340,6 +340,180 @@ bugs:
                           TextView qgbIncomeLabel = getActivity().findViewById(R.id.textViewIncomeLabel);
                           if (qgbIncomeLabel != null && com.money.manager.ex.QgbFlags.on("summary-income-label-typo")) { com.money.manager.ex.QgbFlags.fired("summary-income-label-typo"); qgbIncomeLabel.setText("Incomme"); }
 
+  # ── hard-type defects (QUA-3958, origin seeded-2027) ───────────────────────────
+  # Journey-only, like the label defect above: no exploration feature, so hunt mode never
+  # switches one on. Each is a side effect, a derived value, a stale item or a state that
+  # leaks, not a wrong copy of what the user typed. `fired()` runs only on the path that
+  # shows the fault, except in the two SQL defects, where the query text is built (see the
+  # note on canaries at the top of `bugs:`).
+
+  # L3 — the payee's new default category is written to the payee's old transactions too:
+  # the update of the payee grew an update of the transactions with no transaction id in it.
+  - id: category-change-rewrites-history
+    title: A new category on one transaction also changes the payee's earlier transactions
+    patch:
+      file: app/src/main/java/com/money/manager/ex/transactions/CheckingTransactionEditActivity.java
+      find: |-
+        payee.setCategoryId(mCommon.transactionEntity.getCategoryId());
+      replace: |-
+        // BUG(category-change-rewrites-history): the changed default category is applied to
+        // every transaction of the payee, not only to the payee.
+        if (com.money.manager.ex.QgbFlags.on("category-change-rewrites-history") && !java.util.Objects.equals(payee.getCategoryId(), mCommon.transactionEntity.getCategoryId())) {
+            com.money.manager.ex.QgbFlags.fired("category-change-rewrites-history");
+            android.content.ContentValues qgbValues = new android.content.ContentValues();
+            qgbValues.put("CATEGID", mCommon.transactionEntity.getCategoryId());
+            getContentResolver().update(new AccountTransactionRepository(this).getUri(), qgbValues, "PAYEEID=?", new String[]{Long.toString(payee.getId())});
+        }
+        payee.setCategoryId(mCommon.transactionEntity.getCategoryId());
+
+  # L2 — the group header sums absolute balances, so an overdrawn account is added. With no
+  # negative balance the total is right. The Summary line below sums the signed values.
+  - id: group-total-adds-overdraft
+    title: The account group's total adds an overdrawn account instead of subtracting it
+    patch:
+      file: app/src/main/java/com/money/manager/ex/home/HomeFragment.java
+      find: |-
+        double totalBaseConversionRate = totalForType.getTotalBaseConvRate() +
+        accountTransaction.getTotalBaseConvRate();
+      replace: |-
+        double qgbBalance = accountTransaction.getTotalBaseConvRate();
+        // BUG(group-total-adds-overdraft): the sign of the balance is lost in the group total.
+        if (qgbBalance < 0 && com.money.manager.ex.QgbFlags.on("group-total-adds-overdraft")) { com.money.manager.ex.QgbFlags.fired("group-total-adds-overdraft"); qgbBalance = Math.abs(qgbBalance); }
+        double totalBaseConversionRate = totalForType.getTotalBaseConvRate() +
+                qgbBalance;
+
+  # L2 — the month summary's status filter compares with a lower-case letter, so it excludes
+  # nothing: a void transaction counts in Income and Expenses while the balances leave it out.
+  - id: summary-counts-void
+    title: The month summary counts void transactions
+    patch:
+      file: app/src/main/java/com/money/manager/ex/database/QueryReportIncomeVsExpenses.java
+      find: |-
+        source = source.replace(Constants.MOBILE_DATA_PATTERN, mobileDataQuery);
+      replace: |-
+        // BUG(summary-counts-void): SQLite compares text case-sensitively, so 'v' matches no status.
+        if (com.money.manager.ex.QgbFlags.on("summary-counts-void")) { com.money.manager.ex.QgbFlags.fired("summary-counts-void"); source = source.replace("mobiledata.status = 'V'", "mobiledata.status = 'v'"); }
+        source = source.replace(Constants.MOBILE_DATA_PATTERN, mobileDataQuery);
+
+  # L2 — a reconciled withdrawal is added to the reconciled balance (the minus sign is missing
+  # in the first of the four branches of the query). The account balance is right.
+  - id: reconciled-withdrawal-added
+    title: A reconciled withdrawal raises the reconciled balance
+    patch:
+      file: app/src/main/java/com/money/manager/ex/database/QueryAccountBills.java
+      find: |-
+        return sql;
+      replace: |-
+        // BUG(reconciled-withdrawal-added): the withdrawals branch sums +transamount when reconciled.
+        if (com.money.manager.ex.QgbFlags.on("reconciled-withdrawal-added")) { com.money.manager.ex.QgbFlags.fired("reconciled-withdrawal-added"); sql = sql.replaceFirst("status = 'R' then -transamount", "status = 'R' then transamount"); }
+        return sql;
+
+  # L2 — the loop that adds up a result list stops one row early. A list of one row is right,
+  # and the record count beside the total is right.
+  - id: search-total-skips-last
+    title: The total under a list of found transactions leaves out the last one
+    patch:
+      file: app/src/main/java/com/money/manager/ex/common/AllDataListFragment.java
+      find: |-
+        while (cursor.moveToNext()) {
+      replace: |-
+        while (cursor.moveToNext()) {
+            // BUG(search-total-skips-last): the last row is taken for the footer row.
+            if (cursor.isLast() && !cursor.isFirst() && com.money.manager.ex.QgbFlags.on("search-total-skips-last")) { com.money.manager.ex.QgbFlags.fired("search-total-skips-last"); break; }
+
+  # L2 — a month is taken as 30 days. From September 16 the first step is right (October 16);
+  # from October 16 the next one is November 15.
+  - id: monthly-date-drifts
+    title: A monthly scheduled transaction moves by 30 days instead of a month
+    patch:
+      file: app/src/main/java/com/money/manager/ex/servicelayer/RecurringTransactionService.java
+      find: |-
+        case MONTHLY: //monthly
+        result = result.plusMonths(1);
+      replace: |-
+        case MONTHLY: //monthly
+        // BUG(monthly-date-drifts): one month is 30 days, right only after a month of 30 days.
+        if (com.money.manager.ex.QgbFlags.on("monthly-date-drifts")) {
+            if (!new MmxDate(date).plusMonths(1).toIsoDateString().equals(new MmxDate(date).plusDays(30).toIsoDateString())) com.money.manager.ex.QgbFlags.fired("monthly-date-drifts");
+            result = result.plusDays(30);
+        } else
+        result = result.plusMonths(1);
+
+  # L4 — the copy keeps the id of its original, so saving it updates the original.
+  - id: duplicate-replaces-original
+    title: Saving a duplicate replaces the original transaction
+    patch:
+      file: app/src/main/java/com/money/manager/ex/transactions/CheckingTransactionEditActivity.java
+      find: |-
+        mCommon.transactionEntity.setId(null);
+      replace: |-
+        // BUG(duplicate-replaces-original): the id is not reset, so the save is an update.
+        if (com.money.manager.ex.QgbFlags.on("duplicate-replaces-original")) com.money.manager.ex.QgbFlags.fired("duplicate-replaces-original"); else
+        mCommon.transactionEntity.setId(null);
+
+  # L3 — the transaction form restores everything but the date after a rotation. A new
+  # transaction has today's date anyway; an earlier one moves to today.
+  - id: rotation-resets-date
+    title: Turning the phone in the transaction form sets the date to today
+    patch:
+      file: app/src/main/java/com/money/manager/ex/transactions/CheckingTransactionEditActivity.java
+      find: |-
+        mCommon.mToAccountName = savedInstanceState.getString(EditTransactionActivityConstants.KEY_TO_ACCOUNT_NAME);
+      replace: |-
+        // BUG(rotation-resets-date): the restored form starts again from today's date.
+        if (com.money.manager.ex.QgbFlags.on("rotation-resets-date") && !new MmxDate(mCommon.transactionEntity.getDate()).toIsoDateString().equals(new MmxDate().toIsoDateString())) { com.money.manager.ex.QgbFlags.fired("rotation-resets-date"); mCommon.transactionEntity.setDate(new MmxDate().toDate()); }
+        mCommon.mToAccountName = savedInstanceState.getString(EditTransactionActivityConstants.KEY_TO_ACCOUNT_NAME);
+
+  # L2 — a deleted transaction is only marked as deleted, and the query behind the month
+  # summary and the reports does not filter the mark. The account list and balances do.
+  - id: deleted-transaction-still-counted
+    title: A deleted transaction stays in the month summary
+    patches:
+      - file: app/src/main/java/com/money/manager/ex/common/AllDataListFragment.java
+        find: |-
+          long deleteResult = getActivity().getContentResolver().delete(repo.getUri(),
+          AccountTransaction.TRANSID + "=?",
+          new String[]{Long.toString(transactionId)});
+        replace: |-
+          // BUG(deleted-transaction-still-counted): the row goes to the bin (DELETEDTIME) ...
+          long deleteResult;
+          if (com.money.manager.ex.QgbFlags.on("deleted-transaction-still-counted")) {
+              com.money.manager.ex.QgbFlags.fired("deleted-transaction-still-counted");
+              ContentValues qgbBin = new ContentValues();
+              qgbBin.put("DELETEDTIME", new com.money.manager.ex.utils.MmxDate().toIsoCombinedString());
+              deleteResult = getActivity().getContentResolver().update(repo.getUri(), qgbBin, AccountTransaction.TRANSID + "=?", new String[]{Long.toString(transactionId)});
+          } else
+          deleteResult = getActivity().getContentResolver().delete(repo.getUri(),
+                  AccountTransaction.TRANSID + "=?",
+                  new String[]{Long.toString(transactionId)});
+      - file: app/src/main/java/com/money/manager/ex/database/QueryMobileData.java
+        find: |-
+          String source = MmxFileUtils.getRawAsString(context, R.raw.query_mobiledata);
+        replace: |-
+          String source = MmxFileUtils.getRawAsString(context, R.raw.query_mobiledata);
+          // BUG(deleted-transaction-still-counted): ... and this query reads the bin as well.
+          if (com.money.manager.ex.QgbFlags.on("deleted-transaction-still-counted")) source = source.replace("TX.DELETEDTIME IS NULL OR TX.DELETEDTIME = ''", "1=1");
+
+  # L3 — the last chosen status is kept in a static field and becomes the status of the next
+  # new transaction, which the user never touched.
+  - id: status-sticks-to-next-entry
+    title: A new transaction takes the status chosen for the one before
+    patches:
+      - file: app/src/main/java/com/money/manager/ex/transactions/EditTransactionCommonFunctions.java
+        find: |-
+          public void initStatusSelector() {
+        replace: |-
+          private static String qgbLastStatus = "";
+          public void initStatusSelector() {
+              // BUG(status-sticks-to-next-entry): the remembered status is the default of a new entry.
+              if (com.money.manager.ex.QgbFlags.on("status-sticks-to-next-entry") && !transactionEntity.hasId() && TextUtils.isEmpty(transactionEntity.getStatus()) && !qgbLastStatus.isEmpty()) { com.money.manager.ex.QgbFlags.fired("status-sticks-to-next-entry"); transactionEntity.setStatus(qgbLastStatus); }
+      - file: app/src/main/java/com/money/manager/ex/transactions/EditTransactionCommonFunctions.java
+        find: |-
+          transactionEntity.setStatus(selectedStatus);
+        replace: |-
+          transactionEntity.setStatus(selectedStatus);
+          qgbLastStatus = selectedStatus;
+
 tasks:
   - id: moneymanagerex-transfer
     tier: L3
@@ -471,3 +645,168 @@ tasks:
       db: qgb.mmb
       query: "select count(*) from CHECKINGACCOUNT_V1 where TRANSCODE='Withdrawal' and TRANSAMOUNT=25;"
       expect: ">=1"
+
+  # ----- guided tasks of the hard-type defects (QUA-3958); journey-only, never planned -----
+  - id: moneymanagerex-category-change-rewrites-history
+    tier: L3
+    bug_id: category-change-rewrites-history
+    type: bug
+    title: A new category stays with its own transaction
+    expected_verdict: FAIL
+    optimal_steps: 26
+    step_budget: 104
+    instruction: |
+      Verify categories. Add two withdrawals with the payee Grocer. Give the second one
+      another category. The first one should keep its category. If its category changes
+      too, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["category"]}
+
+  - id: moneymanagerex-group-total-adds-overdraft
+    tier: L2
+    bug_id: group-total-adds-overdraft
+    type: bug
+    title: The group total follows the account balances
+    expected_verdict: FAIL
+    optimal_steps: 12
+    step_budget: 48
+    instruction: |
+      Verify the home screen. Record a withdrawal in Savings that makes its balance
+      negative. The Cash Accounts total should be the sum of the signed balances. If the
+      negative balance is added, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["accounts"]}
+
+  - id: moneymanagerex-summary-counts-void
+    tier: L2
+    bug_id: summary-counts-void
+    type: bug
+    title: The month summary leaves void transactions out
+    expected_verdict: FAIL
+    optimal_steps: 14
+    step_budget: 56
+    instruction: |
+      Verify the month summary. Record a withdrawal with the status Void. The month's
+      Expenses should not count it. If they do, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["expenses"]}
+
+  - id: moneymanagerex-reconciled-withdrawal-added
+    tier: L2
+    bug_id: reconciled-withdrawal-added
+    type: bug
+    title: A reconciled withdrawal lowers the reconciled balance
+    expected_verdict: FAIL
+    optimal_steps: 14
+    step_budget: 56
+    instruction: |
+      Verify the Reconciled Balance. Record a withdrawal with the status Reconciled. The
+      Reconciled Balance should go down by its amount. If it goes up, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["reconciled"]}
+
+  - id: moneymanagerex-search-total-skips-last
+    tier: L2
+    bug_id: search-total-skips-last
+    type: bug
+    title: The total of a search covers every record found
+    expected_verdict: FAIL
+    optimal_steps: 24
+    step_budget: 96
+    instruction: |
+      Verify the search. Record two withdrawals and search for their payee. The total
+      under the results should be the sum of both. If one is left out, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["records"]}
+
+  - id: moneymanagerex-monthly-date-drifts
+    tier: L2
+    bug_id: monthly-date-drifts
+    type: bug
+    title: A monthly transaction keeps its day of the month
+    expected_verdict: FAIL
+    optimal_steps: 20
+    step_budget: 80
+    instruction: |
+      Verify scheduled transactions. Add a monthly one and skip two occurrences. The day
+      of the month should stay the same. If it moves, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["scheduled"]}
+
+  - id: moneymanagerex-duplicate-replaces-original
+    tier: L4
+    bug_id: duplicate-replaces-original
+    type: bug
+    title: A duplicate is a second transaction
+    expected_verdict: FAIL
+    optimal_steps: 18
+    step_budget: 72
+    instruction: |
+      Verify duplicating. Record a withdrawal, duplicate it from the list and save the
+      copy. Both transactions should be listed. If the original is gone, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["duplicate"]}
+
+  - id: moneymanagerex-rotation-resets-date
+    tier: L3
+    bug_id: rotation-resets-date
+    type: bug
+    title: A transaction keeps its date when the phone is turned
+    expected_verdict: FAIL
+    optimal_steps: 18
+    step_budget: 72
+    instruction: |
+      Verify the transaction form. Record a withdrawal dated yesterday, open it, turn the
+      phone to landscape and save. The date should still be yesterday. If it is today,
+      that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["transaction"]}
+
+  - id: moneymanagerex-deleted-transaction-still-counted
+    tier: L2
+    bug_id: deleted-transaction-still-counted
+    type: bug
+    title: A deleted transaction leaves the month summary
+    expected_verdict: FAIL
+    optimal_steps: 18
+    step_budget: 72
+    instruction: |
+      Verify deleting. Record a withdrawal and delete it. The month's Expenses should go
+      back down. If they still count it, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["expenses"]}
+
+  - id: moneymanagerex-status-sticks-to-next-entry
+    tier: L3
+    bug_id: status-sticks-to-next-entry
+    type: bug
+    title: A new transaction has no status of its own accord
+    expected_verdict: FAIL
+    optimal_steps: 24
+    step_budget: 96
+    instruction: |
+      Verify statuses. Record a withdrawal with the status Follow-up, then a second one
+      without choosing a status. The second one should have the status None. If it has
+      Follow-up, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["status"]}

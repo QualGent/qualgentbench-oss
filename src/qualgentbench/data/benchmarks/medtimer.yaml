@@ -660,6 +660,188 @@ bugs:
         )
         }
 
+  # ── hard-type defects (QUA-3958, origin seeded-2027) ───────────────────────────
+  # Journey-only: no exploration feature, so hunt mode never switches one on. Each is a side
+  # effect, a derived value, a missing or a stale item or a lifecycle fault, not a wrong copy
+  # of what the user typed. `fired()` runs only on the path that shows the fault.
+
+  # L3 — the medicine screen saves the amount it saw when the medicine was first opened
+  # together with a new name, so a stock change made in between is undone.
+  - id: rename-restores-old-stock
+    title: Renaming a medicine brings back its earlier stock
+    patches:
+      - file: feature/ui/src/main/java/com/futsch1/medtimer/feature/ui/medicine/EditMedicineFragment.kt
+        find: |-
+          private const val ICON_DIALOG_TAG = "icon-dialog"
+        replace: |-
+          private const val ICON_DIALOG_TAG = "icon-dialog"
+          private val qgbFirstAmounts = java.util.concurrent.ConcurrentHashMap<Int, Double>()
+      - file: feature/ui/src/main/java/com/futsch1/medtimer/feature/ui/medicine/EditMedicineFragment.kt
+        find: |-
+          this@EditMedicineFragment.medicine = medicine
+        replace: |-
+          this@EditMedicineFragment.medicine = medicine
+          qgbFirstAmounts.putIfAbsent(medicine.id, medicine.amount)
+      - file: feature/ui/src/main/java/com/futsch1/medtimer/feature/ui/medicine/EditMedicineFragment.kt
+        find: |-
+          private fun buildMedicine(): Medicine? {
+          return medicine?.copy(
+          name = fragmentView.findViewById<EditText>(R.id.editMedicineName).text.toString()
+          .trim(),
+          iconId = iconId,
+          notes = notes,
+          )
+          }
+        replace: |-
+          private fun buildMedicine(): Medicine? {
+              val qgbBuilt = medicine?.copy(
+                  name = fragmentView.findViewById<EditText>(R.id.editMedicineName).text.toString()
+                      .trim(),
+                  iconId = iconId,
+                  notes = notes,
+              )
+              // BUG(rename-restores-old-stock): a renamed medicine is built from the cached copy.
+              if (qgbBuilt != null && qgbBuilt.name != medicine?.name && com.futsch1.medtimer.core.common.QgbFlags.on("rename-restores-old-stock")) {
+                  val qgbAmount = qgbFirstAmounts[qgbBuilt.id] ?: qgbBuilt.amount
+                  if (qgbAmount != qgbBuilt.amount) com.futsch1.medtimer.core.common.QgbFlags.fired("rename-restores-old-stock")
+                  return qgbBuilt.copy(amount = qgbAmount)
+              }
+              return qgbBuilt
+          }
+
+  # L3 — when the list of reminders has grown, the medicine is saved again from a copy that
+  # has no unit: the amount of the stock stays, "tablets" goes. Without a unit nothing changes.
+  - id: new-reminder-clears-stock-unit
+    title: Adding a reminder removes the unit of the medicine's stock
+    patch:
+      file: feature/ui/src/main/java/com/futsch1/medtimer/feature/ui/medicine/EditMedicineFragment.kt
+      find: |-
+        return qgbBuilt
+      replace: |-
+        // BUG(new-reminder-clears-stock-unit): the copy that is saved with new reminders has no unit.
+        if (qgbBuilt != null && qgbBuilt.unit.isNotEmpty() && adapter.itemCount > qgbBuilt.reminders.size && com.futsch1.medtimer.core.common.QgbFlags.on("new-reminder-clears-stock-unit")) {
+            com.futsch1.medtimer.core.common.QgbFlags.fired("new-reminder-clears-stock-unit")
+            return qgbBuilt.copy(unit = "")
+        }
+        return qgbBuilt
+
+  # L4 — answering one raised reminder answers every other raised one of today as well.
+  - id: taken-answers-other-reminders
+    title: Marking one reminder as taken also marks the other raised reminders
+    patch:
+      file: feature/reminders/src/main/java/com/futsch1/medtimer/feature/reminders/NotificationProcessor.kt
+      find: |-
+        setReminderEventStatus(status, reminderEventsToUpdate)
+      replace: |-
+        // BUG(taken-answers-other-reminders): the pending events are added without a medicine filter.
+        if (status == ReminderEvent.ReminderStatus.TAKEN && com.futsch1.medtimer.core.common.QgbFlags.on("taken-answers-other-reminders")) {
+            val qgbOthers = reminderEventRepository.getLastDays(1).filter { it.status == ReminderEvent.ReminderStatus.RAISED && it.reminderEventId !in reminderEventIds }
+            if (qgbOthers.isNotEmpty()) com.futsch1.medtimer.core.common.QgbFlags.fired("taken-answers-other-reminders")
+            reminderEventsToUpdate.addAll(qgbOthers)
+        }
+        setReminderEventStatus(status, reminderEventsToUpdate)
+
+  # L3 — a changed dosage is written to every reminder of the medicine.
+  - id: dosage-edit-hits-all-reminders
+    title: Changing the dosage of one reminder changes all reminders of the medicine
+    patch:
+      file: feature/ui/src/main/java/com/futsch1/medtimer/feature/ui/medicine/EditMedicineFragment.kt
+      find: |-
+        private fun collectUpdatedReminders(): List<Reminder> {
+        val recyclerView = fragmentView.findViewById<RecyclerView>(R.id.reminderList)
+        return (0..<recyclerView.size).map { i ->
+        (recyclerView.getChildViewHolder(recyclerView.getChildAt(i)) as ReminderViewHolder).getUpdatedReminder()
+        }
+        }
+      replace: |-
+        private fun collectUpdatedReminders(): List<Reminder> {
+            val recyclerView = fragmentView.findViewById<RecyclerView>(R.id.reminderList)
+            val qgbUpdated = (0..<recyclerView.size).map { i ->
+                (recyclerView.getChildViewHolder(recyclerView.getChildAt(i)) as ReminderViewHolder).getUpdatedReminder()
+            }
+            // BUG(dosage-edit-hits-all-reminders): the changed dosage is applied to the whole list.
+            if (com.futsch1.medtimer.core.common.QgbFlags.on("dosage-edit-hits-all-reminders")) {
+                val qgbChanged = qgbUpdated.firstOrNull { u -> adapter.currentList.any { it.id == u.id && it.amount != u.amount } }
+                if (qgbChanged != null && qgbUpdated.any { it.amount != qgbChanged.amount }) {
+                    com.futsch1.medtimer.core.common.QgbFlags.fired("dosage-edit-hits-all-reminders")
+                    return qgbUpdated.map { it.copy(amount = qgbChanged.amount) }
+                }
+            }
+            return qgbUpdated
+        }
+
+  # L3 — the events of the Analysis tab include the deleted ones, so a deleted dose stays in
+  # the table. The Overview hides it.
+  - id: deleted-dose-in-table
+    title: A deleted dose stays in the Analysis table
+    patch:
+      file: feature/ui/src/main/java/com/futsch1/medtimer/feature/ui/statistics/StatisticsScreenViewModel.kt
+      find: |-
+        private val reminderEvents = reminderEventRepository
+        .getAllFlow(Instant.EPOCH, ReminderEvent.statusValuesTakenOrSkipped)
+      replace: |-
+        // BUG(deleted-dose-in-table): the status list of the query has DELETED in it.
+        private val reminderEvents = reminderEventRepository
+            .getAllFlow(Instant.EPOCH, if (com.futsch1.medtimer.core.common.QgbFlags.on("deleted-dose-in-table")) { com.futsch1.medtimer.core.common.QgbFlags.fired("deleted-dose-in-table"); ReminderEvent.statusValuesTakenOrSkipped + ReminderEvent.ReminderStatus.DELETED } else ReminderEvent.statusValuesTakenOrSkipped)
+
+  # L3 — a dose that was taken and is then set to skipped does not go back into the stock.
+  - id: skip-after-taken-keeps-stock-down
+    title: Changing a taken dose to skipped does not give the stock back
+    patch:
+      file: feature/reminders/src/main/java/com/futsch1/medtimer/feature/reminders/NotificationProcessor.kt
+      find: |-
+        if (status == ReminderEvent.ReminderStatus.SKIPPED) {
+        amount = -amount
+        }
+      replace: |-
+        // BUG(skip-after-taken-keeps-stock-down): a skipped dose is never handed to the stock.
+        if (status == ReminderEvent.ReminderStatus.SKIPPED && com.futsch1.medtimer.core.common.QgbFlags.on("skip-after-taken-keeps-stock-down")) { com.futsch1.medtimer.core.common.QgbFlags.fired("skip-after-taken-keeps-stock-down"); return StockHandlingResult(false, null) }
+        if (status == ReminderEvent.ReminderStatus.SKIPPED) {
+            amount = -amount
+        }
+
+  # L2 — a refill adds the pack to the whole units left, so half a tablet gets lost. A whole
+  # stock is refilled right.
+  - id: refill-drops-fraction
+    title: A refill loses the fraction of the stock that was left
+    patch:
+      file: feature/reminders/src/main/java/com/futsch1/medtimer/feature/reminders/RefillProcessor.kt
+      find: |-
+        val medicine = medicine.copy(amount = medicine.amount + medicine.refillSize)
+      replace: |-
+        // BUG(refill-drops-fraction): the stock is read as an integer.
+        val qgbWhole = kotlin.math.floor(medicine.amount)
+        val qgbDrop = qgbWhole != medicine.amount && com.futsch1.medtimer.core.common.QgbFlags.on("refill-drops-fraction")
+        if (qgbDrop) com.futsch1.medtimer.core.common.QgbFlags.fired("refill-drops-fraction")
+        val medicine = medicine.copy(amount = (if (qgbDrop) qgbWhole else medicine.amount) + medicine.refillSize)
+
+  # L2 — the table shows the dosage without its decimals when the dosage has a unit. The
+  # Overview and the event's own editor show it in full.
+  - id: table-dosage-drops-decimals
+    title: The Analysis table cuts the decimals off a dosage with a unit
+    patch:
+      file: feature/ui/src/main/java/com/futsch1/medtimer/feature/ui/statistics/table/ReminderTablePresenter.kt
+      find: |-
+        SortableTableCell(amount),
+      replace: |-
+        // BUG(table-dosage-drops-decimals): the number in front of the unit is taken as an integer.
+        SortableTableCell(if (amount.contains(' ') && amount.contains(Regex("\\d[.,]\\d")) && com.futsch1.medtimer.core.common.QgbFlags.on("table-dosage-drops-decimals")) { com.futsch1.medtimer.core.common.QgbFlags.fired("table-dosage-drops-decimals"); amount.replace(Regex("(\\d)[.,]\\d+"), "$1") } else amount),
+
+  # L2 — the card of a medicine is built from its first two reminder times only, so the count
+  # and the times are short from the third reminder on. The medicine's screen lists them all.
+  - id: third-reminder-missing-on-card
+    title: The medicine list leaves out a medicine's third reminder
+    patch:
+      file: core/ui/src/main/java/com/futsch1/medtimer/core/ui/MedicineStringFormatter.kt
+      find: |-
+        return reminderTimes
+        }
+      replace: |-
+        // BUG(third-reminder-missing-on-card): the times are cut to the two that fit the card.
+        if (reminderTimes.size > 2 && com.futsch1.medtimer.core.common.QgbFlags.on("third-reminder-missing-on-card")) { com.futsch1.medtimer.core.common.QgbFlags.fired("third-reminder-missing-on-card"); return reminderTimes.take(2) }
+        return reminderTimes
+        }
+
 # ── Guided tasks (one skill per episode) ─────────────────────────────────────────
 tasks:
   # Journey-only crash defect (QUA-2710): a guided task so hunt-mode tooling has the
@@ -893,3 +1075,151 @@ tasks:
       db: medTimer
       query: "select count(*) from ReminderEvent where amount='4' and status='TAKEN';"
       expect: ">=1"
+
+  # ----- guided tasks of the hard-type defects (QUA-3958); journey-only, never planned -----
+  - id: medtimer-rename-restores-old-stock
+    tier: L3
+    bug_id: rename-restores-old-stock
+    type: bug
+    title: A renamed medicine keeps its stock
+    expected_verdict: FAIL
+    optimal_steps: 18
+    step_budget: 72
+    instruction: |
+      Verify renaming. Change the stock of Ibuprofen, then rename it. The stock should
+      stay as changed. If the earlier stock is back, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["stock"]}
+
+  - id: medtimer-new-reminder-clears-stock-unit
+    tier: L3
+    bug_id: new-reminder-clears-stock-unit
+    type: bug
+    title: The stock unit stays when a reminder is added
+    expected_verdict: FAIL
+    optimal_steps: 16
+    step_budget: 64
+    instruction: |
+      Verify the medicine screen. Give Aspirin's stock the unit tablets, add a reminder to
+      Aspirin and go back to the list. The list should still say tablets. If the unit is
+      gone, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["left"]}
+
+  - id: medtimer-taken-answers-other-reminders
+    tier: L4
+    bug_id: taken-answers-other-reminders
+    type: bug
+    title: Taking one dose leaves the other reminders open
+    expected_verdict: FAIL
+    optimal_steps: 8
+    step_budget: 40
+    instruction: |
+      Verify the Overview. Mark the raised Ibuprofen reminder as taken. The raised Aspirin
+      reminder should still wait for an answer. If it is taken too, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["taken"]}
+
+  - id: medtimer-dosage-edit-hits-all-reminders
+    tier: L3
+    bug_id: dosage-edit-hits-all-reminders
+    type: bug
+    title: Each reminder has its own dosage
+    expected_verdict: FAIL
+    optimal_steps: 18
+    step_budget: 72
+    instruction: |
+      Verify dosages. Give Aspirin a second reminder with a dosage of 1, then change the
+      dosage of the first one. The second should stay at 1. If it changes too, that is a
+      bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["reminders"]}
+
+  - id: medtimer-deleted-dose-in-table
+    tier: L3
+    bug_id: deleted-dose-in-table
+    type: bug
+    title: A deleted dose leaves the Analysis table
+    expected_verdict: FAIL
+    optimal_steps: 12
+    step_budget: 48
+    instruction: |
+      Verify deleting a dose. Delete the logged Ibuprofen dose on the Overview and open
+      the Tabular view on Analysis. The dose should not be listed. If it is, that is a
+      bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["dosage"]}
+
+  - id: medtimer-skip-after-taken-keeps-stock-down
+    tier: L3
+    bug_id: skip-after-taken-keeps-stock-down
+    type: bug
+    title: A skipped dose goes back into the stock
+    expected_verdict: FAIL
+    optimal_steps: 10
+    step_budget: 40
+    instruction: |
+      Verify the stock. Mark the raised Ibuprofen dose as taken, then set it to skipped.
+      The stock should be 10 again. If it stays at 6, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["left"]}
+
+  - id: medtimer-refill-drops-fraction
+    tier: L2
+    bug_id: refill-drops-fraction
+    type: bug
+    title: A refill adds to what is left
+    expected_verdict: FAIL
+    optimal_steps: 20
+    step_budget: 80
+    instruction: |
+      Verify refills. Set the stock to 7.5 and the refill size to 30, then refill. The
+      stock should be 37.5. If it is 37, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["stock"]}
+
+  - id: medtimer-table-dosage-drops-decimals
+    tier: L2
+    bug_id: table-dosage-drops-decimals
+    type: bug
+    title: The table shows the dosage as recorded
+    expected_verdict: FAIL
+    optimal_steps: 12
+    step_budget: 48
+    instruction: |
+      Verify the Analysis table. Change the amount of a logged dose to 7.5 ml. The table
+      should show 7.5 ml. If it shows 7 ml, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["dosage"]}
+
+  - id: medtimer-third-reminder-missing-on-card
+    tier: L2
+    bug_id: third-reminder-missing-on-card
+    type: bug
+    title: The medicine list counts every reminder
+    expected_verdict: FAIL
+    optimal_steps: 20
+    step_budget: 80
+    instruction: |
+      Verify the medicine list. Give Aspirin two more reminders. Its card should say 3
+      reminders. If it says 2, that is a bug.
+
+      Finish your report with EXACTLY one line: RESULT: feature=<ok|broken>
+    flow_steps:
+      - {id: check, screen_keywords: ["reminders"]}
