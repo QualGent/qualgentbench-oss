@@ -343,7 +343,25 @@
     }
   },
   "unpublished": {
-    "64fd1f80135b09887a88e5e6196e09c5b5a45588ebf34ea5d4e141947b77357a": {
+    "0c24bee2898899bab85ff7ee96c53d68412483add554b52f6c82c28d74bbe0fa": {
+      "app": "tasksorg",
+      "filename": "journey/tasksorg-buggy.apk",
+      "kind": "journey",
+      "note": "the committed block names these bytes; awaiting an owner upload (publish_apk.py --write --upload --yes)"
+    },
+    "239a739a48229676ec966b800afafda7a3eeb2c69c3a92d945355dac7c563eca": {
+      "app": "moneymanagerex",
+      "filename": "journey/moneymanagerex-buggy.apk",
+      "kind": "journey",
+      "note": "the committed block names these bytes; awaiting an owner upload (publish_apk.py --write --upload --yes)"
+    },
+    "6ac63d30ebc11fcab9f05aa42515f956eec1b60e71231292ba995d0ca3a6e3b5": {
+      "app": "medtimer",
+      "filename": "journey/medtimer-buggy.apk",
+      "kind": "journey",
+      "note": "the committed block names these bytes; awaiting an owner upload (publish_apk.py --write --upload --yes)"
+    },
+    "cbd5a22ba95f691f186ab1c3aa364fa398ad3c0ffa81539332c797cacfef1bb6": {
       "app": "cratewise",
       "filename": "journey/cratewise-buggy.apk",
       "kind": "journey",

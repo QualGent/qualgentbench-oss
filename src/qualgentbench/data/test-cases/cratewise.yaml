@@ -27,11 +27,41 @@ app: cratewise
 apk:
   repo: qualgent/qualgentbench-apps
   filename: journey/cratewise-buggy.apk
-  sha256: 64fd1f80135b09887a88e5e6196e09c5b5a45588ebf34ea5d4e141947b77357a
-  size_bytes: 971173
+  sha256: cbd5a22ba95f691f186ab1c3aa364fa398ad3c0ffa81539332c797cacfef1bb6
+  size_bytes: 977754
 
 defects:
   # ── SIDE EFFECTS: an action changes something that the user did not touch ───────────────────
+  - id: cart-remove-resets-next-line
+    kind: functional
+    class: persistence    # the stored quantity of the next cart line becomes 1
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: side-effect
+    symptoms: ["napkin quantity", "quantity of napkins", "only one pack", "only 1", "quantity
+               changed", "quantity of the line below", "quantity of the next", "quantity reset",
+               "reset to 1", "set to 1", "dropped to 1", "went from 4 to 1", "wrong quantity",
+               "quantity is wrong", "instead of 4", "not 4"]
+  - id: coupon-clears-note
+    kind: functional
+    class: persistence    # the draft loses its note when a coupon is stored
+    symptom_class: [missing_item, unchanged_value]
+    tier: L3
+    defect_type: side-effect
+    symptoms: ["note was deleted", "note deleted", "deletes the note", "note is missing", "missing
+               note", "note missing", "note is gone", "note was lost", "note lost", "loses the
+               note", "wipes the note", "wiped", "clears the note", "cleared", "note was removed",
+               "removes the note", "note disappeared", "note is not on", "no note", "not saved",
+               "note is empty", "without the note", "shows none"]
+  - id: address-edit-moves-default
+    kind: functional
+    class: persistence    # saving an address also stores it as the default
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: side-effect
+    symptoms: ["the default", "default address", "default switched", "default changed", "becomes
+               default", "made default", "new default", "marked as default", "set as default", "sent
+               to the kiosk"]
   - id: address-delete-removes-orders
     kind: functional
     class: persistence    # the delivered orders of the address are deleted with it
@@ -83,6 +113,13 @@ defects:
     symptoms: ["six-pack", "other size", "other package", "6 x 1", "6x1", "did not order", "not
                ordered", "also reduced", "also decreased", "also lowered", "also dropped", "stock
                went down", "both sizes", "wrong stock", "stock is wrong", "unrelated stock"]
+  - id: phone-save-stops-updates
+    kind: functional
+    class: persistence    # saving the phone also stores order_updates = 0
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: side-effect
+    symptoms: ["order updates"]
   # ── DERIVED VALUES that are stored wrong ────────────────────────────────────────────────────
   - id: volume-discount-above-ten
     kind: functional
@@ -126,7 +163,39 @@ defects:
                previous", "note from the previous", "copied", "same note", "leftover", "left over",
                "note was kept", "unexpected note", "not given a note", "never entered", "did not
                enter", "should have no note", "should not have a note"]
+  - id: reorder-keeps-old-price
+    kind: functional
+    class: persistence    # the cart stores the price of the old order line
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: state-dependent
+    symptoms: ["old price", "august price", "previous price", "outdated price", "original price",
+               "price of the old order", "not the current price", "not use the current price", "not
+               today's price", "not at today's price", "prices of today", "not updated to", "wrong
+               price", "price is wrong", "15.40"]
   # ── LIFECYCLE ───────────────────────────────────────────────────────────────────────────────
+  - id: rotation-resets-shipping
+    kind: functional
+    class: lifecycle    # the rebuilt screen stores Standard in the draft; seen only across the route's `rotate`
+    symptom_class: wrong_value
+    tier: L3
+    defect_type: lifecycle-side-effect
+    symptoms: ["back to standard", "to standard", "changed to standard", "reset to standard",
+               "reverted to standard", "is standard", "had picked express", "express choice lost",
+               "express was lost", "lost express", "shipping was reset", "shipping method was
+               reset", "shipping method changed", "shipping changed", "wrong shipping", "not
+               express", "instead of express"]
+  - id: rotation-clears-address-phone
+    kind: functional
+    class: lifecycle    # the phone is not in the saved form, and the save stores it empty; seen only across the route's `rotate`
+    symptom_class: missing_item
+    tier: L3
+    defect_type: lifecycle-side-effect
+    symptoms: ["phone number gone", "phone number is gone", "phone was cleared", "clears the phone",
+               "phone field is empty", "phone field empty", "empties the phone", "phone number is
+               missing", "phone number is lost", "lost the phone", "phone number was deleted",
+               "phone number disappeared", "phone number was removed", "no phone", "had a phone
+               number", "phone is empty", "phone is blank", "blank", "phone is missing"]
   - id: restart-caps-quantities
     kind: functional
     class: lifecycle    # the start of the app stores at most 9 units per cart line; seen only across the route's `relaunch`
@@ -136,7 +205,36 @@ defects:
     symptoms: ["reduced to nine", "reduced to 9", "to 9", "nine", "only 9", "quantities changed",
                "quantities were reduced", "had added 14", "capped", "limited to", "instead of 14",
                "not 14", "instead of 12", "wrong quantity", "quantities are wrong", "lower quantity"]
+  # ── LOUD ────────────────────────────────────────────────────────────────────────────────────
+  - id: order-search-apostrophe-crash
+    kind: functional
+    class: crash    # SQLiteException on the search; gated with crash: SQLiteException
+    symptom_class: crash
+    tier: L4
+    defect_type: loud
+    symptoms: ["keeps stopping", "has stopped", "stopped working", "closed unexpectedly", "crashed",
+               "force close", "home screen", "launcher", "closed the app", "app closed",
+               "disappeared", "sqliteexception", "closed when i searched"]
+  - id: show-more-hangs-on-last-page
+    kind: functional
+    class: anr    # the main thread loops on the last Show more; gated with anr: true
+    symptom_class: [crash, other]
+    tier: L4
+    defect_type: loud
+    symptoms: ["freezes", "hangs", "hung", "not respond", "isn't responding", "stopped responding",
+               "unresponsive", "stuck", "does not react", "no reaction", "anr"]
   # ── WRONG VALUES on a screen, with the stored data right ────────────────────────────────────
+  - id: review-tax-before-coupon
+    kind: display
+    class: content-format    # the order stores the right tax; the review draws 8% of the goods before the coupon
+    symptom_class: wrong_value
+    tier: L2
+    defect_type: derived-value
+    marker: "Tax (8%): $8.51"
+    symptoms: ["tax is higher", "tax too high", "tax is too high", "tax amount incorrect", "tax is
+               wrong", "wrong tax", "tax is incorrect", "incorrect tax", "tax does not match", "tax
+               row", "not 8%", "tax is calculated", "tax calculated", "tax ignores", "before the
+               coupon", "do not add up", "do not sum"]
   - id: due-days-off-across-months
     kind: display
     class: content-format    # the due date is right; the days until it count each month with 31 days
@@ -170,6 +268,18 @@ defects:
                    "Tea: $54.90, 4.1%", "Cleaning: $25.90, 1.9%"]
     symptoms: ["percentages", "percent", "shares", "share of", "add up to 100", "sum to 100", "sum
                up to 100", "part of each category"]
+  - id: top-products-sorted-as-text
+    kind: display
+    class: content-format    # the amounts are right; the five places are chosen and sorted by the text of the amount
+    symptom_class: [wrong_value, other]
+    tier: L2
+    defect_type: derived-value
+    marker: "1. Dark Roast Coffee 1 kg: $93.60"
+    also_markers: ["2. Cane Sugar 2 kg: $9.60", "3. House Blend Coffee 1 kg: $88.80", "4. Oat Milk 6
+                   x 1 l: $79.75", "5. Dark Roast Coffee 250 g: $71.20"]
+    symptoms: ["ranking", "not sorted", "sorted wrong", "wrong order", "order of the amounts", "not
+               in the order", "sorting", "sort order", "top five", "top 5", "top products", "other
+               products have more", "higher amount"]
   - id: catalog-shows-previous-price
     kind: display
     class: content-format    # the product has the right price; the list row draws the price before the last change
@@ -203,6 +313,17 @@ defects:
                "different address", "address that i selected", "address i selected", "address i
                chose", "delivery address", "default address", "wrong place", "wrong location",
                "address mismatch", "address does not match"]
+  - id: confirmation-arrival-counts-weekend
+    kind: display
+    class: content-format    # the order has the right arrival day; the confirmation adds calendar days
+    symptom_class: wrong_value
+    tier: L2
+    defect_type: cross-screen
+    marker: "Arrives Mon 21 Sep 2026"
+    symptoms: ["promises monday", "arrival day", "arrival date", "delivery date", "delivery day",
+               "include the weekend", "counts the weekend", "two days earlier", "2 days earlier",
+               "wrong date", "date is wrong", "different date", "earlier date", "instead of
+               wednesday", "working days"]
   - id: home-spent-skips-today
     kind: display
     class: content-format    # the orders are right; Home sums the month without today
@@ -214,6 +335,116 @@ defects:
                wrong", "wrong spending", "unchanged", "did not change", "not change", "same as
                before", "not added", "not reflected", "spending did not", "not go up", "not
                counted", "too low", "stale"]
+  # ── ONLY THE PICTURE is wrong (scripts/visual_proof.py) ─────────────────────────────────────
+  - id: visual-total-over-tax
+    kind: display
+    class: layout    # the Total row has a negative margin when there is a coupon
+    symptom_class: other
+    tier: L2
+    defect_type: visual
+    visual_element: [total, tax]
+    symptoms: ["total overlaps", "total is drawn over", "total is printed on", "total is on top of",
+               "total covers", "total and tax overlap", "tax and total overlap", "tax overlaps",
+               "tax is unreadable", "total is unreadable", "total is not readable", "total is hard
+               to read", "total on top of"]
+  - id: visual-total-cut-off
+    kind: display
+    class: layout    # the total has a fixed width without an ellipsis
+    symptom_class: other
+    tier: L2
+    defect_type: visual
+    visual_element: [total]
+    symptoms: ["total is cut off", "total cut off", "total is cut", "total is truncated", "total
+               truncated", "truncated total", "total amount is not visible", "total amount is cut",
+               "total amount is truncated", "amount of the total is cut", "total is clipped", "total
+               clipped", "total is incomplete", "end of the total"]
+  - id: visual-save-has-trash-icon
+    kind: display
+    class: content-format    # the button that saves has the drawable of the button that deletes
+    symptom_class: other
+    tier: L2
+    defect_type: visual
+    visual_element: [save, save address]
+    symptoms: ["trash icon on save", "trash can is shown on save", "save address shows a trash",
+               "save address has a trash", "save button has the icon of the delete", "save button
+               has the wrong icon", "save button has a trash", "save button has a delete", "save
+               address button has a trash", "wrong icon on save", "wrong icon on the save", "delete
+               icon on save", "delete icon on the save", "trash icon on the save", "save button
+               shows a trash", "save button shows the delete", "trash can on save", "trash can on
+               the save"]
+  - id: visual-paid-in-red
+    kind: display
+    class: content-format    # a paid invoice has the colour of a late one
+    symptom_class: other
+    tier: L2
+    defect_type: visual
+    visual_element: [paid]
+    symptoms: ["paid invoices are shown in red", "paid invoices red", "paid invoices are red", "paid
+               invoices are written in red", "paid invoices in red", "paid is red", "paid is shown
+               in red", "paid text is red", "paid in red", "paid have the warning colour", "paid
+               have the warning color", "paid invoices have the warning", "paid invoices have the
+               colour", "paid invoices have the color"]
+  - id: visual-place-order-looks-off
+    kind: display
+    class: content-format    # the button is enabled and has the colours of the off state
+    symptom_class: other
+    tier: L2
+    defect_type: visual
+    visual_element: [place order, placing the order]
+    symptoms: ["place order button looks disabled", "place order looks disabled", "place order looks
+               inactive", "place order button looks inactive", "place order greyed out", "place
+               order is greyed", "place order is grayed", "place order button is greyed", "place
+               order button is grayed", "place order button is pale", "placing the order is greyed",
+               "placing the order is grayed", "placing the order looks disabled", "place order
+               button appears disabled", "place order appears disabled", "place order button is
+               faded"]
+  - id: visual-milk-picture-is-coffee
+    kind: display
+    class: content-format    # dairy rows of the catalog have the drawable of coffee
+    symptom_class: [other, wrong_value]
+    tier: L2
+    defect_type: visual
+    visual_element: [picture, image]
+    symptoms: ["wrong product picture", "wrong picture", "wrong image", "picture is a coffee",
+               "image is a coffee", "picture is a bag", "picture of a coffee", "image of a coffee",
+               "picture of coffee", "image of coffee", "picture is wrong", "image is wrong",
+               "picture of the milk", "picture of the cream", "picture does not match", "image does
+               not match", "incorrect picture", "incorrect image"]
+  - id: visual-cart-name-cut
+    kind: display
+    class: layout    # a long name has a fixed width without an ellipsis
+    symptom_class: other
+    tier: L2
+    defect_type: visual
+    visual_element: [name]
+    symptoms: ["name is cut off", "name cut off", "name is cut", "name is truncated", "truncated
+               product name", "truncated name", "name truncated", "cuts off the product name", "cuts
+               the product name", "name is clipped", "name is incomplete", "end of the name", "end
+               of the product name", "name is not fully visible", "full name is not visible"]
+  - id: visual-status-under-title
+    kind: display
+    class: layout    # the page of an order begins behind the title bar
+    symptom_class: other
+    tier: L2
+    defect_type: visual
+    visual_element: [status, first row]
+    symptoms: ["status row is hidden", "status is hidden", "status row is covered", "status row
+               covered", "status is covered", "status row is cut", "status is cut off", "covers the
+               status", "covers the first row", "first row is hidden", "first row of the order is
+               hidden", "first row is covered", "first row is cut", "status is not visible", "status
+               row is not visible", "status is behind", "first row is behind"]
+  - id: visual-note-in-background-colour
+    kind: display
+    class: content-format    # the note has the colour of the card
+    symptom_class: [other, missing_item]
+    tier: L2
+    defect_type: visual
+    visual_element: [note]
+    symptoms: ["note is not visible", "note is invisible", "invisible note", "note invisible", "note
+               has the same colour", "note has the same color", "note cannot be read", "note is not
+               readable", "note is unreadable", "note of an order is invisible", "note row is
+               blank", "note row is empty", "note is blank", "note is white", "cannot see the note",
+               "note is missing", "note is hidden", "note text has the same"]
   # ── PERMISSIONS ─────────────────────────────────────────────────────────────────────────────
   - id: status-filter-shows-team-orders
     kind: display
@@ -238,8 +469,381 @@ defects:
                the price", "price to a viewer", "price is shown", "price shown", "price is not
                hidden", "not hidden", "must not see", "should not see", "should be hidden", "viewer
                can see"]
+  # ── A wrong word ────────────────────────────────────────────────────────────────────────────
+  - id: cancelled-order-says-refunded
+    kind: display
+    class: content-format    # the order has the right status; its own screen draws another word
+    symptom_class: wrong_value
+    tier: L1
+    defect_type: wrong-value
+    marker: "Status: Refunded"
+    symptoms: ["wrong status", "status is wrong", "incorrect status", "status is incorrect", "status
+               mismatch", "status does not match", "status on the order", "not refunded", "says
+               refunded", "refunded instead"]
 
 test_cases:
+  # The cart line below a removed line goes back to 1 unit; nobody touched it.
+  - id: cw-order-without-cups
+    name: Change the cart before an order
+    brief:
+      title: Cart
+      intended_behavior: >-
+        A cart holds products with their quantities until it becomes an order. A product can be
+        taken out of it. An order has its own list of products and amounts.
+    steps:
+      - "Sign in as Marco Bell (marco@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put these products in the cart, in this order: 6 x Paper Cups 100 pieces, 4 x Napkins 500 pieces, 3 x Dish Soap 5 l and 2 x Sea Salt 1 kg."
+      - "The cups are not needed. Take them out of the cart."
+      - "Order the rest with the suggested address, shipping and payment."
+      - "Go to Orders and open the new order."
+    expected_outcome: "One new order exists. It is what Marco wanted to have at the moment of the order."
+    step_budget: 204
+    check:
+      steps: [launch, {tap: field_email}, {type: "marco@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "945055"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: cups},
+              {tap: button_search}, {tap: Paper Cups 100 pieces}, {tap: field_quantity},
+              {type: "6"}, {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search},
+              {type: napkins}, {tap: button_search}, {tap: Napkins 500 pieces},
+              {tap: field_quantity}, {type: "4"}, {tap: Add to cart}, {tap: tab_catalog},
+              {tap: field_search}, {type: dish}, {tap: button_search}, {tap: Dish Soap 5 l},
+              {tap: field_quantity}, {type: "3"}, {tap: Add to cart}, {tap: tab_catalog},
+              {tap: field_search}, {type: salt}, {tap: button_search}, {tap: Sea Salt 1 kg},
+              {tap: field_quantity}, {type: "2"}, {tap: Add to cart}, {tap: tab_cart},
+              {tap: Remove Paper Cups 100 pieces}, {tap: Check out}, {tap: "Next: shipping"},
+              {tap: "Next: payment"}, {tap: "Next: review"}, {tap: Place order}, {tap: tab_orders},
+              {tap: "CW-1049"}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position)) from orders o where id=1049;"
+        equals: "Napkins 500 pieces x4, Dish Soap 5 l x3, Sea Salt 1 kg x2"
+    bugs:
+      - id: order-list-counts-two-lines
+        marker: "4 units"
+        reference: {kind: cross-check, note: "the order has a row Units with the sum of its three products, and the list shows less"}
+        reference_report:
+          summary: "The order list shows too few units for an order with three products"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cups" into the search field.
+            - Tap Search.
+            - Tap Paper Cups 100 pieces.
+            - Type "6" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "napkins" into the search field.
+            - Tap Search.
+            - Tap Napkins 500 pieces.
+            - Type "4" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "dish" into the search field.
+            - Tap Search.
+            - Tap Dish Soap 5 l.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "salt" into the search field.
+            - Tap Search.
+            - Tap Sea Salt 1 kg.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Remove Paper Cups 100 pieces.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - "Tap Next: review."
+            - Tap Place order.
+            - Tap Orders.
+          expected: "The row of CW-1049 shows as many units as the order itself, 6 on this build."
+          actual: "The row of CW-1049 shows \"4 units\", and the order has 6."
+          failure_step: "Step 5: Go to Orders and open the new order."
+      - id: cart-remove-resets-next-line
+        reference_report:
+          summary: "Removing a product from the cart sets the quantity of the next product to 1"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cups" into the search field.
+            - Tap Search.
+            - Tap Paper Cups 100 pieces.
+            - Type "6" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "napkins" into the search field.
+            - Tap Search.
+            - Tap Napkins 500 pieces.
+            - Type "4" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "dish" into the search field.
+            - Tap Search.
+            - Tap Dish Soap 5 l.
+            - Type "3" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "salt" into the search field.
+            - Tap Search.
+            - Tap Sea Salt 1 kg.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Remove Paper Cups 100 pieces.
+          expected: "Napkins 500 pieces stay at 4 in the cart."
+          actual: "After Paper Cups are removed, the cart shows \"1 at $7.45 each: $7.45\" for Napkins 500 pieces."
+          failure_step: "Step 3: The cups are not needed. Take them out of the cart."
+  # The coupon deletes the note that was typed one step before.
+  - id: cw-coupon-for-the-kiosk
+    name: Order with a coupon, a PO number and a note
+    brief:
+      title: Coupons
+      intended_behavior: >-
+        A coupon lowers the price of the goods before tax. An order can also carry a purchase
+        number and a note for the driver. The review gives all of it before the order is placed.
+    steps:
+      - "Sign in as Marco Bell (marco@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 8 x Paper Cups 100 pieces and 5 x Cup Lids 100 pieces in the cart."
+      - "Check out with the suggested address and shipping, and with the note \"Use the back door\"."
+      - "On the payment step, use the PO number RK-130 and the coupon HARVEST10. Place the order."
+      - "Open the new order."
+    expected_outcome: "The new order has everything that was entered during the checkout, and its amounts follow the price rules of the app."
+    step_budget: 164
+    check:
+      steps: [launch, {tap: field_email}, {type: "marco@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "945055"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: cups},
+              {tap: button_search}, {tap: Paper Cups 100 pieces}, {tap: field_quantity},
+              {type: "8"}, {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search},
+              {type: lids}, {tap: button_search}, {tap: Cup Lids 100 pieces}, {tap: field_quantity},
+              {type: "5"}, {tap: Add to cart}, {tap: tab_cart}, {tap: Check out}, {tap: field_note},
+              {type: Use the back door}, {press: back}, {tap: "Next: shipping"},
+              {tap: "Next: payment"}, {tap: field_po_number}, {type: "RK-130"}, {tap: field_coupon},
+              {type: "HARVEST10"}, {tap: Apply coupon}, {tap: "Next: review"}, {tap: Place order},
+              {tap: View order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select po_number||'|'||note||'|'||coupon||'|'||total_cents from orders where id=1049;"
+        equals: "RK-130|Use the back door|HARVEST10|11142"
+    bugs:
+      - id: review-tax-before-coupon
+        reference: {kind: cross-check, note: "the review itself has all amounts: items, coupon, shipping and total; with this tax they do not add up, and the order shows another tax"}
+        reference_report:
+          summary: "The review shows the tax of the goods before the coupon"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cups" into the search field.
+            - Tap Search.
+            - Tap Paper Cups 100 pieces.
+            - Type "8" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "lids" into the search field.
+            - Tap Search.
+            - Tap Cup Lids 100 pieces.
+            - Type "5" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Type "Use the back door" into the Note field.
+            - Press Back.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Type "RK-130" into the PO number field.
+            - Type "HARVEST10" into the coupon field.
+            - Tap Apply coupon.
+            - "Tap Next: review."
+          expected: "Tax (8%) is $7.66, 8% of the goods after the coupon, $95.76."
+          actual: "The review shows \"Tax (8%): $8.51\", 8% of $106.40, and the amounts do not add up to the total."
+          failure_step: "Step 4: On the payment step, use the PO number RK-130 and the coupon HARVEST10. Place the order."
+      - id: confirmation-arrival-counts-weekend
+        reference: {kind: cross-check, note: "the shipping step, the review and the order all show Wed 23 Sep 2026"}
+        reference_report:
+          summary: "The confirmation shows an earlier arrival day than the review"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cups" into the search field.
+            - Tap Search.
+            - Tap Paper Cups 100 pieces.
+            - Type "8" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "lids" into the search field.
+            - Tap Search.
+            - Tap Cup Lids 100 pieces.
+            - Type "5" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Type "Use the back door" into the Note field.
+            - Press Back.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Type "RK-130" into the PO number field.
+            - Type "HARVEST10" into the coupon field.
+            - Tap Apply coupon.
+            - "Tap Next: review."
+            - Tap Place order.
+          expected: "The order arrives Wed 23 Sep 2026, 5 working days after 16 September."
+          actual: "The confirmation says \"Arrives Mon 21 Sep 2026\"."
+          failure_step: "Step 4: On the payment step, use the PO number RK-130 and the coupon HARVEST10. Place the order."
+      - id: coupon-clears-note
+        reference_report:
+          summary: "Applying a coupon deletes the note of the order"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cups" into the search field.
+            - Tap Search.
+            - Tap Paper Cups 100 pieces.
+            - Type "8" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "lids" into the search field.
+            - Tap Search.
+            - Tap Cup Lids 100 pieces.
+            - Type "5" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Type "Use the back door" into the Note field.
+            - Press Back.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Type "RK-130" into the PO number field.
+            - Type "HARVEST10" into the coupon field.
+            - Tap Apply coupon.
+            - "Tap Next: review."
+          expected: "The note Use the back door stays on the review and on the order."
+          actual: "After the coupon is applied, the note is gone: the review shows \"Note for Main Café: none\"."
+          failure_step: "Step 4: On the payment step, use the PO number RK-130 and the coupon HARVEST10. Place the order."
+  # An edit of one address moves the default, and the next order goes to another place.
+  - id: cw-kiosk-has-a-new-phone
+    name: Correct a phone number and order cloths
+    brief:
+      title: Delivery addresses
+      intended_behavior: >-
+        The team shares a list of delivery addresses with a name, a street, a city and a phone
+        number. One address is marked as the usual one, which a new order suggests.
+    steps:
+      - "Sign in as Marco Bell (marco@northgate.example). The one-time code arrives in the messages of the app."
+      - "The Riverside Kiosk has a new phone number, 555-0199. Change it in Addresses."
+      - "Order 2 x Cleaning Cloths 20 pieces. Accept what each step of the checkout suggests."
+      - "Go to Home."
+    expected_outcome: "The phone number of the Riverside Kiosk is the only difference in the addresses of the team, and the cloths are ordered."
+    step_budget: 124
+    check:
+      steps: [launch, {tap: field_email}, {type: "marco@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "945055"},
+              {tap: Sign in}, {tap: tab_more}, {tap: Addresses}, {tap: Riverside Kiosk},
+              {tap: field_phone}, {type: "555-0199"}, {tap: Save address}, {tap: tab_catalog},
+              {tap: field_search}, {type: cloths}, {tap: button_search},
+              {tap: Cleaning Cloths 20 pieces}, {tap: field_quantity}, {type: "2"},
+              {tap: Add to cart}, {tap: tab_cart}, {tap: Check out}, {tap: "Next: shipping"},
+              {tap: "Next: payment"}, {tap: "Next: review"}, {tap: Place order}, {tap: tab_home},
+              wait]
+      expect:
+        db: cratewise.db
+        query: "select group_concat(label||' '||phone||' '||is_default, ', ')||'|'||(select address_label from orders where id=1049) from (select * from addresses order by id);"
+        equals: "Main Café 555-0140 ext. 2 1, Riverside Kiosk 555-0199 0, Hilltop Bakery 555-0142 ext. 4 0, Old Depot 555-0143 ext. 5 0|Main Café"
+    bugs:
+      - id: home-spent-skips-today
+        reference: {kind: cross-check, note: "the number of orders on the same row went up, Home shows the amount before, and the confirmation shows the total of the new order"}
+        reference_report:
+          summary: "The spending on Home does not include the order of today"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Addresses.
+            - Tap Riverside Kiosk.
+            - Type "555-0199" into the Phone field.
+            - Tap Save address.
+            - Tap Catalog.
+            - Type "cloths" into the search field.
+            - Tap Search.
+            - Tap Cleaning Cloths 20 pieces.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - "Tap Next: review."
+            - Tap Place order.
+            - Tap Home.
+          expected: "Home shows $569.11, the spending before plus the new order of $26.79."
+          actual: "After the order, Home shows \"6 orders in September, $542.32\"."
+          failure_step: "Step 4: Go to Home."
+      - id: address-edit-moves-default
+        reference_report:
+          summary: "Saving the phone number of an address makes that address the default"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Addresses.
+            - Tap Riverside Kiosk.
+            - Type "555-0199" into the Phone field.
+            - Tap Save address.
+            - Tap Catalog.
+            - Type "cloths" into the search field.
+            - Tap Search.
+            - Tap Cleaning Cloths 20 pieces.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - "Tap Next: review."
+            - Tap Place order.
+          expected: "Main Café stays the default address."
+          actual: "After the phone number of Riverside Kiosk is saved, it is the default address, and the confirmation of the next order says \"Standard delivery to Riverside Kiosk\"."
+          failure_step: "Step 3: Order 2 x Cleaning Cloths 20 pieces. Accept what each step of the checkout suggests."
   # The delivered orders of the address vanish together with it.
   - id: cw-close-the-old-depot
     name: Remove an address that is no longer used
@@ -593,6 +1197,73 @@ test_cases:
           expected: "Oat Milk 6 x 1 l was not ordered and stays at 36."
           actual: "After an order of 8 x Oat Milk 1 l, the other size shows \"28 in stock, 0 in open orders\", and it had 36."
           failure_step: "Step 4: Put 2 x Oat Milk 6 x 1 l in the cart. They are for an order of next week."
+  # Saving the phone number switches a message setting off.
+  - id: cw-priya-has-a-new-phone
+    name: Change your own phone number
+    brief:
+      title: Account
+      intended_behavior: >-
+        Each person has an account with a phone number and two kinds of messages, which can be on
+        or off.
+    steps:
+      - "Sign in as Priya Shah (priya@northgate.example). The one-time code arrives in the messages of the app."
+      - "Look at your account and change your phone number to 555-0177."
+      - "Open your order CW-1033 and read its receipt."
+      - "Go to your account again."
+    expected_outcome: "Priya's account has the new phone number and is otherwise unchanged."
+    step_budget: 84
+    check:
+      steps: [launch, {tap: field_email}, {type: "priya@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "308514"},
+              {tap: Sign in}, {tap: tab_more}, {tap: Account}, {tap: field_phone},
+              {type: "555-0177"}, {tap: Save phone}, {tap: tab_orders}, {tap: "CW-1033"},
+              {swipe: up}, {tap: Receipt}, {tap: tab_more}, {tap: Account}, wait]
+      expect:
+        db: cratewise.db
+        query: "select phone||'|'||order_updates||'|'||invoice_reminders from users where id=3;"
+        equals: "555-0177|1|1"
+    bugs:
+      - id: receipt-date-in-utc
+        reference: {kind: cross-check, note: "the order itself, one tap before, says that it was placed on 31 Aug 2026"}
+        reference_report:
+          summary: "The receipt shows another order date than the order"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Account.
+            - Type "555-0177" into the Phone field.
+            - Tap Save phone.
+            - Tap Orders.
+            - Tap CW-1033.
+            - Swipe up.
+            - Tap Receipt.
+          expected: "The receipt shows 31 Aug 2026, the day on which the order was placed."
+          actual: "The receipt shows \"Order date: 1 Sep 2026\"."
+          failure_step: "Step 3: Open your order CW-1033 and read its receipt."
+      - id: phone-save-stops-updates
+        reference_report:
+          summary: "Saving the phone number switches the order updates off"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Account.
+            - Type "555-0177" into the Phone field.
+            - Tap Save phone.
+          expected: "Order updates stays on."
+          actual: "After the phone number is saved, the switch says \"Order updates: Off\"."
+          failure_step: "Step 2: Look at your account and change your phone number to 555-0177."
   # Exactly ten units are at the limit of the discount and do not get it.
   - id: cw-coffee-for-the-kiosk
     name: Order larger quantities
@@ -986,6 +1657,269 @@ test_cases:
           expected: "The second order has no note."
           actual: "Nobody typed a note for the second order, but its review and the order itself show \"Note for Main Café: Call Marco first\", the note of the first order."
           failure_step: "Step 3: Then order 2 x Receipt Rolls 20 rolls for the Main Café, with Express shipping and the suggested payment. This order needs nothing else."
+  # The cart takes the price of the old order.
+  - id: cw-towels-again
+    name: Order the same products once more
+    brief:
+      title: Repeat an order
+      intended_behavior: >-
+        The products of an earlier order can be put into the cart as a whole, with the prices that
+        the catalog has at that time.
+    steps:
+      - "Sign in as Priya Shah (priya@northgate.example). The one-time code arrives in the messages of the app."
+      - "Open your order CW-1029 from August and read it."
+      - "Put the same products in the cart with Order again."
+      - "Add 2 x Surface Cleaner 1 l, and order the cart with the suggested address, shipping and payment."
+    expected_outcome: "The new order has the products of the old one and the cleaner, at the prices that are valid now."
+    step_budget: 120
+    check:
+      steps: [launch, {tap: field_email}, {type: "priya@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "308514"},
+              {tap: Sign in}, {tap: tab_orders}, {tap: field_search}, {type: "1029"},
+              {tap: button_search}, {tap: "CW-1029"}, {tap: Order again}, {tap: tab_catalog},
+              {tap: field_search}, {type: surface}, {tap: button_search},
+              {tap: Surface Cleaner 1 l}, {tap: field_quantity}, {type: "2"}, {tap: Add to cart},
+              {tap: tab_cart}, {tap: Check out}, {tap: "Next: shipping"}, {tap: "Next: payment"},
+              {tap: "Next: review"}, {tap: Place order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position))||'|'||items_cents||'|'||total_cents from orders o where id=1049;"
+        equals: "Paper Towels 12 rolls x8, Surface Cleaner 1 l x2|14130|16060"
+    bugs:
+      - id: cancelled-order-says-refunded
+        reference: {kind: cross-check, note: "the row of CW-1029 in the list says Cancelled"}
+        reference_report:
+          summary: "A cancelled order says that it is refunded"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Type "1029" into the search field.
+            - Tap Search.
+            - Tap CW-1029.
+          expected: "The order CW-1029 shows the status Cancelled, like its row in the list."
+          actual: "The order CW-1029 shows \"Status: Refunded\"."
+          failure_step: "Step 2: Open your order CW-1029 from August and read it."
+      - id: reorder-keeps-old-price
+        reference_report:
+          summary: "Order again uses the old price of a product"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Type "1029" into the search field.
+            - Tap Search.
+            - Tap CW-1029.
+            - Tap Order again.
+            - Tap Catalog.
+            - Type "surface" into the search field.
+            - Tap Search.
+            - Tap Surface Cleaner 1 l.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+          expected: "The cart has Paper Towels 12 rolls for $16.60, the price of today."
+          actual: "The cart has Paper Towels 12 rolls with \"8 at $15.40 each: $123.20\", the price of the order from August."
+          failure_step: "Step 4: Add 2 x Surface Cleaner 1 l, and order the cart with the suggested address, shipping and payment."
+  # The rotation sets the shipping method back.
+  - id: cw-express-for-the-bakery
+    name: Look at the review in landscape
+    brief:
+      title: Order review
+      intended_behavior: >-
+        The review sums up an order before it is placed: products, address, shipping, payment and
+        all amounts.
+    steps:
+      - "Sign in as Grace Okafor (grace@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 2 x Rye Flour 5 kg and 4 x Brown Sugar 2 kg in the cart."
+      - "Check out for the Hilltop Bakery with Express shipping, an invoice of 30 days, the PO number HB-90 and the coupon CREW5."
+      - "On the review, turn the phone to landscape to read the long rows, and turn it back to portrait."
+      - "Place the order and open it."
+    expected_outcome: "The order is what Grace chose in the checkout."
+    step_budget: 180
+    check:
+      steps: [launch, {tap: field_email}, {type: "grace@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "835432"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: rye},
+              {tap: button_search}, {tap: Rye Flour 5 kg}, {tap: field_quantity}, {type: "2"},
+              {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search}, {type: brown},
+              {tap: button_search}, {tap: Brown Sugar 2 kg}, {tap: field_quantity}, {type: "4"},
+              {tap: Add to cart}, {tap: tab_cart}, {tap: Check out}, {tap: Hilltop Bakery},
+              {tap: "Next: shipping"}, {tap: Express}, {tap: "Next: payment"},
+              {tap: "Invoice, 30 days"}, {tap: field_po_number}, {type: "HB-90"},
+              {tap: field_coupon}, {type: "CREW5"}, {tap: Apply coupon}, {tap: "Next: review"},
+              {rotate: landscape}, wait, {rotate: portrait}, wait, {tap: Place order},
+              {tap: View order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select address_label||'|'||shipping||'|'||shipping_cents||'|'||terms_days||'|'||po_number||'|'||coupon from orders where id=1049;"
+        equals: "Hilltop Bakery|Express|1800|30|HB-90|CREW5"
+    bugs:
+      - id: review-tax-before-coupon
+        marker: "Tax (8%): $3.86"
+        reference: {kind: cross-check, note: "the review itself has all amounts; with this tax they do not add up, and the order shows another tax"}
+        reference_report:
+          summary: "The review shows the tax of the goods before the coupon"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "rye" into the search field.
+            - Tap Search.
+            - Tap Rye Flour 5 kg.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "brown" into the search field.
+            - Tap Search.
+            - Tap Brown Sugar 2 kg.
+            - Type "4" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - "Tap Next: shipping."
+            - Tap Express.
+            - "Tap Next: payment."
+            - Tap Invoice, 30 days.
+            - Type "HB-90" into the PO number field.
+            - Type "CREW5" into the coupon field.
+            - Tap Apply coupon.
+            - "Tap Next: review."
+          expected: "Tax (8%) is $3.46, 8% of the goods after the coupon, $43.30."
+          actual: "The review shows \"Tax (8%): $3.86\", 8% of $48.30, and the amounts do not add up to the total."
+          failure_step: "Step 4: On the review, turn the phone to landscape to read the long rows, and turn it back to portrait."
+      - id: rotation-resets-shipping
+        reference_report:
+          summary: "Turning the phone on the review changes the shipping method"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "rye" into the search field.
+            - Tap Search.
+            - Tap Rye Flour 5 kg.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "brown" into the search field.
+            - Tap Search.
+            - Tap Brown Sugar 2 kg.
+            - Type "4" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - "Tap Next: shipping."
+            - Tap Express.
+            - "Tap Next: payment."
+            - Tap Invoice, 30 days.
+            - Type "HB-90" into the PO number field.
+            - Type "CREW5" into the coupon field.
+            - Tap Apply coupon.
+            - "Tap Next: review."
+            - Rotate the device to landscape.
+          expected: "The review keeps Express shipping for $18.00."
+          actual: "After the phone is turned, the review shows \"Shipping (Standard): $8.00\"."
+          failure_step: "Step 4: On the review, turn the phone to landscape to read the long rows, and turn it back to portrait."
+  # The rotation empties a field that nobody edited.
+  - id: cw-bakery-moved-next-door
+    name: Correct the street of an address
+    brief:
+      title: Address form
+      intended_behavior: >-
+        An address has a name, a street, a city and a phone number, and each of them can be
+        changed on its own.
+    steps:
+      - "Sign in as Grace Okafor (grace@northgate.example). The one-time code arrives in the messages of the app."
+      - "The Hilltop Bakery has moved to 90 Summit Road. Open its address and type the new street."
+      - "Before you save, turn the phone to landscape and read the whole form, and turn it back to portrait."
+      - "Save the address."
+      - "Look at the receipt of your order CW-1043."
+    expected_outcome: "The Hilltop Bakery has its new street. The other details of the address are the old ones."
+    step_budget: 100
+    check:
+      steps: [launch, {tap: field_email}, {type: "grace@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "835432"},
+              {tap: Sign in}, {tap: tab_more}, {tap: Addresses}, {tap: Hilltop Bakery},
+              {tap: field_street}, {type: "90 Summit Road"}, {press: back}, {rotate: landscape},
+              wait, {rotate: portrait}, wait, {tap: Save address}, {tap: tab_orders},
+              {tap: "CW-1043"}, {swipe: up}, {tap: Receipt}, wait]
+      expect:
+        db: cratewise.db
+        query: "select street||'|'||city||'|'||phone||'|'||is_default from addresses where id=3;"
+        equals: "90 Summit Road|Westbrook|555-0142 ext. 4|0"
+    bugs:
+      - id: receipt-date-in-utc
+        marker: "Order date: 11 Sep 2026"
+        reference: {kind: cross-check, note: "the order itself, one tap before, says that it was placed on 10 Sep 2026"}
+        reference_report:
+          summary: "The receipt shows another order date than the order"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Addresses.
+            - Tap Hilltop Bakery.
+            - Type "90 Summit Road" into the Street field.
+            - Press Back.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Save address.
+            - Tap Orders.
+            - Tap CW-1043.
+            - Swipe up.
+            - Tap Receipt.
+          expected: "The receipt shows 10 Sep 2026, the day on which the order was placed."
+          actual: "The receipt shows \"Order date: 11 Sep 2026\"."
+          failure_step: "Step 5: Look at the receipt of your order CW-1043."
+      - id: rotation-clears-address-phone
+        reference_report:
+          summary: "Turning the phone in the address form deletes the phone number"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Addresses.
+            - Tap Hilltop Bakery.
+            - Type "90 Summit Road" into the Street field.
+            - Press Back.
+            - Rotate the device to landscape.
+            - Rotate the device to portrait.
+            - Tap Save address.
+          expected: "Hilltop Bakery keeps the phone number 555-0142."
+          actual: "After the phone is turned, the phone field is blank, and the saved address shows \"No phone\"."
+          failure_step: "Step 3: Before you save, turn the phone to landscape and read the whole form, and turn it back to portrait."
   # Large quantities are cut down at the next start.
   - id: cw-cart-over-lunch
     name: Continue with a cart after a break
@@ -1089,6 +2023,199 @@ test_cases:
           expected: "The cart keeps 14 Cup Lids and 12 Sea Salt."
           actual: "After the restart the cart quantities are lower: the order has \"Cup Lids 100 pieces × 9: $50.40\"."
           failure_step: "Step 4: Add 1 x Butter 500 g, and order everything with the suggested address, shipping and payment."
+  # An easy one: the app dies on a search text with an apostrophe.
+  - id: cw-find-the-yeast
+    name: Find an order by its product
+    brief:
+      title: Search in orders
+      intended_behavior: >-
+        The list of orders can be searched by order number and by product name.
+    steps:
+      - "Sign in as Grace Okafor (grace@northgate.example). The one-time code arrives in the messages of the app."
+      - "Find your orders that contain baker's yeast. Use the search of Orders with the text \"baker's\"."
+      - "Open the newest of them and put the same products in the cart with Order again."
+      - "Order the cart for the Hilltop Bakery with the suggested shipping and payment."
+    expected_outcome: "The new order repeats the newest yeast order of Grace."
+    step_budget: 96
+    check:
+      steps: [launch, {tap: field_email}, {type: "grace@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "835432"},
+              {tap: Sign in}, {tap: tab_orders}, {tap: field_search}, {type: "baker's"},
+              {tap: button_search}, {tap: "CW-1047"}, {tap: Order again}, {tap: tab_cart},
+              {tap: Check out}, {tap: Hilltop Bakery}, {tap: "Next: shipping"},
+              {tap: "Next: payment"}, {tap: "Next: review"}, {tap: Place order}, {tap: View order},
+              wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position))||'|'||address_label from orders o where id=1049;"
+        equals: "Bread Flour 5 kg x4, Baker's Yeast 500 g x3, Vanilla Extract 250 ml x1|Hilltop Bakery"
+        crash: SQLiteException
+    bugs:
+      - id: order-search-apostrophe-crash
+        reference_report:
+          summary: "Searching the orders for a text with an apostrophe closes the app"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Type "baker's" into the search field.
+            - Tap Search.
+          expected: "The list shows the two orders with Baker's Yeast 500 g."
+          actual: "The app crashes on the search for baker's: the phone says \"Cratewise keeps stopping\" or shows the home screen."
+          failure_step: "Step 2: Find your orders that contain baker's yeast. Use the search of Orders with the text \"baker's\"."
+  # An easy one: the app freezes at the last page.
+  - id: cw-browse-the-catalog
+    name: Look through the whole catalog
+    brief:
+      title: Long lists
+      intended_behavior: >-
+        The catalog comes in pages. It can be sorted by name or by price, and it can be read to
+        its last product.
+    steps:
+      - "Sign in as Dana Reyes (dana@northgate.example). The one-time code arrives in the messages of the app."
+      - "Sort the catalog by the highest price."
+      - "Go through the whole list to its last product."
+      - "Open the cheapest product and put 5 of it in the cart."
+    expected_outcome: "The cheapest product of the catalog is in the cart with 5 units."
+    step_budget: 144
+    check:
+      steps: [launch, {tap: field_email}, {type: "dana@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "681596"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: "Sort: Name"}, {tap: Highest price},
+              {swipe: up}, {swipe: up}, {swipe: up}, {tap: Show more}, {swipe: up}, {swipe: up},
+              {swipe: up}, {swipe: up}, {swipe: up}, {tap: Show more}, {swipe: up}, {swipe: up},
+              {swipe: up}, {swipe: up}, {swipe: up}, {tap: Show more}, {swipe: up}, {swipe: up},
+              {tap: Sea Salt 1 kg}, {tap: field_quantity}, {type: "5"}, {tap: Add to cart},
+              {tap: tab_cart}, wait]
+      expect:
+        db: cratewise.db
+        query: "select group_concat(product_id||' x'||quantity, ', ') from cart_items where user_id=1;"
+        equals: "25 x5"
+        anr: true
+    bugs:
+      - id: show-more-hangs-on-last-page
+        reference_report:
+          summary: "Show more freezes the app at the end of the catalog"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - "Tap Sort: Name."
+            - Tap Highest price.
+            - Swipe up.
+            - Swipe up.
+            - Swipe up.
+            - Tap Show more.
+            - Swipe up.
+            - Swipe up.
+            - Swipe up.
+            - Swipe up.
+            - Swipe up.
+            - Tap Show more.
+            - Swipe up.
+            - Swipe up.
+            - Swipe up.
+            - Swipe up.
+            - Swipe up.
+            - Tap Show more.
+            - Swipe up.
+            - Swipe up.
+            - Tap Sea Salt 1 kg.
+            - Type "5" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+          expected: "The list shows all 38 products."
+          actual: "The app does not react after the last Show more, and the phone says \"Cratewise isn't responding\"."
+          failure_step: "Step 3: Go through the whole list to its last product."
+  # Only wrong values on screens; the payment works.
+  - id: cw-first-look-at-the-month
+    name: Read the report and record a payment
+    brief:
+      title: Spending report
+      intended_behavior: >-
+        The report sums up the goods that the team ordered in a month: the amount, the weight of
+        the categories and the most important products.
+    steps:
+      - "Sign in as Dana Reyes (dana@northgate.example). The one-time code arrives in the messages of the app."
+      - "Open the Spending report and read all of it."
+      - "The bank has received the amount for CW-1037. Mark its invoice as paid."
+      - "Look through the unpaid invoices that are left to the end."
+    expected_outcome: "The invoice of CW-1037 is recorded as paid, and no other invoice has changed."
+    step_budget: 64
+    check:
+      steps: [launch, {tap: field_email}, {type: "dana@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "681596"},
+              {tap: Sign in}, {tap: tab_more}, {tap: Spending report}, {swipe: up}, {tap: tab_more},
+              {tap: Invoices}, {tap: "Mark CW-1037 as paid"}, wait]
+      expect:
+        db: cratewise.db
+        query: "select group_concat(order_id, ',') from (select * from invoices where paid=1 order by order_id);"
+        equals: "1021,1022,1023,1024,1026,1027,1028,1030,1031,1032,1033,1034,1037,1041,1043,1044,1046,1047,1048"
+    bugs:
+      - id: report-share-counts-cancelled
+        reference: {kind: cross-check, note: "each category has its amount beside its share, and the sum of the goods is above the list"}
+        reference_report:
+          summary: "The category shares of the spending report do not add up to 100%"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Spending report.
+          expected: "Coffee has 36.7% of the goods, and all shares add up to 100%."
+          actual: "The report shows \"Coffee: $432.75, 32.5%\", and all shares together are less than 100%."
+          failure_step: "Step 2: Open the Spending report and read all of it."
+      - id: top-products-sorted-as-text
+        reference: {kind: cross-check, note: "each place has its amount beside it, and the amounts do not go down"}
+        reference_report:
+          summary: "The top 5 products are not the ones with the highest amounts"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Spending report.
+          expected: "The list starts with House Blend Coffee 250 g, which has the highest amount, $126.75."
+          actual: "The list starts with \"1. Dark Roast Coffee 1 kg: $93.60\", and a later place has a higher amount."
+          failure_step: "Step 2: Open the Spending report and read all of it."
+      - id: due-days-off-across-months
+        reference: {kind: cross-check, note: "the due date, 2 Oct 2026, is on the same row, and today is 16 Sep 2026"}
+        reference_report:
+          summary: "The days until an invoice is due are one too many for a date in October"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Spending report.
+            - Swipe up.
+            - Tap More.
+            - Tap Invoices.
+          expected: "CW-1036 is due on 2 Oct 2026, 16 days after 16 Sep 2026."
+          actual: "The row of CW-1036 says \"Due in 17 days\"."
+          failure_step: "Step 4: Look through the unpaid invoices that are left to the end."
   # Only wrong values and rows on screens; the new order is right.
   - id: cw-what-is-on-its-way
     name: Repeat an order that is on its way
@@ -1226,6 +2353,293 @@ test_cases:
           expected: "The row of CW-1047 shows 8 units, like the order itself."
           actual: "The row of CW-1047 shows \"7 units\"."
           failure_step: "Step 3: Go to Orders and open the newest order that contains flour."
+  # Only wrong values on screens; the switch works.
+  - id: cw-evening-orders
+    name: Compare receipts with orders
+    brief:
+      title: Receipts
+      intended_behavior: >-
+        Each order has a receipt with the date, the buyer, the address, the products and the
+        amounts of the order.
+    steps:
+      - "Sign in as Dana Reyes (dana@northgate.example). The one-time code arrives in the messages of the app."
+      - "Open the order CW-1039, read it, and read its receipt."
+      - "Do the same with CW-1046."
+      - "Go to Invoices and read the unpaid ones to the end of the list."
+      - "Dana does not want reminders for invoices any more. Switch them off in Account."
+    expected_outcome: "Dana gets no more invoice reminders, and her other settings are unchanged."
+    step_budget: 108
+    check:
+      steps: [launch, {tap: field_email}, {type: "dana@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "681596"},
+              {tap: Sign in}, {tap: tab_orders}, {tap: field_search}, {type: "1039"},
+              {tap: button_search}, {tap: "CW-1039"}, {swipe: up}, {tap: Receipt},
+              {tap: tab_orders}, {tap: "CW-1046"}, {swipe: up}, {tap: Receipt}, {tap: tab_more},
+              {tap: Invoices}, {swipe: up}, {tap: tab_more}, {tap: Account},
+              {tap: switch_invoice_reminders}, wait]
+      expect:
+        db: cratewise.db
+        query: "select phone||'|'||order_updates||'|'||invoice_reminders from users where id=1;"
+        equals: "555-0101|1|0"
+    bugs:
+      - id: receipt-date-in-utc
+        marker: "Order date: 5 Sep 2026"
+        reference: {kind: cross-check, note: "the order itself, one tap before, says that it was placed on 4 Sep 2026"}
+        reference_report:
+          summary: "The receipt shows another order date than the order"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Type "1039" into the search field.
+            - Tap Search.
+            - Tap CW-1039.
+            - Swipe up.
+            - Tap Receipt.
+          expected: "The receipt of CW-1039 shows 4 Sep 2026, the day on which the order was placed."
+          actual: "The receipt of CW-1039 shows \"Order date: 5 Sep 2026\"."
+          failure_step: "Step 2: Open the order CW-1039, read it, and read its receipt."
+      - id: due-days-off-across-months
+        reference: {kind: cross-check, note: "the due date, 2 Oct 2026, is on the same row, and today is 16 Sep 2026"}
+        reference_report:
+          summary: "The days until an invoice is due are one too many for a date in October"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Type "1039" into the search field.
+            - Tap Search.
+            - Tap CW-1039.
+            - Swipe up.
+            - Tap Receipt.
+            - Tap Orders.
+            - Tap CW-1046.
+            - Swipe up.
+            - Tap Receipt.
+            - Tap More.
+            - Tap Invoices.
+          expected: "CW-1036 is due on 2 Oct 2026, 16 days after 16 Sep 2026."
+          actual: "The row of CW-1036 says \"Due in 17 days\"."
+          failure_step: "Step 4: Go to Invoices and read the unpaid ones to the end of the list."
+  # Only wrong values on screens; the order is stored right.
+  - id: cw-cocoa-for-the-bakery
+    name: Order for another place than usual
+    brief:
+      title: Placed orders
+      intended_behavior: >-
+        As soon as an order is placed, a summary tells where it goes, on which day it arrives and
+        what it costs.
+    steps:
+      - "Sign in as Priya Shah (priya@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 2 x Cocoa Powder 1 kg and 1 x Vanilla Extract 250 ml in the cart."
+      - "Order them for the Hilltop Bakery with Standard shipping, an invoice of 14 days and the PO number HB-91."
+      - "Read the confirmation, and go to Home."
+    expected_outcome: "The order is stored with the products, the address, the shipping, the payment and the PO number that were chosen."
+    step_budget: 140
+    check:
+      steps: [launch, {tap: field_email}, {type: "priya@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "308514"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: cocoa},
+              {tap: button_search}, {tap: Cocoa Powder 1 kg}, {tap: field_quantity}, {type: "2"},
+              {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search}, {type: vanilla},
+              {tap: button_search}, {tap: Vanilla Extract 250 ml}, {tap: Add to cart},
+              {tap: tab_cart}, {tap: Check out}, {tap: Hilltop Bakery}, {tap: "Next: shipping"},
+              {tap: "Next: payment"}, {tap: field_po_number}, {type: "HB-91"}, {press: back},
+              {tap: "Next: review"}, {tap: Place order}, {tap: tab_home}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position))||'|'||address_label||'|'||shipping||'|'||terms_days||'|'||po_number||'|'||total_cents from orders o where id=1049;"
+        equals: "Cocoa Powder 1 kg x2, Vanilla Extract 250 ml x1|Hilltop Bakery|Standard|14|HB-91|7296"
+    bugs:
+      - id: confirmation-shows-default-address
+        reference: {kind: entered, note: "step 3 chooses the Hilltop Bakery, and the review shows it"}
+        reference_report:
+          summary: "The confirmation names another address than the chosen one"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cocoa" into the search field.
+            - Tap Search.
+            - Tap Cocoa Powder 1 kg.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "vanilla" into the search field.
+            - Tap Search.
+            - Tap Vanilla Extract 250 ml.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Type "HB-91" into the PO number field.
+            - Press Back.
+            - "Tap Next: review."
+            - Tap Place order.
+          expected: "The confirmation says that the order goes to Hilltop Bakery."
+          actual: "The confirmation says \"Standard delivery to Main Café\"."
+          failure_step: "Step 4: Read the confirmation, and go to Home."
+      - id: confirmation-arrival-counts-weekend
+        reference: {kind: cross-check, note: "the shipping step and the review show Wed 23 Sep 2026"}
+        reference_report:
+          summary: "The confirmation shows an earlier arrival day than the review"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cocoa" into the search field.
+            - Tap Search.
+            - Tap Cocoa Powder 1 kg.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "vanilla" into the search field.
+            - Tap Search.
+            - Tap Vanilla Extract 250 ml.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Type "HB-91" into the PO number field.
+            - Press Back.
+            - "Tap Next: review."
+            - Tap Place order.
+          expected: "The order arrives Wed 23 Sep 2026, 5 working days after 16 September."
+          actual: "The confirmation says \"Arrives Mon 21 Sep 2026\"."
+          failure_step: "Step 4: Read the confirmation, and go to Home."
+      - id: home-spent-skips-today
+        marker: "4 orders in September, $179.20"
+        reference: {kind: cross-check, note: "the number of orders on the same row went up, Home shows the amount before, and the confirmation shows the total of the new order"}
+        reference_report:
+          summary: "The spending on Home does not include the order of today"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cocoa" into the search field.
+            - Tap Search.
+            - Tap Cocoa Powder 1 kg.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "vanilla" into the search field.
+            - Tap Search.
+            - Tap Vanilla Extract 250 ml.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Type "HB-91" into the PO number field.
+            - Press Back.
+            - "Tap Next: review."
+            - Tap Place order.
+            - Tap Home.
+          expected: "Home shows the spending before plus the total of the new order."
+          actual: "After the order, Home shows \"4 orders in September, $179.20\"."
+          failure_step: "Step 4: Read the confirmation, and go to Home."
+  # Only wrong values on screens; both actions work.
+  - id: cw-no-napkins-this-week
+    name: Cancel your own order and order less
+    brief:
+      title: Own orders
+      intended_behavior: >-
+        Members can cancel their own orders as long as these are in the warehouse. A cancelled
+        order stays in the list with its own status.
+    steps:
+      - "Sign in as Priya Shah (priya@northgate.example). The one-time code arrives in the messages of the app."
+      - "Cancel your order CW-1045 and read what the order shows after that."
+      - "Look up \"cream\" in the catalog, and put 2 x Cream 1 l in the cart."
+      - "Order them for the Main Café with Express shipping."
+    expected_outcome: "CW-1045 is cancelled, and the order for the cream is placed with Express shipping."
+    step_budget: 124
+    check:
+      steps: [launch, {tap: field_email}, {type: "priya@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "308514"},
+              {tap: Sign in}, {tap: tab_orders}, {tap: "CW-1045"}, {swipe: up}, {tap: Cancel order},
+              {tap: "Yes, cancel it"}, {tap: tab_catalog}, {tap: field_search}, {type: cream},
+              {tap: button_search}, {tap: Cream 1 l}, {tap: field_quantity}, {type: "2"},
+              {tap: Add to cart}, {tap: tab_cart}, {tap: Check out}, {tap: "Next: shipping"},
+              {tap: Express}, {tap: "Next: payment"}, {tap: "Next: review"}, {tap: Place order},
+              {tap: View order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select status from orders where id=1045)||'|'||(select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position))||'|'||shipping||'|'||address_label from orders o where id=1049;"
+        equals: "Cancelled|Cream 1 l x2|Express|Main Café"
+    bugs:
+      - id: cancelled-order-says-refunded
+        reference: {kind: stated, note: "step 2 cancels the order, so its status must be Cancelled"}
+        reference_report:
+          summary: "A cancelled order says that it is refunded"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Tap CW-1045.
+            - Swipe up.
+            - Tap Cancel order.
+            - Tap Yes, cancel it.
+          expected: "The order CW-1045 shows the status Cancelled."
+          actual: "After the order CW-1045 is cancelled, it shows \"Status: Refunded\"."
+          failure_step: "Step 2: Cancel your order CW-1045 and read what the order shows after that."
+      - id: catalog-shows-previous-price
+        reference: {kind: cross-check, note: "the product screen, one tap later, and the cart show $5.15"}
+        reference_report:
+          summary: "The catalog list shows another price than the product"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Tap CW-1045.
+            - Swipe up.
+            - Tap Cancel order.
+            - Tap Yes, cancel it.
+            - Tap Catalog.
+            - Type "cream" into the search field.
+            - Tap Search.
+          expected: "The list shows Cream 1 l for $5.15, like the product itself and the cart."
+          actual: "The list shows Cream 1 l with \"Price: $4.75\"."
+          failure_step: "Step 3: Look up \"cream\" in the catalog, and put 2 x Cream 1 l in the cart."
   # The PO number is on the review and missing on the order, only because there is a note too.
   - id: cw-note-and-number
     name: Order with all details
@@ -1353,3 +2767,413 @@ test_cases:
           expected: "The order shows the PO number HB-95, like the review."
           actual: "The order shows \"PO number: none\", although HB-95 was typed in the checkout and the review had it."
           failure_step: "Step 4: Open the new order from the list in Orders."
+  # Three faults that only the picture shows. All texts are right.
+  - id: cw-cups-with-a-coupon
+    name: Order with a coupon and read the amounts
+    brief:
+      title: Amounts of an order
+      intended_behavior: >-
+        The review and the summary of a placed order give the amounts of the order, so that the
+        buyer knows what it costs.
+    steps:
+      - "Sign in as Marco Bell (marco@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 9 x Paper Cups 100 pieces in the cart."
+      - "Check out with the suggested address, shipping and payment, and with the coupon HARVEST10."
+      - "Read the amounts on the review, and place the order."
+      - "Read the confirmation, and open the order."
+    expected_outcome: "The new order is stored with the cups and the coupon."
+    step_budget: 112
+    check:
+      steps: [launch, {tap: field_email}, {type: "marco@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "945055"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: cups},
+              {tap: button_search}, {tap: Paper Cups 100 pieces}, {tap: field_quantity},
+              {type: "9"}, {tap: Add to cart}, {tap: tab_cart}, {tap: Check out},
+              {tap: "Next: shipping"}, {tap: "Next: payment"}, {tap: field_coupon},
+              {type: "HARVEST10"}, {tap: Apply coupon}, {tap: "Next: review"}, {tap: Place order},
+              {tap: View order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position))||'|'||coupon||'|'||total_cents from orders o where id=1049;"
+        equals: "Paper Cups 100 pieces x9|HARVEST10|9373"
+    bugs:
+      - id: visual-total-over-tax
+        visual: {step: 25, region: [0.042, 0.431, 0.959, 0.52]}
+        reference: {kind: cross-check, note: "the other amounts of the same list stand on rows of their own"}
+        reference_report:
+          summary: "On the review the total is drawn over the tax row"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cups" into the search field.
+            - Tap Search.
+            - Tap Paper Cups 100 pieces.
+            - Type "9" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Type "HARVEST10" into the coupon field.
+            - Tap Apply coupon.
+            - "Tap Next: review."
+          expected: "The review shows Tax and Total on two rows, one under the other."
+          actual: "On the review \"Total: $93.73\" overlaps the tax row, and neither amount can be read."
+          failure_step: "Step 4: Read the amounts on the review, and place the order."
+      - id: visual-total-cut-off
+        visual: {step: 26, region: [0.197, 0.21, 0.259, 0.225]}
+        reference: {kind: cross-check, note: "the review shows the whole total one step before"}
+        reference_report:
+          summary: "On the confirmation the amount of the total is cut off"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cups" into the search field.
+            - Tap Search.
+            - Tap Paper Cups 100 pieces.
+            - Type "9" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Type "HARVEST10" into the coupon field.
+            - Tap Apply coupon.
+            - "Tap Next: review."
+            - Tap Place order.
+          expected: "The confirmation shows the whole total of the order."
+          actual: "On the confirmation \"Total: $93.73\" is cut off after the first digits."
+          failure_step: "Step 5: Read the confirmation, and open the order."
+      - id: visual-status-under-title
+        visual: {step: 27, region: [0.042, 0.103, 0.959, 0.143]}
+        reference: {kind: cross-check, note: "the other screens begin below the title bar"}
+        reference_report:
+          summary: "The first row of the order is hidden behind the title bar"
+          steps:
+            - Launch Cratewise.
+            - Type "marco@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "945055" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cups" into the search field.
+            - Tap Search.
+            - Tap Paper Cups 100 pieces.
+            - Type "9" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - Type "HARVEST10" into the coupon field.
+            - Tap Apply coupon.
+            - "Tap Next: review."
+            - Tap Place order.
+            - Tap View order.
+          expected: "The order begins with a readable status row below the title bar."
+          actual: "The row \"Status: Processing\" of the order is covered by the title bar."
+          failure_step: "Step 5: Read the confirmation, and open the order."
+  # Two faults that only the picture shows. All texts are right.
+  - id: cw-a-street-and-old-invoices
+    name: Change a street and look at paid invoices
+    brief:
+      title: Address and invoices
+      intended_behavior: >-
+        An address can be changed when a place moves. Paid invoices stay in the app as a record.
+    steps:
+      - "Sign in as Grace Okafor (grace@northgate.example). The one-time code arrives in the messages of the app."
+      - "The Riverside Kiosk has moved to 6 Mill Lane. Change the street of its address."
+      - "Go to Invoices and look at the paid ones."
+    expected_outcome: "The Riverside Kiosk has its new street, and nothing else about the address has changed."
+    step_budget: 76
+    check:
+      steps: [launch, {tap: field_email}, {type: "grace@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "835432"},
+              {tap: Sign in}, {tap: tab_more}, {tap: Addresses}, {tap: Riverside Kiosk},
+              {tap: field_street}, {type: "6 Mill Lane"}, {tap: Save address}, {tap: tab_more},
+              {tap: Invoices}, {tap: Show paid}, wait]
+      expect:
+        db: cratewise.db
+        query: "select street||'|'||city||'|'||phone||'|'||is_default from addresses where id=2;"
+        equals: "6 Mill Lane|Easton|555-0141 ext. 3|0"
+    bugs:
+      - id: visual-save-has-trash-icon
+        visual: {step: 12, region: [0.068, 0.406, 0.12, 0.429]}
+        reference: {kind: cross-check, note: "Delete address on the same screen has the same icon, and the two buttons do opposite things"}
+        reference_report:
+          summary: "The button Save address shows a trash can"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Addresses.
+            - Tap Riverside Kiosk.
+          expected: "Save address has a check mark, and only Delete address has a trash can."
+          actual: "The button \"Save address\" has a trash icon, the same as Delete address."
+          failure_step: "Step 2: The Riverside Kiosk has moved to 6 Mill Lane. Change the street of its address."
+      - id: visual-paid-in-red
+        visual: {step: 18, region: [0.063, 0.291, 0.464, 0.311]}
+        reference: {kind: cross-check, note: "the texts say Paid, and red is the colour of a late invoice"}
+        reference_report:
+          summary: "Paid invoices are written in red"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap More.
+            - Tap Addresses.
+            - Tap Riverside Kiosk.
+            - Type "6 Mill Lane" into the Street field.
+            - Tap Save address.
+            - Tap More.
+            - Tap Invoices.
+            - Tap Show paid.
+          expected: "A paid invoice is not written in the colour of a warning."
+          actual: "The row \"Paid, was due 12 Aug 2026\" is red, as if the invoice were late."
+          failure_step: "Step 3: Go to Invoices and look at the paid ones."
+  # Three faults that only the picture shows. All texts are right.
+  - id: cw-milk-and-coffee
+    name: Order milk and coffee
+    brief:
+      title: Products with pictures
+      intended_behavior: >-
+        Each kind of product has its own picture in the catalog. The cart lists the products with
+        their names and sizes.
+    steps:
+      - "Sign in as Priya Shah (priya@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 2 x Whole Milk 2 l in the cart. Use the search of the catalog."
+      - "Put 1 x House Blend Coffee 1 kg in the cart, and open the cart."
+      - "Order both with the suggested address, shipping and payment."
+    expected_outcome: "The new order has the milk and the coffee."
+    step_budget: 120
+    check:
+      steps: [launch, {tap: field_email}, {type: "priya@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "308514"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: milk},
+              {tap: button_search}, {tap: Whole Milk 2 l}, {tap: field_quantity}, {type: "2"},
+              {tap: Add to cart}, {tap: tab_catalog}, {tap: field_search}, {type: house},
+              {tap: button_search}, {tap: House Blend Coffee 1 kg}, {tap: Add to cart},
+              {tap: tab_cart}, {tap: Check out}, {tap: "Next: shipping"}, {tap: "Next: payment"},
+              {tap: "Next: review"}, {tap: Place order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select (select group_concat(name||' x'||quantity, ', ') from (select * from order_lines where order_id=o.id order by position)) from orders o where id=1049;"
+        equals: "Whole Milk 2 l x2, House Blend Coffee 1 kg x1"
+    bugs:
+      - id: visual-milk-picture-is-coffee
+        visual: {step: 13, region: [0.087, 0.289, 0.148, 0.512]}
+        reference: {kind: cross-check, note: "the product screen, one tap later, has the picture of a milk carton"}
+        reference_report:
+          summary: "The picture of the milk in the catalog is a bag of coffee"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "milk" into the search field.
+            - Tap Search.
+          expected: "The pictures of the milk products show milk."
+          actual: "The picture of \"Whole Milk 2 l\" in the list is a coffee bag."
+          failure_step: "Step 2: Put 2 x Whole Milk 2 l in the cart. Use the search of the catalog."
+      - id: visual-cart-name-cut
+        visual: {step: 24, region: [0.323, 0.246, 0.457, 0.266]}
+        reference: {kind: cross-check, note: "the catalog and the product show the whole name"}
+        reference_report:
+          summary: "The cart cuts off the product name, so its size is missing"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "milk" into the search field.
+            - Tap Search.
+            - Tap Whole Milk 2 l.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "house" into the search field.
+            - Tap Search.
+            - Tap House Blend Coffee 1 kg.
+            - Tap Add to cart.
+            - Tap Cart.
+          expected: "The cart shows the whole name, House Blend Coffee 1 kg."
+          actual: "The name \"House Blend Coffee 1 kg\" is cut off in the cart, so 250 g and 1 kg look the same."
+          failure_step: "Step 3: Put 1 x House Blend Coffee 1 kg in the cart, and open the cart."
+      - id: visual-place-order-looks-off
+        visual: {step: 28, region: [0.4, 0.517, 0.6, 0.536]}
+        reference: {kind: cross-check, note: "the button works when it is tapped, and no other working button looks like this"}
+        reference_report:
+          summary: "The Place order button looks disabled"
+          steps:
+            - Launch Cratewise.
+            - Type "priya@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "308514" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "milk" into the search field.
+            - Tap Search.
+            - Tap Whole Milk 2 l.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Catalog.
+            - Type "house" into the search field.
+            - Tap Search.
+            - Tap House Blend Coffee 1 kg.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - "Tap Next: shipping."
+            - "Tap Next: payment."
+            - "Tap Next: review."
+          expected: "Place order looks like the other buttons of the app."
+          actual: "The button \"Place order\" is pale grey like a disabled button, and it works."
+          failure_step: "Step 4: Order both with the suggested address, shipping and payment."
+  # One fault that only the picture shows. All texts are right.
+  - id: cw-send-the-tea
+    name: Ship an order that has a note
+    brief:
+      title: Shipping an order
+      intended_behavior: >-
+        The order has all that the driver needs to know. An admin records when it is on its way.
+    steps:
+      - "Sign in as Dana Reyes (dana@northgate.example). The one-time code arrives in the messages of the app."
+      - "Open the order CW-1046 and read for the driver what is special about it."
+      - "The order leaves the warehouse now. Mark it as shipped."
+    expected_outcome: "CW-1046 is shipped, and no other order has changed."
+    step_budget: 52
+    check:
+      steps: [launch, {tap: field_email}, {type: "dana@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "681596"},
+              {tap: Sign in}, {tap: tab_orders}, {tap: "CW-1046"}, {tap: Mark as shipped}, wait]
+      expect:
+        db: cratewise.db
+        query: "select group_concat(id||' '||status, ', ') from (select * from orders where id>1040 order by id);"
+        equals: "1041 Shipped, 1042 Shipped, 1043 Shipped, 1044 Shipped, 1045 Processing, 1046 Shipped, 1047 Processing, 1048 Processing"
+    bugs:
+      - id: visual-note-in-background-colour
+        visual: {step: 11, region: [0.063, 0.314, 0.714, 0.333]}
+        reference: {kind: cross-check, note: "the card has an empty space for the row"}
+        reference_report:
+          summary: "The note of an order is invisible"
+          steps:
+            - Launch Cratewise.
+            - Type "dana@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "681596" into the Code field.
+            - Tap Sign in.
+            - Tap Orders.
+            - Tap CW-1046.
+          expected: "The order shows the note Call before delivery."
+          actual: "The row \"Note for Riverside Kiosk: Call before delivery.\" looks blank, because the text has the colour of the background."
+          failure_step: "Step 2: Open the order CW-1046 and read for the driver what is special about it."
+  # The fee of the first choice stays, and a picture is wrong.
+  - id: cw-cream-by-pickup
+    name: Order cream and change the shipping
+    brief:
+      title: Shipping choice
+      intended_behavior: >-
+        The buyer chooses how an order is delivered, and each choice has its price.
+    steps:
+      - "Sign in as Grace Okafor (grace@northgate.example). The one-time code arrives in the messages of the app."
+      - "Put 2 x Cream 1 l in the cart. Use the search of the catalog."
+      - "Start the checkout for the Hilltop Bakery and choose Express shipping."
+      - "Grace will fetch the cream herself. Before you go on, choose Pickup."
+      - "Place the order and open it."
+    expected_outcome: "The order is placed for pickup, and it costs what the app says about this method."
+    step_budget: 112
+    check:
+      steps: [launch, {tap: field_email}, {type: "grace@northgate.example"}, {tap: Send code},
+              {tap: Open messages}, {press: back}, {tap: field_code}, {type: "835432"},
+              {tap: Sign in}, {tap: tab_catalog}, {tap: field_search}, {type: cream},
+              {tap: button_search}, {tap: Cream 1 l}, {tap: field_quantity}, {type: "2"},
+              {tap: Add to cart}, {tap: tab_cart}, {tap: Check out}, {tap: Hilltop Bakery},
+              {tap: "Next: shipping"}, {tap: Express}, {tap: Pickup}, {tap: "Next: payment"},
+              {tap: "Next: review"}, {tap: Place order}, {tap: View order}, wait]
+      expect:
+        db: cratewise.db
+        query: "select shipping||'|'||shipping_cents||'|'||total_cents from orders where id=1049;"
+        equals: "Pickup|0|1112"
+    bugs:
+      - id: visual-milk-picture-is-coffee
+        visual: {step: 13, region: [0.087, 0.289, 0.148, 0.328]}
+        reference: {kind: cross-check, note: "the product screen, one tap later, has the picture of a milk carton"}
+        reference_report:
+          summary: "The picture of the cream in the catalog is a bag of coffee"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cream" into the search field.
+            - Tap Search.
+          expected: "The picture of the cream shows a dairy product."
+          actual: "The picture of \"Cream 1 l\" in the list is a coffee bag."
+          failure_step: "Step 2: Put 2 x Cream 1 l in the cart. Use the search of the catalog."
+      - id: pickup-keeps-express-fee
+        reference_report:
+          summary: "Pickup costs the Express fee when Express was chosen first"
+          steps:
+            - Launch Cratewise.
+            - Type "grace@northgate.example" into the Email field.
+            - Tap Send code.
+            - Tap Open messages.
+            - Press Back.
+            - Type "835432" into the Code field.
+            - Tap Sign in.
+            - Tap Catalog.
+            - Type "cream" into the search field.
+            - Tap Search.
+            - Tap Cream 1 l.
+            - Type "2" into the Quantity field.
+            - Tap Add to cart.
+            - Tap Cart.
+            - Tap Check out.
+            - Tap Hilltop Bakery.
+            - "Tap Next: shipping."
+            - Tap Express.
+            - Tap Pickup.
+            - "Tap Next: payment."
+            - "Tap Next: review."
+          expected: "Pickup is free, as the shipping step says."
+          actual: "The review shows \"Shipping (Pickup): $18.00\"."
+          failure_step: "Step 5: Place the order and open it."

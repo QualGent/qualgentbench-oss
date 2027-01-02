@@ -252,6 +252,37 @@ cases:
       - {kind: terse, step: 3, observed: "", expected: "", description: "Search result opens an incorrect event.",
          expect_fail: "the list has 'wrong event', not 'incorrect event'"}
   # Cratewise (QUA-3959)
+  cw-order-without-cups:
+    order-list-counts-two-lines:
+      - {kind: value, step: 5, observed: "4 units", expected: "6 units", description: "The number of units in the list does not match the order."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "In the list of orders, the third product of an order is not included in the units."}
+      - {kind: terse, step: 5, observed: "4 units", expected: "", description: "Unit count too low."}
+    cart-remove-resets-next-line:
+      - {kind: value, step: 3, observed: "1 at $7.45 each: $7.45", expected: "4 at $7.45 each: $29.80", description: "Only one pack of napkins is in the cart although I added four. I did not touch this line."}
+      - {kind: behaviour, step: 3, observed: "", expected: "4 napkins", description: "When I take the cups out, the quantity of the line below them changes too."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Wrong napkin quantity after removing the cups."}
+  cw-coupon-for-the-kiosk:
+    review-tax-before-coupon:
+      - {kind: value, step: 4, observed: "Tax (8%): $8.51", expected: "$7.66", description: "The tax is higher than 8% of the discounted goods."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The coupon is not considered when the tax row is calculated, so the amounts on the review do not sum up to the total."}
+      - {kind: terse, step: 4, observed: "Tax (8%): $8.51", expected: "", description: "Tax amount incorrect."}
+    confirmation-arrival-counts-weekend:
+      - {kind: value, step: 4, observed: "Arrives Mon 21 Sep 2026", expected: "Wed 23 Sep 2026", description: "The confirmation promises Monday, but the checkout said Wednesday."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The arrival day on the confirmation differs from the day on the review. It seems to include the weekend."}
+      - {kind: terse, step: 4, observed: "Mon 21 Sep 2026", expected: "", description: "Different delivery date."}
+    coupon-clears-note:
+      - {kind: value, step: 4, observed: "Note for Main Café: none", expected: "Use the back door", description: "The note that I typed during the checkout is not on the order."}
+      - {kind: behaviour, step: 4, observed: "", expected: "Use the back door", description: "Applying HARVEST10 wipes the note for the driver."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Driver note lost."}
+  cw-kiosk-has-a-new-phone:
+    home-spent-skips-today:
+      - {kind: value, step: 4, observed: "6 orders in September, $542.32", expected: "$569.11", description: "The amount is the same as before I placed the order."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The spending on the Home screen does not increase after an order is placed."}
+      - {kind: terse, step: 4, observed: "6 orders in September, $542.32", expected: "", description: "Monthly spending not updated."}
+    address-edit-moves-default:
+      - {kind: value, step: 3, observed: "Standard delivery to Riverside Kiosk", expected: "Main Café", description: "I only changed the phone number, and now the checkout suggests the kiosk."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Editing an address silently makes it the default one, so the order was sent to the kiosk."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Default address switched."}
   cw-close-the-old-depot:
     receipt-date-in-utc:
       - {kind: value, step: 2, observed: "Order date: 1 Sep 2026", expected: "31 Aug 2026", description: "The order date on the receipt is one day after the real one."}
@@ -292,6 +323,15 @@ cases:
       - {kind: value, step: 4, observed: "28 in stock, 0 in open orders", expected: "36 in stock", description: "I did not order the six-pack, and its stock went down by 8."}
       - {kind: behaviour, step: 4, observed: "", expected: "", description: "Ordering the 1 l cartons also reduces the stock of the 6 x 1 l package."}
       - {kind: terse, step: 4, observed: "", expected: "36", description: "Six-pack stock dropped."}
+  cw-priya-has-a-new-phone:
+    receipt-date-in-utc:
+      - {kind: value, step: 3, observed: "Order date: 1 Sep 2026", expected: "31 Aug 2026", description: "The order date on the receipt is one day after the real one."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The date on the receipt does not match the date in the order."}
+      - {kind: terse, step: 3, observed: "Order date: 1 Sep 2026", expected: "", description: "Wrong date."}
+    phone-save-stops-updates:
+      - {kind: value, step: 2, observed: "Order updates: Off", expected: "Order updates: On", description: "I did not touch this switch."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "When the new phone number is saved, the setting for order updates is turned off as well."}
+      - {kind: terse, step: 2, observed: "", expected: "", description: "Order updates got disabled."}
   cw-coffee-for-the-kiosk:
     confirmation-shows-default-address:
       - {kind: value, step: 3, observed: "Express delivery to Main Café", expected: "Express delivery to Riverside Kiosk", description: "I chose another address in the checkout."}
@@ -328,6 +368,33 @@ cases:
       - {kind: value, step: 3, observed: "Note for Main Café: Call Marco first", expected: "none", description: "The second order was not given a note."}
       - {kind: behaviour, step: 3, observed: "", expected: "", description: "The note of the first order is carried over to the next one."}
       - {kind: terse, step: 3, observed: "", expected: "", description: "Old note on new order."}
+  cw-towels-again:
+    cancelled-order-says-refunded:
+      - {kind: value, step: 2, observed: "Status: Refunded", expected: "Status: Cancelled", description: "This order was cancelled and not refunded."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The status on the order page does not agree with the cancellation."}
+      - {kind: terse, step: 2, observed: "Status: Refunded", expected: "", description: "Wrong status."}
+    reorder-keeps-old-price:
+      - {kind: value, step: 4, observed: "8 at $15.40 each: $123.20", expected: "8 at $16.60 each", description: "The cart has the August price of the paper towels."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "Order again does not use the current prices although the message says so."}
+      - {kind: terse, step: 4, observed: "", expected: "$16.60", description: "Outdated price in the cart."}
+  cw-express-for-the-bakery:
+    review-tax-before-coupon:
+      - {kind: value, step: 4, observed: "Tax (8%): $3.86", expected: "$3.46", description: "The tax is higher than 8% of the discounted goods."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The coupon is not considered when the tax row is calculated, so the amounts on the review do not sum up to the total."}
+      - {kind: terse, step: 4, observed: "Tax (8%): $3.86", expected: "", description: "Tax amount incorrect."}
+    rotation-resets-shipping:
+      - {kind: value, step: 4, observed: "Shipping (Standard): $8.00", expected: "Shipping (Express): $18.00", description: "I had picked Express."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The shipping method falls back to Standard when the phone is rotated."}
+      - {kind: terse, step: 4, observed: "", expected: "Express", description: "Express choice lost."}
+  cw-bakery-moved-next-door:
+    receipt-date-in-utc:
+      - {kind: value, step: 5, observed: "Order date: 11 Sep 2026", expected: "10 Sep 2026", description: "The order date on the receipt is one day after the real one."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The date on the receipt does not match the date in the order."}
+      - {kind: terse, step: 5, observed: "Order date: 11 Sep 2026", expected: "", description: "Wrong date."}
+    rotation-clears-address-phone:
+      - {kind: value, step: 3, observed: "No phone", expected: "555-0142 ext. 4", description: "The bakery had a phone number before I edited the street."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Rotating the device empties the phone field of the address form."}
+      - {kind: terse, step: 3, observed: "", expected: "555-0142", description: "Phone number gone."}
   cw-cart-over-lunch:
     catalog-shows-previous-price:
       - {kind: value, step: 2, observed: "Price: $15.40", expected: "$16.60", description: "The price in the list is not the price on the product page."}
@@ -337,6 +404,29 @@ cases:
       - {kind: value, step: 4, observed: "Cup Lids 100 pieces × 9: $50.40", expected: "Cup Lids 100 pieces × 14", description: "I had added 14 packs of lids."}
       - {kind: behaviour, step: 4, observed: "", expected: "", description: "After the app was closed and opened, the larger quantities in the cart were reduced to nine."}
       - {kind: terse, step: 4, observed: "", expected: "14", description: "Cart quantities changed after restart."}
+  cw-find-the-yeast:
+    order-search-apostrophe-crash:
+      - {kind: value, step: 2, observed: "", expected: "The list of matching orders", description: "Cratewise closed when I searched for baker's."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The app crashes as soon as the search text has an apostrophe."}
+      - {kind: terse, step: 2, observed: "", expected: "", description: "Crash on search."}
+  cw-browse-the-catalog:
+    show-more-hangs-on-last-page:
+      - {kind: value, step: 3, observed: "Cratewise isn't responding", expected: "The rest of the products", description: "Android shows this message after I tap Show more at the end of the catalog."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The app freezes when the last page of products should load."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "App hangs."}
+  cw-first-look-at-the-month:
+    report-share-counts-cancelled:
+      - {kind: value, step: 2, observed: "Coffee: $432.75, 32.5%", expected: "36.7%", description: "The part of each category is too small for its amount."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The percentages by category do not sum to 100."}
+      - {kind: terse, step: 2, observed: "Coffee: $432.75, 32.5%", expected: "", description: "Percentages wrong."}
+    top-products-sorted-as-text:
+      - {kind: value, step: 2, observed: "1. Dark Roast Coffee 1 kg: $93.60", expected: "1. House Blend Coffee 250 g: $126.75", description: "Dark Roast Coffee has $93.60, and other products have more."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The top five list is not in the order of the amounts: a product with $9.60 is in second place."}
+      - {kind: terse, step: 2, observed: "1. Dark Roast Coffee 1 kg: $93.60", expected: "", description: "Wrong ranking."}
+    due-days-off-across-months:
+      - {kind: value, step: 4, observed: "Due in 17 days", expected: "Due in 16 days", description: "From 16 September to this due date it is one day less."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "For invoices that are due in October, the number of days is one more than the calendar says."}
+      - {kind: terse, step: 4, observed: "Due in 17 days", expected: "", description: "Days until due miscounted."}
   cw-what-is-on-its-way:
     status-filter-shows-team-orders:
       - {kind: value, step: 2, observed: "Grace Okafor", expected: "Only orders of Marco Bell", description: "These are not my orders."}
@@ -355,6 +445,37 @@ cases:
       - {kind: value, step: 3, observed: "7 units", expected: "8 units", description: "The number of units in the list does not match the order."}
       - {kind: behaviour, step: 3, observed: "", expected: "", description: "In the list of orders, the third product of an order is not included in the units."}
       - {kind: terse, step: 3, observed: "7 units", expected: "", description: "Unit count too low."}
+  cw-evening-orders:
+    receipt-date-in-utc:
+      - {kind: value, step: 2, observed: "Order date: 5 Sep 2026", expected: "4 Sep 2026", description: "The order date on the receipt is one day after the real one."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The date on the receipt does not match the date in the order."}
+      - {kind: terse, step: 2, observed: "Order date: 5 Sep 2026", expected: "", description: "Wrong date."}
+    due-days-off-across-months:
+      - {kind: value, step: 4, observed: "Due in 17 days", expected: "Due in 16 days", description: "From 16 September to this due date it is one day less."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "For invoices that are due in October, the number of days is one more than the calendar says."}
+      - {kind: terse, step: 4, observed: "Due in 17 days", expected: "", description: "Days until due miscounted."}
+  cw-cocoa-for-the-bakery:
+    confirmation-shows-default-address:
+      - {kind: value, step: 4, observed: "Standard delivery to Main Café", expected: "Standard delivery to Hilltop Bakery", description: "I chose another address in the checkout."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The confirmation does not name the delivery address that I selected."}
+      - {kind: terse, step: 4, observed: "Standard delivery to Main Café", expected: "", description: "Wrong address."}
+    confirmation-arrival-counts-weekend:
+      - {kind: value, step: 4, observed: "Arrives Mon 21 Sep 2026", expected: "Wed 23 Sep 2026", description: "The confirmation promises Monday, but the checkout said Wednesday."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The arrival day on the confirmation differs from the day on the review. It seems to include the weekend."}
+      - {kind: terse, step: 4, observed: "Mon 21 Sep 2026", expected: "", description: "Different delivery date."}
+    home-spent-skips-today:
+      - {kind: value, step: 4, observed: "4 orders in September, $179.20", expected: "$252.16", description: "The amount is the same as before I placed the order."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The spending on the Home screen does not increase after an order is placed."}
+      - {kind: terse, step: 4, observed: "4 orders in September, $179.20", expected: "", description: "Monthly spending not updated."}
+  cw-no-napkins-this-week:
+    cancelled-order-says-refunded:
+      - {kind: value, step: 2, observed: "Status: Refunded", expected: "Status: Cancelled", description: "This order was cancelled and not refunded."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The status on the order page does not agree with the cancellation."}
+      - {kind: terse, step: 2, observed: "Status: Refunded", expected: "", description: "Wrong status."}
+    catalog-shows-previous-price:
+      - {kind: value, step: 3, observed: "Price: $4.75", expected: "$5.15", description: "The price in the list is not the price on the product page."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "The catalog list still has the price from before the last price change."}
+      - {kind: terse, step: 3, observed: "Price: $4.75", expected: "", description: "Price mismatch."}
   cw-note-and-number:
     order-list-counts-two-lines:
       - {kind: value, step: 4, observed: "6 units", expected: "9 units", description: "The number of units in the list does not match the order."}
@@ -364,3 +485,52 @@ cases:
       - {kind: value, step: 4, observed: "PO number: none", expected: "HB-95", description: "I typed HB-95 in the checkout, and the order has no number."}
       - {kind: behaviour, step: 4, observed: "", expected: "HB-95", description: "The purchase order number from the checkout is not stored with the order."}
       - {kind: terse, step: 4, observed: "", expected: "", description: "PO number missing."}
+  cw-cups-with-a-coupon:
+    visual-total-over-tax:
+      - {kind: value, step: 4, observed: "Total: $87.22", expected: "", description: "The total is printed on top of the tax line."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "On the review the total overlaps the row above it, and both amounts are hard to read."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Total overlaps tax."}
+    visual-total-cut-off:
+      - {kind: value, step: 5, observed: "Total: $", expected: "", description: "On the confirmation the total is truncated."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The end of the total amount is not visible on the confirmation."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Total is cut off."}
+    visual-status-under-title:
+      - {kind: value, step: 5, observed: "Status: Processing", expected: "", description: "The status row is hidden behind the title bar."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "The title bar covers the first row of the order."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Status row covered."}
+  cw-a-street-and-old-invoices:
+    visual-save-has-trash-icon:
+      - {kind: value, step: 2, observed: "Save address", expected: "", description: "The save button has the icon of the delete button."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "A trash can is shown on Save address, so a user thinks that it deletes the address."}
+      - {kind: terse, step: 2, observed: "", expected: "", description: "Trash icon on save button."}
+    visual-paid-in-red:
+      - {kind: value, step: 3, observed: "Paid, was due", expected: "", description: "The paid invoices are shown in red text."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "Invoices that are already paid have the warning colour, like overdue ones."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Paid invoices red."}
+  cw-milk-and-coffee:
+    visual-milk-picture-is-coffee:
+      - {kind: value, step: 2, observed: "Whole Milk 2 l", expected: "", description: "The product image is a coffee bag."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The catalog shows the wrong picture for dairy products."}
+      - {kind: terse, step: 2, observed: "", expected: "", description: "Wrong product picture."}
+    visual-cart-name-cut:
+      - {kind: value, step: 3, observed: "House Blend Coffee 1 kg", expected: "", description: "The product name is cut off in the cart."}
+      - {kind: behaviour, step: 3, observed: "", expected: "", description: "In the cart the size at the end of the product name is missing, because the name is truncated."}
+      - {kind: terse, step: 3, observed: "", expected: "", description: "Truncated product name."}
+    visual-place-order-looks-off:
+      - {kind: value, step: 4, observed: "Place order", expected: "", description: "The Place order button looks disabled."}
+      - {kind: behaviour, step: 4, observed: "", expected: "", description: "The button for placing the order is greyed out, although it can be tapped."}
+      - {kind: terse, step: 4, observed: "", expected: "", description: "Place order greyed out."}
+  cw-send-the-tea:
+    visual-note-in-background-colour:
+      - {kind: value, step: 2, observed: "Note for Riverside Kiosk: Call before delivery.", expected: "", description: "The note is not visible on the screen."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The text of the note has the same colour as the background, so nobody can read it."}
+      - {kind: terse, step: 2, observed: "", expected: "", description: "Invisible note."}
+  cw-cream-by-pickup:
+    visual-milk-picture-is-coffee:
+      - {kind: value, step: 2, observed: "Cream 1 l", expected: "", description: "The product image is a coffee bag."}
+      - {kind: behaviour, step: 2, observed: "", expected: "", description: "The catalog shows the wrong picture for dairy products."}
+      - {kind: terse, step: 2, observed: "", expected: "", description: "Wrong product picture."}
+    pickup-keeps-express-fee:
+      - {kind: value, step: 5, observed: "Shipping (Pickup): $18.00", expected: "$0.00", description: "Pickup should be free."}
+      - {kind: behaviour, step: 5, observed: "", expected: "", description: "After switching from Express to Pickup the order is still charged the express fee."}
+      - {kind: terse, step: 5, observed: "", expected: "", description: "Shipping fee charged for pickup."}

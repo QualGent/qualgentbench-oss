@@ -3,7 +3,7 @@
 # Written by scripts/difficulty_report.py. The corpus hash does not cover this file.
 # You may add your own names to a case's `tags`; the script keeps them. Do not edit the rest.
 format: 1
-corpus_version: ebb8415c8726
+corpus_version: e7fbce014f61
 cases:
   aegis-audit-log-after-transfer:
     case_difficulty: D2
@@ -427,6 +427,24 @@ cases:
     tags: []
     defect_types: [loud]
     hard_types: 0
+  cw-a-street-and-old-invoices:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 19, trigger_depth: 15, shows: screen, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect, unpointed]
+    defect_types: [visual]
+    hard_types: 2
+  cw-bakery-moved-next-door:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 25, trigger_depth: 19, shows: state, needs_state: true, defects: 2, typed: 3}
+    tags: [persistence, multi-defect, unpointed]
+    defect_types: [cross-screen, lifecycle-side-effect]
+    hard_types: 2
+  cw-browse-the-catalog:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 36, trigger_depth: 32, shows: loud, needs_state: false, defects: 1, typed: 3}
+    tags: []
+    defect_types: [loud]
+    hard_types: 0
   cw-butter-invoice-is-paid:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 21, trigger_depth: 14, shows: compare, needs_state: false, defects: 2, typed: 3}
@@ -445,18 +463,78 @@ cases:
     tags: [data-entry, multi-defect, unpointed]
     defect_types: [absence, cross-screen]
     hard_types: 2
+  cw-cocoa-for-the-bakery:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 35, trigger_depth: 28, shows: screen, needs_state: false, defects: 3, typed: 6}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, state-dependent]
+    hard_types: 3
   cw-coffee-for-the-kiosk:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 44, trigger_depth: 34, shows: compare, needs_state: false, defects: 2, typed: 8}
     tags: [long, data-entry, multi-defect, unpointed]
     defect_types: [cross-screen, derived-value]
     hard_types: 2
+  cw-coupon-for-the-kiosk:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 41, trigger_depth: 30, shows: compare, needs_state: false, defects: 3, typed: 9}
+    tags: [long, data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, derived-value, side-effect]
+    hard_types: 3
+  cw-cream-by-pickup:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 28, trigger_depth: 21, shows: compare, needs_state: false, defects: 2, typed: 4}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [state-dependent, visual]
+    hard_types: 2
+  cw-cups-with-a-coupon:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 28, trigger_depth: 22, shows: screen, needs_state: false, defects: 3, typed: 5}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [visual]
+    hard_types: 3
+  cw-evening-orders:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 27, trigger_depth: 19, shows: screen, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect, unpointed]
+    defect_types: [cross-screen, derived-value]
+    hard_types: 2
+  cw-express-for-the-bakery:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 45, trigger_depth: 31, shows: state, needs_state: true, defects: 2, typed: 8}
+    tags: [long, persistence, data-entry, multi-defect, unpointed]
+    defect_types: [derived-value, lifecycle-side-effect]
+    hard_types: 2
+  cw-find-the-yeast:
+    case_difficulty: D1
+    structural: {tier: D1, ref_steps: 24, trigger_depth: 10, shows: loud, needs_state: false, defects: 1, typed: 3}
+    tags: []
+    defect_types: [loud]
+    hard_types: 0
+  cw-first-look-at-the-month:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 16, trigger_depth: 12, shows: screen, needs_state: false, defects: 3, typed: 2}
+    tags: [multi-defect, unpointed]
+    defect_types: [derived-value]
+    hard_types: 3
   cw-grace-does-not-need-it:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 31, trigger_depth: 19, shows: compare, needs_state: false, defects: 2, typed: 6}
     tags: [data-entry, multi-defect, unpointed]
     defect_types: [cross-screen, derived-value]
     hard_types: 2
+  cw-kiosk-has-a-new-phone:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 31, trigger_depth: 25, shows: compare, needs_state: false, defects: 2, typed: 5}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [side-effect, state-dependent]
+    hard_types: 2
+  cw-milk-and-coffee:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 30, trigger_depth: 23, shows: screen, needs_state: false, defects: 3, typed: 5}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [visual]
+    hard_types: 3
   cw-milk-for-the-bakery:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 41, trigger_depth: 29, shows: compare, needs_state: false, defects: 3, typed: 8}
@@ -469,11 +547,23 @@ cases:
     tags: [multi-defect, unpointed]
     defect_types: [derived-value, side-effect]
     hard_types: 2
+  cw-no-napkins-this-week:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 31, trigger_depth: 15, shows: screen, needs_state: false, defects: 2, typed: 4}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, wrong-value]
+    hard_types: 1
   cw-note-and-number:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 50, trigger_depth: 39, shows: compare, needs_state: false, defects: 2, typed: 10}
     tags: [long, data-entry, multi-defect, unpointed]
     defect_types: [absence, cross-screen]
+    hard_types: 2
+  cw-order-without-cups:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 51, trigger_depth: 39, shows: compare, needs_state: false, defects: 2, typed: 10}
+    tags: [long, data-entry, multi-defect, unpointed]
+    defect_types: [cross-screen, side-effect]
     hard_types: 2
   cw-pick-it-up-instead:
     case_difficulty: D3
@@ -481,12 +571,30 @@ cases:
     tags: [data-entry, multi-defect, unpointed]
     defect_types: [state-dependent]
     hard_types: 2
+  cw-priya-has-a-new-phone:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 21, trigger_depth: 15, shows: compare, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect, unpointed]
+    defect_types: [cross-screen, side-effect]
+    hard_types: 2
+  cw-send-the-tea:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 13, trigger_depth: 9, shows: screen, needs_state: false, defects: 1, typed: 2}
+    tags: [unpointed]
+    defect_types: [visual]
+    hard_types: 1
   cw-tomas-looks-around:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 25, trigger_depth: 12, shows: screen, needs_state: false, defects: 2, typed: 5}
     tags: [data-entry, multi-defect, unpointed]
     defect_types: [cross-screen, permission]
     hard_types: 2
+  cw-towels-again:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 30, trigger_depth: 19, shows: compare, needs_state: false, defects: 2, typed: 5}
+    tags: [data-entry, multi-defect, unpointed]
+    defect_types: [state-dependent, wrong-value]
+    hard_types: 1
   cw-two-orders-in-a-row:
     case_difficulty: D3
     structural: {tier: D3, ref_steps: 44, trigger_depth: 34, shows: compare, needs_state: false, defects: 2, typed: 7}
@@ -771,6 +879,36 @@ cases:
     tags: []
     defect_types: [loud]
     hard_types: 0
+  medtimer-v3-dosages:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 27, trigger_depth: 21, shows: compare, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect]
+    defect_types: [cross-screen, side-effect]
+    hard_types: 2
+  medtimer-v3-morning:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 20, trigger_depth: 13, shows: compare, needs_state: false, defects: 2, typed: 1}
+    tags: [multi-defect]
+    defect_types: [side-effect, state-dependent]
+    hard_types: 2
+  medtimer-v3-new-pack:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 25, trigger_depth: 18, shows: compare, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect]
+    defect_types: [derived-value, state-dependent]
+    hard_types: 2
+  medtimer-v3-tablets:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 25, trigger_depth: 19, shows: compare, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect]
+    defect_types: [cross-screen, side-effect]
+    hard_types: 2
+  medtimer-v3-wrong-entry:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 23, trigger_depth: 15, shows: screen, needs_state: false, defects: 1, typed: 1}
+    tags: []
+    defect_types: [absence]
+    hard_types: 1
   mmex-deposit-paycheck:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 15, trigger_depth: 2, shows: screen, needs_state: false, defects: 1, typed: 0}
@@ -783,6 +921,42 @@ cases:
     tags: []
     defect_types: [wrong-value]
     hard_types: 0
+  mmex-v3-bank-statement:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 36, trigger_depth: 25, shows: state, needs_state: true, defects: 2, typed: 0}
+    tags: [persistence, multi-defect]
+    defect_types: [derived-value, lifecycle-side-effect]
+    hard_types: 2
+  mmex-v3-groceries-and-magazines:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 52, trigger_depth: 37, shows: compare, needs_state: false, defects: 2, typed: 0}
+    tags: [long, multi-defect]
+    defect_types: [derived-value, side-effect]
+    hard_types: 2
+  mmex-v3-monthly-subscription:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 27, trigger_depth: 19, shows: compare, needs_state: false, defects: 1, typed: 0}
+    tags: []
+    defect_types: [derived-value]
+    hard_types: 1
+  mmex-v3-overdrawn-savings:
+    case_difficulty: D2
+    structural: {tier: D2, ref_steps: 39, trigger_depth: 31, shows: screen, needs_state: false, defects: 1, typed: 0}
+    tags: []
+    defect_types: [derived-value]
+    hard_types: 1
+  mmex-v3-refund-to-follow-up:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 41, trigger_depth: 32, shows: compare, needs_state: false, defects: 2, typed: 0}
+    tags: [long, multi-defect]
+    defect_types: [cross-screen, state-dependent]
+    hard_types: 2
+  mmex-v3-same-purchase-again:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 41, trigger_depth: 31, shows: compare, needs_state: false, defects: 2, typed: 0}
+    tags: [long, multi-defect]
+    defect_types: [absence]
+    hard_types: 2
   mmex-void-withdrawal:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 16, trigger_depth: 12, shows: screen, needs_state: false, defects: 1, typed: 0}
@@ -1033,6 +1207,36 @@ cases:
     tags: []
     defect_types: [wrong-value]
     hard_types: 0
+  tasks-v3-evening-watering:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 22, trigger_depth: 5, shows: compare, needs_state: false, defects: 1, typed: 2}
+    tags: []
+    defect_types: [side-effect]
+    hard_types: 1
+  tasks-v3-holiday-watering:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 33, trigger_depth: 19, shows: compare, needs_state: false, defects: 3, typed: 5}
+    tags: [data-entry, multi-defect]
+    defect_types: [cross-screen, derived-value, side-effect]
+    hard_types: 3
+  tasks-v3-parcel:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 25, trigger_depth: 17, shows: state, needs_state: true, defects: 2, typed: 3}
+    tags: [persistence, multi-defect]
+    defect_types: [absence, lifecycle-side-effect]
+    hard_types: 2
+  tasks-v3-passport-first:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 26, trigger_depth: 16, shows: compare, needs_state: false, defects: 2, typed: 3}
+    tags: [multi-defect]
+    defect_types: [cross-screen, side-effect]
+    hard_types: 2
+  tasks-v3-second-trip:
+    case_difficulty: D3
+    structural: {tier: D3, ref_steps: 37, trigger_depth: 19, shows: state, needs_state: true, defects: 2, typed: 4}
+    tags: [persistence, data-entry, multi-defect]
+    defect_types: [absence, side-effect]
+    hard_types: 2
   uhabits-add-reminder:
     case_difficulty: D2
     structural: {tier: D2, ref_steps: 15, trigger_depth: 11, shows: screen, needs_state: false, defects: 1, typed: 1}
@@ -1191,9 +1395,14 @@ defects:
   catima/spend-balance-crash: {defect_type: loud, defect_type_source: classified}
   catima/unarchive-offered-for-active-card: {defect_type: extra-control, defect_type_source: classified}
   cratewise/address-delete-removes-orders: {defect_type: absence, defect_type_source: authored}
+  cratewise/address-edit-moves-default: {defect_type: side-effect, defect_type_source: authored}
   cratewise/cancel-restocks-first-line-only: {defect_type: derived-value, defect_type_source: authored}
+  cratewise/cancelled-order-says-refunded: {defect_type: wrong-value, defect_type_source: authored}
+  cratewise/cart-remove-resets-next-line: {defect_type: side-effect, defect_type_source: authored}
   cratewise/catalog-shows-previous-price: {defect_type: cross-screen, defect_type_source: authored}
+  cratewise/confirmation-arrival-counts-weekend: {defect_type: cross-screen, defect_type_source: authored}
   cratewise/confirmation-shows-default-address: {defect_type: cross-screen, defect_type_source: authored}
+  cratewise/coupon-clears-note: {defect_type: side-effect, defect_type_source: authored}
   cratewise/due-days-off-across-months: {defect_type: derived-value, defect_type_source: authored}
   cratewise/home-spent-skips-today: {defect_type: state-dependent, defect_type_source: authored}
   cratewise/invoice-paid-pays-same-day: {defect_type: side-effect, defect_type_source: authored}
@@ -1201,13 +1410,30 @@ defects:
   cratewise/next-order-copies-note: {defect_type: state-dependent, defect_type_source: authored}
   cratewise/order-drops-po-number-with-note: {defect_type: absence, defect_type_source: authored}
   cratewise/order-list-counts-two-lines: {defect_type: cross-screen, defect_type_source: authored}
+  cratewise/order-search-apostrophe-crash: {defect_type: loud, defect_type_source: authored}
   cratewise/order-takes-stock-of-other-size: {defect_type: side-effect, defect_type_source: authored}
+  cratewise/phone-save-stops-updates: {defect_type: side-effect, defect_type_source: authored}
   cratewise/pickup-keeps-express-fee: {defect_type: state-dependent, defect_type_source: authored}
   cratewise/receipt-date-in-utc: {defect_type: cross-screen, defect_type_source: authored}
+  cratewise/reorder-keeps-old-price: {defect_type: state-dependent, defect_type_source: authored}
   cratewise/report-share-counts-cancelled: {defect_type: derived-value, defect_type_source: authored}
   cratewise/restart-caps-quantities: {defect_type: lifecycle-side-effect, defect_type_source: authored}
+  cratewise/review-tax-before-coupon: {defect_type: derived-value, defect_type_source: authored}
+  cratewise/rotation-clears-address-phone: {defect_type: lifecycle-side-effect, defect_type_source: authored}
+  cratewise/rotation-resets-shipping: {defect_type: lifecycle-side-effect, defect_type_source: authored}
+  cratewise/show-more-hangs-on-last-page: {defect_type: loud, defect_type_source: authored}
   cratewise/status-filter-shows-team-orders: {defect_type: permission, defect_type_source: authored}
+  cratewise/top-products-sorted-as-text: {defect_type: derived-value, defect_type_source: authored}
   cratewise/viewer-sees-product-price: {defect_type: permission, defect_type_source: authored}
+  cratewise/visual-cart-name-cut: {defect_type: visual, defect_type_source: authored}
+  cratewise/visual-milk-picture-is-coffee: {defect_type: visual, defect_type_source: authored}
+  cratewise/visual-note-in-background-colour: {defect_type: visual, defect_type_source: authored}
+  cratewise/visual-paid-in-red: {defect_type: visual, defect_type_source: authored}
+  cratewise/visual-place-order-looks-off: {defect_type: visual, defect_type_source: authored}
+  cratewise/visual-save-has-trash-icon: {defect_type: visual, defect_type_source: authored}
+  cratewise/visual-status-under-title: {defect_type: visual, defect_type_source: authored}
+  cratewise/visual-total-cut-off: {defect_type: visual, defect_type_source: authored}
+  cratewise/visual-total-over-tax: {defect_type: visual, defect_type_source: authored}
   cratewise/volume-discount-above-ten: {defect_type: derived-value, defect_type_source: authored}
   fossify-calendar/all-day-save-crash: {defect_type: loud, defect_type_source: classified}
   fossify-calendar/edit-event-not-saved: {defect_type: not-saved, defect_type_source: classified}
@@ -1265,22 +1491,41 @@ defects:
   markor/todo-priority-crash: {defect_type: loud, defect_type_source: classified}
   markor/todo-toggle-done-crash: {defect_type: loud, defect_type_source: classified}
   medtimer/analysis-table-freezes-on-open: {defect_type: loud, defect_type_source: classified}
+  medtimer/deleted-dose-in-table: {defect_type: absence, defect_type_source: authored}
+  medtimer/dosage-edit-hits-all-reminders: {defect_type: side-effect, defect_type_source: authored}
   medtimer/dose-edit-save-crash: {defect_type: loud, defect_type_source: classified}
   medtimer/medicine-list-empty-reminders-crash: {defect_type: loud, defect_type_source: classified}
+  medtimer/new-reminder-clears-stock-unit: {defect_type: side-effect, defect_type_source: authored}
   medtimer/new-reminder-time-crash: {defect_type: loud, defect_type_source: classified}
   medtimer/overview-action-blocks-main-thread: {defect_type: loud, defect_type_source: classified}
+  medtimer/refill-drops-fraction: {defect_type: derived-value, defect_type_source: authored}
   medtimer/reminder-amount-edit-lost: {defect_type: not-saved, defect_type_source: classified}
   medtimer/reminder-time-display-shifted:
     defect_type: wrong-value
     defect_type_source: classified
     empirical: {tier: easy, catch_rate: 0.8929, models: 7, episodes: 17}
+  medtimer/rename-restores-old-stock: {defect_type: state-dependent, defect_type_source: authored}
+  medtimer/skip-after-taken-keeps-stock-down: {defect_type: state-dependent, defect_type_source: authored}
   medtimer/stock-button-opens-settings: {defect_type: wrong-value, defect_type_source: classified}
   medtimer/stock-left-display-low:
     defect_type: wrong-value
     defect_type_source: classified
     empirical: {tier: easy, catch_rate: 0.7857, models: 7, episodes: 17}
+  medtimer/table-dosage-drops-decimals: {defect_type: cross-screen, defect_type_source: authored}
+  medtimer/taken-answers-other-reminders: {defect_type: side-effect, defect_type_source: authored}
+  medtimer/third-reminder-missing-on-card: {defect_type: cross-screen, defect_type_source: authored}
+  moneymanagerex/category-change-rewrites-history: {defect_type: side-effect, defect_type_source: authored}
+  moneymanagerex/deleted-transaction-still-counted: {defect_type: absence, defect_type_source: authored}
   moneymanagerex/difference-adds-expenses: {defect_type: derived-value, defect_type_source: classified}
+  moneymanagerex/duplicate-replaces-original: {defect_type: absence, defect_type_source: authored}
+  moneymanagerex/group-total-adds-overdraft: {defect_type: derived-value, defect_type_source: authored}
   moneymanagerex/large-deposit-counted-as-expense: {defect_type: derived-value, defect_type_source: classified}
+  moneymanagerex/monthly-date-drifts: {defect_type: derived-value, defect_type_source: authored}
+  moneymanagerex/reconciled-withdrawal-added: {defect_type: derived-value, defect_type_source: authored}
+  moneymanagerex/rotation-resets-date: {defect_type: lifecycle-side-effect, defect_type_source: authored}
+  moneymanagerex/search-total-skips-last: {defect_type: derived-value, defect_type_source: authored}
+  moneymanagerex/status-sticks-to-next-entry: {defect_type: state-dependent, defect_type_source: authored}
+  moneymanagerex/summary-counts-void: {defect_type: cross-screen, defect_type_source: authored}
   moneymanagerex/summary-income-label-typo: {defect_type: wrong-value, defect_type_source: classified}
   moneymanagerex/transfer-credits-only-source: {defect_type: wrong-value, defect_type_source: classified}
   moneymanagerex/transfer-edit-keeps-old-to-amount: {defect_type: not-saved, defect_type_source: classified}
@@ -1324,8 +1569,16 @@ defects:
   simpletimetracker/running-timer-lost-on-restart: {defect_type: lifecycle-side-effect, defect_type_source: classified}
   simpletimetracker/statistics-share-halved: {defect_type: derived-value, defect_type_source: classified}
   simpletimetracker/tag-save-crash: {defect_type: loud, defect_type_source: classified}
+  tasksorg/copy-takes-subtasks: {defect_type: side-effect, defect_type_source: authored}
+  tasksorg/due-change-drops-repeat: {defect_type: side-effect, defect_type_source: authored}
   tasksorg/due-section-shifted: {defect_type: wrong-value, defect_type_source: classified}
+  tasksorg/far-due-header-day-early: {defect_type: cross-screen, defect_type_source: authored}
+  tasksorg/repeat-clears-description: {defect_type: side-effect, defect_type_source: authored}
   tasksorg/repeat-complete-crash: {defect_type: loud, defect_type_source: classified}
+  tasksorg/repeat-count-drops-two: {defect_type: derived-value, defect_type_source: authored}
+  tasksorg/rotation-drops-due-time: {defect_type: lifecycle-side-effect, defect_type_source: authored}
+  tasksorg/search-two-words-empty: {defect_type: absence, defect_type_source: authored}
+  tasksorg/subtask-completes-siblings: {defect_type: side-effect, defect_type_source: authored}
   tasksorg/subtask-filed-before-written: {defect_type: loud, defect_type_source: classified}
   tasksorg/subtasks-left-open: {defect_type: not-saved, defect_type_source: classified}
   uhabits/card-opens-first-habit: {defect_type: wrong-value, defect_type_source: classified}
