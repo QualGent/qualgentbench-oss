@@ -398,7 +398,7 @@ apps:
       checked: false
     excluded: []
     blocks: []
-    unmeasured_pairs: 269
+    unmeasured_pairs: 260
   moneymanagerex:
     configurations:
     - name: s1
@@ -424,7 +424,7 @@ apps:
     - transfer-edit-keeps-old-to-amount
     - large-deposit-counted-as-expense
     blocks: []
-    unmeasured_pairs: 187
+    unmeasured_pairs: 177
   openscale:
     configurations:
     - name: s1
@@ -522,7 +522,7 @@ apps:
       checked: false
     excluded: []
     blocks: []
-    unmeasured_pairs: 108
+    unmeasured_pairs: 99
   uhabits:
     configurations:
     - name: s1

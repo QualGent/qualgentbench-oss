@@ -1,0 +1,199 @@
+{
+ "tasks-complete-parent": {
+  "name": "Complete a task that has subtasks",
+  "bugs": [
+   "subtasks-left-open"
+  ],
+  "expected": "FAIL",
+  "measured": "FAIL",
+  "blocking": "subtasks-left-open",
+  "side": [],
+  "create_controls": [
+   "due-section-shifted",
+   "subtask-filed-before-written",
+   "repeat-complete-crash"
+  ],
+  "create_control_derivation": {
+   "fingerprint": "a0d19bf86743",
+   "repeat": 3,
+   "device_clock": "2026-09-16T10:00:00-05:00",
+   "clean": {
+    "outcome": "holds",
+    "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+    "steps_run": 6,
+    "attempts": 1
+   },
+   "target": {
+    "bugs": [
+     "subtasks-left-open"
+    ],
+    "expected": "FAIL",
+    "measured": "FAIL",
+    "seeded_outcome": "violated",
+    "confirmed": true
+   },
+   "specificity": "scored",
+   "candidates": {
+    "due-section-shifted": {
+     "eligible": true,
+     "relation": "side",
+     "evidence": "marker",
+     "screen_overlap": 1.0,
+     "flag_kind": "defect",
+     "kind": "display",
+     "reason": "route holds 3/3",
+     "trials": [
+      {
+       "outcome": "holds",
+       "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+       "steps_run": 6,
+       "attempts": 1,
+       "fired": [],
+       "diff_steps": [
+        1,
+        2
+       ],
+       "marker_steps": [
+        1,
+        2
+       ],
+       "diff_first": {
+        "step": 1,
+        "added": [
+         "Due tomorrow"
+        ],
+        "removed": [
+         "Due today"
+        ]
+       }
+      },
+      {
+       "outcome": "holds",
+       "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+       "steps_run": 6,
+       "attempts": 1,
+       "fired": [],
+       "diff_steps": [
+        1,
+        2
+       ],
+       "marker_steps": [
+        1,
+        2
+       ],
+       "diff_first": {
+        "step": 1,
+        "added": [
+         "Due tomorrow"
+        ],
+        "removed": [
+         "Due today"
+        ]
+       }
+      },
+      {
+       "outcome": "holds",
+       "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+       "steps_run": 6,
+       "attempts": 1,
+       "fired": [],
+       "diff_steps": [
+        1,
+        2
+       ],
+       "marker_steps": [
+        1,
+        2
+       ],
+       "diff_first": {
+        "step": 1,
+        "added": [
+         "Due tomorrow"
+        ],
+        "removed": [
+         "Due today"
+        ]
+       }
+      }
+     ]
+    },
+    "repeat-complete-crash": {
+     "eligible": true,
+     "relation": "other",
+     "evidence": null,
+     "screen_overlap": 0.583,
+     "flag_kind": "defect",
+     "kind": "functional",
+     "reason": "route holds 3/3",
+     "trials": [
+      {
+       "outcome": "holds",
+       "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+       "steps_run": 6,
+       "attempts": 1,
+       "fired": [],
+       "diff_steps": [],
+       "marker_steps": []
+      },
+      {
+       "outcome": "holds",
+       "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+       "steps_run": 6,
+       "attempts": 1,
+       "fired": [],
+       "diff_steps": [],
+       "marker_steps": []
+      },
+      {
+       "outcome": "holds",
+       "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+       "steps_run": 6,
+       "attempts": 1,
+       "fired": [],
+       "diff_steps": [],
+       "marker_steps": []
+      }
+     ]
+    },
+    "subtask-filed-before-written": {
+     "eligible": true,
+     "relation": "same-screen",
+     "evidence": null,
+     "screen_overlap": 0.824,
+     "flag_kind": "defect",
+     "kind": "functional",
+     "reason": "route holds 3/3",
+     "trials": [
+      {
+       "outcome": "holds",
+       "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+       "steps_run": 6,
+       "attempts": 1,
+       "fired": [],
+       "diff_steps": [],
+       "marker_steps": []
+      },
+      {
+       "outcome": "holds",
+       "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+       "steps_run": 6,
+       "attempts": 1,
+       "fired": [],
+       "diff_steps": [],
+       "marker_steps": []
+      },
+      {
+       "outcome": "holds",
+       "detail": "db \"select count(*) from tasks where title in ('Pack for trip','\" → '3' (want '3')",
+       "steps_run": 6,
+       "attempts": 1,
+       "fired": [],
+       "diff_steps": [],
+       "marker_steps": []
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -497,9 +497,13 @@ def test_defect_lethality_comes_from_the_defects_own_case():
 def test_rule2_moves_the_qua2861_reached_control_to_a_reserve():
     """QUA-2861 rerun: tasks-complete-parent's authored routes reached its rank-2 control
     `subtask-filed-before-written` (same-screen, an ordering crash) on 2/2 runs. Rule 2
-    over the SAME committed trials holds it back; the committed truth itself is untouched
-    (rank_rule absent = rule 1) until `--rejudge --write`."""
-    doc, truth = journey.load_cases("tasksorg"), journey.load_truth("tasksorg")
+    over the SAME trials holds it back. The row is a copy of the truth of that run:
+    QUA-3958 added defects to the app and derived its controls again under rule 2."""
+    fixture = Path(__file__).parent / "fixtures" / "controls_tasks_complete_parent_rule1.json"
+    truth = {**journey.load_truth("tasksorg"), **json.loads(fixture.read_text("utf-8"))}
+    doc = journey.load_cases("tasksorg")
+    doc = {**doc, "test_cases": [c for c in doc["test_cases"]
+                                 if c["id"] == "tasks-complete-parent"]}
     row = truth["tasks-complete-parent"]
     assert row[journey.CONTROLS_KEY] == ["due-section-shifted", "subtask-filed-before-written",
                                          "repeat-complete-crash"]
@@ -512,16 +516,16 @@ def test_rule2_moves_the_qua2861_reached_control_to_a_reserve():
 
 
 def test_early_stop_over_the_committed_corpus_costs_less_and_loses_no_control_quality():
-    # Measured over cases with an exhaustive measurement behind them: a case FIRST derived
-    # with the early stop on (an `early_stop` block and no `incremental` reuse — the four
-    # QUA-2870 cases, QUA-3452's openScale and Money Manager Ex rows) replayed exactly what
-    # the early stop replays, so it says nothing about what the early stop saves.
+    # Measured over cases with an exhaustive measurement behind them. A derive that stopped
+    # early lists the candidates it never replayed (`early_stop.unreplayed`): its stored
+    # trials are what the early stop replays, so they say nothing about what it saves.
+    # That holds for a first derive and for one that extended an older row (`incremental`).
     rows = []
     for app in dcc.journey_apps():
         truth = journey.load_truth(app)
         exhaustive = {c for c, row in truth.items()
-                      if not ("early_stop" in (d := row.get(journey.CONTROL_DERIVATION_KEY) or {})
-                              and "incremental" not in d)}
+                      if not ((row.get(journey.CONTROL_DERIVATION_KEY) or {})
+                              .get("early_stop") or {}).get("unreplayed")}
         rows += [r for r in dcc.rule_report(app, journey.load_cases(app), truth)
                  if r["case"] in exhaustive]
     assert rows
